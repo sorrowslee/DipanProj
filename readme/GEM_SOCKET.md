@@ -85,6 +85,7 @@ GemID,Name,Calc,Attribute,Target,Lv1,PerLv,MaxLv,Icon,BaseColor,Note
 | `Calc` | 算法：`Percent`（百分比，強化基礎屬性）／`Level`（純等級，行為）／`Add`（加值，模式參數的數量或角度） |
 | `Attribute` | 改哪個**屬性**（Damage／AttackRate／Pierce…），不是 CSV 欄名——同一屬性在不同模式對應不同欄位，對應表在 `EquipAttributes.cs`（單一真相） |
 | `Target` | 分類（2026-11-18 起三類，見 [EQUIPMENT.md](EQUIPMENT.md) §2）：`Recipe`／`Weapon`＝攻擊類；`Player`（或 `Defense`）＝防禦類；`Support`＝輔助類（防禦／輔助**效果尚未接**，先累加著） |
+| `PassiveWeaponID` | **被動武器效果**（表尾選填欄，2026-12-03）：＞0＝「身上有這個效果就帶著 WeaponTable 這把被動武器」，全身等級相加＝每次出手射幾道。`Calc`＝`Level`、`Attribute`＝`PassiveWeapon`。不進隨機骰池。見 [PASSIVE_WEAPON.md](PASSIVE_WEAPON.md) §2 |
 | `Lv1`／`PerLv`／`MaxLv` | 數值曲線：數值＝`Lv1 ＋（總等級－1）× PerLv`，總等級超過 `MaxLv` 照 `MaxLv` 算。百分比填 `5%` |
 
 每種效果的初版數值與說明見 [EQUIPMENT.md](EQUIPMENT.md) §4.2。
@@ -97,6 +98,9 @@ GemID,Name,Calc,Attribute,Target,Lv1,PerLv,MaxLv,Icon,BaseColor,Note
 ---
 
 ## 3. 疊加規則：**全身等級相加**（2026-11-17 改版）
+
+> ⚠ **2026-12-03**：「全身」不含雙武器的**待命那把**（它不在 `EquippedItems()` 裡，切過來才生效，見 [INVENTORY.md](INVENTORY.md)〈雙武器〉）。
+> 同日改制：**珠寶只能鑲珠寶類的珠子**（目前還沒有任何一顆），攻擊類效果只會出現在武器上——所以本節與 §4 裡「戒指上的攻擊珠疊到武器」的例子**已經鑲不出來**，下面「鍛造介面：珠寶提示不擋」也改成**擋**。現行規則見 [EQUIPMENT.md](EQUIPMENT.md) §2.4。
 
 > 原本是「數值相加，不是等級相加」（各來源各自查 Lv1~Lv3 再把數值加起來），**已作廢**。
 

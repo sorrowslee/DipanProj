@@ -60,6 +60,8 @@ id,cn,en,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 4018,胸甲與手套只能鑲防禦類的珠子,Chests and gloves only accept defense gems,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 4019,{0}對{1}沒有作用，不能鑲在這把武器上,{0} has no effect on {1} and cannot be socketed into it,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 4020,鞋子只能鑲輔助類的珠子,Boots only accept support gems
+4021,這把武器正放在鍛造台上，先取下才能切換,This weapon is on the anvil. Take it off before swapping
+4022,護身符與戒指只能鑲珠寶類的珠子,Amulets and rings only accept jewelry gems
 # ── 血統系統（2001–2099）──,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 2001,這不是血統藥劑,This is not a bloodline elixir,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 2002,你的血脈已定為「{0}」，這一世不能再改變,"Your bloodline is set to ""{0}"" and cannot change this life",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
@@ -152,6 +154,8 @@ id,cn,en,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 # ── 通用：UI 小提示 hover tip（9001–9099）──
 9001,重新整理,Sort
 9002,功德值,Merit
+9003,第一把武器（按 Q 切換）,Weapon I (press Q to swap)
+9004,第二把武器（按 Q 切換）,Weapon II (press Q to swap)
 1015,在夢中，我是背棄神明的六翼之王，黑白雙翼一展，天國與深淵都向我俯首,"In my dream, I am the six-winged king who forsook the gods. When my black and white wings unfold, both heaven and the abyss bow before me."
 # ── 開發測試用（9901–9999）：測試 NPC 台詞，不會出現在正式流程 ──
 9901,立繪測試 1/6：normal（平常）,Portrait test 1/6: normal

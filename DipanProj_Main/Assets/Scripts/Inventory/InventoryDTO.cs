@@ -32,6 +32,15 @@ namespace Dipan.Inventory
         /// </summary>
         public Dictionary<string, ItemInstance> equipmentInst = new Dictionary<string, ItemInstance>();
         public int[] potionSlots;   // 藥水格綁定（長度 = PotionSlotCount）；跟背包一起存檔
+
+        // ── 雙武器（2026-12-03）──
+        // `equipment["Weapon"]` 永遠是手上那把；這裡是另一把（待命）。舊存檔沒有這三欄 ⇒ 預設值＝沒有第二把。
+        /// <summary>待命武器的物品 ID（0 = 沒有）。</summary>
+        public int standbyWeapon;
+        /// <summary>待命武器的實例資料（孔位／鑲嵌／內建效果）。</summary>
+        public ItemInstance standbyWeaponInst;
+        /// <summary>手上那把是第幾組（0／1）——只影響背包頁籤亮哪一顆。</summary>
+        public int activeWeaponSet;
     }
 
     /// <summary>

@@ -6,17 +6,21 @@ using Dipan.Data;
 namespace Dipan.Inventory
 {
     /// <summary>效果的分類（2026-11-18 起分三類：攻擊／防禦／輔助，見 readme/EQUIPMENT.md §2、readme/STATUS_EFFECT.md）。
-    /// Recipe／Weapon 都算攻擊類（差別只是改配方層或武器表層）。</summary>
+    /// Recipe／Weapon 都算攻擊類（差別只是改配方層或武器表層）。
+    /// <para>**2026-12-03 改制（EQUIPMENT §2.4）：珠子跟著部位走**——武器只鑲攻擊類、胸甲手套只鑲防禦類、鞋子只鑲輔助類、
+    /// 珠寶只鑲**珠寶類**（<see cref="Jewelry"/>，第四類；目前 GemTable 還沒有任何一列）。珠寶不再收前三類。</para></summary>
     public enum GemTarget
     {
         /// <summary>武器類（配方層：反彈、穿透、速度、分裂…）。</summary>
         Recipe = 0,
         /// <summary>武器類（武器表層：傷害、大小、耗魔…）。</summary>
         Weapon = 1,
-        /// <summary>防禦類（護體、回春…；能出現在胸甲／手套／珠寶）。CSV 填 Player 或 Defense。</summary>
+        /// <summary>防禦類（護體、回春…；能出現在胸甲／手套）。CSV 填 Player 或 Defense。</summary>
         Player = 2,
-        /// <summary>輔助類（疾行…；能出現在鞋子／珠寶）。CSV 填 Support。2026-11-18 加。</summary>
+        /// <summary>輔助類（疾行…；能出現在鞋子）。CSV 填 Support。2026-11-18 加。</summary>
         Support = 3,
+        /// <summary>珠寶類（只能出現在護身符／戒指）。CSV 填 Jewelry。2026-12-03 加；效果內容之後才定義，目前沒有任何一列。</summary>
+        Jewelry = 4,
     }
 
     /// <summary>狀態效果什麼時候觸發（2026-11-18，readme/STATUS_EFFECT.md §4）。觸發時機屬於效果本身：同一個狀態不同時機＝不同效果、不同珠子。</summary>
@@ -78,6 +82,15 @@ namespace Dipan.Inventory
 
         public string Note;
 
+        // ── 被動武器效果（2026-12-03「加裝技能」，readme/PASSIVE_WEAPON.md）：PassiveWeaponID ＞ 0 的列是「身上有這個效果就帶著那把被動武器」──
+        /// <summary>
+        /// 對應 WeaponTable 的被動武器 ID；0＝不是被動武器效果。
+        /// 全身同種效果的等級相加（裝備內建效果＋珠子＋血統 Effects）＝**那把被動武器每次出手射幾道**（lv1 一道、lv2 兩道…，上限 <see cref="MaxLv"/>）。
+        /// Calc 填 Level、Attribute 填 PassiveWeapon（多種被動武器效果共用這個 Attribute，彼此靠 GemID 區分，同狀態效果的做法）。
+        /// </summary>
+        public int PassiveWeaponId;
+        public bool IsPassiveWeapon => PassiveWeaponId > 0;
+
         // ── 狀態效果（2026-11-18，readme/STATUS_EFFECT.md §4）：StatusID ＞ 0 的列是「觸發時給某個狀態」，不改武器數值 ──
         /// <summary>對應 StatusEffectTable 的狀態 ID；0＝不是狀態效果（一般的穿透、銳利…）。</summary>
         public int StatusId;
@@ -92,12 +105,14 @@ namespace Dipan.Inventory
         public bool IsStatusEffect => StatusId > 0;
 
         public bool IsPercent => Calc == EffectCalc.Percent;
-        /// <summary>攻擊類（Recipe／Weapon）：能出現在武器與珠寶上，會改武器數值或替武器加命中效果。</summary>
+        /// <summary>攻擊類（Recipe／Weapon）：只能出現在武器上，會改武器數值或替武器加命中效果。</summary>
         public bool IsAttackClass => Target == GemTarget.Recipe || Target == GemTarget.Weapon;
-        /// <summary>防禦類：能出現在胸甲／手套／珠寶上。</summary>
+        /// <summary>防禦類：只能出現在胸甲／手套上。</summary>
         public bool IsDefenseClass => Target == GemTarget.Player;
-        /// <summary>輔助類：能出現在鞋子／珠寶上。</summary>
+        /// <summary>輔助類：只能出現在鞋子上。</summary>
         public bool IsSupportClass => Target == GemTarget.Support;
+        /// <summary>珠寶類：只能出現在護身符／戒指上（2026-12-03）。</summary>
+        public bool IsJewelryClass => Target == GemTarget.Jewelry;
 
         /// <summary>
         /// 某個「總等級」對應的數值。等級 ≤ 0 回 0（沒有這個效果）；超過 <see cref="MaxLv"/> 照 MaxLv 算。
@@ -217,6 +232,8 @@ namespace Dipan.Inventory
                 g.BaseColor = row.Get("BaseColor");
                 if (string.IsNullOrEmpty(g.BaseColor)) g.BaseColor = DefaultColorFor(g.Target);
                 g.Note = row.Get("Note");
+                // 被動武器效果（選填欄；舊列留空＝不是）
+                g.PassiveWeaponId = Mathf.Max(0, row.GetInt("PassiveWeaponID", 0));
                 // 狀態效果（選填的四欄；舊表沒有這四欄也照常讀）
                 g.StatusId = row.GetInt("StatusID", 0);
                 if (g.IsStatusEffect)
@@ -239,7 +256,7 @@ namespace Dipan.Inventory
                     Debug.LogWarning($"[GemDatabase] 效果 {id} '{g.Name}' 的 Attribute「{g.Attribute}」程式不認得，不會有效果。可用屬性見 EquipAttributes.cs。");
                 if (g.IsAttackClass && !g.IsStatusEffect && EquipAttributes.IsKnown(g.Attribute) && EquipAttributes.CalcOf(g.Attribute) != g.Calc)
                     Debug.LogWarning($"[GemDatabase] 效果 {id} '{g.Name}'：屬性 {g.Attribute} 的算法應該是 {EquipAttributes.CalcOf(g.Attribute)}，表上填 {g.Calc}，以程式為準。");
-                if (g.IsStatusEffect) { }   // 狀態效果都填 Attribute=Status、彼此靠 GemID 區分，不進「一個屬性一種效果」的檢查
+                if (g.IsStatusEffect || g.IsPassiveWeapon) { }   // 狀態效果（Attribute=Status）與被動武器效果（Attribute=PassiveWeapon）彼此靠 GemID 區分，不進「一個屬性一種效果」的檢查
                 else if (_byAttribute.ContainsKey(g.Attribute))
                     Debug.LogWarning($"[GemDatabase] 屬性 {g.Attribute} 有兩種效果（{_byAttribute[g.Attribute].GemID} 與 {id}），全身等級相加會分不清，請合併。");
                 else
@@ -249,7 +266,8 @@ namespace Dipan.Inventory
             Debug.Log($"[GemDatabase] 載入 {_gems.Count} 種效果。");
         }
 
-        /// <summary>沒填 BaseColor 時的預設珠身顏色：攻擊類紅、防禦類藍、輔助類綠。</summary>
+        /// <summary>沒填 BaseColor 時的預設珠身顏色：攻擊類紅、防禦類藍、輔助類綠。
+        /// ⚠ 珠寶類還沒有自己的珠身顏色與素材（之後定），目前會落到紅——加第一顆珠寶珠時要回來補。</summary>
         static string DefaultColorFor(GemTarget t) => t == GemTarget.Player ? "blue" : t == GemTarget.Support ? "green" : "red";
 
         static GemTarget ParseTarget(string s)
@@ -261,6 +279,7 @@ namespace Dipan.Inventory
                 case "player": return GemTarget.Player;
                 case "defense": return GemTarget.Player;
                 case "support": return GemTarget.Support;
+                case "jewelry": return GemTarget.Jewelry;
                 default: return GemTarget.Recipe;
             }
         }

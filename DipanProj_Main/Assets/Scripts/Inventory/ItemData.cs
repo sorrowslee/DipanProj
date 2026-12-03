@@ -49,6 +49,14 @@ namespace Dipan.Inventory
         /// 不是被動型模式的 ID 載入時會印警告並略過。空 = 沒有。見 readme/PASSIVE_WEAPON.md。
         /// </summary>
         public int[] PassiveWeaponIds = System.Array.Empty<int>();
+
+        /// <summary>
+        /// **這件裝備天生自帶的內建效果**（第 22 欄 / index 21 <c>InnateFx</c>，2026-12-03「加裝技能」）：
+        /// 語法同掉落規格的 fx——<c>效果ID@等級</c>，多條用 <c>|</c> 分隔（例：<c>40@1</c>＝應龍水珠 lv1）。效果 ID＝GemTable 的 GemID。
+        /// 產生這件裝備時一定會帶著（<see cref="ItemQuality.RollAffixes"/> 最先放），**算在品質裡**（自帶一條＝至少良品）。
+        /// 留空（null）＝沒有。只有裝備讀。
+        /// </summary>
+        public System.Collections.Generic.List<Affix> InnateFx;
         public Sprite Icon;           // 由 ItemDatabase 從 Resources 載入
 
         public bool IsEquippable => EquipSlot != EquipSlot.None;

@@ -13,6 +13,9 @@
 >
 > **2026-08-07 大改版**：換上新背景 `inventoryPanel_Bg.png`（**1254×1254 正方形**），道具區改成 **5×4 一頁 ＋ 上方兩個頁籤（裝備 / 消耗品）＋ 底部翻頁**。道具格由「一包 63 格」改成 **裝備包 40 + 消耗品包 40**，分包規則只有一條：**穿得上裝備欄的進裝備包，其餘全部進消耗品包**。見下方「分包與分頁」一節。
 
+>
+> **2026-12-03 更新**：**雙武器**——武器格上方多了 I／II 兩顆頁籤，可裝兩把武器、遊戲中按 **Q** 切換；武器格改由 `inventoryPanel_WeaponBox` 補丁重畫（矮一點、騰出頁籤的位置）。見下方〈雙武器〉。
+
 背包＝建在 UI 底層框架上的第一個面板。嚴守**資料層 / 呈現層分離**：`InventorySystem`（純資料、有什麼/加減/裝卸、發事件）與 `InventoryPanel`（只訂閱事件繪圖、操作回呼資料層）。背景用整張示意圖當底、不拆圖,只在上面疊互動格子放 icon。
 
 ---
@@ -91,6 +94,7 @@
 |---|---|
 | 道具格（一頁） | **沒有逐格座標**（2026-09-14 改）：由網格外框內緣 `331,396 ~ 920,875` ＋ `GridPad=6` ＋ `PageCols×PageRows` 算出格單元節距與每格中心，整組在網格區裡置中。4×3 時節距 144.2、格內容 124（原本 5×4 是 95）。詳見下一節 |
 | 裝備欄 6 格 | 順序**照背景圖畫的剪影**：左欄由上到下 = 武器 / 手套 / 鞋子，右欄 = 盔甲 / 護身符 / 戒指。三排方框大小不同，所以中心與寬高都逐格列在 `EquipCx/EquipCy/EquipBoxW/EquipBoxH/EquipIconSize`（上排 `220×258`、中下排約 `173×230`） |
+| 武器格＋武器頁籤（2026-12-03） | 武器格**不是量自底圖**：底圖畫的大格（220×258、中心 233,243）被補丁 `inventoryPanel_WeaponBox`（280×312，貼在 `(92,87)~(372,399)`，常數 `WeaponBoxCx/Cy/W/H`）蓋掉，換成等比縮 0.855 倍、貼齊原下緣的格 ⇒ **188×221、中心 (233.5, 263.5)**。上方 I／II 頁籤中心 `x=180.5 / 286.5`、`y=127`，內容寬 `96`、命中框 `102×34`（`WeaponTab*` 常數），圖沿用裝備／消耗品頁籤那兩張 |
 | 藥水格 2 格 | 面板最下方突出的兩格，中心 `x=534 / 717`、`y=1098`；格框 `132×172`。左＝鍵1、右＝鍵2 |
 | icon 與數量字 | **沒有逐格常數**：內容框 = 格框 × `IconFillX/IconFillY`（0.84 / 0.82），實際大小由 `IconFit` 依每張圖的不透明內容反推（見上一節）；數量字級 = `min(寬,高) × 0.26` 夾 18~30 |
 | 頁籤 2 個 | 中心 `x=499 / 749`、`y=338`；plaque 內容寬 `248`、命中框 `248×74`；圖示高 `54` |
@@ -160,6 +164,7 @@
 | `inventoryPanel_Cell_RefreshButton` | 866×288 | 22, 5, 822, 270 | 重整鈕 |
 | `inventoryPanel_Cell_PageButton_Right` | 500×500 | 80, 32, 350, 435 | 下一頁；**上一頁直接鏡像同一張**（`PlaceArt(..., mirror:true)`，不另外出圖） |
 | `inventoryPanel_Cell_PageNum_Bg` | 500×500 | 18, 35, 464, 424 | 頁碼底框 |
+| `inventoryPanel_WeaponBox` | 280×312 | 整張（外圈 6px 羽化） | **武器區補丁**（2026-12-03）：蓋掉底圖的大武器格。內容＝暗底（基色取補丁四周底圖的中位數、紋理取格內乾淨暗底的高頻）＋縮小後的同一個格框與劍剪影。重做腳本 `TempImage/dual_weapon/make_weapon_box.py`（不進 git；換底圖要重跑並重量武器格座標） |
 
 **素材圖本身 `raycastTarget=false`，點擊全靠疊在上面的透明按鈕**（`MakeGhostButton`）——這樣美術照樣完整露出，只用輕微 tint 當 hover / 按下的回饋。透明按鈕一定要在素材圖**之後**建立，否則收不到點擊。
 
@@ -227,7 +232,8 @@
 | `HealMp` | **藥劑**：喝下回復的魔力（`0` = 不回魔） |
 | `BloodlineID` | **系列起始藥劑**（第 16 欄 / index 15）：`>0` ＝ 對應 `BloodlineTable.csv` 的血統 Id，慣例上是某個系列的第一階。喝下去決定本世走哪一個血統系列，**一世一次、不可逆、不能改吃別系列**。程式端 `ItemData.IsBloodlineStarter` |
 | `GemID` | **能力珠**（第 17 欄 / index 16）：對應 `GemTable` 的 GemID。見 [GEM_SOCKET.md](GEM_SOCKET.md) |
-| `PassiveWeaponIds` | **被動武器掛載**（第 19 欄 / index 18，2026-10-01）：裝備這件就自動帶著的被動武器（WeaponTable ID，被動型模式如 `Familiar`），分號分隔可多把（`72;73`）；任何可裝備列都能填。目前只有 **503 應龍護身符**（`EquipSlot=Amulet`）填 `72`（＝WeaponTable 的應龍水珠）。見 [PASSIVE_WEAPON.md](PASSIVE_WEAPON.md) |
+| `InnateFx` | **天生自帶的內建效果**（第 22 欄 / index 21，2026-12-03「加裝技能」）：`效果ID@等級`，多條用 `\|` 分隔（效果 ID＝GemTable 的 GemID，等級 1~3）。產生這件裝備時一定帶著、**算在品質裡**（自帶一條＝至少良品）；部位類別要合（[EQUIPMENT.md](EQUIPMENT.md) §2.4）。只有裝備讀。目前只有 **503 應龍護身符**＝`40@1`（應龍水珠 lv1）。見 [PASSIVE_WEAPON.md](PASSIVE_WEAPON.md) §2 |
+| `PassiveWeaponIds` | ⚠ **舊掛法，2026-12-03 起不要再填**（改用上一列 `InnateFx`＋GemTable 的被動武器效果；程式還讀只為相容，現在沒有任何一列填它）。原說明：**被動武器掛載**（第 19 欄 / index 18，2026-10-01）：裝備這件就自動帶著的被動武器（WeaponTable ID，被動型模式如 `Familiar`），分號分隔可多把（`72;73`）；任何可裝備列都能填。目前只有 **503 應龍護身符**（`EquipSlot=Amulet`）填 `72`（＝WeaponTable 的應龍水珠）。見 [PASSIVE_WEAPON.md](PASSIVE_WEAPON.md) |
 | `BloodlineUpgrade` | **血統進階藥劑**（第 18 欄 / index 17）：值 = 目標階數（`2` 中階、`3` 高階）。**全系列通用**——不指定血統、只指定階數，實際變成哪一種由 `BloodlineSeriesTable.csv` 決定。程式端 `ItemData.IsBloodlineUpgrade` |
 | `UseStatus` | **喝下時給的狀態**（第 21 欄 / index 20，2026-11-18）：狀態清單 `名稱:等級;…`（StatusEffectTable 的中文名／Key／ID），DoT 一律固定值；只有 `Category=Potion` 會喝。目前全部留空。見 [STATUS_EFFECT.md](STATUS_EFFECT.md) §4 |
 
@@ -258,6 +264,7 @@
 
 ## 資料層 `InventorySystem`（純資料、跨場景常駐單例）
 
+- **雙武器（2026-12-03）**：另外持有一把**待命武器**（不在 6 個裝備欄裡），API 見下方〈雙武器〉。
 - 持有 **80 道具格**（`ItemStack[]`，前 40 裝備包 + 後 40 消耗品包，見上方「分包與分頁」）+ 6 裝備欄 + 2 藥水格綁定；懶漢單例,第一次存取自動建立 + `DontDestroyOnLoad`（換地圖物品延續）。
 - **不含任何 UI**——任何變動觸發 `event Action OnChanged`,UI 訂閱重繪。
 - API：`AddItem(id,count)`（先疊堆再放空格,回傳放不下的剩餘）、`RemoveAt`、`MoveGrid(from,to)`、`EquipFromGrid(index)`、`Unequip(slot)`、`GetGrid/GetEquipped/GetData/HasAnyItem`。
@@ -341,6 +348,39 @@
 - 橋接在 `PlayerController`:`Start` 訂閱 `InventorySystem.OnChanged`,武器欄內容變動時取該物品的 `WeaponID`,呼叫 `WeaponManager.SwitchWeapon(weaponID)`。卸下武器（欄位清空）時保留當前武器、不切換。`OnDestroy` 退訂。
 - **武器欄是武器的唯一來源**（2026-07-27 起）:裝備哪把就用哪把、**卸下就沒有武器**（空手時按攻擊完全沒反應）。原本的 E 鍵循環切換已移除,不再有「當前武器與裝備欄不一致」的情況。
 - 邊界:`InventorySystem` 仍是純資料層、不認識戰鬥;由 `PlayerController`（既有戰鬥整合點,本就持有 `WeaponManager`）做連結。
+
+### 雙武器（2026-12-03；⏳ 未實測）
+
+可以同時帶兩把武器：背包武器格上方 **I／II** 兩顆頁籤，遊戲中按 **Q** 快速切換。
+
+**核心設計：武器欄永遠是「手上那把」，另一把收在資料層待命；切換＝兩者互換。**
+所以所有讀武器欄的既有程式（發射流程、能力容器、被動武器、鍛造鎖、柴房教學、存檔選擇畫面、佛燈光圈）都不必知道有第二把。
+
+| 規則（作者 2026-12-03 拍板） | 怎麼做到的 |
+|---|---|
+| **待命那把的珠子與內建效果不算全身**，切過來才生效 | 待命武器不在 `InventorySystem.EquippedItems()` 裡 ⇒ `PlayerAbilities`、`PassiveWeaponSet`、狀態觸發器都走訪不到它 |
+| **兩把的冷卻各自獨立**，待命時照樣倒數 | `PlayerController._fireTimer`（手上）＋`_standbyFireTimer`（待命），`TickFireTimers()` 一起倒數，切換時互換 |
+| **已放出去的東西不收**（環繞彈、子彈、地面特效、召喚物） | 它們記著發射當下那把武器（`firedWeapon` 閉包），切換不清 |
+| **兩把都是環繞型可以並存** | 環繞彈改成一把武器一組（`_orbitalGroups`，Owner＝物品實例）；同一把再放只換掉自己那組 |
+| 雷射／佛光（按住才有）、集氣中、連擊補射中 | 切換就收掉／作廢（它們屬於原本那把） |
+
+**資料層**（`InventorySystem`）：`SwapWeapon()`（互換＋`ActiveWeaponSet` 翻面＋`LoadoutVersion++`＋發 `OnChanged`）、`SetActiveWeaponSet(set)`、
+`GetStandbyWeaponStack()`／`GetStandbyWeapon()`、`GetWeaponOfSet(set)`、`ActiveWeaponSet`、常數 `WeaponSetCount`＝2。
+`HasAnyItem`／`HasAnywhere` 有把待命那把算進去；`CountOf`／`Has` 跟以前一樣只算背包格。
+存檔：`InventoryDTO.standbyWeapon`／`standbyWeaponInst`／`activeWeaponSet`（舊存檔沒有這三欄＝第二把是空的）。
+
+**怎麼切**
+
+| 入口 | 行為 |
+|---|---|
+| 遊戲中按 **Q**（`PlayerController.TrySwapWeapon`） | 待命是空的**不切**（戰鬥中按錯變空手太傷）；間隔 0.2 秒；工坊模擬／劇情武器（夢境）覆寫中不切；介面開著、被控制、教學鎖移動、束縛、`HardLock`、打字中都不收鍵 |
+| 背包頁籤 I／II、背包開著時按 Q（`InventoryPanel.SwitchWeaponSet`） | 切到空的那組也可以（＝空手，才有辦法裝第二把）；`HardLock`、正在拖曳、**武器正借放在鍛造鐵砧上**（toast 語言表 4021）時不切 |
+
+- 頁籤字的顏色：手上＝金、待命有武器＝灰白、待命空＝暗。hover 小提示語言表 9003／9004。
+- **要鍛造第二把**：先切過去（它就變成武器欄那把），或把它卸回背包再放上鐵砧。
+- **武器離開兩個武器組**（卸下、被換掉）時，它放出去的環繞彈跟著收掉（`PruneOrbitalGroups`）——否則 `LifeTime` 留空的環繞武器可以一把一把輪流裝上去無限疊。只是「切到另一把」不會收。
+- **還沒做**（作者：先不用）：HUD 上顯示手上是哪一把、切換提示、雙武器的新手教學。
+- 同日的珠子改制（珠寶只能鑲珠寶類、攻擊類效果只在武器上 ⇒ 每把武器的強度只看它自己）見 [EQUIPMENT.md](EQUIPMENT.md) §2.4。被動武器吃的也是手上那把的武器珠，切武器會立刻重算。
 
 ### 給新手教學用的 `FindGridSlotRect(itemId)`
 

@@ -11,7 +11,7 @@ namespace Dipan.Inventory
         Weapon,    // 武器：只有攻擊類效果，且要對這把的發射模式有效
         Armor,     // 防具（胸甲／手套）：只有防禦類效果
         Boots,     // 鞋子：只有輔助類效果（2026-11-18 從防具拆出來，作者定三類對應）
-        Jewelry,   // 珠寶（護身符／戒指）：三類都可以
+        Jewelry,   // 珠寶（護身符／戒指）：只有珠寶類效果（2026-12-03 改制，之前是三類都可以；見 readme/EQUIPMENT.md §2.4）
     }
 
     /// <summary>
@@ -114,7 +114,9 @@ namespace Dipan.Inventory
 
         /// <summary>
         /// 這種效果的**類別**能不能出現在這件裝備上（生成與鑲嵌共用）：
-        /// 武器只吃攻擊類、胸甲手套只吃防禦類、鞋子只吃輔助類、珠寶三類都吃。不是裝備回 false。
+        /// 武器只吃攻擊類、胸甲手套只吃防禦類、鞋子只吃輔助類、**珠寶只吃珠寶類**（2026-12-03 改制）。不是裝備回 false。
+        /// <para>目的：每把武器的強度只看它自己身上的效果，裝備與珠寶不對武器起作用（EQUIPMENT §2.4）。
+        /// 珠寶類目前一顆都沒有 ⇒ 珠寶現在骰不到任何內建效果（一律一般）、也鑲不了任何珠子，等珠寶珠做出來才有。</para>
         /// </summary>
         public static bool ClassAllows(ItemData equip, GemData effect)
         {
@@ -124,7 +126,7 @@ namespace Dipan.Inventory
                 case EquipClass.Weapon: return effect.IsAttackClass;
                 case EquipClass.Armor: return effect.IsDefenseClass;
                 case EquipClass.Boots: return effect.IsSupportClass;
-                case EquipClass.Jewelry: return true;
+                case EquipClass.Jewelry: return effect.IsJewelryClass;
                 default: return false;
             }
         }
@@ -162,6 +164,9 @@ namespace Dipan.Inventory
         static bool CanRoll(ItemData equip, GemData g, List<Affix> current, GemDatabase gems)
         {
             if (g == null || !ClassAllows(equip, g) || !ModeAllows(equip, g)) return false;
+            // 被動武器效果（應龍水珠那類）不進隨機骰池：它是整件裝備的招牌能力，只會來自模板自帶（ItemTable 的 InnateFx）、
+            // 規格寫死（fx=）、血統、或之後的珠子——否則隨便一顆戒指都可能骰到一組水珠。要開放隨機出現就拿掉這一行。
+            if (g.IsPassiveWeapon) return false;
             if (current != null)
                 for (int i = 0; i < current.Count; i++) if (current[i].effectId == g.GemID) return false;
             if (g.Attribute == AttrNeedsSplit && !HasSplit(equip, current, gems)) return false;
@@ -169,12 +174,12 @@ namespace Dipan.Inventory
         }
 
         /// <summary>鑲嵌被擋的原因。</summary>
-        public enum SocketBlock { None, WrongClassWeapon, WrongClassArmor, WrongClassBoots, ModeIneffective }
+        public enum SocketBlock { None, WrongClassWeapon, WrongClassArmor, WrongClassBoots, WrongClassJewelry, ModeIneffective }
 
         /// <summary>
         /// 鍛造鑲嵌時：這顆珠子能不能鑲在這件裝備上。
-        /// 武器擋「非攻擊類珠子」與「對這把模式無效的珠子」；胸甲手套擋非防禦類、鞋子擋非輔助類；珠寶一律可以（無效只提示，見 ForgingPanel）。
-        /// 廣角缺分裂**不擋**（可能靠戒指上的分裂生效）。
+        /// 武器擋「非攻擊類珠子」與「對這把模式無效的珠子」；胸甲手套擋非防禦類、鞋子擋非輔助類；**珠寶擋非珠寶類**（2026-12-03 改制）。
+        /// 廣角缺分裂**不擋**。
         /// </summary>
         public static SocketBlock CheckSocket(ItemData equip, GemData gem)
         {
@@ -189,6 +194,8 @@ namespace Dipan.Inventory
                     return gem.IsDefenseClass ? SocketBlock.None : SocketBlock.WrongClassArmor;
                 case EquipClass.Boots:
                     return gem.IsSupportClass ? SocketBlock.None : SocketBlock.WrongClassBoots;
+                case EquipClass.Jewelry:
+                    return gem.IsJewelryClass ? SocketBlock.None : SocketBlock.WrongClassJewelry;
                 default:
                     return SocketBlock.None;
             }
@@ -226,6 +233,20 @@ namespace Dipan.Inventory
             if (equip == null || !equip.IsEquippable) return null;
             var gems = ItemManager.Gems;
             var list = new List<Affix>();
+
+            // ⓪ 模板自帶的效果（ItemTable 的 InnateFx，2026-12-03）：這件東西「本來就有」的能力，一定在、算在品質裡。
+            //    例：應龍護身符＝護身符＋應龍水珠 lv1 ⇒ 至少良品。不看武器模式（自帶的東西由填表的人負責），但部位類別照樣要合。
+            if (equip.InnateFx != null)
+                foreach (var fx in equip.InnateFx)
+                {
+                    var g = gems.Get(fx.effectId);
+                    if (g == null)
+                    { Debug.LogWarning($"[ItemQuality] {equip.Name}：InnateFx 寫了效果 {fx.effectId}，GemTable 沒有這個 GemID，略過。"); continue; }
+                    if (!ClassAllows(equip, g))
+                    { Debug.LogWarning($"[ItemQuality] {equip.Name}：InnateFx 寫的「{g.Name}」類別跟這個部位不合（武器只收攻擊類、胸甲手套防禦類、鞋子輔助類、珠寶珠寶類），略過。"); continue; }
+                    if (list.Count >= ItemInstance.AffixMax || list.Exists(a => a.effectId == fx.effectId)) continue;
+                    list.Add(new Affix { effectId = fx.effectId, level = Mathf.Clamp(fx.level, 1, 3) });
+                }
 
             // ① 寫死的效果
             if (spec != null && spec.Effects != null)

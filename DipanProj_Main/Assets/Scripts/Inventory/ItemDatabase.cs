@@ -107,6 +107,13 @@ namespace Dipan.Inventory
                 if (d.EquipSlot != EquipSlot.None && !string.IsNullOrWhiteSpace(rarStr))
                     Debug.LogWarning($"[ItemDatabase] item {d.ID} {d.Name} 是裝備，Rarity 欄會被忽略（裝備的品質＝身上幾條內建效果，見 readme/EQUIPMENT.md §1）。");
                 // 喝下時給的狀態（第 21 欄 / index 20，2026-11-18）：只存字串，用的時候才查 StatusEffectTable
+                d.InnateFx = ParseInnateFx(Field(v, 21), $"item {d.ID} {d.Name} 的 InnateFx");
+                if (d.InnateFx != null && !d.IsEquippable)
+                {
+                    Debug.LogWarning($"[ItemDatabase] item {d.ID} {d.Name} 填了 InnateFx，但只有裝備有內建效果，這欄不會有作用。");
+                    d.InnateFx = null;
+                }
+
                 d.UseStatus = Field(v, 20);
                 if (!string.IsNullOrEmpty(d.UseStatus) && !d.IsPotion)
                     Debug.LogWarning($"[ItemDatabase] item {d.ID} {d.Name} 填了 UseStatus，但只有 Category=Potion 的道具能喝，這欄不會有作用。");
@@ -126,6 +133,36 @@ namespace Dipan.Inventory
 
         /// <summary>安全取欄位（超出範圍回空字串），並去頭尾空白。</summary>
         static string Field(string[] v, int i) => (i < v.Length && v[i] != null) ? v[i].Trim() : "";
+
+        /// <summary>
+        /// 解析 InnateFx 欄：<c>效果ID@等級|效果ID@等級</c>（等級省略＝1，夾在 1~3——單一來源的上限）。
+        /// 這裡只切字串：效果 ID 存不存在、能不能長在這個部位，留到產生裝備時（GemTable 一定載好了）才檢查。
+        /// </summary>
+        static List<Affix> ParseInnateFx(string raw, string context)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) return null;
+            var list = new List<Affix>();
+            foreach (var part in raw.Split('|', ';'))
+            {
+                string t = part.Trim();
+                if (t.Length == 0) continue;
+                int at = t.IndexOf('@');
+                string idText = at >= 0 ? t.Substring(0, at) : t;
+                string lvText = at >= 0 ? t.Substring(at + 1) : "1";
+                if (!int.TryParse(idText.Trim(), out int id) || id <= 0 || !int.TryParse(lvText.Trim(), out int lv))
+                {
+                    Debug.LogWarning($"[ItemDatabase] {context}：「{t}」看不懂（要像 40@1，ID 是 GemTable 的 GemID），已略過。");
+                    continue;
+                }
+                if (list.Exists(a => a.effectId == id))
+                {
+                    Debug.LogWarning($"[ItemDatabase] {context}：效果 {id} 寫了兩次，只算第一次。");
+                    continue;
+                }
+                list.Add(new Affix { effectId = id, level = Mathf.Clamp(lv, 1, 3) });
+            }
+            return list.Count > 0 ? list : null;
+        }
 
         /// <summary>解析「分號分隔的整數 ID 清單」（<c>72;73</c>）。空字串 → 空陣列；壞掉的片段印警告並跳過。</summary>
         public static int[] ParseIdList(string raw, string where)

@@ -299,6 +299,23 @@ public class PlayerAbilities
     /// <summary>平行彈最多幾道。</summary>
     const int SafeMaxParallelCount = 16;
 
+    /// <summary>
+    /// 把一把武器「每次出手的道數」再加 <paramref name="extra"/> 道（平行彈）。給被動武器效果的等級用：
+    /// 效果 lv n＝射 n 道 ⇒ 傳 n−1（見 <see cref="PassiveWeaponSet"/>）。
+    /// <paramref name="resolved"/> 是已經過 <see cref="Resolve"/> 的武器、<paramref name="baseWeapon"/> 是表上的原件：
+    /// 身上沒有任何效果時 Resolve 會直接回原件，那時這裡要自己拷貝，**絕不能改到表格資料**。
+    /// </summary>
+    public static WeaponData AddParallelLanes(WeaponData resolved, WeaponData baseWeapon, int extra)
+    {
+        if (extra <= 0 || resolved == null || resolved.Recipe == null) return resolved;
+        bool isOriginal = ReferenceEquals(resolved, baseWeapon);
+        var w = isOriginal ? ShallowCopy(resolved) : resolved;
+        var r = isOriginal ? w.Recipe.Clone() : w.Recipe;
+        r.ParallelCount = Mathf.Clamp(Mathf.Max(1, r.ParallelCount) + extra, 1, SafeMaxParallelCount);
+        w.Recipe = r;
+        return w;
+    }
+
     /// <summary>複製一份 WeaponData（欄位全抄，Recipe 先沿用參照，由呼叫端決定要不要換成拷貝）。</summary>
     static WeaponData ShallowCopy(WeaponData s) => new WeaponData
     {

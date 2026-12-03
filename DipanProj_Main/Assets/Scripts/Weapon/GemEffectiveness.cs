@@ -10,6 +10,8 @@ using Dipan.Inventory;
 /// （2026-11-17 品質系統起，武器與防具改成**擋**：武器不收防具珠與對自己模式無效的珠、防具不收武器珠——
 ///  那個判斷在 <see cref="Dipan.Inventory.ItemQuality.CheckSocket"/>，見 readme/EQUIPMENT.md §2.3。）判斷本身走
 /// <see cref="PlayerAbilities.IsGemEffective(WeaponMode, GemData)"/>（與實際套用同一份規則）。見 readme/GEM_SOCKET.md。
+/// <para>⚠ 2026-12-03 改制後珠寶也改成**擋**（只收珠寶類，EQUIPMENT §2.4），上面那段「珠寶提示不擋」已經走不到；
+/// 這支工具還留著是因為鐵砧上放武器時的「對這把無效」提示仍在用。</para>
 /// </summary>
 public static class GemEffectiveness
 {

@@ -24,15 +24,19 @@ public static class StatusSpec
 
     static readonly Dictionary<string, List<Entry>> _effectCache = new Dictionary<string, List<Entry>>();
     static readonly Dictionary<string, List<Entry>> _statusCache = new Dictionary<string, List<Entry>>();
+    static readonly Dictionary<string, List<Entry>> _anyEffectCache = new Dictionary<string, List<Entry>>();
     static readonly List<Entry> Empty = new List<Entry>(0);
 
-    public static void ResetForPlayMode() { _effectCache.Clear(); _statusCache.Clear(); }
+    public static void ResetForPlayMode() { _effectCache.Clear(); _statusCache.Clear(); _anyEffectCache.Clear(); }
 
-    /// <summary>效果清單 → GemTable 狀態效果的 GemID＋等級。查不到的項目印警告後略過。結果快取（同一字串只解析一次）。</summary>
-    public static List<Entry> ParseEffects(string raw, string context)
+    /// <summary>效果清單 → GemTable 效果的 GemID＋等級。查不到的項目印警告後略過。結果快取（同一字串只解析一次）。
+    /// <paramref name="statusOnly"/>＝true（預設）只認狀態效果（配方的 StatusLv 用）；false＝GemTable 任何效果都認
+    /// （血統的 Effects 用：除了狀態效果，還能自帶被動武器效果，2026-12-03）。</summary>
+    public static List<Entry> ParseEffects(string raw, string context, bool statusOnly = true)
     {
         if (string.IsNullOrWhiteSpace(raw)) return Empty;
-        if (_effectCache.TryGetValue(raw, out var cached)) return cached;
+        var cache = statusOnly ? _effectCache : _anyEffectCache;
+        if (cache.TryGetValue(raw, out var cached)) return cached;
         var gems = ItemManager.Gems;
         var list = new List<Entry>();
         foreach (var (key, lv) in Split(raw))
@@ -42,13 +46,13 @@ public static class StatusSpec
                 foreach (var kv in gems.Gems)
                 {
                     var g = kv.Value;
-                    if (!g.IsStatusEffect) continue;
+                    if (statusOnly && !g.IsStatusEffect) continue;
                     if (g.GemID.ToString() == key || g.Name == key) { hit = g; break; }
                 }
-            if (hit == null) { Debug.LogWarning($"[StatusSpec] {context}：效果「{key}」在 GemTable 的狀態效果裡找不到，已略過。"); continue; }
+            if (hit == null) { Debug.LogWarning($"[StatusSpec] {context}：效果「{key}」在 GemTable{(statusOnly ? " 的狀態效果裡" : "")}找不到，已略過。"); continue; }
             list.Add(new Entry { Id = hit.GemID, Level = lv });
         }
-        if (gems != null && gems.Loaded) _effectCache[raw] = list;   // 表還沒載入時不快取，下次再試
+        if (gems != null && gems.Loaded) cache[raw] = list;   // 表還沒載入時不快取，下次再試
         return list;
     }
 

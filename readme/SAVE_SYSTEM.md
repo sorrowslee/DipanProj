@@ -322,7 +322,7 @@ public void RestoreState(InventoryDTO dto);
 
 | 檔案 | 內容 |
 |---|---|
-| `Assets/Scripts/Inventory/InventoryDTO.cs` | `GridSlotDTO` / `InventoryDTO`（放 `Dipan.Inventory`，讓存檔依賴背包、背包不依賴存檔） |
+| `Assets/Scripts/Inventory/InventoryDTO.cs` | `GridSlotDTO` / `InventoryDTO`（放 `Dipan.Inventory`，讓存檔依賴背包、背包不依賴存檔）。**2026-12-03 雙武器**：多三欄 `standbyWeapon`／`standbyWeaponInst`／`activeWeaponSet`（`equipment["Weapon"]` 永遠是手上那把；舊存檔沒有這三欄＝沒有第二把，不必升版號） |
 | `Assets/Scripts/Inventory/InventorySystem.cs` | **改**：加 `CaptureState()` / `RestoreState(dto)`（純資料、不碰檔案） |
 | `Assets/Scripts/Save/SaveConstants.cs` | `CurrentSchemaVersion=1`、`DefaultTestCharacterName="test001"` |
 | `Assets/Scripts/Save/CharacterSave.cs` | 統一角色存檔 DTO（inventory 已用；storages/stats/progress/mapStates 佔位） |

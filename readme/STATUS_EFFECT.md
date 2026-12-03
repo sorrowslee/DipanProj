@@ -113,7 +113,7 @@ buff、debuff、DoT、HoT、控制**是同一個東西**：有時限、會疊加
 | 武器 | 攻擊 | `Recipe`／`Weapon` |
 | 胸甲、手套 | 防禦（作者糾結過手套算防禦還是輔助，定為防禦） | `Player`（也可寫 `Defense`） |
 | 鞋子 | 輔助 | `Support` |
-| 護身符、戒指 | 三類都可以 | — |
+| 護身符、戒指 | ~~三類都可以~~ ⇒ 2026-12-03 改制：只有**珠寶類**（`Target`＝`Jewelry`，目前還沒有任何一顆；見 [EQUIPMENT.md](EQUIPMENT.md) §2.4） | — |
 
 生成與鑲嵌同一套規則（`ItemQuality.ClassAllows`／`CheckSocket`）。程式：`GemData.IsAttackClass／IsDefenseClass／IsSupportClass`、`EquipClass` 多了 `Boots`、`SocketBlock.WrongClassBoots`（語言表 4020）。珠身預設色：攻擊紅、防禦藍、輔助綠（藍、綠 lv1~3 已在 `gemBase/`，2026-11-18 程式換色）。
 

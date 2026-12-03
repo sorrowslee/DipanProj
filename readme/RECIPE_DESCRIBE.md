@@ -303,8 +303,8 @@ ID=73 Name=血滴子-迴旋 Mode=Boomerang FireInterval=0.7 Speed=20 Radius=0.68
 ```
 
 ### Familiar 浮游
-> **2026-10-01 起是「被動武器」**（`ModeSpec.Passive`）：**不佔當前武器、可與主武器並存**，由裝備或血統的 `PassiveWeaponIds` 欄掛載
-> （道具 **503 應龍護身符**帶著它、應龍血統 62 附帶一把；武器型的道具 72 已移除）。掛載機制、多組疊加、珠子怎麼算，見 [PASSIVE_WEAPON.md](PASSIVE_WEAPON.md)；本節只講這一列怎麼填。
+> **2026-10-01 起是「被動武器」**（`ModeSpec.Passive`）：**不佔當前武器、可與主武器並存**，**2026-12-03 起由 GemTable 的「被動武器效果」掛載**（舊的 `PassiveWeaponIds` 欄只留相容）
+> （道具 **503 應龍護身符**自帶「應龍水珠 lv1」、應龍血統 62 自帶 lv1，等級相加＝每次射幾道；武器型的道具 72 已移除）。掛載機制、多組疊加、珠子怎麼算，見 [PASSIVE_WEAPON.md](PASSIVE_WEAPON.md)；本節只講這一列怎麼填。
 > **被動武器不能裝在武器欄**：道具列 `WeaponID` 留空、`EquipSlot` 填護身符／戒指，`WeaponID` 指到浮游武器會被當成空手並印警告。
 
 **裝備就常駐、全自動，不用按攻擊鍵**（左鍵／空白對它沒有作用，按了角色也不轉身）。`OrbitalCount` 個本體繞著玩家轉，射程內有怪就**從本體的位置**朝**離玩家最近的怪**射一發一般子彈。（2026-10-01 新增；作者拍板：裝備就全自動、錯開射、都打最近的。）
@@ -321,7 +321,8 @@ ID=73 Name=血滴子-迴旋 Mode=Boomerang FireInterval=0.7 Speed=20 Radius=0.68
 ```
 ID=86 Name=應龍水珠-浮游射擊 Mode=Familiar FireInterval=1.2 Speed=9 Radius=0.2 LifeTime=2 Range=8 OrbitalRadius=1 OrbitalCount=2
 武器 72 應龍水珠：Damage=3 ManaCost=0.5 WeaponSpritePath=Weapon/single/weapon_waterorb BulletScale=2 FamiliarVfxId=38 FamiliarSize=0.8 FamiliarSpin=60
-道具 503 應龍護身符：EquipSlot=Amulet IconPath=UI/Icons/Equipment/amulet_waterorb PassiveWeaponIds=72   ← 掛載在護身符上，WeaponID 留空（武器型的道具 72 已移除）
+效果 40 應龍水珠（GemTable）：Calc=Level Attribute=PassiveWeapon Target=Jewelry PassiveWeaponID=72   ← 2026-12-03：被動武器＝一種效果，等級＝每次射幾道
+道具 503 應龍護身符：EquipSlot=Amulet IconPath=UI/Icons/Equipment/amulet_waterorb InnateFx=40@1   ← 護身符自帶「應龍水珠 lv1」（良品），WeaponID 留空
 ```
 
 ### Sweep 掃射

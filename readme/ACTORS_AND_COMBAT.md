@@ -15,6 +15,7 @@
 * `ResolvePierceableLayers(RecipeEntry)`：依 `BlockedByEnvironment` 決定是否把 `EnvLayer` 加入 `PierceableLayers`，所有 `Shoot*` 路徑共用此方法，讓 CSV 欄位對所有武器（環繞、直射、分裂…）都能生效。
 * **環繞彈**：`Mode=Orbital`（`ProjectileData.IsOrbital` 由它推導） 為真時走 `ShootOrbital`；每次發射前會先銷毀本玩家上一輪尚未消失的環繞子彈，再依 `OrbitalCount` 重新生成（`OnDestroy` 時亦會清掉，避免引用已銷毀的玩家 Transform）。
 * **環繞群組生命週期**：每顆環繞彈的個別 `LifeTime` 會被 `PlayerController` 覆寫為 `-1`（不自動超時），改由 `_orbitalGroupExpireTime = Time.time + recipe.LifeTime` 統一管理；`Update()` 偵測到群組到期時呼叫 `ClearActiveOrbitalBullets()` 一次銷毀整組，確保所有環繞彈一起出現一起消失，不會因單顆事件錯位。`recipe.LifeTime < 0` 時群組永不到期。
+  ⚠ **2026-12-03 起一把武器一組**（雙武器並存）：上面那一個時間變數改成 `_orbitalGroups` 清單（每組記 Owner＝那把武器的物品實例、子彈、到期時間），`TickOrbitalExpiry()` 逐組到期；同一把再放只換掉自己那組（`ClearOrbitalGroup`），武器離開兩個武器組時它那組跟著收（`PruneOrbitalGroups`）。見 [INVENTORY.md](INVENTORY.md)〈雙武器〉。
 * **傷害串接**：`HandleBulletHit` 方法接收命中事件，使用 `WeaponData.Damage` 計算傷害（不再寫死數值）。
 * **翻轉邏輯**：攻擊時依滑鼠方向翻轉，移動時依移動方向翻轉，`isFacingRightByDefault` 控制圖片原始朝向。
 * **外型與體型**（2026-08-18）：`SetBloodline(folder, bodyScale)` 換血統外型與體型倍率；

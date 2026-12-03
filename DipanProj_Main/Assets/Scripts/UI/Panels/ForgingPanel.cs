@@ -44,6 +44,7 @@ namespace Dipan.UI
         // 鑲嵌有效性提示（提示不擋）：珠子對參考武器無效時的 toast / tooltip
         const int TxtGemNoEffect = 4013, TxtGemNoEffectOnWeapon = 4014, TxtIneffectiveGems = 4015;
         const int TxtWeaponOnlyWeaponGem = 4017, TxtArmorOnlyArmorGem = 4018, TxtGemModeBlocked = 4019, TxtBootsOnlySupportGem = 4020;
+        const int TxtJewelryOnlyJewelryGem = 4022;   // 4021 是背包「武器在鍛造台上不能切換」
 
         // ───────── 底圖原生座標（量自示意圖，1536×1024；左上為原點、y 向下）─────────
         const float BgW = 1536f, BgH = 1024f;
@@ -177,7 +178,7 @@ namespace Dipan.UI
                 var w = ForgeSlotWidget.Create(_frame, $"Socket{i}", CellW, CellW * IconRatio);
                 Place(w.Rt, SocketCenter(i), CellW, CellH);
                 w.SetFrameArt(socketFrames[i, 0], socketFrames[i, 1]);
-                // 收不收看「鐵砧上那一件」：武器擋防具珠與模式無效的珠、防具擋武器珠、珠寶全收（readme/EQUIPMENT.md §2.3）
+                // 收不收看「鐵砧上那一件」：武器擋非攻擊類與模式無效的珠、防具擋非防禦類、鞋子擋非輔助類、珠寶擋非珠寶類（readme/EQUIPMENT.md §2.3／§2.4）
                 w.Accepts = CanSocketHere;
                 // 拖錯東西進孔位要有回饋（原本只有鐵砧有，孔位漏了 → 玩家會以為是卡住），而且要說出是哪一種不行。
                 w.Rejected = OnSocketRejected;
@@ -415,6 +416,8 @@ namespace Dipan.UI
                     AlertPanel.Toast(Language.GetText(TxtArmorOnlyArmorGem)); break;
                 case ItemQuality.SocketBlock.WrongClassBoots:
                     AlertPanel.Toast(Language.GetText(TxtBootsOnlySupportGem)); break;
+                case ItemQuality.SocketBlock.WrongClassJewelry:
+                    AlertPanel.Toast(Language.GetText(TxtJewelryOnlyJewelryGem)); break;
                 case ItemQuality.SocketBlock.ModeIneffective:
                     var host = _anvil.Data;
                     AlertPanel.Toast(string.Format(Language.GetText(TxtGemModeBlocked), d.Name, host != null ? host.Name : "")); break;

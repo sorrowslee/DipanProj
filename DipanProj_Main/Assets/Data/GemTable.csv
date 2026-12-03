@@ -1,4 +1,4 @@
-GemID,Name,Calc,Attribute,Target,Lv1,PerLv,MaxLv,Icon,BaseColor,Note,StatusID,Trigger,Chance,Cooldown
+GemID,Name,Calc,Attribute,Target,Lv1,PerLv,MaxLv,Icon,BaseColor,Note,StatusID,Trigger,Chance,Cooldown,PassiveWeaponID
 # 效果定義表（2026-11-17 裝備體系改版，見 readme/EQUIPMENT.md）。一種效果一列；能力珠與裝備的「內建特殊效果」共用這張表。
 # Calc      ＝ 算法：Percent（百分比，強化基礎屬性）／Level（純等級，行為；武器起點也填等級）／Add（加值，模式參數的數量或角度）。
 # Attribute ＝ 改哪個屬性（程式 EquipAttributes.cs 依武器模式對應到實際欄位）：
@@ -54,3 +54,8 @@ GemID,Name,Calc,Attribute,Target,Lv1,PerLv,MaxLv,Icon,BaseColor,Note,StatusID,Tr
 37,受擊護體,Level,Status,Player,1,1,20,guard,,受擊時 20% 機率自己護體（受到傷害降低），冷卻 8 秒,9,OnHurt,20%,8
 38,受擊回春,Level,Status,Player,1,1,20,regen,,受擊時 20% 機率自己回春（持續回血），冷卻 8 秒,11,OnHurt,20%,8
 39,受擊疾行,Level,Status,Support,1,1,20,haste,,受擊時 20% 機率自己疾行（移動加速，脫離包圍用），冷卻 8 秒（2026-11-18 作者：鞋子該是受擊觸發，原本是發射時）,10,OnHurt,20%,8
+# ── 被動武器效果列（2026-12-03「加裝技能」，見 readme/PASSIVE_WEAPON.md）：PassiveWeaponID ＞ 0 的列＝「身上有這個效果就帶著那把被動武器」。Calc 一律 Level、Attribute 一律 PassiveWeapon。
+#   全身等級相加（裝備內建效果＋珠子＋血統 Effects）後的總等級＝那把被動武器每次出手射幾道（lv1 一道、lv2 兩道…；MaxLv 最多填 16）。Lv1／PerLv 程式不讀（必填欄所以填 1）。不進隨機骰池。
+# PassiveWeaponID ＝ WeaponTable 的 ID（必須是被動型模式，目前＝Familiar 浮游）。舊列留空＝不是被動武器效果。
+# Target 2026-12-03 改制：珠子跟著部位走——Recipe／Weapon 只能在武器、Player 只能在胸甲手套、Support 只能在鞋子、Jewelry 只能在護身符戒指（見 readme/EQUIPMENT.md §2.4）。上面 Target 那行註解寫的「珠寶也可以」已經不適用。
+40,應龍水珠,Level,PassiveWeapon,Jewelry,1,1,16,,,帶著被動武器「應龍水珠」（WeaponTable 72）。等級＝每次出手射幾道。應龍護身符 503 內建 lv1、應龍血統 62 自帶 lv1,,,,,72

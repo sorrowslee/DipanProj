@@ -133,6 +133,13 @@ namespace Dipan.Inventory
         Dictionary<EquipSlot, ItemStack> _equip;   // 裝備欄 → 那一件（含實例資料）
         int[] _potionSlots;                        // 藥水格綁定（長度 = PotionSlotCount）；跟背包一起存檔
 
+        // ── 雙武器（2026-12-03，見 readme/INVENTORY.md〈雙武器〉）──
+        // **武器欄（_equip[Weapon]）永遠是「手上那把」**，另一把收在這裡待命；切換＝兩者互換。
+        // 這樣所有讀武器欄的既有程式（發射流程、能力容器、被動武器、鍛造鎖、教學、存檔選擇畫面）都不用知道有第二把，
+        // 而且「待命那把的珠子與內建效果不算全身」自動成立——EquippedItems() 走訪不到它（作者 2026-12-03 拍板）。
+        ItemStack _standbyWeapon;
+        int _activeWeaponSet;                      // 手上那把是第幾組（0／1）；只決定背包頁籤亮哪一顆
+
         /// <summary>任何變動（加/減/移動/裝/卸）後觸發，UI 用來重繪。</summary>
         public event Action OnChanged;
 
@@ -209,6 +216,49 @@ namespace Dipan.Inventory
 
         /// <summary>裝備欄裡那一件的實例資料（沒有就回 null）。</summary>
         public ItemInstance GetEquippedInstance(EquipSlot slot) => GetEquippedStack(slot).Inst;
+
+        // ═══════════════ 雙武器 ═══════════════
+
+        /// <summary>武器組數（背包武器欄的頁籤數）。</summary>
+        public const int WeaponSetCount = 2;
+
+        /// <summary>手上那把是第幾組（0／1）。背包頁籤亮這一顆。</summary>
+        public int ActiveWeaponSet => _activeWeaponSet;
+
+        /// <summary>待命那把武器（含實例資料）。空回 Empty。⚠ 它**不在** <see cref="EquippedItems"/> 裡——珠子與內建效果不算全身。</summary>
+        public ItemStack GetStandbyWeaponStack() => _standbyWeapon.ItemId > 0 ? _standbyWeapon : ItemStack.Empty;
+
+        /// <summary>待命那把武器的物品 ID（0 = 空）。</summary>
+        public int GetStandbyWeapon() => GetStandbyWeaponStack().ItemId;
+
+        /// <summary>第 <paramref name="set"/> 組（0／1）放的武器：手上那組回武器欄、另一組回待命。</summary>
+        public ItemStack GetWeaponOfSet(int set)
+            => set == _activeWeaponSet ? GetEquippedStack(EquipSlot.Weapon) : GetStandbyWeaponStack();
+
+        /// <summary>
+        /// **切換武器**：手上那把與待命那把互換，<see cref="ActiveWeaponSet"/> 翻面。
+        /// 任一邊是空的也照換（切到空的那組＝空手，玩家才有辦法去裝第二把）；
+        /// 「待命是空的就不要切」這種遊玩中的判斷由呼叫端（PlayerController 的 Q 鍵）自己擋。
+        /// ⚠ 鍛造鐵砧正借放著武器欄那把時不要呼叫（鐵砧記的是欄位、不是那一件）——呼叫端先查 <c>ForgingPanel.IsEquipLocked</c>。
+        /// </summary>
+        public void SwapWeapon()
+        {
+            var hand = GetEquippedStack(EquipSlot.Weapon);
+            var standby = GetStandbyWeaponStack();
+            if (standby.IsEmpty) _equip.Remove(EquipSlot.Weapon);
+            else { standby.Count = 1; _equip[EquipSlot.Weapon] = standby; }
+            _standbyWeapon = hand.IsEmpty ? ItemStack.Empty : hand;
+            _activeWeaponSet = 1 - _activeWeaponSet;
+            LoadoutVersion++;
+            Raise();
+        }
+
+        /// <summary>切到指定那一組（已經是就不動）。背包頁籤用。</summary>
+        public void SetActiveWeaponSet(int set)
+        {
+            if (set < 0 || set >= WeaponSetCount || set == _activeWeaponSet) return;
+            SwapWeapon();
+        }
 
         /// <summary>
         /// 直接設定某裝備欄的物品 ID（0 = 清空）。
@@ -330,6 +380,7 @@ namespace Dipan.Inventory
             if (_equip != null)
                 foreach (var kv in _equip)
                     if (kv.Value.ItemId > 0) return true;
+            if (_standbyWeapon.ItemId > 0) return true;
             return false;
         }
 
@@ -346,10 +397,11 @@ namespace Dipan.Inventory
         /// <summary>背包是否含有此 itemId（至少 1 個）。只算背包格，不含裝備欄。</summary>
         public bool Has(int itemId) => CountOf(itemId) > 0;
 
-        /// <summary>背包格「或」任一裝備欄是否含有此 itemId（給測試補齊用，避免已裝備的又被重複補一份）。</summary>
+        /// <summary>背包格「或」任一裝備欄（含待命武器）是否含有此 itemId（給測試補齊用，避免已裝備的又被重複補一份）。</summary>
         public bool HasAnywhere(int itemId)
         {
             if (Has(itemId)) return true;
+            if (itemId > 0 && _standbyWeapon.ItemId == itemId) return true;
             if (_equip != null)
                 foreach (var kv in _equip)
                     if (kv.Value.ItemId == itemId) return true;
@@ -569,7 +621,8 @@ namespace Dipan.Inventory
             return false;   // 裝備包沒有空格
         }
 
-        /// <summary>逐一走訪所有「裝備中」的欄位（能力容器重算時用）。</summary>
+        /// <summary>逐一走訪所有「裝備中」的欄位（能力容器重算時用）。
+        /// ⚠ **不含待命武器**（刻意）：待命那把的珠子與內建效果不算全身，切過來才生效。</summary>
         public IEnumerable<KeyValuePair<EquipSlot, ItemStack>> EquippedItems()
         {
             if (_equip == null) yield break;
@@ -605,6 +658,12 @@ namespace Dipan.Inventory
                     dto.equipment[key] = kv.Value.ItemId;          // 舊欄位：保留給只想知道「裝了什麼」的讀者（例如存檔選擇畫面）
                     if (kv.Value.Inst != null) dto.equipmentInst[key] = kv.Value.Inst;
                 }
+            if (_standbyWeapon.ItemId > 0)
+            {
+                dto.standbyWeapon = _standbyWeapon.ItemId;
+                dto.standbyWeaponInst = _standbyWeapon.Inst;
+            }
+            dto.activeWeaponSet = _activeWeaponSet;
             dto.potionSlots = (int[])_potionSlots.Clone();
             return dto;
         }
@@ -621,6 +680,8 @@ namespace Dipan.Inventory
         {
             for (int i = 0; i < GridCount; i++) _grid[i] = ItemStack.Empty;
             _equip.Clear();
+            _standbyWeapon = ItemStack.Empty;
+            _activeWeaponSet = 0;
             for (int i = 0; i < _potionSlots.Length; i++) _potionSlots[i] = 0;
 
             if (dto != null)
@@ -658,6 +719,21 @@ namespace Dipan.Inventory
                         if (dto.equipmentInst != null) dto.equipmentInst.TryGetValue(kv.Key, out inst);
                         _equip[slot] = new ItemStack { ItemId = kv.Value, Count = 1, Inst = NormalizeInstance(d, inst) };
                     }
+
+                // 待命武器（雙武器）。舊存檔沒有這幾欄 ⇒ 第二組是空的、手上是第一組。
+                // 萬一存的不是武器（改過表）就丟回背包，別讓它消失、也別讓非武器卡在武器組裡。
+                if (dto.standbyWeapon > 0)
+                {
+                    var d = GetData(dto.standbyWeapon);
+                    if (d == null) Debug.LogWarning($"[InventorySystem] 還原跳過未知待命武器 ID {dto.standbyWeapon}");
+                    else
+                    {
+                        var st = new ItemStack { ItemId = dto.standbyWeapon, Count = 1, Inst = NormalizeInstance(d, dto.standbyWeaponInst) };
+                        if (d.EquipSlot == EquipSlot.Weapon) _standbyWeapon = st;
+                        else AddStack(st);
+                    }
+                }
+                _activeWeaponSet = dto.activeWeaponSet == 1 ? 1 : 0;
             }
 
             for (int i = 0; i < _potionSlots.Length; i++)

@@ -419,6 +419,8 @@ namespace Dipan.Save
                 }
                 foreach (var kv in inv.EquippedItems())
                     if (kv.Value.ItemId == itemId) return kv.Value;
+                var standby = inv.GetStandbyWeaponStack();   // 雙武器：待命那把不在 EquippedItems 裡
+                if (standby.ItemId == itemId) return standby;
             }
             return Dipan.Inventory.ItemManager.Create(itemId, 1);
         }

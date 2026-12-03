@@ -3,14 +3,18 @@
 > 返回 [文件總覽](README.md)
 > 相關：[RECIPE_DESCRIBE.md](RECIPE_DESCRIBE.md)〈Familiar 浮游〉（被動武器本身怎麼填）、[GEM_SOCKET.md](GEM_SOCKET.md)（珠子怎麼疊到它身上）、[BLOODLINE.md](BLOODLINE.md) 表B、[INVENTORY.md](INVENTORY.md) ItemTable 欄位。
 >
-> **狀態：2026-10-01 程式完成、⏳ 未編譯未實測。**
+> **狀態：2026-10-01 程式完成；2026-12-03 掛載方式改成「加裝技能」（被動武器＝一種效果，Roslyn 編譯 0 錯誤）；⏳ 都還沒實測。**
 
 ---
 
 ## 0. 一句話
 
 **被動武器＝「裝備著就自己運作、沒有扳機」的武器。它不佔當前武器，所以可以跟主武器並存，而且任何來源都能掛：
-護身符、戒指、胸甲、血統……只要在那張表填 `PassiveWeaponIds`。**
+裝備內建它、鑲一顆它的珠子、血統自帶它——三種來源的等級相加。**
+
+> **2026-12-03 作者定「加裝技能」**：所有效果都是可拆裝的單位，一件裝備帶某個效果＝它身上裝了那顆珠子。
+> 被動武器因此改成 **GemTable 的一種效果**（`PassiveWeaponID` 欄），不再是寫在道具列／血統列上的武器 ID。
+> 應龍護身符＝「護身符＋應龍水珠 lv1」，所以算**良品**；應龍血統自帶「應龍水珠 lv1」。
 
 目前唯一的被動型模式是 **`Mode=Familiar` 浮游**（應龍水珠：本體繞身、自動朝最近的怪射子彈）。
 
@@ -30,44 +34,45 @@
 
 ---
 
-## 2. 資料：一個欄名 `PassiveWeaponIds`，出現在兩張表
+## 2. 資料：被動武器＝GemTable 的一種效果（2026-12-03 起）
 
-| 表 | 欄位位置 | 意義 | 目前填了誰 |
+| 表 | 欄 | 填什麼 | 目前 |
 |---|---|---|---|
-| `ItemTable.csv` | 第 19 欄（index 18） | 裝備這件就帶著 | **503 應龍護身符**（`EquipSlot=Amulet`，填 `72`＝WeaponTable 的應龍水珠） |
-| `BloodlineTable.csv` 表B | 第 27 欄（index 26） | 升到這個血統就帶著 | **62 應龍**（填 `72`） |
+| `GemTable.csv` | **`PassiveWeaponID`**（表尾新欄） | 這個效果帶著哪把被動武器（WeaponTable ID）。`Calc`＝`Level`、`Attribute`＝`PassiveWeapon`；`Target` 決定它能出現在哪個部位（[EQUIPMENT.md](EQUIPMENT.md) §2.4） | **40 應龍水珠**（`Target`＝`Jewelry`、`PassiveWeaponID`＝72、`MaxLv`＝16） |
+| `ItemTable.csv` | **`InnateFx`**（第 22 欄 / index 21） | 這件裝備**天生自帶**的內建效果：`效果ID@等級`，多條用 `\|` 分隔 | **503 應龍護身符**＝`40@1` |
+| `BloodlineTable.csv` 表B | `Effects`（第 33 欄，原本就有） | 血統自帶的效果：`名稱:等級;…`（狀態效果與被動武器效果都能放） | **62 應龍**＝`應龍水珠:1` |
 
-- 值＝**WeaponTable 的 ID**，**分號分隔**可填多把（`72;73`）。CSV 不能用逗號。
-- **任何可裝備列都能填**（護身符、戒指、胸甲、手套、鞋子、甚至武器——「這把劍附帶一顆水珠」）。
-- 指到的武器必須是被動型模式；不是的話載入後第一次重算會印 Warning 並略過（表載入時只切字串、不驗證，因為那時 WeaponTable 可能還沒載好）。
-- 舊列不補值：`ItemDatabase.Field`／`CsvUtil.Field` 讀不到就回空字串＝沒有。
+- **等級＝每次出手射幾道**（作者定）：lv1 一道、lv2 兩道並排…（實作＝那把被動武器的平行道數 +（等級−1），上限 16 道）。
+- **同一種效果全身等級相加、只出一把**：應龍護身符（lv1）＋應龍血統（lv1）⇒ **一組水珠、每次射兩道**，不是兩組。
+- **`InnateFx` 算在品質裡**：自帶一條＝至少良品（品質＝內建效果條數＋1）。產生裝備時最先放（`ItemQuality.RollAffixes` ⓪），部位類別不合會警告略過。
+- **被動武器效果不進隨機骰池**（`ItemQuality.CanRoll`）：隨便一顆戒指不會骰到水珠；它只來自 `InnateFx`、掉落規格寫死（`fx=40@1`）、血統、或之後出的珠子。
+- **還沒有「應龍水珠」這顆珠子道具**：要出的話在 ItemTable 加一列能力珠（`GemID`＝40）並補 GemTable 40 的 `Icon`；它是珠寶類，只能鑲護身符／戒指。
 
-被動武器**本身**（外觀、傷害、耗魔、配方）仍然完整住在 `WeaponTable`＋`RecipeTable`，**刻意不另開一張表**——
-再開一張只會把同一件事定義兩次。武器工坊 Play 中照樣能調（見 §5）。
+被動武器**本身**（外觀、傷害、耗魔、配方）仍然完整住在 `WeaponTable`＋`RecipeTable`。武器工坊 Play 中照樣能調（見 §5）。
 
-> 什麼時候才該開獨立表：出現「不是武器」的被動（每秒回血、踩地留火…）。到時以「類型＋參數」包一張 `PassiveTable`，
-> 武器型是其中一種，掛載欄改指它的 ID——欄名與收集流程都能沿用。
+> **舊欄 `PassiveWeaponIds`**（ItemTable 第 19 欄／BloodlineTable 第 27 欄）：程式還讀（相容），每填一次就是獨立的一把、沒有等級。
+> **現在兩張表都沒有任何一列填它，新的被動武器不要再用。**
 
 ---
 
 ## 3. 來源與疊加
 
-`Scripts/Weapon/PassiveWeaponSet.cs` 每次重算收集三種來源，**全部收、不互斥**：
+`Scripts/Weapon/PassiveWeaponSet.cs` 每次重算：
 
 ```
 ① 工坊模擬／劇情覆寫的武器是被動型   ← 工坊 Play 中才調得到浮游；夢境武器也能給被動。**背包武器欄不算**（見下）
-② 所有裝備欄物品的 ItemData.PassiveWeaponIds
-③ 當前血統 BloodlineDef.PassiveWeaponIds
-每一把 → WeaponManager.AbilityResolver（吃珠子）→ 玩家專屬拷貝 → WeaponFamiliar 一組
+② 被動武器效果：全身效果等級（裝備內建效果＋鑲的珠子，PlayerAbilities.Levels）＋血統 Effects
+   同一種效果等級相加 ⇒ 一把；總等級（封頂 MaxLv）−1 ＝ 多射幾道
+③ 舊欄 PassiveWeaponIds（相容）
+每一把 → WeaponManager.AbilityResolver（吃珠子）→ 加道數 → 玩家專屬拷貝 → WeaponFamiliar 一組
 ```
 
-- **被動武器不能裝在武器欄**（作者 2026-10-01 拍板）：被動武器的道具列 `EquipSlot` 要填護身符／戒指等、`WeaponID` 留空、靠 `PassiveWeaponIds` 掛載。
-  表填錯（`WeaponID` 指到被動型武器）時 `PlayerController.OnInventoryChanged` 印警告並視為空手，本體不會出來。
-- **同一把掛兩次＝兩組**（護身符一顆水珠＋血統一顆水珠 ⇒ 兩組各自獨立轉、各自射）。不合併、不加數量。
-  多組同軌道時每組相位錯開 `360 ÷ (本體數 × 組數)`，四顆剛好均分一圈。
-- **珠子影響全身**（作者 2026-10-01 拍板：「這樣鑲嵌珠更重要、程式也不會錯」）：戒指上的群環珠讓**每一把**被動武器的本體都 +1，
-  血統給的也吃。有效性仍過 `WeaponModeSpec.IsEffective`（Familiar 在矩陣裡：群環／環距／疾發／銳利／須彌／遠射＋一般子彈那套；聚氣、連擊無效）。
-- **不存檔**：清單完全由表推導，`ItemInstance` 裡沒有任何被動武器的狀態。
+- **被動武器不能裝在武器欄**（作者 2026-10-01 拍板）：道具列的 `WeaponID` 指到被動型武器時 `PlayerController.OnInventoryChanged` 印警告並視為空手。
+- **吃的是全身的效果，全身不含雙武器的待命那把**（作者 2026-12-03 確認，規則沒變）。改制後攻擊類珠子只能鑲在武器上，
+  所以實際上＝吃**手上那把武器**的武器珠：武器 A 有平行珠 ⇒ 切到 A 時水珠再多一道，切回沒有的 B 又少一道。
+  有效性仍過 `WeaponModeSpec.IsEffective`（Familiar 吃：群環／環距／疾發／銳利／須彌／遠射／平行＋一般子彈那套；聚氣、連擊無效）。
+- **不存檔**：清單完全由表與裝備推導。裝備自帶的效果存在那一件的 `ItemInstance.affixes` 裡（跟其他內建效果一樣）。
+- 不同種的被動武器效果各出一組；多組同軌道時每組相位錯開 `360 ÷ (本體數 × 組數)`。
 
 ---
 
@@ -104,7 +109,8 @@
 1. `RecipeTable.csv` 加一列，`Mode=Familiar`（或之後的其他被動型模式），填好節奏／索敵／子彈欄（見 [RECIPE_DESCRIBE.md](RECIPE_DESCRIBE.md)〈Familiar 浮游〉）。
 2. `WeaponTable.csv` 加一列指向它，填本體三欄 `FamiliarVfxId`（必填、那列 VfxTable 要 `Loop=1`、`Duration=-1`）／`FamiliarSize`／`FamiliarSpin`。
 3. 開 **武器工坊**（`Project Tools → 武器工坊`）選它、Play 中調到滿意、存回 CSV——工坊模擬的被動武器會以「當前武器」身分進清單（§3 ①），本體立刻看得到。
-4. 決定誰帶著它：`ItemTable.csv` 某件裝備、或 `BloodlineTable.csv` 某個血統，填 `PassiveWeaponIds`。
+4. `GemTable.csv` 加一列效果：`Calc`＝`Level`、`Attribute`＝`PassiveWeapon`、`Target`＝它能出現的部位、`Lv1`／`PerLv` 填 1、`MaxLv` ≤ 16、`PassiveWeaponID`＝第 2 步那把武器。
+5. 決定誰帶著它：某件裝備的 `ItemTable.InnateFx`（`效果ID@1`）、某個血統的 `BloodlineTable.Effects`（`效果名:1`）、或出一顆珠子（ItemTable 能力珠列的 `GemID`）。
 
 要做「新的被動型模式」（不是浮游）：`WeaponModeSpec.BuildModes` 加模式並 `.AsPassive()`，執行端比照 `WeaponFamiliar` 接在 `TickPassiveWeapons`——清單那層不用動。
 
@@ -112,11 +118,11 @@
 
 ## 6. 怎麼測（實機）
 
-1. 作弊面板（L）「給道具」輸入 ID **503** 應龍護身符（「取得所有武器」那顆鈕只給 `EquipSlot=Weapon`，不會給它）＋任一把主動武器。
-2. 裝備護身符、劍到武器欄 → 身邊兩顆水珠自動射、左鍵照樣揮劍。
-3. 卸下劍只留護身符 → 水珠照射、按左鍵不轉身。
-4. 喝到應龍（血統 62）→ **再多一組**兩顆（四顆均分一圈）；護身符拆掉剩兩顆。
-5. 戒指鑲 **群環珠** → 每組都 +1 本體；拆掉回來。
+1. 作弊面板（L）「給道具」輸入 ID **503** 應龍護身符（⚠ 要**新給一件**：改版前拿到的舊護身符身上沒有內建效果，不會有水珠）＋任一把主動武器。
+2. tooltip 顯示「良品 應龍護身符」、特殊能力「應龍水珠 Lv1」。裝備它 → 身邊兩顆水珠自動射、每次一道；左鍵照樣用主武器。
+3. 卸下主武器只留護身符 → 水珠照射、按左鍵不轉身。
+4. 喝到應龍（血統 62）→ **還是一組兩顆**，但每次射**兩道**並排；護身符拆掉變回一道。
+5. 手上武器鑲**平行珠** → 水珠再多一道；按 Q 切到沒有平行珠的另一把 → 少一道。
 6. 進禁武地圖／開背包／死亡：本體收掉或停火。
 7. 工坊選 72 調 `OrbitalCount`／`FamiliarSize` → Play 中即時變。
 

@@ -11,8 +11,12 @@ using Dipan.Inventory;
 ///      ⚠ 背包**武器欄**不算：被動武器不能當一般武器裝在武器欄（作者 2026-10-01 拍板）——
 ///      被動武器的道具列 `EquipSlot` 應該是護身符／戒指等、`WeaponID` 留空、靠 `PassiveWeaponIds` 掛載。
 ///      `PlayerController.OnInventoryChanged` 遇到 `WeaponID` 指到被動型武器會印警告並當成空手。
-///   ② 所有裝備欄物品的 <c>ItemData.PassiveWeaponIds</c>（ItemTable 第 19 欄）。
-///   ③ 當前血統的 <c>BloodlineDef.PassiveWeaponIds</c>（BloodlineTable 第 27 欄）。
+///   ② **被動武器效果**（2026-12-03「加裝技能」，正規的掛法）：GemTable 裡 <c>PassiveWeaponID</c> ＞ 0 的效果。
+///      全身等級相加——裝備的內建效果＋鑲的珠子（<see cref="PlayerAbilities.Levels"/>）＋血統的 <c>Effects</c>——
+///      **同一種效果只出一把**，總等級＝每次出手射幾道（lv1 一道、lv2 兩道…）。
+///      例：應龍護身符內建「應龍水珠 lv1」＋應龍血統自帶 lv1 ⇒ 一組水珠、每次射兩道（不是兩組）。
+///   ③ 舊欄 <c>PassiveWeaponIds</c>（ItemTable 第 19 欄／BloodlineTable 第 27 欄）：還讀，但只為了相容——
+///      每填一次就是獨立的一把、沒有等級。**新的被動武器一律走 ②**，這兩欄不要再填。
 ///
 /// ── 每一把都過 <see cref="WeaponManager.AbilityResolver"/> ──
 ///   所以珠子是「全身」生效：戒指上的群環珠會讓每一把被動武器的本體都 +1（作者 2026-10-01 拍板：珠子影響全身，
@@ -62,8 +66,20 @@ public class PassiveWeaponSet
             || !ReferenceEquals(currentWeapon, _builtCurrent);
     }
 
-    /// <summary>重新收集。<paramref name="currentWeapon"/> 傳 <c>WeaponManager.GetCurrentWeapon()</c>（已解析過的那把）。</summary>
-    public void Rebuild(InventorySystem inv, int bloodlineId, WeaponData currentWeapon, WeaponManager wm)
+    readonly Dictionary<int, int> _fxLevels = new Dictionary<int, int>();      // 被動武器效果：GemID → 全身＋血統的總等級
+    readonly Dictionary<int, string> _fxSources = new Dictionary<int, string>();
+
+    void AddFx(int gemId, int level, string source)
+    {
+        if (gemId <= 0 || level <= 0) return;
+        _fxLevels.TryGetValue(gemId, out int n);
+        _fxLevels[gemId] = n + level;
+        _fxSources[gemId] = _fxSources.TryGetValue(gemId, out var s) ? s + "＋" + source : source;
+    }
+
+    /// <summary>重新收集。<paramref name="currentWeapon"/> 傳 <c>WeaponManager.GetCurrentWeapon()</c>（已解析過的那把）；
+    /// <paramref name="abilities"/> 傳玩家的能力容器（全身效果等級從它拿，不含雙武器待命那把）。</summary>
+    public void Rebuild(InventorySystem inv, int bloodlineId, WeaponData currentWeapon, WeaponManager wm, PlayerAbilities abilities = null)
     {
         _entries.Clear();
         _weapons.Clear();
@@ -76,7 +92,38 @@ public class PassiveWeaponSet
         if (IsPassive(currentWeapon) && (wm.SimulationOverride != null || wm.ScriptedOverrideId > 0))
             Push(wm.SimulationOverride != null ? "工坊模擬" : "劇情武器", currentWeapon.ID, currentWeapon);
 
-        // ② 裝備欄
+        var def = Dipan.Gacha.BloodlineTable.Get(bloodlineId);
+
+        // ② 被動武器效果：全身等級（裝備內建效果＋珠子）＋血統 Effects，同種效果相加 ⇒ 一把，等級＝每次射幾道
+        var gems = ItemManager.Gems;
+        if (gems == null || !gems.Loaded)
+        {
+            _builtLoadoutVersion = int.MinValue;   // 效果表還沒載入：這次先不算數，下一幀再重收集
+        }
+        else
+        {
+            _fxLevels.Clear(); _fxSources.Clear();
+            if (abilities != null)
+                foreach (var kv in abilities.Levels)
+                {
+                    var g = gems.Get(kv.Key);
+                    if (g != null && g.IsPassiveWeapon) AddFx(kv.Key, kv.Value, "裝備");
+                }
+            if (def != null && !string.IsNullOrEmpty(def.Effects))
+                foreach (var e in StatusSpec.ParseEffects(def.Effects, $"血統 {def.Id}「{def.DisplayName}」的 Effects", statusOnly: false))
+                {
+                    var g = gems.Get(e.Id);
+                    if (g != null && g.IsPassiveWeapon) AddFx(e.Id, e.Level, $"血統 {def.DisplayName}");
+                }
+            foreach (var kv in _fxLevels)
+            {
+                var g = gems.Get(kv.Key);
+                int lv = Mathf.Min(kv.Value, g.MaxLv);
+                PushResolved($"{_fxSources[kv.Key]}：{g.Name} Lv{lv}", g.PassiveWeaponId, wm, lv - 1);
+            }
+        }
+
+        // ③ 舊欄 PassiveWeaponIds（相容；新的被動武器不要再用）——裝備欄
         if (inv != null)
         {
             foreach (var kv in inv.EquippedItems())
@@ -88,8 +135,7 @@ public class PassiveWeaponSet
             }
         }
 
-        // ③ 血統
-        var def = Dipan.Gacha.BloodlineTable.Get(bloodlineId);
+        // ③ 舊欄 PassiveWeaponIds（相容）——血統
         if (def != null && def.PassiveWeaponIds != null && def.PassiveWeaponIds.Length > 0)
         {
             string src = $"血統 {def.DisplayName}";
@@ -100,7 +146,8 @@ public class PassiveWeaponSet
     static bool IsPassive(WeaponData w)
         => w != null && w.Recipe != null && WeaponModeSpec.IsPassive(w.Recipe.Mode);
 
-    void PushResolved(string source, int weaponId, WeaponManager wm)
+    /// <param name="extraLanes">每次出手多射幾道（被動武器效果的等級 − 1；舊欄來源＝0）。</param>
+    void PushResolved(string source, int weaponId, WeaponManager wm, int extraLanes = 0)
     {
         string key = $"{source}:{weaponId}";
         if (!wm.All.TryGetValue(weaponId, out var baseWeapon) || baseWeapon == null)
@@ -120,6 +167,7 @@ public class PassiveWeaponSet
         }
         var resolver = WeaponManager.AbilityResolver;
         var w = resolver != null ? resolver(baseWeapon) : baseWeapon;
+        w = PlayerAbilities.AddParallelLanes(w, baseWeapon, extraLanes);
         Push(source, weaponId, w);
     }
 

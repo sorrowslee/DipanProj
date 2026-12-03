@@ -45,6 +45,15 @@ public class PlayerController : MonoBehaviour, IDamageable
     private Dipan.Inventory.InventorySystem _inventory;
     private int _lastEquippedWeaponItemId = -1;
 
+    // ── 雙武器（2026-12-03，見 readme/INVENTORY.md〈雙武器〉）──
+    /// <summary>切換武器的快捷鍵（手上那把 ↔ 待命那把）。</summary>
+    const KeyCode SwapWeaponKey = KeyCode.Q;
+    /// <summary>兩次切換之間的最短間隔（秒）：防連按抖動，也讓「切過去→切回來」不能在同一瞬間完成。</summary>
+    const float SwapWeaponInterval = 0.2f;
+    private int _lastWeaponSet = -1;          // 上次同步時手上是第幾組（-1＝還沒同步過）；變了＝玩家切換了武器
+    private float _standbyFireTimer = 0f;     // **待命那把**的冷卻。兩把各自獨立、待命時照樣倒數（作者 2026-12-03 拍板）；切換時與 _fireTimer 互換
+    private float _nextSwapTime = 0f;
+
     /// <summary>玩家的能力容器：身上所有裝備與鑲嵌珠累加出來的加成（見 readme/GEM_SOCKET.md）。</summary>
     private readonly PlayerAbilities _abilities = new PlayerAbilities();
     /// <summary>玩家目前的能力總表（給 UI / 除錯讀）。</summary>
@@ -115,8 +124,18 @@ public class PlayerController : MonoBehaviour, IDamageable
     private bool _isDead = false;
     /// <summary>玩家是否已死（死亡動畫定格中、所有操作被鎖）。給演出類系統判斷「該中止了」。</summary>
     public bool IsDead => _isDead;
-    private readonly List<BulletInstance> _activeOrbitalBullets = new List<BulletInstance>();
-    private float _orbitalGroupExpireTime = -1f;
+    // 環繞彈：**一把武器一組**，兩把環繞型武器可以並存（作者 2026-12-03 拍板）。
+    // Owner＝那把武器的物品實例（兩把同種武器也分得開；WeaponData 每次重新解析都是新拷貝，不能當 key）。
+    // 同一把再放一次只換掉自己那組；武器離開兩個武器組（卸下／換掉）時它那組跟著收掉（PruneOrbitalGroups）。
+    private sealed class OrbitalGroup
+    {
+        public object Owner;
+        public readonly List<BulletInstance> Bullets = new List<BulletInstance>();
+        public float ExpireTime = -1f;   // <0＝不會自己到期
+    }
+    private readonly List<OrbitalGroup> _orbitalGroups = new List<OrbitalGroup>();
+    /// <summary>工坊模擬／劇情武器／沒有實例的武器共用的 Owner（它們不屬於任何一個武器組）。</summary>
+    private static readonly object OverrideOrbitalOwner = new object();
 
     // 持續型雷射光束（按住維持、放開銷毀）
     private readonly List<LaserBeam> _activeBeams = new List<LaserBeam>();
@@ -228,8 +247,16 @@ public class PlayerController : MonoBehaviour, IDamageable
         if (recipe != null && recipe.Mode != WeaponMode.Summon && !string.IsNullOrEmpty(recipe.StatusLv))
             foreach (var e in StatusSpec.ParseEffects(recipe.StatusLv, $"配方 {recipe.ID}「{recipe.Name}」的 StatusLv")) AddSaLevel(e.Id, e.Level);
         var bl = Dipan.Gacha.BloodlineTable.Get(bloodline);
+        // 血統的 Effects 可以放狀態效果，也可以放被動武器效果（2026-12-03，後者由 PassiveWeaponSet 讀）；這裡只收狀態效果。
         if (bl != null && !string.IsNullOrEmpty(bl.Effects))
-            foreach (var e in StatusSpec.ParseEffects(bl.Effects, $"血統 {bl.Id}「{bl.DisplayName}」的 Effects")) AddSaLevel(e.Id, e.Level);
+            foreach (var e in StatusSpec.ParseEffects(bl.Effects, $"血統 {bl.Id}「{bl.DisplayName}」的 Effects", statusOnly: false))
+            {
+                var g = gems.Get(e.Id);
+                if (g == null) continue;
+                if (g.IsStatusEffect) AddSaLevel(e.Id, e.Level);
+                else if (!g.IsPassiveWeapon)
+                    Debug.LogWarning($"[PlayerController] 血統 {bl.Id}「{bl.DisplayName}」的 Effects 寫了「{g.Name}」：血統自帶效果目前只支援狀態效果與被動武器效果，這一項不會有作用。");
+            }
 
         _statusAttacker.SetEffects(_saLevels);
         _statusAttacker.DmgFlat = recipe != null && recipe.StatusDmgFlat;
@@ -250,7 +277,7 @@ public class PlayerController : MonoBehaviour, IDamageable
         int bloodline = Dipan.Gacha.BloodlineSystem.CurrentBloodlineId;
         var current = _weaponManager.GetCurrentWeapon();
         if (_passives.NeedsRebuild(_inventory, bloodline, current))
-            _passives.Rebuild(_inventory, bloodline, current, _weaponManager);
+            _passives.Rebuild(_inventory, bloodline, current, _weaponManager, _abilities);
     }
 
     // 被動武器（浮游）的本體與發射節奏（第一次有被動武器時才掛上，見 TickPassiveWeapons）
@@ -467,7 +494,7 @@ public class PlayerController : MonoBehaviour, IDamageable
             }
             bool frozen = _status.IsFrozen;
             if (_playerAnim != null) _playerAnim.Paused = frozen;
-            if (_fireTimer > 0) _fireTimer -= Time.deltaTime;
+            TickFireTimers();
             if (!frozen) HandleVisuals();
             return;
         }
@@ -493,7 +520,7 @@ public class PlayerController : MonoBehaviour, IDamageable
                 float dx = Camera.main.ScreenToWorldPoint(Input.mousePosition).x - transform.position.x;
                 if (dx < 0) SetFacing(false); else if (dx > 0) SetFacing(true);
             }
-            if (_fireTimer > 0) _fireTimer -= Time.deltaTime;
+            TickFireTimers();
             HandleFiring();      // 允許攻擊/佛光（移動已鎖；E 鍵切武器已於 2026-07-27 移除）
             HandleVisuals();
             return;
@@ -507,6 +534,12 @@ public class PlayerController : MonoBehaviour, IDamageable
             HandleVisuals();
             return;
         }
+
+        // 雙武器：Q 切換手上／待命那把。只在「一般操作」這條路收鍵——介面開著、被控制、教學鎖移動（FireOnly／DrinkOnly）、
+        // 束縛中都走不到這裡，所以那些狀態下按 Q 沒反應（柴房教學靠武器欄判斷佛燈有沒有裝上，被切走會卡關）。
+        // 打字中不收（PROBLEMS K4）。
+        if (Input.GetKeyDown(SwapWeaponKey) && !Dipan.UI.UIManager.TextInputFocused && !Dipan.UI.TutorialManager.HardLock)
+            TrySwapWeapon();
 
         float h = Input.GetAxisRaw("Horizontal");
         float v = Input.GetAxisRaw("Vertical");
@@ -533,12 +566,11 @@ public class PlayerController : MonoBehaviour, IDamageable
             }
         }
 
-        if (_fireTimer > 0) _fireTimer -= Time.deltaTime;
+        TickFireTimers();
 
         HandleFiring();
 
-        if (_orbitalGroupExpireTime > 0f && Time.time >= _orbitalGroupExpireTime)
-            ClearActiveOrbitalBullets();
+        TickOrbitalExpiry();
 
         HandleVisuals();
     }
@@ -649,6 +681,19 @@ public class PlayerController : MonoBehaviour, IDamageable
 
         _lastEquippedWeaponItemId = itemId;
 
+        // 雙武器：手上換成另一組了（Q 鍵或背包頁籤）。兩把的冷卻各自獨立 ⇒ 把兩個計時器跟著武器一起互換；
+        // 進行中的連擊與集氣屬於原本那把，作廢（否則集氣進度會被新武器接手）。
+        // ⚠ 放在 weaponChanged 判斷之外：兩把是**同一種**武器時物品 ID 沒變，但確實換了一把（珠子不同、冷卻也不同）。
+        int weaponSet = _inventory.ActiveWeaponSet;
+        bool setChanged = _lastWeaponSet >= 0 && weaponSet != _lastWeaponSet;
+        _lastWeaponSet = weaponSet;
+        if (setChanged)
+        {
+            float t = _fireTimer; _fireTimer = _standbyFireTimer; _standbyFireTimer = t;
+            CancelBurst();
+            if (_isCharging) CancelCharge();
+        }
+
         // 先把身上所有裝備與珠子累加成一份能力表，WeaponManager 解析武器時才吃得到。
         if (loadoutChanged) _abilities.Rebuild(_inventory);
 
@@ -688,6 +733,36 @@ public class PlayerController : MonoBehaviour, IDamageable
             ClearActiveBeams();
             ClearActiveAura();
         }
+
+        // 武器離開兩個武器組（卸下、換成別把）⇒ 它放出去的環繞彈跟著收掉。只是「切到另一把」不會收。
+        PruneOrbitalGroups();
+    }
+
+    /// <summary>手上那把與待命那把的冷卻一起倒數（各自獨立，待命時也在走）。</summary>
+    private void TickFireTimers()
+    {
+        float dt = Time.deltaTime;
+        if (_fireTimer > 0) _fireTimer -= dt;
+        if (_standbyFireTimer > 0) _standbyFireTimer -= dt;
+    }
+
+    /// <summary>
+    /// **切換武器**（Q 鍵）：手上那把 ↔ 待命那把。實際互換在 <c>InventorySystem.SwapWeapon</c>，
+    /// 它會發背包事件 ⇒ <see cref="OnInventoryChanged"/> 接手換武器、換冷卻、收連擊與集氣。
+    /// <para>已放出去的東西（環繞彈、子彈、地面特效、召喚物）**不收**——它們記著發射當下那把武器，照舊運作。
+    /// 雷射／佛光是「按住才有」，換了武器自然收掉（<see cref="HandleFiring"/> 發現武器不同就清）。</para>
+    /// <para>不切的情況：待命是空的（戰鬥中按錯變空手太傷；要切到空的那組請用背包頁籤）、
+    /// 工坊模擬或劇情武器覆寫中（當前武器根本不看武器欄，切了畫面上沒變化、玩家會以為壞掉）。</para>
+    /// </summary>
+    public bool TrySwapWeapon()
+    {
+        if (_inventory == null || _weaponManager == null || _isDead) return false;
+        if (Time.unscaledTime < _nextSwapTime) return false;
+        if (_weaponManager.SimulationOverride != null || _weaponManager.ScriptedOverrideId > 0) return false;
+        if (_inventory.GetStandbyWeapon() <= 0) return false;
+        _nextSwapTime = Time.unscaledTime + SwapWeaponInterval;
+        _inventory.SwapWeapon();
+        return true;
     }
 
     /// <summary>
@@ -1669,16 +1744,76 @@ public class PlayerController : MonoBehaviour, IDamageable
         // 不擺攻擊動作：本體在射，角色沒有出招（否則角色會一直卡在攻擊姿勢）。
     }
 
+    /// <summary>收掉**所有**環繞彈（每一把武器的都收）。死亡、換地圖、劇情武器切換用。</summary>
     private void ClearActiveOrbitalBullets()
     {
-        for (int i = 0; i < _activeOrbitalBullets.Count; i++)
+        for (int i = 0; i < _orbitalGroups.Count; i++) DestroyOrbitalGroup(_orbitalGroups[i]);
+        _orbitalGroups.Clear();
+    }
+
+    private static void DestroyOrbitalGroup(OrbitalGroup g)
+    {
+        if (g == null) return;
+        for (int i = 0; i < g.Bullets.Count; i++)
         {
-            BulletInstance b = _activeOrbitalBullets[i];
-            if (b != null)
-                Destroy(b.gameObject);
+            BulletInstance b = g.Bullets[i];
+            if (b != null) Destroy(b.gameObject);
         }
-        _activeOrbitalBullets.Clear();
-        _orbitalGroupExpireTime = -1f;
+        g.Bullets.Clear();
+    }
+
+    /// <summary>只收某一把武器的那組環繞彈（同一把再放一次時，先換掉自己那組）。</summary>
+    private void ClearOrbitalGroup(object owner)
+    {
+        for (int i = _orbitalGroups.Count - 1; i >= 0; i--)
+        {
+            if (!ReferenceEquals(_orbitalGroups[i].Owner, owner)) continue;
+            DestroyOrbitalGroup(_orbitalGroups[i]);
+            _orbitalGroups.RemoveAt(i);
+        }
+    }
+
+    /// <summary>現在這一發環繞彈算誰的：武器欄那把的物品實例；工坊模擬／劇情武器（或沒有實例）共用一個 Owner。</summary>
+    private object CurrentOrbitalOwner()
+    {
+        if (_weaponManager != null && (_weaponManager.SimulationOverride != null || _weaponManager.ScriptedOverrideId > 0))
+            return OverrideOrbitalOwner;
+        object inst = _inventory != null ? _inventory.GetEquippedInstance(Dipan.Inventory.EquipSlot.Weapon) : null;
+        return inst ?? OverrideOrbitalOwner;
+    }
+
+    /// <summary>到期的環繞彈組收掉（每組各算各的時間）。</summary>
+    private void TickOrbitalExpiry()
+    {
+        for (int i = _orbitalGroups.Count - 1; i >= 0; i--)
+        {
+            var g = _orbitalGroups[i];
+            if (g.ExpireTime > 0f && Time.time >= g.ExpireTime)
+            {
+                DestroyOrbitalGroup(g);
+                _orbitalGroups.RemoveAt(i);
+            }
+        }
+    }
+
+    /// <summary>
+    /// 收掉「主人已經不在兩個武器組裡」的環繞彈組（武器被卸下或換掉）。
+    /// 沒有這一步的話，配方 LifeTime 留空（不會到期）的環繞武器可以一把一把輪流裝上去無限疊。
+    /// </summary>
+    private void PruneOrbitalGroups()
+    {
+        if (_orbitalGroups.Count == 0 || _inventory == null) return;
+        object hand = _inventory.GetEquippedInstance(Dipan.Inventory.EquipSlot.Weapon);
+        object standby = _inventory.GetStandbyWeaponStack().Inst;
+        for (int i = _orbitalGroups.Count - 1; i >= 0; i--)
+        {
+            object owner = _orbitalGroups[i].Owner;
+            if (ReferenceEquals(owner, OverrideOrbitalOwner)) continue;
+            if (hand != null && ReferenceEquals(owner, hand)) continue;
+            if (standby != null && ReferenceEquals(owner, standby)) continue;
+            DestroyOrbitalGroup(_orbitalGroups[i]);
+            _orbitalGroups.RemoveAt(i);
+        }
     }
 
     // ── 雷射光束：按住維持一組（依 SpreadCount 扇形）光束，每幀更新砲口與瞄準 ──
@@ -2151,7 +2286,10 @@ public class PlayerController : MonoBehaviour, IDamageable
 
     private void ShootOrbital(WeaponData weapon, ProjectileData recipe)
     {
-        ClearActiveOrbitalBullets();
+        // 只換掉「這一把武器」自己的那組；另一把武器放的環繞彈留著（雙武器並存）。
+        object owner = CurrentOrbitalOwner();
+        ClearOrbitalGroup(owner);
+        var group = new OrbitalGroup { Owner = owner };
 
         int count = recipe.OrbitalCount;
         float radius = recipe.OrbitalRadius;
@@ -2180,7 +2318,7 @@ public class PlayerController : MonoBehaviour, IDamageable
                 WeaponCastService.AttachFlame(firedWeapon, bullet, PlayerScale);
                 // 個別子彈不依 LifeTime 自動銷毀，改由 PlayerController 群組到期統一銷毀
                 bullet.LifeTime = -1f;
-                _activeOrbitalBullets.Add(bullet);
+                group.Bullets.Add(bullet);
                 foreach (var b in bullet.GetBehaviors())
                 {
                     if (b is OrbitalBehavior orbital)
@@ -2192,10 +2330,11 @@ public class PlayerController : MonoBehaviour, IDamageable
             }
         }
 
-        if (recipe.LifeTime >= 0f && _activeOrbitalBullets.Count > 0)
-            _orbitalGroupExpireTime = Time.time + recipe.LifeTime;
-        else
-            _orbitalGroupExpireTime = -1f;
+        if (group.Bullets.Count > 0)
+        {
+            group.ExpireTime = recipe.LifeTime >= 0f ? Time.time + recipe.LifeTime : -1f;
+            _orbitalGroups.Add(group);
+        }
     }
 
     // ── 連鎖閃電：吃配方的散射（SpreadCount/SpreadAngle）→ 一發射出多道扇形分布的連鎖，每道各自獨立連鎖 ──

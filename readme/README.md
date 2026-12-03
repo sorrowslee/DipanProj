@@ -32,7 +32,7 @@
 | [EFFECT_WEAPONS.md](EFFECT_WEAPONS.md) | Effects 全庫審閱、特效武器化原則、已實作武器與下一批候選 | 從特效庫設計／擴充武器、查新武器素材來源 |
 | [CHARGE_MODE.md](CHARGE_MODE.md) | RecipeTable 集氣模式：按住／放開流程、3 秒倍率、藍紅集氣特效與持續武器互斥規則 | 啟用集氣武器、調整集氣倍率／特效或排查輸入互斥 |
 | [RECIPE_DESCRIBE.md](RECIPE_DESCRIBE.md) | **RecipeTable 填表手冊**（2026-11-17 起行為欄填等級 `PierceLv`／`SplitLv`… 、分裂角度改 `SpreadSpacing`＋`SpreadMaxAngle`；2026-08-26 新表：一列一種 `Mode`、50 欄分群（含 2026-08-26 晚加的連擊 2 欄、平行 3 欄）、空白＝預設；2026-09-30 加迴旋模式 `Boomerang`＋`BoomerangCount`；2026-10-01 加浮游模式 `Familiar`（裝備就自動攻擊，本體外觀三欄在 WeaponTable）；模式 × 欄位矩陣、能力珠 × 模式矩陣、GroundEffectID 在各模式的角色、舊表遷移對照） | 填／改配方表、加新模式或新欄位、想知道某顆珠子對某武器有沒有用 |
-| [PASSIVE_WEAPON.md](PASSIVE_WEAPON.md) | **被動武器掛載系統**（2026-10-01）：「裝備著就自己運作、沒有扳機」的武器（目前＝浮游 `Familiar`）不佔當前武器、可與主武器並存；`ItemTable`／`BloodlineTable` 同名欄 **`PassiveWeaponIds`**（分號分隔）決定誰帶著它；`PassiveWeaponSet` 收集三種來源、每把過珠子容器（珠子影響全身）、`WeaponFamiliar` 一元件管多組 | 做／改應龍水珠這類被動武器、要讓某件裝備或某個血統附帶被動武器、加新的被動型模式 |
+| [PASSIVE_WEAPON.md](PASSIVE_WEAPON.md) | **被動武器掛載系統**（2026-10-01；**2026-12-03 改成「加裝技能」：被動武器＝GemTable 的一種效果（`PassiveWeaponID`），裝備 `InnateFx` 自帶／血統 `Effects` 自帶／珠子，同種等級相加只出一把、等級＝每次射幾道；下面講的 `PassiveWeaponIds` 是舊掛法**）：「裝備著就自己運作、沒有扳機」的武器（目前＝浮游 `Familiar`）不佔當前武器、可與主武器並存；`ItemTable`／`BloodlineTable` 同名欄 **`PassiveWeaponIds`**（分號分隔）決定誰帶著它；`PassiveWeaponSet` 收集三種來源、每把過珠子容器（珠子影響全身）、`WeaponFamiliar` 一元件管多組 | 做／改應龍水珠這類被動武器、要讓某件裝備或某個血統附帶被動武器、加新的被動型模式 |
 | [WEAPON_WORKBENCH.md](WEAPON_WORKBENCH.md) | **武器工坊**（Unity EditorWindow，`Project Tools → 武器工坊`）：選外型／選 Mode／只顯示有效欄／名稱下拉／範圍提示，Play 中改值立刻射出去（`SimulationOverride`），真鑲珠子有效，一鍵存回 CSV | **做／改任何武器或配方時優先用它，不要手改 CSV**；接新欄位／新模式後看視窗有沒有跟上 |
 | [PROGRESS.md](PROGRESS.md) | 已完成項目的變更日誌（**倒序，最新在最上**；較舊條目原文封存在 [archive/PROGRESS-archive.md](archive/PROGRESS-archive.md)，檔頭有逐條索引） | 想了解歷史脈絡 |
 | [AI_IMAGE_GEN_GUIDE.md](AI_IMAGE_GEN_GUIDE.md) | 產圖流程與規範（Scenario 版） | **任何產圖前** |
@@ -47,7 +47,7 @@
 | [UI_SYSTEM.md](UI_SYSTEM.md) | UI 底層框架（uGUI + 全程式建構、多場景常駐、UIManager/UIPanel/UIBuilder、暫停與輸入閘門、共用拖放與視覺元件 IconFit/SlotOutline） | 做任何 UI（背包/設定/HUD…）、加新面板前 |
 | [BOTTOM_HUD.md](BOTTOM_HUD.md) | 底部操控列 HUD（燃燈佛框）＋ 左HP/右MP 液體血球（著色器液體、搖晃、懸停數字、暗場景調色）；取代舊左上角 HudPanel | 改底部 HUD、血球外觀/顏色/亮度/搖晃、血瓶槽位置 |
 | [SCENE_TIP.md](SCENE_TIP.md) | **進場表演**：**卍字進場**（§0，2026-09-17；離場卍字的倒放——從天而降、落地吐出主角，整段暫停）＋**場景說明**（進圖後畫面上方淡入一次場景名＋血紅分隔線，整段暫停遊戲）：MapsTable 的 `SceneTip` 欄填 key → 載 `UI/Texts/SceneTipPanel_Text_<key>`；**同一趟關卡同一個 key 只跳一次**（所以整關房間可全填同一個 key）；掛在 `FireEnterTriggersRoutine` 等過場播完才跳 | 加/改場景名字圖、想讓某張圖跳（或不跳）名字、調字級位置節奏、**改進場卍字** |
-| [INVENTORY.md](INVENTORY.md) | 背包系統（InventorySystem 資料層 + InventoryPanel、**裝備包/消耗品包雙頁籤＋分頁**、ItemTable.csv、icon 規格與**自動正規化**、格子座標） | 改背包、物品、裝備欄、加 icon、動格子提示 |
+| [INVENTORY.md](INVENTORY.md) | 背包系統（InventorySystem 資料層 + InventoryPanel、**裝備包/消耗品包雙頁籤＋分頁**、ItemTable.csv、icon 規格與**自動正規化**、格子座標）＋**雙武器（2026-12-03：兩把武器、Q 鍵／頁籤切換、待命那把不算全身、冷卻各自獨立、環繞彈一把一組）** | 改背包、物品、裝備欄、加 icon、動格子提示、**動武器切換／第二把武器** |
 | [STORAGE.md](STORAGE.md) | 倉庫系統（StorageSystem + IItemGrid、倉庫+背包並排面板、點擊/拖放搬運、每角色獨立、存檔接線） | 改倉庫、做搬運 UI、套倉庫圖 |
 | [GEM_SOCKET.md](GEM_SOCKET.md) | **能力珠鑲嵌系統**（物品實例：表格只是模板、玩家手上那一件另外存；能力容器：攻擊讀容器不讀武器表；GemTable 一種珠子一列；ItemManager 唯一工廠骰孔數/等級；RandomRules 全遊戲機率） | **動武器/裝備/背包/掉落/存檔之前**；加能力珠、改鑲嵌、調孔數機率 |
 | [GEM_CATALOG.md](GEM_CATALOG.md) | ⚠ **數值與範例已過期（2026-11-17 改版，待重寫；現行看 EQUIPMENT §4.2）** **能力珠圖鑑**（25 顆珠子每一顆：改哪個欄、對哪些模式有效、三級數值、拿現有武器算的範例、坑、流派搭配）— 企劃／測試看這份，系統原理看 GEM_SOCKET |

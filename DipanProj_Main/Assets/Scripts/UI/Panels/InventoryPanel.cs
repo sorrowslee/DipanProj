@@ -15,6 +15,10 @@ namespace Dipan.UI
     /// 格線由程式鋪、不是底圖畫的，見下方 ArtSpec），上方兩個頁籤（裝備 / 消耗品）切換兩個獨立的包，
     /// 底列由左到右是 重整鈕 / 上一頁 / 頁碼 / 下一頁 / 金錢。
     ///
+    /// **雙武器（2026-12-03）**：武器格上方有 I／II 兩顆小頁籤，點了就把手上那把與待命那把互換（等同遊戲中按 Q）。
+    /// 武器格顯示的**永遠是手上那把**——資料層的武器欄就是手上那把，所以裝備／卸下／拖放／鍛造／tooltip 都不必知道有第二把。
+    /// 底圖畫死的大武器格由 `inventoryPanel_WeaponBox` 補丁蓋掉、換成矮一點的格，騰出上方那一條放頁籤。
+    ///
     /// 分包與容量規則在資料層（<see cref="InventorySystem"/>），這裡只負責「顯示第幾包的第幾頁」。
     /// 見 readme/INVENTORY.md。
     /// </summary>
@@ -77,10 +81,32 @@ namespace Dipan.UI
             EquipSlot.Gloves, EquipSlot.Amulet,
             EquipSlot.Boots,  EquipSlot.Ring,
         };
-        static readonly float[] EquipCx = { 233f, 1019f, 199f, 1052f, 199f, 1052f };
-        static readonly float[] EquipCy = { 243f, 243f, 535f, 535f, 807f, 807f };
-        static readonly float[] EquipBoxW = { 220f, 221f, 173f, 175f, 173f, 175f };
-        static readonly float[] EquipBoxH = { 258f, 258f, 230f, 230f, 218f, 218f };
+        // ⚠ 第 0 個（武器）不是量自底圖，而是量自 `inventoryPanel_WeaponBox` 補丁（2026-12-03 雙武器）：
+        //   底圖的武器格原本是 220×258、中心 (233,243)；補丁把它等比縮成 0.855 倍、貼齊原本的下緣，
+        //   上方騰出約 40px 放 I／II 頁籤 ⇒ 188×221、中心 (233.5, 263.5)。換補丁圖要重量。
+        static readonly float[] EquipCx = { 233.5f, 1019f, 199f, 1052f, 199f, 1052f };
+        static readonly float[] EquipCy = { 263.5f, 243f, 535f, 535f, 807f, 807f };
+        static readonly float[] EquipBoxW = { 188f, 221f, 173f, 175f, 173f, 175f };
+        static readonly float[] EquipBoxH = { 221f, 258f, 230f, 230f, 218f, 218f };
+
+        // ── 武器區補丁＋武器頁籤（雙武器）──
+        // 補丁 `inventoryPanel_WeaponBox`（280×312，整張不透明、外圈羽化）貼在底圖 (92,87)~(372,399)，
+        // 蓋掉底圖畫死的大武器格，內容是「暗底＋縮小後的同一個格框與劍剪影」。做法同 `inventoryPanel_GridBlank`。
+        const float WeaponBoxCx = 232f, WeaponBoxCy = 243f, WeaponBoxW = 280f, WeaponBoxH = 312f;
+        // 頁籤：沿用裝備／消耗品頁籤那兩張圖縮小（選中＝深緋紅），並排在武器格正上方。
+        static readonly float[] WeaponTabCx = { 180.5f, 286.5f };
+        const float WeaponTabCy = 127f, WeaponTabContentW = 96f, WeaponTabHitW = 102f, WeaponTabHitH = 34f;
+        const int WeaponTabFontSize = 22;
+        // 頁籤上的字是羅馬數字記號（不是要翻譯的文字），所以不走語言表；hover 小提示才是文字、走語言表。
+        static readonly string[] WeaponTabLabel = { "I", "II" };
+        static readonly Color WeaponTabTextOn = new Color(1f, 0.88f, 0.59f, 1f);      // 手上那組
+        static readonly Color WeaponTabTextHas = new Color(0.72f, 0.66f, 0.55f, 1f);  // 待命、有放武器
+        static readonly Color WeaponTabTextEmpty = new Color(0.42f, 0.40f, 0.36f, 1f); // 待命、空的
+        /// <summary>語言表：9003／9004＝武器頁籤 hover 小提示；4021＝武器在鍛造台上不能切換。</summary>
+        static readonly int[] TxtWeaponTabTip = { 9003, 9004 };
+        const int TxtWeaponOnAnvil = 4021;
+        /// <summary>背包開著時切換武器的鍵（與 PlayerController 的 Q 同一顆；那邊在介面開著時不收鍵，所以這裡自己收）。</summary>
+        const KeyCode SwapWeaponKey = KeyCode.Q;
 
         // ── 藥水格 2 格（面板最下方突出的兩格；左＝鍵1、右＝鍵2）──
         static readonly float[] PotionCx = { 534f, 717f };
@@ -139,6 +165,8 @@ namespace Dipan.UI
         PotionSlot[] _potionSlots;
         Text _moneyText, _pageText;
         Image[] _tabOn = new Image[2], _tabOff = new Image[2];
+        Image[] _weaponTabOn = new Image[InventorySystem.WeaponSetCount], _weaponTabOff = new Image[InventorySystem.WeaponSetCount];
+        Text[] _weaponTabText = new Text[InventorySystem.WeaponSetCount];
         Image _prevArt, _nextArt;
         Button _prevBtn, _nextBtn;
         int _lastDragId = -1;
@@ -216,6 +244,7 @@ namespace Dipan.UI
             UIBuilder.Stretch(bg.rectTransform);
             bg.raycastTarget = true;   // 吃掉空白處點擊（不穿到遊戲）
 
+            BuildWeaponBox();     // 武器區補丁＋武器頁籤圖（**一定要在裝備欄之前**，否則補丁會蓋住武器 icon）
             BuildEquipSlots();
             BuildTabs();          // 頁籤圖（底下）
             BuildBottomBar();     // 底列圖（底下）
@@ -282,6 +311,34 @@ namespace Dipan.UI
             }
         }
 
+        /// <summary>
+        /// 武器區：先貼補丁蓋掉底圖的大武器格，再放 I／II 兩顆頁籤圖與字（點擊區在 <see cref="BuildHitAreas"/>）。
+        /// </summary>
+        void BuildWeaponBox()
+        {
+            var sp = UIBuilder.LoadSprite(ResDir + "inventoryPanel_WeaponBox");
+            if (sp != null)
+            {
+                var box = UIBuilder.Image(_frame, "WeaponBox", sp);
+                box.raycastTarget = false;
+                box.preserveAspect = false;
+                Place(box.rectTransform, WeaponBoxCx, WeaponBoxCy, WeaponBoxW, WeaponBoxH);
+            }
+            else
+                Debug.LogWarning("[InventoryPanel] 找不到 Resources/" + ResDir + "inventoryPanel_WeaponBox，武器格會跟底圖畫的舊格對不齊。");
+
+            for (int i = 0; i < InventorySystem.WeaponSetCount; i++)
+            {
+                _weaponTabOff[i] = PlaceArt(ArtTabOff, WeaponTabCx[i], WeaponTabCy, contentW: WeaponTabContentW);
+                _weaponTabOn[i] = PlaceArt(ArtTabOn, WeaponTabCx[i], WeaponTabCy, contentW: WeaponTabContentW);
+                var t = UIBuilder.Text(_frame, $"WeaponTabText_{i}", WeaponTabLabel[i], WeaponTabFontSize, WeaponTabTextEmpty, TextAnchor.MiddleCenter);
+                t.raycastTarget = false;
+                t.fontStyle = FontStyle.Bold;
+                Place(t.rectTransform, WeaponTabCx[i], WeaponTabCy - 1f, WeaponTabHitW, WeaponTabHitH);
+                _weaponTabText[i] = t;
+            }
+        }
+
         void BuildTabs()
         {
             for (int i = 0; i < 2; i++)
@@ -328,6 +385,12 @@ namespace Dipan.UI
                 var bag = (BagKind)i;
                 var b = MakeGhostButton($"TabHit_{bag}", TabCx[i], TabCy, TabHitW, TabHitH, () => SetBag(bag));
                 b.name = $"TabHit_{bag}";
+            }
+            for (int i = 0; i < InventorySystem.WeaponSetCount; i++)
+            {
+                int set = i;
+                var wb = MakeGhostButton($"WeaponTabHit_{i}", WeaponTabCx[i], WeaponTabCy, WeaponTabHitW, WeaponTabHitH, () => SwitchWeaponSet(set));
+                HoverTip.Attach(wb.gameObject, TxtWeaponTabTip[i]);   // 「第一把武器（按 Q 切換）」
             }
             var refreshBtn = MakeGhostButton("RefreshHit", RefreshCx, BarCy, RefreshHitW, RefreshHitH,
                             () => InventorySystem.Instance.SortBag(_bag));
@@ -553,6 +616,41 @@ namespace Dipan.UI
         static readonly Color LockedTint = new Color(0.26f, 0.26f, 0.28f, 1f);
         static readonly Color LockedTextTint = new Color(0.45f, 0.45f, 0.47f, 1f);
 
+        /// <summary>
+        /// 切到第 <paramref name="set"/> 把武器（頁籤點擊與背包開著時按 Q 共用）。
+        /// 切到空的那組也可以——那就是空手，玩家才有辦法把第二把裝上去。
+        /// </summary>
+        void SwitchWeaponSet(int set)
+        {
+            var inv = InventorySystem.Instance;
+            if (inv == null || set == inv.ActiveWeaponSet) return;
+            if (TutorialManager.HardLock) return;                 // 柴房教學靠武器欄判斷佛燈裝上了沒，鎖定期間不給切
+            if (SlotDragController.DraggingItemId > 0) return;    // 正拖著東西：來源可能就是武器欄，換掉會放錯
+            // 鐵砧正借放著武器欄那把：鐵砧記的是「武器欄」而不是那一件，互換後會指到另一把 ⇒ 先取下才能切。
+            if (ForgingPanel.IsEquipLocked(EquipSlot.Weapon))
+            {
+                AlertPanel.Toast(Language.GetText(TxtWeaponOnAnvil));
+                return;
+            }
+            HideTooltip();
+            inv.SetActiveWeaponSet(set);   // 會發 OnChanged ⇒ Redraw
+        }
+
+        void UpdateWeaponTabVisual()
+        {
+            var inv = InventorySystem.Instance;
+            if (inv == null) return;
+            for (int i = 0; i < InventorySystem.WeaponSetCount; i++)
+            {
+                bool on = inv.ActiveWeaponSet == i;
+                if (_weaponTabOn[i] != null) _weaponTabOn[i].enabled = on;
+                if (_weaponTabOff[i] != null) _weaponTabOff[i].enabled = !on;
+                if (_weaponTabText[i] != null)
+                    _weaponTabText[i].color = on ? WeaponTabTextOn
+                        : (inv.GetWeaponOfSet(i).IsEmpty ? WeaponTabTextEmpty : WeaponTabTextHas);
+            }
+        }
+
         void Redraw()
         {
             var inv = InventorySystem.Instance;
@@ -591,6 +689,7 @@ namespace Dipan.UI
                     if (_potionSlots[i] != null) _potionSlots[i].Refresh();
 
             UpdatePageNav();
+            UpdateWeaponTabVisual();
         }
 
         void SetSlotVisual(InventorySlotWidget w, ItemStack st, int count)
@@ -751,6 +850,13 @@ namespace Dipan.UI
             int drag = SlotDragController.DraggingItemId;
             if (drag != _lastDragId) { _lastDragId = drag; UpdateDropHighlights(drag); }
             if (_dropHintOn) PulseDropHints();
+
+            // 背包開著時按 Q 也能切武器（遊戲中的 Q 在 PlayerController，介面開著時那邊不收鍵）。打字中不收（PROBLEMS K4）。
+            if (Input.GetKeyDown(SwapWeaponKey) && !UIManager.TextInputFocused)
+            {
+                var inv = InventorySystem.Instance;
+                if (inv != null) SwitchWeaponSet(1 - inv.ActiveWeaponSet);
+            }
 
             // 東西放上／取下鐵砧時**不會動到背包資料**（是借放不是搬移），所以不會觸發 OnChanged。
             // 靠鍛造台的版本號輪詢來重畫「哪一格被鎖住壓黑」。

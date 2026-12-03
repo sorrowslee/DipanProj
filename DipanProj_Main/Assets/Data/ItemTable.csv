@@ -1,4 +1,4 @@
-ID,Name,Category,EquipSlot,IconPath,MaxStack,Description,TipStats,TipLore,WeaponID,TargetMapId,TargetEntrance,HealHp,HealMp,LightRadius,BloodlineID,GemID,BloodlineUpgrade,PassiveWeaponIds,Rarity,UseStatus
+ID,Name,Category,EquipSlot,IconPath,MaxStack,Description,TipStats,TipLore,WeaponID,TargetMapId,TargetEntrance,HealHp,HealMp,LightRadius,BloodlineID,GemID,BloodlineUpgrade,PassiveWeaponIds,Rarity,UseStatus,InnateFx
 1,三分裂追蹤飛劍,Weapon,Weapon,UI/Icons/Equipment/weapon_sword,1,飛劍,傷害 1　發射時三分裂、會追蹤敵人,三道寒光鎖魂，避無可避。,1,,,,,,,,
 2,五分裂反彈彎刀,Weapon,Weapon,UI/Icons/Equipment/weapon_scimitar,1,彎刀,傷害 2　五分裂散射、撞牆反彈,刀光亂舞，連牆角的影子都不放過。,2,,,,,,,,
 3,火焰環繞彈,Weapon,Weapon,UI/Icons/Equipment/weapon_skullStaff,1,骷髏權杖,傷害 2　召出環繞自身的火焰彈,權杖低語，亡者之火繞身而行。,3,,,,,,,,
@@ -105,7 +105,7 @@ ID,Name,Category,EquipSlot,IconPath,MaxStack,Description,TipStats,TipLore,Weapon
 439,疾風珠,Gem,None,,1,能力珠・受擊疾行,鑲進裝備的孔位　受擊時有機率讓自己移動加速,挨了一下，腳下的風就先替你跑了。,,,,,,,,39,
 501,護身符・金剛,Armor,Amulet,UI/Icons/Equipment/weapon_bronzeMirror,1,測試用護身符,鑲嵌用裝備　驗證跨裝備能力疊加,鏡面朝內，照的是自己的心魔。,,,,,,,,,
 502,戒指・流光,Armor,Ring,UI/Icons/Equipment/weapon_talisman,1,測試用戒指,鑲嵌用裝備　驗證跨裝備能力疊加,環上有一圈磨損，像被誰戴了很久很久。,,,,,,,,,
-503,應龍護身符,Armor,Amulet,UI/Icons/Equipment/amulet_waterorb,1,應龍護身符,被動武器：應龍水珠　兩顆水珠環繞己身、自動射擊最近的敵人,應龍行雨的餘澤，凝成不散的水，替主人看著四方。,,,,,,,,,,72
+503,應龍護身符,Armor,Amulet,UI/Icons/Equipment/amulet_waterorb,1,應龍護身符,被動武器：應龍水珠　兩顆水珠環繞己身、自動射擊最近的敵人,應龍行雨的餘澤，凝成不散的水，替主人看著四方。,,,,,,,,,,,,,40@1
 504,蓮華鱗甲,Armor,Chest,UI/Icons/Equipment/armor_lotusChest,1,測試用胸甲,狀態效果測試裝備　內建「受擊護體」,胸前那朵蓮，每挨一下就開一瓣。,,,,,,,,,,,,
 505,青芽護手,Armor,Gloves,UI/Icons/Equipment/gloves_jadeSprout,1,測試用手套,狀態效果測試裝備　內建「受擊回春」,玉芽是活的，痛一次，它就長一點。,,,,,,,,,,,,
 506,風翎行靴,Armor,Boots,UI/Icons/Equipment/boots_windWing,1,測試用鞋子,狀態效果測試裝備　內建「受擊疾行」,一被碰到，腳下的風就先動了。,,,,,,,,,,,,
