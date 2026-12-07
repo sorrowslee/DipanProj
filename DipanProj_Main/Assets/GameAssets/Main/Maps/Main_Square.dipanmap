@@ -3057,7 +3057,8 @@
           "params": {
             "scriptIds": "104",
             "specialIds": "",
-            "next": "叫玩家進入傳送門"
+            "next": "叫玩家進入傳送門",
+            "noConfirm": true
           }
         },
         {

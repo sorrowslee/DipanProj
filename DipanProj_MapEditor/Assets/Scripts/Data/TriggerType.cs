@@ -318,6 +318,7 @@ namespace DipanMapEditor.Data
                 {
                     new TriggerParam { key = "scriptIds",  type = ParamType.String, label = "可領取劇本id('|'分隔)" },   // 例：104（初始紅嫁衣）；多關用 '|' 分隔
                     new TriggerParam { key = "specialIds", type = ParamType.String, label = "特殊框劇本id('|'分隔)" },   // 其中要用裂紋框的（業障回響/紅嫁衣），例：104
+                    new TriggerParam { key = "noConfirm",  type = ParamType.Bool,   label = "領取不跳確認(只給新手那次)" }, // 2026-12-04：其他發牌一律跳確認（含邪佛血統台詞），見 readme/SELECT_SCRIPT.md〈接受確認〉
                 }
             });
             set.types.Add(new TriggerTypeDef

@@ -248,6 +248,13 @@ public class WeaponManager : MonoBehaviour
             weapon.DropperVfxId = Mathf.Max(0, CsvFieldParse.Int(S("DropperVfxId"), 0));
             weapon.DropperSize = Mathf.Clamp(CsvFieldParse.Float(S("DropperSize"), 1.1f), 0.1f, 10f);
         }
+        // 連鎖飛劍樣式：只有 Chain 讀（2026-12-07）。不認得的樣式照樣讀進來，發射時 ChainBladeStrike 會警告並退回瞬發閃電。
+        if (WeaponModeSpec.IsEffective(wmode, "ChainBladeStyle"))
+        {
+            weapon.ChainBladeStyle = S("ChainBladeStyle");
+            if (weapon.ChainBladeStyle.Length > 0 && !ChainBladeStrike.IsKnownStyle(weapon.ChainBladeStyle))
+                problems?.Add($"ChainBladeStyle「{weapon.ChainBladeStyle}」不認得（新樣式加在 ChainBladeStrike.Styles），會退回瞬發閃電。");
+        }
 
         weapon.Recipe = recipe;
         weapon.BulletPrefab = BulletPrefab;

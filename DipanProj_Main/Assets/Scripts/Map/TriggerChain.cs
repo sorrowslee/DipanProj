@@ -42,7 +42,7 @@ public static class TriggerChain
     public const string TypeWatchFlag = "watchFlag";       // 觀察旗標變動（自動）：監聽 fireOnFlag 指定的旗標，該旗標「首次成立(false→true)」時觸發自己的 next。本身不做事，只當「旗標驅動的鏈起點」（同 onEnter，改由旗標驅動）。見 AutoFireOnFlag
     public const string TypeGrantProof = "grantProof";     // 發放劇本證明（鏈動作，2026-11-16）：tier=B/A/S（拿高階連帶低階、已領過的跳過），module 留空＝目前所在劇本。打倒頭目當下就入帳＋存檔，不跳提示（玩家在結算畫面才看到）。見 Dipan.Progress.ScriptRecords、readme/CORE_LOOP_DESIGN.md §8
     public const string TypeUnlockRoll = "unlockRoll";     // 解鎖抽選內容（鏈動作）：把某個物品永久加進某個抽選池（跨輪迴保留）。例：打贏紅嫁衣→血統池+幽靈。pool=池代號(GachaPoolTable 的 PoolId)、entry=物品 id。見 Dipan.Gacha.GachaService
-    public const string TypeSelectScript = "selectScript"; // 選擇劇本（鏈動作）：被 next 啟動時開「選擇劇本」面板（邪佛發牌），玩家按領取拿走某張劇本→加進背包→關閉→接 next。取代原本直接 giveItem 給紅嫁衣劇本。scriptIds='|' 分隔可領取劇本道具 id、specialIds='|' 分隔用特殊裂紋框的 id。見 SelectScriptPanel
+    public const string TypeSelectScript = "selectScript"; // 選擇劇本（鏈動作）：被 next 啟動時開「選擇劇本」面板（邪佛發牌），玩家按領取拿走某張劇本→加進背包→關閉→接 next。取代原本直接 giveItem 給紅嫁衣劇本。scriptIds='|' 分隔可領取劇本道具 id、specialIds='|' 分隔用特殊裂紋框的 id、noConfirm＝領取不跳確認（只給新手教學那一次，2026-12-04）。見 SelectScriptPanel
     public const string TypeFactionPeace = "factionPeace"; // 三方陣營和平（鏈動作）：兩族視同中立——不打人、不被打、玩家武器打不到(切 Ally 層)，再接 next。⚠ 預設是**敵對**，和平是劇本明確要進入的特例（2026-09-17 反轉）。見 FactionRelations / readme/FACTION.md
     public const string TypeFactionWar = "factionWar";     // 三方陣營開戰（鏈動作）＝**結束和平**、回到預設的敵對：兩族開始互咬(演戲傷害1/100；勾 fullDamage＝全額)＋攻擊玩家、切到可被玩家攻擊的層，再接 next。狀態只活在這趟關卡（換 module 自動重置）。見 FactionRelations / readme/FACTION.md
     public const string TypeJoinFaction = "joinFaction";   // 玩家結盟部族（鏈動作）：faction=werewolf/狼人 或 vampire/吸血鬼——該族不再攻擊玩家、玩家武器打不到它(切 Ally 層)，再接 next。典型：首領 NPC 對話 → next 接這顆。見 FactionRelations
@@ -504,6 +504,8 @@ public static class TriggerChain
     // 開啟「選擇劇本」面板（邪佛發牌）：擺出卡片，玩家按領取拿走某張劇本→加進背包→關閉→接 next。
     //   scriptIds  ：可領取的劇本道具 id，用 '|' 分隔（初始＝"104" 紅嫁衣）。
     //   specialIds ：其中要用特殊裂紋框的 id（同樣 '|' 分隔；業障回響/紅嫁衣）。
+    //   noConfirm  ：勾了＝按領取直接拿（不跳確認、邪佛也不講血統台詞）。**只給新手教學那一次**（Main_Square「讓玩家選擇劇本」），
+    //                不是「紅嫁衣就不確認」——紅嫁衣之後在一般發牌裡再出現時照常確認（作者 2026-12-04）。
     // 「加進背包」由面板做（同原本 giveItem 的效果），本動作只負責開面板＋領取後接 next（鏡頭聚焦/傳送門對話…）。
     // scriptIds 為空/無效 → 直接接 next，不卡住鏈。
     static void ExecuteSelectScript(TriggerRegion r)
@@ -521,8 +523,9 @@ public static class TriggerChain
         }
 
         // 延一幀開面板（避免與「上一個對話關閉」同幀重入，比照 bossIntro）；領取後（面板已關）再延一幀接 next。
+        bool confirm = !r.GetBool("noConfirm", false);
         TriggerChainRunner.NextFrame(() =>
-            Dipan.UI.SelectScriptPanel.Open(cards, _ => TriggerChainRunner.NextFrame(() => OnCompleted(r))));
+            Dipan.UI.SelectScriptPanel.Open(cards, _ => TriggerChainRunner.NextFrame(() => OnCompleted(r)), confirm));
     }
 
     // 解鎖抽選內容（鏈動作）：把某個物品永久加進某個抽選池，之後在對應祭壇就抽得到。

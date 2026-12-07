@@ -329,6 +329,7 @@ public class PlayerAbilities
         TrailEffectID = s.TrailEffectID, TrailSpikeID = s.TrailSpikeID, FlameStyleID = s.FlameStyleID, SpiritFxID = s.SpiritFxID, SummonEffectID = s.SummonEffectID,
         FamiliarVfxId = s.FamiliarVfxId, FamiliarSize = s.FamiliarSize, FamiliarSpin = s.FamiliarSpin,
         DropperStyle = s.DropperStyle, DropperVfxId = s.DropperVfxId, DropperSize = s.DropperSize,
+        ChainBladeStyle = s.ChainBladeStyle,
         Recipe = s.Recipe, BulletPrefab = s.BulletPrefab,
         WeaponSprite = s.WeaponSprite, WeaponSprites = s.WeaponSprites,
     };

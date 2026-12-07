@@ -32,6 +32,16 @@ Shader "Custom/SpriteFlash"
         // 預設 0 ＝**這一段不做事**，畫面與加這功能之前逐位元相同。
         _StatusTint ("Status tint color", Color) = (1,1,1,1)
         _StatusTintAmount ("Status tint amount (0=off)", Float) = 0
+
+        // ── 夾縫閃爍（2026-12-07，維達爾三階；BloodlineRift → HitReactionHandler.SetRift 以 MPB 餵值，readme/BLOODLINE.md §5b〈`RiftStyle`〉）──
+        // 預設 0 ＝**這一段不做事**，畫面與加這功能之前逐位元相同。帶子狀態陣列 _RiftVis／_RiftShift（16 條）只從 MPB 來、不放 Properties。
+        _RiftOn ("Rift on (0=off)", Float) = 0
+        _RiftFeetY ("Rift feet world Y", Float) = 0
+        _RiftH ("Rift character height (world)", Float) = 1
+        _RiftH0 ("Rift band range bottom (× height)", Float) = -0.04
+        _RiftH1 ("Rift band range top (× height)", Float) = 1.1
+        _RiftStep ("Rift noise time step", Float) = 0
+        _RiftNoiseA ("Rift residual noise alpha", Float) = 0.18
     }
 
     SubShader
@@ -73,6 +83,7 @@ Shader "Custom/SpriteFlash"
                 float4 vertex   : SV_POSITION;
                 fixed4 color    : COLOR;
                 float2 texcoord : TEXCOORD0;
+                float2 wpos     : TEXCOORD1;   // 世界座標（夾縫閃爍用：帶子照身高切，不照貼圖切）
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
@@ -89,6 +100,14 @@ Shader "Custom/SpriteFlash"
             fixed4 _StatusTint;
             float _StatusTintAmount;
 
+            // ── 夾縫閃爍 ──
+            #define RIFT_N 16   // ⚠ 要跟 HitReactionHandler.RiftBands 一樣
+            float _RiftOn, _RiftFeetY, _RiftH, _RiftH0, _RiftH1, _RiftStep, _RiftNoiseA;
+            float _RiftVis[RIFT_N];     // 1＝看得到、0＝消失
+            float _RiftShift[RIFT_N];   // 左右錯位（× 貼圖寬，uv）
+
+            float RiftHash(float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
+
             v2f SpriteVert(appdata_t IN)
             {
                 v2f OUT;
@@ -96,6 +115,7 @@ Shader "Custom/SpriteFlash"
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(OUT);
                 OUT.vertex = UnityObjectToClipPos(IN.vertex);
                 OUT.texcoord = IN.texcoord;
+                OUT.wpos = mul(unity_ObjectToWorld, IN.vertex).xy;
                 OUT.color = IN.color * _Color;
                 #ifdef PIXELSNAP_ON
                 OUT.vertex = UnityPixelSnap(OUT.vertex);
@@ -106,6 +126,29 @@ Shader "Custom/SpriteFlash"
             fixed4 SpriteFrag(v2f IN) : SV_Target
             {
                 fixed4 texel = tex2D(_MainTex, IN.texcoord);
+
+                // ── 夾縫閃爍（_RiftOn = 0 時整段跳過＝原本的畫面）──
+                // 身體照**世界高度**切成 RIFT_N 條等寬水平帶（序列圖每幀裁切不同，照貼圖 uv 切的話帶子會跟著動畫跳）。
+                // 消失的帶子只留零星灰白雜訊點（只長在原本有身體的地方，看得出一點輪廓）；閃爍中的帶子左右錯位。
+                if (_RiftOn > 0.5)
+                {
+                    float hh = (IN.wpos.y - _RiftFeetY) / max(_RiftH, 1e-4);
+                    float ru = (hh - _RiftH0) / max(_RiftH1 - _RiftH0, 1e-4);
+                    if (ru >= 0.0 && ru < 1.0)
+                    {
+                        int bi = (int)min(floor(ru * RIFT_N), RIFT_N - 1);
+                        texel = tex2D(_MainTex, IN.texcoord + float2(_RiftShift[bi], 0));
+                        if (_RiftVis[bi] < 0.5)
+                        {
+                            float2 cell = floor(IN.wpos / max(_RiftH * 0.012, 1e-4));
+                            float g = RiftHash(cell + _RiftStep * 17.0);
+                            float na = texel.a * IN.color.a * _RiftNoiseA * step(0.9, g);
+                            float nl = 0.55 + 0.45 * RiftHash(cell * 1.7 + _RiftStep * 5.0 + 3.1);
+                            return fixed4(nl * na, nl * na, nl * na, na);   // premultiplied
+                        }
+                    }
+                }
+
                 fixed4 c = texel * IN.color;
 
                 // ── 角色環境融合（_EnvOn = 0 時整段跳過＝原本的畫面）──

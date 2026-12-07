@@ -147,6 +147,15 @@ namespace Dipan.Gacha
         public int AttackFrameStart = -1, AttackFrameEnd = -1;
 
         /// <summary>
+        /// **攻擊動作的大小補正**（第 36 欄 <c>AttackScale</c>，2026-12-07）：自動正規化（attack 的體積尺度對齊 idle，
+        /// <see cref="PlayerAnimator.ResolveTiles"/>）**之後**再乘的倍率。留空／0 ＝ 1（不補正）。
+        /// ⚠ 為什麼要手填（PROBLEMS G7 原本刻意不加這種欄）：體積尺度把「人身上的大武器」也算進去。維達爾的 idle 把巨劍扛在肩上、
+        /// 體積被劍撐大，attack 揮完劍尖落低、體積變小 ⇒ 程式把攻擊放大 1.155 倍，人明顯變大（作者 2026-12-07 回報）。
+        /// **縮圖檔沒用**——正規化是比例，圖縮多少程式就放大多少回來，只能在這裡乘。見 PROBLEMS G29。
+        /// </summary>
+        public float AttackScale = 1f;
+
+        /// <summary>
         /// **腳步特效的踏地幀**（第 31 欄 `StepFrames`，2026-11-10）：走路序列圖裡「腳著地」的那幾幀，**1 起算**、以 <c>;</c> 分隔
         /// （數字＝檔名編號，例 <c>4;8;12;16;20;24</c>）。動畫走到這幾幀時 <see cref="BloodlineTrail"/> 各放一個腳印、左右交替。
         /// 留空 ＝ 舊行為（一個走路循環固定在 25%／75% 放兩個）。
@@ -181,6 +190,19 @@ namespace Dipan.Gacha
         /// 目前只有 <c>EldritchVoid</c>（克蘇魯），任何非空值都用同一張皮。留空 = 無。見 readme/BLOODLINE.md §5b〈`TentacleStyle`：虛空觸手〉。
         /// </summary>
         public string TentacleStyle;
+
+        /// <summary>
+        /// **身邊電弧**（第 37 欄 `ArcStyle`，2026-12-07，<see cref="BloodlineArc"/>）：角色身邊不斷閃現鋸齒電弧（貼身繞的弧、往外竄的火花、一陣一陣爆一叢）。
+        /// <c>BlueArc</c>＝藍色電光（化神期，取代原本的 AuraVfxId 37 青雷序列圖）；<c>BlackArc</c>＝黑芯暗紅（保留給維達爾）。留空 = 無。
+        /// 見 readme/BLOODLINE.md §5b〈`ArcStyle`：身邊電弧〉。
+        /// </summary>
+        public string ArcStyle;
+
+        /// <summary>
+        /// **夾縫閃爍**（第 38 欄 `RiftStyle`，2026-12-07，<see cref="BloodlineRift"/>）：每 20～30 秒身體切成水平帶，隨機一條條消失、快全沒時再一條條恢復（電視雜訊感）。
+        /// 目前只有維達爾 152（填 <c>Rift</c>），任何非空值都一樣。留空 = 無。見 readme/BLOODLINE.md §5b〈`RiftStyle`：夾縫閃爍〉。
+        /// </summary>
+        public string RiftStyle;
     }
 
     /// <summary>
@@ -242,6 +264,22 @@ namespace Dipan.Gacha
             EnsureLoaded();
             if (_byId == null) return null;
             return _byId.TryGetValue(id, out var d) ? d : null;
+        }
+
+        /// <summary>
+        /// 依「外型資料夾」（<see cref="BloodlineDef.SpriteFolder"/>，＝PlayerController.Bloodline）取攻擊大小補正；
+        /// 找不到（人類 Base、表還沒載）回 1。給 <see cref="PlayerAnimator.ResolveTiles"/> 用——它只拿得到資料夾名。
+        /// </summary>
+        public static float AttackScaleOf(string spriteFolder)
+        {
+            if (string.IsNullOrWhiteSpace(spriteFolder)) return 1f;
+            EnsureLoaded();
+            if (_byId == null) return 1f;
+            string key = spriteFolder.Trim();
+            foreach (var d in _byId.Values)
+                if (!string.IsNullOrEmpty(d.SpriteFolder) && string.Equals(d.SpriteFolder.Trim(), key, System.StringComparison.OrdinalIgnoreCase))
+                    return d.AttackScale;
+            return 1f;
         }
 
         /// <summary>依 Id 取顯示名；找不到回退字串。</summary>
@@ -350,6 +388,11 @@ namespace Dipan.Gacha
                 d.Effects = CsvUtil.Field(v, 32) ?? "";  // 血統內建效果（32 欄，2026-11-18）。留空 = 無。
                 d.FamiliarStyle = CsvUtil.Field(v, 33);   // 隨從（33 欄，2026-11-24）。留空 = 無。
                 d.TentacleStyle = CsvUtil.Field(v, 34);   // 虛空觸手（34 欄，2026-11-25）。留空 = 無。
+                // 攻擊動作大小補正（35 欄，2026-12-07）。留空／0 = 1；夾在 0.3～3，填錯不會讓角色一出手就消失或蓋滿畫面。
+                float atkScale = CsvUtil.FieldFloat(v, 35, 1f);
+                d.AttackScale = atkScale <= 0.01f ? 1f : Mathf.Clamp(atkScale, 0.3f, 3f);
+                d.ArcStyle = CsvUtil.Field(v, 36);   // 身邊電弧（36 欄，2026-12-07）。留空 = 無。
+                d.RiftStyle = CsvUtil.Field(v, 37);  // 夾縫閃爍（37 欄，2026-12-07）。留空 = 無。
 
                 _byId[id] = d;
             }

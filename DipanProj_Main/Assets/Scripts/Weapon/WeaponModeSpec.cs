@@ -401,6 +401,10 @@ public static class WeaponModeSpec
               "DropperStyle 留空時用：任何 VfxTable 序列特效（那一列 Loop=1）；兩個都空＝炸彈憑空出現在頭頂"),
             F(W, "DropperSize",  FieldKind.Float, "投彈者", "投彈者大小", "1.1", 0.1f, 10f,
               "投彈者的顯示高度（世界單位）；炸彈大小看 BulletScale"),
+
+            // ── 連鎖飛劍（只有 Mode=Chain，2026-12-07）──
+            F(W, "ChainBladeStyle", FieldKind.Text, "連鎖飛劍", "連鎖飛劍樣式（shader）", "",
+              help: "空＝瞬發連鎖閃電；BlackSword＝黑劍本身飛出去逐隻貫穿、路徑留黑色閃電（誅魔之刃），劍飛到每一隻才結算、穿牆跳躍。新樣式加在 ChainBladeStrike.Styles"),
         };
         return L;
     }
@@ -463,10 +467,13 @@ public static class WeaponModeSpec
             .Lbl("GroundEffectID", "佛光圓（GroundEffectTable ID，Duration=-1）").Lbl("BulletScale", "光圈大小");
 
         // 連鎖閃電
-        M(d, WeaponMode.Chain, "連鎖閃電", "打中第一隻後在半徑內逐跳；撞牆就停")
+        M(d, WeaponMode.Chain, "連鎖閃電", "打中第一隻後在半徑內逐跳；撞牆就停。武器表 ChainBladeStyle 有填＝改成黑劍逐隻貫穿跳躍（誅魔之刃）")
             .Eff("FireInterval").Eff(Multi).Eff("Range", "ChainCount", "ChainRadius", "AimConeAngle").Eff(Charge).Eff(Burst)
             .Eff("Damage", "HitEffectID", "HitEffectEnemyOnly").Eff(BeamVisual)
-            .Lbl("SplitLv", "閃電道數").Lbl("Range", "首段射程");
+            .Eff("Speed", "ChainBladeStyle", "BulletScale")
+            .Lbl("SplitLv", "閃電道數").Lbl("Range", "首段射程")
+            .Lbl("Speed", "飛劍速度（ChainBladeStyle 有填才用；跳躍段再乘樣式倍率，誅魔之刃×1.2；空＝15）")
+            .Lbl("BulletScale", "飛劍大小（ChainBladeStyle 有填才用；1＝長 1.8×樣式倍率，誅魔之刃約 2.4）");
 
         // 落雷
         M(d, WeaponMode.SkyStrike, "落雷", "從畫面上緣劈到滑鼠點，落地圓形 AOE；SubRecipeID 可接一條連鎖配方")

@@ -187,10 +187,18 @@ Unity 怎麼算 bounds 影響。
 
 - 格式 `起-迄`，**1 起算、含頭尾**，數字就是序列圖檔名的編號（`5-17`＝播 `_05`～`_17`）。**留空＝自動判斷**（起播幀跳過起手、結束幀＝輪廓差第一次到峰值 90% 再多 1 格，見 ACTORS_AND_COMBAT 2b）。
 - 目前有填的：鍾馗（91）`5-17`：他是先高舉再往下劈，刀舉最高時輪廓最大，自動判斷會在舉刀那格就停（[PROBLEMS.md](PROBLEMS.md) **G20**）。
+  獵魔人（150）`8-25`、凡赫辛（151）`6-25`（2026-12-07 作者：攻擊要完整播完、不要卡掉）。⚠ **起點不能填 1**：子彈是按下當下就生出來、不等動畫，起點要從「手已舉起、武器對準」那格開始——先填 `1-25` 的結果是武器先飛出去、手才抬起來（作者回報）。**填這欄的通則：起＝出手姿勢那格、迄＝想播到哪**。
   機偶暴君（131）`3-25`（2026-11-25 作者：攻擊沒播完；25 幀＝#1-4 起手、#5-13 甩臂重擊、#14-25 收回，自動判斷停在重擊峰值）；墨子（132）`1-9`（2026-11-25 作者：圖太多；#1-4 起手、#5 起伸臂指出、之後到 #25 都是同一個定格）。
   神諭者（110）`1-12`（2026-11-11，12 幀）：後拉蓄力 #1-4 → 舉杖 #5 → 前揮刺到底 #6-10 → 收回 #11-12。每格跟站姿的輪廓差都在 0.45～0.65（曲線平、振幅 31%），自動判斷把 #4（後拉到底）當成出手到底、只播 #1-4＝玩家看到的是「收杖」；而播放比 33% ≥ 保底門檻 20%，「曲線平就整段照播」的保底沒觸發。
 - ⭐ **作者定的規則：之後新序列圖被自動判斷抓錯（播太短、停在半空、播到多餘的第二拳），一律填這欄解決**，不改全域規則、不重做圖。
 - 寫入點：`BloodlineSystem.ApplyTo` → `PlayerAnimator.SetAttackRangeOverride`（每次套用血統都寫；換回別的血統自動清掉）。格式錯會印警告並退回自動判斷。
+
+### `AttackScale`：攻擊動作大小補正（2026-12-07 加，第 36 欄＝索引 35）
+
+- 攻擊動作在自動正規化（attack 體積尺度對齊 idle，[PROBLEMS.md](PROBLEMS.md) **G7**）**之後**再乘的倍率。**留空＝1**；程式夾在 0.3～3。
+- 什麼時候填：自動正規化被「身上的大武器」騙到、攻擊時人明顯變大／變小。**縮圖檔沒用**（正規化是比例，圖縮多少程式就放大多少回來），只能填這欄。
+- 目前只有維達爾（152）填 `0.89`：idle 扛劍、體積被劍撐大，自動把攻擊放大 1.155 ⇒ 補回讓攻擊時的身體跟 idle 一樣大（[PROBLEMS.md](PROBLEMS.md) **G29**）。
+- 寫入點：`PlayerAnimator.ResolveTiles`（`BloodlineTable.AttackScaleOf(外型資料夾)`），Setup 與變身預熱共用。
 
 ### `StepFrames`：腳步特效的踏地幀（2026-11-10 加，第 31 欄＝索引 30）
 
@@ -706,6 +714,8 @@ ConfirmPopup.Show(plan.ConfirmText, () => {
 | `Effects` | **血統內建效果**（2026-11-18 加，第 33 欄＝索引 32）：效果清單 `名稱:等級;…`，查 GemTable 的效果（**狀態效果**與 **被動武器效果**兩種能放，2026-12-03；其他種類填了會警告、沒作用），跟裝備、珠子全身等級相加。目前 **Nidhogg（72）＝`發射增傷:1`**、**應龍（62）＝`應龍水珠:1`**（§5e）。Nidhogg 那條（攻擊時每發都給自己增傷；熔岩爆 `AttackVfxId=39` 不動）。見 [STATUS_EFFECT.md](STATUS_EFFECT.md) §4 | 沒有 |
 | `GhostStyle` | **身邊幽靈**（2026-11-12 加，第 32 欄＝索引 31）：一左一右兩隻若隱若現的幽靈，隨機只出左／只出右／兩隻一起。目前只有 `TaotieInk`（水墨饕餮），任何非空值都用同一張貼圖。見下方〈`GhostStyle`：身邊幽靈〉 | 沒有這一層 |
 | `TentacleStyle` | **虛空觸手**（2026-11-25 加，第 35 欄＝索引 34）：每 20～30 秒背後浮現六條半透明章魚觸手大力亂甩 3 秒。目前只有 `EldritchVoid`（克蘇魯 142），任何非空值都用同一張皮。見下方〈`TentacleStyle`：虛空觸手〉 | 沒有這一層 |
+| `ArcStyle` | **身邊電弧**（2026-12-07 加，第 37 欄＝索引 36）：角色身邊不斷閃現鋸齒電弧（貼身繞的弧、往外竄的火花、每 4.8～12 秒爆一叢；前後兩層）。`BlueArc`＝藍色電光（化神期 52）、`BlackArc`＝黑芯暗紅（保留給維達爾，還沒用）。見下方〈`ArcStyle`：身邊電弧〉 | 沒有這一層 |
+| `RiftStyle` | **夾縫閃爍**（2026-12-07 加，第 38 欄＝索引 37）：每 20～30 秒身體切成 16 條等寬水平帶，隨機一條條消失、只剩上下兩條時再隨機恢復（電視雜訊感）。改的是角色本身的 shader 參數。目前只有維達爾 152（`Rift`），任何非空值都一樣。見下方〈`RiftStyle`：夾縫閃爍〉 | 沒有這一層 |
 | `FamiliarStyle` | **隨從**（2026-11-24 加，第 34 欄＝索引 33）：停在肩上的小動物，不定時繞一圈再回來，宿主倒下時飛走。填 `FamiliarTable.csv` 的 Key，目前只有 **`MoziEagle`**（墨子 132）。見下方〈`FamiliarStyle`：隨從〉 | 沒有這一層 |
 
 ⚠ **刻意不在程式裡判斷「是不是第三階」。** 誰有特效由表決定——之後想給二階也加一點光、
@@ -724,7 +734,7 @@ ConfirmPopup.Show(plan.ConfirmText, () => {
 | 旱魃（12） | （留空） | **Disk** | C08A1E | （留空） | — |
 | 芬里爾（32） | （留空） | （留空） | — | **Step** | **33**（火焰腳印） |
 | 泰坦（42） | （留空） | （留空） | （留空） | （留空） | — ／ **`OrbitVfxId`=36**（環繞碎石） |
-| 化神期（52） | **37**（青雷） | （留空） | （留空） | （留空） | — |
+| 化神期（52） | （留空；2026-12-07 前是 **37** 青雷序列圖） | （留空） | （留空） | （留空） | — ／ **`ArcStyle`=BlueArc**（身邊藍色電弧，程式產生） |
 | 應龍（62） | （留空） | （留空） | — | （留空） | — ／ 神格三層**全空**（2026-10-01 拿掉原本的環繞水球 `OrbitVfxId`=38）：三階特效改由血統自帶的效果「應龍水珠」撐起（2026-12-03 起 `Effects`=`應龍水珠:1`，之前是 `PassiveWeaponIds`=72；§5e），不然兩種水球疊在一起 |
 | 尼德霍格（72） | （留空） | （留空） | — | （留空） | — ／ **`AttackVfxId`=39**（攻擊時罩身熔岩爆，`AttackFxGap`=3） |
 | 蟲皇（82） | （留空） | （留空） | — | （留空） | — ／ **`HitVfxId`=40**（擊中怪物時在怪身上播咬擊，見 **§5c**） |
@@ -1119,6 +1129,32 @@ Scale 填 1 就好。素材接近正方形時，罩出來就是一顆比角色�
 對照模擬：`tools/art/bloodline_Eldritchborn/fx/sim3.py`（動作，`SKIN=…/tentacle_skin.png SKIN_BRIGHT=2.2 python3 sim3.py out.gif`；需要同資料夾放 `Cthulhu.png`、`BossIntroPanel_Smoke1/2.png`）＋`sim.py`（帶子渲染 `render_tentacle`＝shader 的 numpy 版）。**改 shader 或元件算式要兩邊一起改**，否則預覽會騙人。
 ⚠ 克蘇魯的序列圖目前還是暫代天使；正式圖到了要實機看一次根部位置（`Layers` 的 `BackX／FrontX／RootY`）。
 
+### `ArcStyle`：身邊電弧（`BloodlineArc`，2026-12-07，化神期）
+
+作者要的是「在身邊交織、不斷閃爍出現的電弧」（參考圖是動畫角色周身纏著電光那種）。原本想給維達爾（黑色），作者看過後改成**化神期、藍色**，並**拿掉化神期原本的環繞特效**（`AuraVfxId` 37「化神期・青雷」序列圖；圖檔 `Resources/VfxEffects/BloodlineAura/DivineForm/` 沒刪，VfxTable 37 也還在）。
+
+- **全部程式產生、不用圖**：`Scripts/Gacha/BloodlineArc.cs`＋`Resources/Shaders/BloodlineArc.shader`。鋸齒網格與亂數做法同誅魔之刃的黑色閃電（`ChainBladeStrike.BoltTrail`）。
+- **電弧從哪來**：身體＝腳底往上 0.52×身高為中心、半徑 0.21×／0.50×身高的橢圓；每條在橢圓上挑角度（頭 20%、兩側手臂一帶 45%、下半身 25%、其他 10%）。
+  - **繞身弧**（75%）：沿橢圓掃 14°～38°、半徑 0.70～1.08（＜1 的壓在身上）、上下抖＋鋸齒；三成長一根往外的小分岔。
+  - **火花**（25%）：從橢圓上往外斜竄 0.08～0.17×身高。
+- **節奏**（2026-12-07 作者：出現太頻繁、閃太快 → 減到 1/4 → 再減一半 → 再加快 1/3＝最初的 1/6）：每條活 0.36～0.96 秒（原 0.06～0.16），一出現最亮（閃現）、中間閃爍、最後三成淡掉；形狀每秒重抽 5 次（原 30）。平時每秒生 6.67 條（原 40；同時仍約 4～5 條，因為每條活得久），每 4.8～12 秒再爆一叢 4～6 條（原 0.8～2 秒）。
+- **前後兩層**：55% 畫在角色前面（排序 +2）、其餘在後面（-1），才有纏在身上的感覺。
+- **樣式**（程式裡 `BloodlineArc.StyleOf`）：`BlueArc`＝白藍細芯＋藍外暈、**純加色**；`BlackArc`＝黑芯＋極淡暗紅外圍、**蓋上去**（加色畫不出黑，同 ChainBolt）。
+- 同觸手的慣例：獨立物件（parent＝玩家父節點）、位置大小用 `FeetWorldPos／ScaledCharacterHeight`、趴下倒地整層關、暫停時凍住。
+- 預覽：`tools/art/bloodline_SpiritRoot/fx/preview_arc.py`（numpy 照抄算式；改 C# 要兩邊一起改）、`preview_arc.png`。
+- **手感都在元件的 public 欄位**（Inspector 可即時調）：`SpawnPerSec`（密度）、`LifeMin/Max`、`Burst*`、`RadiusX/Y`（離身體多遠）、`Width`、`Jag`、`FrontChance`。
+
+### `RiftStyle`：夾縫閃爍（`BloodlineRift`，2026-12-07，維達爾）
+
+作者要的是「身體慢慢消失，像電視雜訊——一條條平行的區塊隨機消失，快要全部消失時又隨機恢復，像身在兩個世界的夾縫」，比照克蘇魯觸手每隔一段時間演一次。numpy 預覽看過後定：**粗細一致**、**走路也要演**、閃爍錯位與殘留雜訊都加。
+
+- **改的是角色本身的圖**：`Custom/SpriteFlash` 新增 `_Rift*` 參數（`_RiftOn`=0 整段跳過，其他角色逐位元不變）＋帶子狀態陣列 `_RiftVis`／`_RiftShift`（16 條，`RIFT_N`）。參數一律經 **`HitReactionHandler.SetRift`／`ClearRift`** 寫——這個 renderer 的 MPB 只有 `ApplyPropertyBlock` 一個寫入點（整包覆蓋的老坑，同充能、狀態染色）。
+- **帶子照世界高度切**（腳底＝0、身高＝1，範圍 −0.04～1.10），不照貼圖 uv：序列圖每幀裁切不同，照 uv 切帶子會跟著動畫跳；照身高切，idle、走路、攻擊都穩。shader 頂點多傳一個世界座標。
+- **一次表演**（`Scripts/Gacha/BloodlineRift.cs`）：0～1.2 秒每條隨機挑時刻消失 → 停 0.3 秒（只剩上半、下半各一條隨機，免得只剩一把劍浮在空中）→ 1.5 秒隨機恢復。每條消失前／恢復後 0.15 秒快速閃爍（每秒 24 次）＋左右錯位（最多貼圖寬 3.5%）。消失的帶子留零星灰白雜訊點（不透明度 0.18，只長在原本有身體的地方，每秒換 20 次）。
+- **節奏**：每 20～30 秒一次，變身後 2～4 秒先演第一次（同觸手）。趴下倒地中止、恢復完整；暫停時凍住。
+- 只是外觀：碰撞、受擊、攻擊都不受影響。
+- 預覽：`TempImage/vidar_glitch/preview_glitch.py`（numpy 照抄；改算式兩邊一起改）、`vidar_rift_idle.gif`／`vidar_rift_walk.gif`。手感都在元件 public 欄位（Inspector 可即時調）。
+
 ---
 
 ## 5c. 第六層：`BloodlineHitFx`（打到怪物時，在**那隻怪**身上播）
@@ -1237,6 +1273,7 @@ Scale 填 1 就好。素材接近正方形時，罩出來就是一顆比角色�
 | 饕餮 122 | **饕餮印** 79／94（2026-11-12，取代暫借的魔狼爪 71） | **Overhead 頭頂投彈**（新模式，玩家怪物共用 `OverheadDrop`）：畫面內 `Range` 18 的每隻敵怪頭上冒出水墨饕餮幽靈（`DropperStyle`=TaotieInk），吐出炸彈追著怪落下、爆炸半徑 1.2、傷害 6、冷卻 1、無耗魔；炸彈借火焰拋擲彈的圖；爆炸＝VfxTable 61（stylized_explosion_006 blue＋冷藍套色，作者挑）。icon `icon_taotieseal`（GPT 青銅饕餮紋方印）。⏳ 未編譯未實測。見 RECIPE_DESCRIBE〈Overhead 頭頂投彈〉 |
 | 墨子 132 | **墨家機關塔** 80／95（2026-11-24，取代暫借的山崩地裂 65） | **Summon** 召喚友軍怪 46 `MoziTurret`（`BrainType=Turret`）：冷卻 1 秒、同時最多 **4** 座（2026-11-25 作者：2→4）、**滑鼠點哪就從哪升起**（配方 95 `SummonAtCursor=1`；離玩家超過 `Range`（空=8）就拉回射程邊緣、點在牆上就找最近站得住的點，2026-11-24 作者要求）。機關塔**從土裡升起**（`GroundEmerge`：遮罩擋住地面以下、整隻由下往上推 0.6 秒＋抖動＋出場煙 VfxTable 62＝特效庫 fanfx1_magic_puff_B 白色（作者在特效預覽器挑的），煙從地面冒出往上蓋過整座塔，畫布高＝塔高×1.7 自動縮放；先前試過 VfxTable 8 沙土爆炸（太大、一半在地下）與棕色貼地塵浪，都被作者退），不移動，射程 7 內有敵怪就開火：武器 81「機關塔-八方砲」配方 96＝8 方向放射（`SplitLv 7`＋`SpreadSpacing 45`）、每發傷害 **80**、間隔 **0.65** 秒（2026-11-25 作者：太弱、比不上其他三階 → 原 6／1.5；塔 `AnimFPS` 14→28，attack 23 張一輪 0.82 秒，配「冷卻 0.65＋放彈前 0.21」≈ 0.86 秒一輪，動畫不會被下一發切斷）、速度 9、飛 0.85 秒；砲彈 `Weapon/single/weapon_mohistShell`（GPT 產；`BulletScale` 0.55（11-24 先對齊砲管口徑 0.45，11-25 作者要再大一點），原本 1.6 比砲管大三倍）、命中 **VfxTable 63**（Scale 1.3，11-25 放大）（特效庫 expfx1_symmetrical_explosion_C 橘，作者嫌原本 43 炮彈爆炸太醜；43 另有血魔重炮／落星羅盤在用，所以沒改 43、另開新列）；塔本體 `Scale` 1.05（作者：放大 0.5 倍，原 0.7）；**無敵、不會被鎖定**（2026-11-25 作者改回：怪多時塔還沒開火就被拆掉；`TurretBrain` 出生即 `SetUntargetable`＝搬到 Mist 層＋擋 TakeDamage，`FindNearestEnemy` 也跳過虛體。11-24 試過「可被打、血量＝玩家最大血量 × 0.1」，`OwnerHpRatio` 欄與程式保留、46 號該格已清空）；放彈幀＝attack 第 7 張（砲管縮回）。存在 10 秒（MonsterData `LifeSeconds`）後沉回土裡。**不是正式道具**（作者 2026-11-24：非常規武器）：ItemTable 不放 80，測試用另做 **906「測試・墨家機關塔」**（WeaponTable 906 直接用配方 95，icon 暫用 `icon_mohistTurret`＝基礎圖縮製），同電龍 901～905 的格式、不進抽選。⏳ 已編譯、未實測 |
 | 克蘇魯 142 | **古神黑洞** 82／97（2026-11-25，取代暫借的虛空吞口 22） | GroundCast 定點法陣＋地面特效 11：**以角色腳底為圓心放一圈 6 個黑洞**（2026-11-25 作者改；配方 `CastRingRadius` 4.8／`CastCount` 6，黑洞半徑 2.4 ⇒ 六個剛好相鄰、涵蓋離角色約 2.4～7.2；每個各自 150，重疊處吃多次；原本是滑鼠位置放 1 個）（每個半徑 2.4、存在 2 秒），**出現瞬間圈內一般怪束縛**（原地走路、不能打，**被拖向黑洞中心**、面向不變；`PullSpeed` 2，2026-11-25 作者加）、**第 1 秒單擊一次 150**、**打死的旋轉縮小捲入中心**（掉寶落在中心）；頭目不束縛、只吃傷害、正常死亡。冷卻 2.5、耗魔 0。外觀暫借 VoidMaw。測試武器 907「測試・古神黑洞」。見 [GROUND_EFFECT.md](GROUND_EFFECT.md)〈黑洞〉。⏳ 已編譯、未實測 |
+| 維達爾 152 | **誅魔之刃** 84／99（2026-12-07，取代暫借的萬劍歸宗 60） | **Chain＋連鎖飛劍**（武器表 `ChainBladeStyle=BlackSword`，新外觀，見 [RECIPE_DESCRIBE.md](RECIPE_DESCRIBE.md)〈Chain〉）：**誅魔之刃這把黑劍本身**擲出去（圖示那把黑色鋸齒巨劍轉水平、壓成墨黑、劍格寶石留一點暗紅：`Resources/VfxEffects/ChainBlade/black_sword`，shader `Custom/ChainBlade`：極淡暗紅外暈、殘影），貫穿第一隻後**像一道快速的黑色閃電**閃向半徑 6 內下一隻沒打過的怪，路徑留鋸齒黑電弧（shader `Custom/ChainBolt`）（作者 2026-12-07：不要半月型劍氣，要黑劍本身貫穿跳躍），**一次擲出 3 把**（`SplitLv` 2、間距 30°＝扇形 60°）、**每把跳 5 次＝各打 6 隻**（作者 2026-12-07 改：原本 1 把跳 10 次）、每隻傷害一樣 80（不遞增不遞減）、首目標錐形鎖定 25°、冷卻 0.8、速度 20（跳躍段 ×1.2；作者：基礎版的兩倍）、大小 1.3；擊中特效 57 血濺（只在生物身上播）。**正式道具是另一把 83／98**（ItemTable 83「誅魔之刃」、icon `UI/Icons/Equipment/icon_zhumo`）：只跳 2 次、傷害 40、冷卻 1、沒有首目標鎖定（作者：最初那把只能跳 2 次、沒有其他特殊能力），沒進任何抽選池；競技場測試用另有 **908「測試・誅魔之刃」**（夢境版數值，GM 區間：傷害＝最大血量 10%） |
 
 ⚠ **放射狀要用 `360 − 360/N`，不要填 360**：分裂角度是「頭尾兩顆各在 ±角度/2」，填 360 會讓第一顆和最後一顆重疊在同一個方向。
 
@@ -1307,6 +1344,7 @@ Scale 填 1 就好。素材接近正方形時，罩出來就是一顆比角色�
 - **玩家沒地方「事後」查自己的血統與階段**——喝下去當下有立繪揭示面板，但之後就沒地方看了。等角色資訊面板
 - `SkillId` 仍是死欄（技能系統不存在）
 - 目前十三個系列（殭屍、血族、狂族、土裔、靈根、雲龍、熾龍、蟲族、萬魂、青丘、天使、暴食、機甲），資料都齊（萬魂、天使的序列圖暫代，見下）；再加系列照 §7 走。**雲龍／熾龍的 `BodyScale` 以鬼差為 1：鍾馗 1.7、酆都 1.3（2026-11-09 作者看過正式序列圖後指定）、`WalkSpeed` 留空、五屬性是佔位值，六個血統都還沒實機看過**；尼德霍格的神格特效已填（§5b）、應龍的神格三層已清空改由被動武器應龍水珠撐（§5e），都還沒實機看過。狂族的立繪除了 `normal` 之外目前是暫代圖（與旱魃同一張），美術到了直接覆蓋檔案即可
+- **獵魔人系列（2026-12-03 加；原名「弒魔 Slayerborn」，2026-12-07 作者改名為獵魔人血統、Key `Hunterborn`）目前的狀態**：表A 第 15 列（`DreamDramaId`=93）、表B 150～152（獵魔人 Hunter／凡赫辛 VanHelsing／維達爾 Vidar；`BodyScale` 1／1.2／1.3（GPT 概述初值，待實機）、`WalkSpeed` 留空、五屬性佔位照 GPT 概述）、三瓶藥劑 3150～3152（冷鋼灰藍液；TipLore 是 AI 寫的「液體異象」：銀箭鏃指向異類／血絲被鎖鏈勒緊／冰湖倒映下顎被踩碎的巨狼）、血統池 3150、夢境台詞 drama 93／TalkGroup 90／DramaTalk 262（`lang:1019`，AI 擬句待作者定）。**立繪與成品瓶已裝**：`Talk/Hunterborn/{Hunter,VanHelsing,Vidar}/` 各 6 情緒（三階都窄版 1024×1536）、`bloodline_Hunterborn.png`。定稿角色圖在 `ArtSource/Bloodlines/Hunterborn/`（凡赫辛是作者自己的設計稿；維達爾劍尖插在兩腳之間，**影子錨點大概要手動指定**）。**序列圖＝作者 AutoSprite 正式圖（2026-12-04）**，AI 整理過：攻擊特效幀（獵魔人 #15–16 擦掉箭／換乾淨幀、凡赫辛 #15–16 換成前後幀、維達爾 #07–09 劍殘影整張移除，備份 `TempImage/bloodline_Hunterborn/seq/`）、凡赫辛 idle 縮 0.685、維達爾 dead 下移 9px 對齊腳底；**維達爾 `BodyScale` 1.56**（2026-12-07 晚作者要求撤回 ×1.2；先前 1.872＝補 idle 把扛肩的劍算進身高＝1.56，PROBLEMS G28；作者實機看後再放大 1.2 倍）；`ShadowAnchorTable` 12 列已依正式圖重算（維達爾 attack 手算 `manual`）。維達爾 `DreamWeaponId` **84 誅魔之刃（夢境版）**（2026-12-07，見 §5d；正式道具 83）；神格特效、擊中特效、自帶效果作者之後依外型再訂。**劇本互動（2026-12-04）**：血狂之爭裡系列 15 不跳選陣營、直接走隱藏線，台詞分一二階／維達爾兩組（[bloodfang/SCRIPT.md](bloodfang/SCRIPT.md) §3.4c）；邪佛發血狂之爭時先講一句（獵魔人／凡赫辛 drama 104、維達爾 105，[SELECT_SCRIPT.md](SELECT_SCRIPT.md) §2.5）。產圖過程見 [CHATGPT_IMAGE_WORKFLOW.md](CHATGPT_IMAGE_WORKFLOW.md) §7.9、交接 [HANDOFF_HUNTER_BLOODLINE.md](HANDOFF_HUNTER_BLOODLINE.md)。
 - **古神系列（2026-11-25 加）目前的狀態**：⚠ **第三階 2026-11-25 改名：古神之嗣 Eldritch Scion → 克蘇魯 Cthulhu**（表B 142 `Key`／`DisplayName`／`SpriteFolder`、序列圖／立繪／StreamingAssets 資料夾 `Eldritchborn/Cthulhu`、ShadowAnchorTable 鍵、`ArtSource/.../Cthulhu.png` 一起改；序列圖檔名仍是 `EldritchScion-iso_…`，程式只看資料夾）。表A 第 14 列（`DreamDramaId`=92）、表B 140～142（狂眷／深淵狂徒／克蘇魯；`BodyScale` 1／**1.4**／**1.32**（2026-11-25 作者看正式序列圖後指定；克蘇魯先 1.2、同日再 ×1.1）；深淵狂徒 `AttackFrameRange`=**1-25**（作者：攻擊要播完；#1-14 蓄力、#15-18 撲擊、#19-25 收招，自動判斷停在撲擊峰值）、`WalkSpeed` 留空、五屬性佔位＝一、三階偏魔力、二階力量體力型）、三瓶藥劑 3140～3142（一階文案照 GPT 概述；二、三階的形貌短句是 AI 依改版後的設計重寫——「殼首四目，巨軀背生百觸」「活甲覆體，萬觸歸藏其身」，作者可再改）、血統池 3140（權重 10）、夢境台詞 drama 92／TalkGroup 89／DramaTalk 261（`lang:1018`「我是清醒的噩夢，無數人低語的傳頌者」（2026-11-25 作者改句））。**立繪與成品瓶已裝**：`Talk/Eldritchborn/{Fanatic,AbyssalRavager,EldritchScion}/` 各 6 情緒（深淵狂徒寬體型 1536×1024，巨軀；2026-11-25 作者回報「右下角缺一塊」後重排：最高點＝頭頂線、**最低點＝畫布底**、不切不淡，`fit_talk_portrait.py --wide --cx 630`，見 PROBLEMS G27）、成品瓶 `bloodline_Eldritchborn.png`（深墨綠液、縱瞳眼＋四觸手徽章、觸手纏繞瓶塞）。**正式序列圖已放（2026-11-25）**；`ShadowAnchorTable` 原本照抄暫代 12 列，換圖後幀數相同（25）的 5 列沒被重算——克蘇魯 walk／attack 沿用天使（有翅膀）的錨點 X −21.5／−31 ⇒ 作者回報「影子往後跑」——已刪掉 fanatic attack／dead、abyssalravager attack、cthulhu walk／attack，**要跑一次「計算影子錨點」補回**；AutoSprite 用的定稿角色圖在 `ArtSource/Bloodlines/Eldritchborn/`（深淵狂徒是作者選定的**正面**站姿，不是 3/4）。克蘇魯 `DreamWeaponId`＝**82 古神黑洞**（2026-11-25 專武，見 §5d）；神格特效＝`TentacleStyle`=EldritchVoid（虛空觸手，§5b，⏳ 未實測）。產圖過程見 [CHATGPT_IMAGE_WORKFLOW.md](CHATGPT_IMAGE_WORKFLOW.md) §7.8。
 - **機甲系列（2026-11-24 加）目前的狀態**：表A 第 13 列（`DreamDramaId`=91）、表B 130～132（機甲化身／機偶暴君／墨子；`BodyScale` 1／**1.5**／**1.43**（2026-11-24 作者定 1／1.5／1.3，11-25 墨子再 ×1.1；墨子肩上的老鷹大小跟 `ScaledCharacterHeight` 走，自動跟著放大）、`WalkSpeed` 留空、五屬性佔位＝力量／體力為主、墨子加魔力，待實機）、三瓶藥劑 3130／3131／3132（TipStats／TipLore 照 GPT 概述；⚠ 第三階那句「墨銀凝成人貌」是改設計前寫的，墨子定稿是瓷白機械身軀，作者決定要不要改）、血統池 3130（權重 10）、夢境台詞 drama 91／TalkGroup 88／DramaTalk 260（`lang:1017`「在夢中，我是所有機關生命的始祖，金屬與齒輪組成了我的血肉（2026-11-25 作者改句）」）。**立繪與成品瓶已裝**（2026-11-24 作者確認）：`Talk/Machinaborn/{MachinaIncarnate,AutomatonTyrant,Mozi}/` 各 6 情緒（機甲化身、墨子 1024×1536；**機偶暴君是寬體型 1536×1024**，無臉、表情靠肢體；2026-11-24 整組縮 0.6、以面罩對齊重排——原圖巨軀畫滿畫布，血統轉換面板只看得到胸口一塊木頭，見 CHATGPT_IMAGE_WORKFLOW §7.7），成品瓶 `Resources/UI/Icons/Items/positions/bloodline/bloodline_Machinaborn.png`（琥珀銅液、齒輪包魯班鎖的徽章、青銅齒輪瓶塞、青玉頸飾）。原檔在 `TempImage/bloodline_Machinaborn/portrait/`、`icon/`。主角血統立繪 2026-11-13 起走半身排法，**PortraitTable 不用加列**。**序列圖已換成作者 AutoSprite 正式圖**（2026-11-24 同日）；`ShadowAnchorTable` 的 `characters/machinaborn/*` 12 列由 AI 用 `shadow_anchor.py`（ShadowAnchorMath 的 Python 移植）離線重算（墨子長袍沒把兩隻靴子黏在一起，自動算就夠）。墨子 `DreamWeaponId`＝**80 墨家機關塔**（2026-11-24 專武，見 §5d；「墨侍」隨從不做——老鷹已經是隨從）；神格特效＝`FamiliarStyle` MoziEagle 肩上的木頭機關鷹（2026-11-24，見 §5b〈`FamiliarStyle`：隨從〉，⏳ 未實測）。產圖過程見 [CHATGPT_IMAGE_WORKFLOW.md](CHATGPT_IMAGE_WORKFLOW.md) §7.7。
 - **暴食系列（2026-11-12 加）目前的狀態**：（第二階「年」同日下午重做成石獅型半人獸首＋獠牙骨冠；傍晚正式序列圖已到、`BodyScale` 年 1.4／饕餮 1.5、饕餮 dead 縮 0.79 倍、負面表情立繪改用其他 AI 版——見 PROGRESS，以下為初版紀錄）表A 第 12 列（`DreamDramaId`=90）、表B 120～122（`BodyScale` 三階先填 1、`WalkSpeed` 留空、五屬性佔位＝力量／體力為主，待實機）、三瓶藥劑 3120／3121／3122、血統池 3120（權重 10）、成品瓶 `bloodline_Gluttonborn`（暗紅褐液、古銅饕餮獸面紋章、帶角獸首瓶塞）、三組立繪（**年是寬體型 1536×1024**，PortraitTable 比照天使 1.2／−180／OuterToScreen 1；餓鬼、饕餮 1.15／−139）、夢境台詞 drama 90（`lang:1016`）。⚠ **立繪只有 normal／happy 是真的，angry／cry／fear／hurt 四張暫時複製 normal**——ChatGPT 對「滿身長嘴的角色＋負面情緒」一律以暴力規範拒絕（見 [CHATGPT_IMAGE_WORKFLOW.md](CHATGPT_IMAGE_WORKFLOW.md) §7.6）。⚠ **序列圖是暫代**：`SequenceImage/Gluttonborn/{Preta,Nian,Taotie}` 複製自寄生體／望月者／尼德霍格（只複製 png）；作者用 AutoSprite 以 `TempImage/bloodline_Gluttonborn/out/{Preta,Nian,Taotie}_base_1024.png` 產正式圖後整個覆蓋，**先刪 `ShadowAnchorTable` 的 `characters/gluttonborn/*` 12 列再跑「計算影子錨點」**。饕餮 `DreamWeaponId`＝**79 饕餮印**（2026-11-12 專武，原暫借魔狼爪 71）；神格特效＝身邊兩隻若隱若現的水墨饕餮幽靈（`GhostStyle`=TaotieInk，2026-11-12 作者定，見 §5b〈`GhostStyle`：身邊幽靈〉；原本登記的「吞噬領域」作者沒印象，已撤掉），⏳ 未編譯未實測。

@@ -34,6 +34,7 @@
 |---|---|
 | `scriptIds` | 可領取的劇本道具 id，`\|` 分隔。初始＝`104`。 |
 | `specialIds` | 其中要用特殊裂紋框的 id，`\|` 分隔。⚠ 文件原寫 `104`，**實際地圖上是空的**（2026-11-07 查證）＝紅嫁衣用一般框。 |
+| `noConfirm` | 編輯器「領取不跳確認(只給新手那次)」。勾了＝按領取直接拿，不跳確認、邪佛也不講血統台詞。**只有 `Main_Square` 的「讓玩家選擇劇本」（新手教學那一次）勾**（2026-12-04）。見〈接受確認〉。 |
 
 > ✅ **2026-11-13 已改回 `scriptIds=104`**（新手只給紅嫁衣）。以下為當時紀錄：
 > ⚠ **2026-11-07 暫時作弊**：`Main_Square` 的 `讓玩家選擇劇本` 目前是 `scriptIds=104|105`（多擺一張血狂之爭），只為讓作者看兩卡並排的排版。新手第一次選劇本應該只有紅嫁衣——看完要改回 `104`（見 [TODO.md](TODO.md)）。領 105 時傳送門新手強制引導不會出現（`TutorialManager.ScriptItemId` 寫死 104）。
@@ -59,6 +60,35 @@
 
 ---
 
+## 2.5 接受確認（2026-12-04，作者拍板）
+
+**為什麼**：以前按「領取」就直接拿走，怕玩家手滑。
+
+**流程**：按「領取」→（玩家血統對應到這張劇本時）**邪佛先講一句**（頭像對話）→ **確認視窗**「確定要接下「劇本名」嗎？」（共用 `ConfirmPopup`）→ ✓ 才領取、關面板、接鏈；✗ 或 **ESC＝取消**，回到選卡畫面（本面板自己仍不吃 ESC）。
+
+| 規則 | 怎麼做的 |
+|---|---|
+| 每個劇本都跳確認，不分血統 | `SelectScriptPanel.OnClickClaim` → `AskConfirm` |
+| 邪佛的血統台詞 | 劇本道具在 ItemTable 的 **`BuddhaLines`** 欄（`條件=dramaId;條件=dramaId`，左邊先比），條件求值走 `AppearCondition`（與地圖同一套）；dramaId 是 DramaTable Type 2（邪佛頭像一句） |
+| 取消後再點同一張，邪佛不重講 | 面板記「這次發牌講過的劇本」（`_spoken`），每次開面板（新的一次發牌）清空 |
+| 新手教學那一次不跳 | 地圖 `selectScript` 勾 **`noConfirm`**；只勾在 `Main_Square`「讓玩家選擇劇本」。例外條件是「新手那一次」**不是**「紅嫁衣」——之後一般發牌再出現紅嫁衣照常確認（自動發牌做好時，別給它勾 `noConfirm`） |
+| 邪佛只暗示、不講後果 | 專案原則「沒達成的條件不顯示、不提示怎麼達成」：台詞只講「對方會怎麼看你」，不提兩族聯手、證明等級 |
+
+**目前填的台詞**（105 血狂之爭；LanguageTable 13011–13016、DramaTable 100–105、DramaTalk 群組 97–102，三階各自一句）：
+
+| 血統條件 | drama | 邪佛 |
+|---|---|---|
+| `bloodline:22` 該隱 | 101 | 始祖親自赴宴？呵呵……那群小輩怕是要跪著迎接了。 |
+| `series:2` 血族 1、2 階 | 100 | 帶著這身血脈去？呵呵……他們會把你當成自己人喔。 |
+| `bloodline:32` 芬里爾 | 103 | 狼神親臨，那群小狼崽子可要樂壞了。 |
+| `series:3` 狂族 1、2 階 | 102 | 帶著這身狼血去？呵呵……他們會把你當成自己人喔。 |
+| `bloodline:152` 維達爾 | 105 | 連沉默之神也要去蹚這渾水？呵呵……那兩族可要坐立難安了。 |
+| `series:15` 獵魔人／凡赫辛 | 104 | 這任務對你而言九死一生，要不要考慮一下？（作者範例原句） |
+
+**加新劇本的血統台詞**：DramaTable 開一列 Type 2 ＋ DramaTalkTable 一句（`邪佛`、`Main/Talk/Buddha/Buddha_normal`、右 `Actor_Normal`、聚光 1、`lang:<id>`）＋ LanguageTable 13xxx，再把 `條件=dramaId` 加進該劇本的 `BuddhaLines`。
+
+⚠ 現在實際玩得到的發牌只有新手那次（勾了 `noConfirm`），**確認視窗與邪佛台詞要等「自動發牌」做好才會在正常流程出現**；先用作弊／測試入口開面板驗（見 TODO〈邪佛發劇本確認〉）。
+
 ## 3. 相關檔案（現況）
 
 | 檔案 | 角色 |
@@ -66,7 +96,8 @@
 | `Assets/Scripts/UI/Panels/SelectScriptPanel.cs` | 面板本體（全程式建構、依 module 載素材、領取＝AddItem→回呼） |
 | `Assets/Scripts/Map/TriggerChain.cs` | `selectScript` 鏈動作（`TypeSelectScript` / `ExecuteSelectScript` / `ParseIds`） |
 | `DipanProj_MapEditor/Assets/Scripts/Data/TriggerType.cs` | 編輯器「選擇劇本(鏈動作)」型別（改後**重開編輯器**合併進 `triggerTypes.json`） |
-| `Assets/Data/ItemTable.csv` | 劇本道具（104 紅嫁衣；`TargetMapId` 指目的地關卡） |
+| `Assets/Data/ItemTable.csv` | 劇本道具（104 紅嫁衣；`TargetMapId` 指目的地關卡；`BuddhaLines` 邪佛血統台詞，§2.5） |
+| `Assets/Scripts/UI/Panels/ConfirmPopup.cs` | 接受確認用的共用是／否彈窗（Popup 層、ESC＝取消） |
 | `Resources/UI/SelectScriptPanel/`、`Resources/UI/Texts/` | 框/鈕/示意圖/關卡名/領取字 素材 |
 
 > **`Resources/UI/Texts/` 是全專案「圖片型文字」的共用資料夾**，不是本面板專屬。

@@ -4,6 +4,65 @@
 > **本檔一律倒序（最新在最上）**，新條目直接加在這段註記下方。記錄格式與大小封存規則見 [DOCS_GUIDE.md](DOCS_GUIDE.md)。
 > 較舊條目（專案初期 ~ 2026-11-17，共 522 條；2026-08-21、2026-08-27、2026-10-01、2026-12-03 四次搬入）已**原文照錄**封存至 [archive/PROGRESS-archive.md](archive/PROGRESS-archive.md)，檔頭附逐條索引；查歷史脈絡去那裡，別當作已遺失。
 
+* [x] **新手夢境恢復正常隨機＋維達爾夢境台詞換行**（2026-12-07 晚）：`DreamTutorialFlow.DebugForceBloodlineId` 152 → **0**。LanguageTable 1019 改成「在夢中，我是諸神不敢喚名的獵手`\n\n`吞神之獸亦將在我面前歸於沉默。」（作者：句號單獨掉到第二行很醜，要在「獵手」後換行、「吞神之獸」從第三行開始；英文沒動）。
+
+* [x] **維達爾 `BodyScale` 1.872 → 1.56**（2026-12-07 晚，作者：恢復成放大 1.2 倍之前）。只改表B 152 這一格；`AttackScale` 0.89 是正規化之後的倍率、跟 BodyScale 無關，不用動。
+
+* [x] **維達爾三階特效「夾縫閃爍」（⏳ Roslyn 編譯 0 錯誤、shader 未實機；`develop`、未 commit）**（2026-12-07，作者：身體像電視雜訊一條條平行區塊隨機消失、快全沒時再隨機恢復，身在兩個世界的夾縫；比照克蘇魯隔一段時間演一次；numpy 預覽後定粗細一致、走路也要演、閃爍錯位與殘留雜訊都要）
+  ① **`Custom/SpriteFlash`** 新增 `_Rift*`（關閉時整段跳過）：身體照世界高度切 16 條等寬帶，消失帶只留零星雜訊點、閃爍帶左右錯位；頂點多傳世界座標。② **`HitReactionHandler.SetRift`／`ClearRift`**（寫進唯一的 MPB 寫入點 `ApplyPropertyBlock`）。③ 新元件 **`Scripts/Gacha/BloodlineRift.cs`**：每 20～30 秒一次，消失 1.2 秒→停 0.3 秒（上下各留一條）→恢復 1.5 秒，閃爍 0.15 秒。④ 表B 新欄 **`RiftStyle`**（第 38 欄）只填 152＝`Rift`；`BloodlineTable`、`BloodlineSystem` 第 ⑫ 層。⑤ 預覽 `TempImage/vidar_glitch/`。說明 BLOODLINE §5b〈`RiftStyle`〉。
+  <br>**作者要做的**：Unity 編譯（SpriteFlash shader 會重編，看 Console 有沒有 shader 錯誤）、Reimport BloodlineTable；新手夢境目前固定維達爾，直接進去等 2～4 秒就會演第一次。
+
+* [x] **化神期三階特效換成「身邊藍色電弧」（⏳ Roslyn 編譯 0 錯誤、未實機；`develop`、未 commit）**（2026-12-07，作者：參考圖那種在身邊交織閃現的電弧；本來想給維達爾，作者改成化神期、藍色，原本的特效拿掉）
+  ① 新元件 **`Scripts/Gacha/BloodlineArc.cs`**＋新 shader **`Resources/Shaders/BloodlineArc.shader`**：身體橢圓上不斷生成短命鋸齒電弧（繞身弧 75%／往外火花 25%、偶爾分岔），每條 0.06～0.16 秒、閃現→閃爍→淡出，平時每秒 40 條＋每 0.8～2 秒爆一叢，前後兩層。全部程式產生、不用圖。樣式 `BlueArc`（加色藍電）／`BlackArc`（黑芯暗紅，留給維達爾）。
+  ② 表B 新欄 **`ArcStyle`**（第 37 欄）：只填 52＝`BlueArc`，其他列留空；52 的 **`AuraVfxId` 37 → 清空**（青雷序列圖與 VfxTable 37 都還在，沒刪）。`BloodlineTable`（欄位＋解析）、`BloodlineSystem.ApplyGodhoodFx`（第 ⑪ 層）。
+  ③ numpy 預覽 `tools/art/bloodline_SpiritRoot/fx/preview_arc.py`／`preview_arc.png`（第一版離身體太遠、太長、太稀，調成貼身版）。說明見 BLOODLINE §5b〈`ArcStyle`：身邊電弧〉。
+  ④ **放慢到 1/4**（同日，作者：出現太頻繁、閃太快）：每秒生成 40 → 10、壽命 0.06～0.16 → 0.24～0.64 秒、形狀重抽 30 → 7.5 次/秒、爆一叢間隔 0.8～2 → 3.2～8 秒。**再減一半**（作者）：每秒 5 條、壽命 0.48～1.28 秒、重抽 3.75 次/秒、爆一叢 6.4～16 秒。**再加快 1/3**（作者）：每秒 6.67 條、壽命 0.36～0.96 秒、重抽 5 次/秒、爆一叢 4.8～12 秒（＝最初的 1/6）。
+  <br>**作者要做的**：Unity 編譯、Reimport BloodlineTable；用化神期看（新手夢境目前固定維達爾，要看化神期就把 `DreamTutorialFlow.DebugForceBloodlineId` 改 52，或在廣場喝化神期藥劑）。
+
+* [x] **誅魔之刃：維達爾專屬武器＋正式道具（連鎖飛劍＋黑色閃電）（⏳ Roslyn 編譯 0 錯誤、未實機；`develop`、未 commit）**（2026-12-07，作者規格：射出一道劍氣在怪物之間連鎖跳躍，夢境版跳 10 次＝共 11 隻、傷害不遞增不遞減、純黑中間一點暗紅、正式道具最初只能跳 2 次沒有其他能力、名稱「誅魔之刃」、GPT 畫 icon）
+  ① **新外觀：Chain 模式的「連鎖劍氣」**——武器表新欄 **`ChainBladeStyle`**（只有 Chain 讀；空＝原本的瞬發閃電）。填 `BlackBlade` ⇒ `PlayerController.CastOneChain` 改呼叫新元件 **`Scripts/Weapon/ChainBladeStrike.cs`**：劍氣本體飛出去、打中後飛向半徑內下一隻沒打過的怪才結算（首段撞牆停、跳躍段穿牆、目標半路死了重找、同一隻不打兩次），殘影每 0.02 秒一道。規則欄位全部沿用連鎖閃電（`ChainCount`／`ChainRadius`／`AimConeAngle`／`Range`／多道），所以連鎖珠照樣有效；另讀配方 `Speed`、武器 `BulletScale`。`WeaponModeSpec`（欄位＋Chain 有效欄，工坊自動跟上）、`WeaponData`／`WeaponManager`、兩處武器拷貝（`PlayerAbilities`、集氣快照）、`MapManager` 換圖清掉、`PlayModeStaticReset`。
+  ② **新 shader `Resources/Shaders/ChainBlade.shader`**（照 `BloodlineGhost` 的寫法）：墨黑劍氣照貼圖顏色、刃尾黑煙往後流並被煙啃（只啃半透明煙絲，刃尖保留——第一版把月牙上下兩條細長刃尖吃光了）、外圍**極淡**暗紅微光脈動。numpy 照抄預覽 `TempImage/weapon_zhumo/tools/preview_blade.py`。
+  ③ **素材（ChatGPT 燃燈劫專案）**：劍氣底圖（洋紅底、黑色月牙劍氣＋一點暗紅）→ 去背用「alpha＝1−藍÷背景藍」、非暗紅像素一律轉無彩（直接扣背景會在黑裡浮出綠色）、四周留透明邊（煙擺動會把貼邊的刃尖推出畫布）→ `Resources/VfxEffects/ChainBlade/black_blade.png`（512×388）；icon（附既有 icon 與維達爾角色圖當參考：黑色鋸齒巨劍、劍格一顆小暗紅寶石）→ `UI/Icons/Equipment/icon_zhumo.png`（500×500）。兩張都「圖像生成失敗」一次，補一句短請求就出來（CHATGPT_IMAGE_WORKFLOW §7.8 的老坑）。
+  ④ **資料**：配方 98（正式：跳 2、半徑 5、射程 10、速度 16、冷卻 1）／99（夢境：跳 10、半徑 6、射程 12、速度 18、冷卻 0.8、首目標鎖定 25°）；武器 83「誅魔之刃」（傷害 40、大小 1）／84「誅魔之刃(夢境)」（傷害 80、大小 1.3），擊中特效 57 血濺（只在生物身上播）、耗魔 0（同其他專武）；ItemTable **83 誅魔之刃**（正式道具，沒進抽選池）；表B 152 `DreamWeaponId` 60→**84**。只新增列與表頭欄，其他列沒動。
+  ⑤ **外觀改版（同日，作者：「不要半月型的劍氣，用黑劍本身貫穿跳躍，像一道快速的黑色閃電」）**：樣式 `BlackBlade`（月牙劍氣）退役、圖移到 `TempImage/weapon_zhumo/retired/`；新樣式 **`BlackSword`**＝icon 那把黑劍轉水平（PCA 找劍軸、轉 −45.5°）、壓成墨黑、劍格寶石留暗紅 → `Resources/VfxEffects/ChainBlade/black_sword.png`（652×177）。`ChainBladeStrike` 樣式改成設定物件 `Styles`（貼圖、長度倍率 1.35、跳躍速度倍率 1.6、插住停留 0.035 秒、殘影間隔、要不要拉長、要不要畫閃電、shader 參數覆寫）；速度大增（配方 98/99 `Speed` 16/18 → 50/55，跳躍段最低 40）。**黑色閃電**＝新內部類別 `BoltTrail`＋新 shader **`Resources/Shaders/ChainBolt.shader`**（黑芯＋極淡暗紅外圍、premultiplied）：每一段飛行畫主幹＋細副線＋短分岔，頭跟著劍走、到了 0.22 秒閃爍淡掉，形狀每秒重抽 30 次。⚠ 沒借 DipanVfx 的 `BeamVisual` 電弧：那套 shader 純加色（alpha 輸出 0），加黑＝沒加。預覽 `TempImage/weapon_zhumo/tools/preview_bolt.py`。ItemTable 83 說明改「擲出黑劍，如黑色閃電般在敵人之間連鎖貫穿 2 次」。
+  ⑥ **競技場測試武器 908「測試・誅魔之刃」**（同日，作者：要在競技場從物品欄裝備看效果，夢境不好細看）：WeaponTable 908 抄 84（配方 99、跳 10 次、BulletScale 1.3、BlackSword）＋ItemTable 908（icon_zhumo）；GM 區間 900～999 ⇒ 不進抽選、傷害＝每下目標最大血量 10%（`GmWeapons`）。拿法：作弊面板（L）給道具 908／83，或「取得所有武器」。ItemTable 83 補齊欄數（比照 907）。
+  ⑦ **放慢**（同日，作者實測：太快看不清劍刃穿越）：配方 98／99 `Speed` 50／55 → **28／30**；`BlackSword` 跳躍倍率 1.6 → **1.4**、插住停留 0.035 → **0.06 秒**；跳躍段最低速度 40 → 20。夢境版跳 10 次全程約 0.9 → 1.8 秒。**再放慢一次**（作者：再慢一點）：`Speed` → **18／20**、跳躍倍率 → **1.2**、停留 → **0.09 秒**、最低速度 → 12；全程約 3 秒。
+  ⑧ **修「黑劍插在怪身上不跳、一陣子才消失」**（同日，作者回報）：PROBLEMS **B7 再犯**——首段 `CircleCast`／找下一隻 `OverlapCircleAll` 都會略過起點就重疊的怪（`queriesStartInColliders=false`），劍追進鎖定那隻中心原地抖到飛滿射程。`FindNearest` 改成 OverlapCircleAll＋怪物登記表 `ClosestPoint` 兩路合併、首段每幀先貼身檢查、排除已死的怪；**沒下一隻可跳／打完最後一隻 ⇒ 插在怪身上 0.07 秒就消失、不往前滑**（`EndFadeTime`，作者：沒得跳就早點消失；撞牆／飛滿射程仍是 0.18 秒＋前滑）；安全網：單段跳躍超過 1.2 秒就收掉。Roslyn 三組態 0 錯誤。
+  ⑨ **再放慢一倍**（同日，作者）：`Speed` 18／20 → **9／10**、跳躍段最低速度 12 → 6；全程拉長後原本的安全上限會誤砍 ⇒ `MaxLife` 6 → 12 秒、單段上限 1.2 → 2 秒。夢境版跳 10 次全程約 5 秒。
+  ⑩ **作者定版**（同日）：**基礎武器 83／配方 98 維持跳 2 次、速度 9**（就是剛剛放慢後的手感）；**維達爾專武 84／配方 99（測試 908 同配方）改成一次 3 把、每把跳 5 次、速度 20（基礎的兩倍）**——`SplitLv` 2（＝1＋2 把）、`SpreadSpacing` 30（扇形 60°，讓 3 把各自的 25° 鎖定錐錯開）、`ChainCount` 10 → 5。**新手夢境固定維達爾**：`DreamTutorialFlow.DebugForceBloodlineId` 0 → 152。順手修 `WeaponModeSpec` Speed 標籤殘留的「×1.6」→「×1.2」。
+  <br>**作者要做的**：見 TODO〈誅魔之刃〉。
+
+* [x] **「弒魔」系列改名「獵魔人血統」（Key `Slayerborn` → `Hunterborn`）；一、二階攻擊完整播放；維達爾攻擊縮小（⏳ Roslyn 編譯 0 錯誤、未實機；`develop`、未 commit）**（2026-12-07，作者三點委託）
+  ① **改名**：系列顯示名 `弒魔`→`獵魔人`、英文 Key `Hunterborn`（`-born` 慣例，字面＝獵魔人血統；作者要 AI 挑）。資料：BloodlineSeriesTable 15、BloodlineTable 150～152 `SpriteFolder`＋備註、ItemTable 3150～3152 名稱（`1階獵魔人血統藥劑`…）、BaseBloodRoll／DramaTable 備註、ShadowAnchorTable 12 列鍵 `characters/hunterborn/*`。資料夾（連 .meta 一起改名、GUID 不變）：`GameAssets/.../SequenceImage/Hunterborn`、`Talk/Hunterborn`、成品瓶 `bloodline_Hunterborn.png`、`ArtSource/Bloodlines/Hunterborn`、工作夾 `TempImage/bloodline_Hunterborn`。地圖：MainLobby／GuessLobby 觸發點名稱裡的「弒魔」改「獵魔人」、演出 `talk_slayer`→`talk_hunter`（validate 0 錯誤）。文件 7 份全面替換。**沒動**：LanguageTable（玩家看得到的台詞本來就沒有「弒魔」）、地圖條件（用編號 `series:15`）、存檔（記 Id）、StreamingAssets（Sync 產生、會自己清舊資料夾）。
+  ② **一、二階攻擊完整播**：BloodlineTable 150／151 `AttackFrameRange` 先填 `1-25`，作者回報「武器先飛出去、手才抬起來」（子彈按下當下就生、起點被拉回第 1 格起手）⇒ 改 **`8-25`**／**`6-25`**：起點＝手已舉起對準那格（獵魔人 #8 單手舉弩、凡赫辛 #6 弩端平），一路播到最後。
+  ③ **維達爾攻擊縮小**：BloodlineTable 新欄 **`AttackScale`**（第 36 欄，留空＝1；只填 152＝`0.89`）＋`BloodlineTable.AttackScaleOf`＋`PlayerAnimator.ResolveTiles` 乘上去。原因與為什麼縮圖沒用見 [PROBLEMS.md](PROBLEMS.md) **G29**；欄位說明 [BLOODLINE.md](BLOODLINE.md)〈`AttackScale`〉。
+  <br>**作者要做的**：見 TODO〈獵魔人血統改名＋攻擊調整〉（Reimport 六張表、編譯、**Sync Map Assets**）。
+
+* [x] **獵魔人三階正式序列圖整理：攻擊特效幀、各動作大小、影子錨點（⏳ 未實機；`develop`、未 commit）**（2026-12-04，作者換上 AutoSprite 正式圖後委託）
+  ① **特效幀**：獵魔人 attack #16 擦掉飛走的箭（分離的連通塊）、#15（光痕黏在弩上）改成擦好的 #16；凡赫辛 #15、#16 弩口火光疊在身上擦不掉 → 換成 #14、#17（姿勢幾乎一樣，幀數與節奏不變）；維達爾 #07～#09 劍殘影／劍飛離手 → **整張拿掉**（25→22 幀，舉劍直接接斬下；搬到 `TempImage/bloodline_Hunterborn/seq/removed_vidar_attack/`，連 .meta，要還原搬回去即可）。
+  ② **大小**：照遊戲算法量（idle 第一幀定絕對高、walk／attack 對齊 idle 體積、dead 用 idle 倍率）。凡赫辛 idle 畫成其他動作的 1.46 倍、腳底低 36px ⇒ dead 會縮成 0.68 倍、換動作腳底會跳 → idle 以腳底縮 **0.685**、腳底對齊 dead（195）。維達爾 dead 腳底比 idle 高 9px → 下移對齊。獵魔人四個動作本來就一致，沒動。
+  ③ **維達爾 `BodyScale` 1.3 → 1.56 → 1.872**（後者＝作者同日實機看後要求「放大 1.2 倍」）：idle 把扛在肩上的巨劍算進身高（169px，人約 141px），不補的話整隻人只有設定的 0.83 倍、比凡赫辛還小（PROBLEMS **G28**，新增）。
+  ④ **影子錨點**：刪掉照抄古神的 12 列，用 `shadow_anchor.py` 依整理後的圖重算；維達爾 attack 揮完劍尖落在腳底帶被當成一隻腳（AnchorX +16）→ 遮掉劍重算、標 `manual`。
+  ⑤ 原圖整包備份 `TempImage/bloodline_Hunterborn/seq/backup_original_20261204/`；量測／總覽工具 `TempImage/bloodline_Hunterborn/tools/seq_measure.py`、`seq_sheet.py`，模擬圖 `seq/ingame_sim.jpg`。
+  <br>**作者要做的**：Sync Map Assets；Reimport BloodlineTable、ShadowAnchorTable；作弊面板 L →「動作」看三階大小與影子（TODO〈獵魔人血統〉）。
+
+* [x] **血狂之爭：獵魔人血統直接走隱藏線＋邪佛發劇本加接受確認與血統台詞（⏳ Roslyn 編譯 0 錯誤、地圖驗證 0 錯誤、未實測；`develop`、未 commit）**（2026-12-04，作者：「你繼續往下做吧，整個做好我一起驗證」＝交接檔 B、C 兩項）
+  ① **血狂之爭（B）**：系列 15 進和談大廳 → 互嗆中察覺獵魔人 → 兩族首領聯手 → **不跳選邊**、接現有拒選線（圍攻 → 長廊伏擊 → 雙首領 → S 證明，戰鬥不動）。台詞兩組（一、二階憤怒仇視／維達爾憤怒帶畏懼），三處各兩份：和談察覺（drama 94／96）、表態（95／97，取代「牆頭草」那段 46）、回程攔截（98／99，取代 77）。地圖：MainLobby 加 4 顆觸發＋2 段演出（`talk` 的複本）、改 3 顆條件；GuessLobby 加 2 顆、改 1 顆。字串 3066–3086。細節 [bloodfang/SCRIPT.md](bloodfang/SCRIPT.md) §3.4c。
+  ② **邪佛發劇本（C）**：`SelectScriptPanel` 按領取 →（血統對應時）邪佛先講一句 → `ConfirmPopup` 確認；✗／ESC 取消；同一次發牌每張只講一次；新手那次（`Main_Square` 的 `selectScript` 勾新參數 `noConfirm`）照舊按了就領。台詞放在劇本道具 ItemTable 新欄 **`BuddhaLines`**（`條件=dramaId;…`，左邊先比，條件走 `AppearCondition`）——不用新表、Unity 不用另外接線。105 血狂之爭填了六句（三階各自一句：該隱／血族／芬里爾／狂族／維達爾／獵魔人凡赫辛），字串 13001（確認）、13011–13016。細節 [SELECT_SCRIPT.md](SELECT_SCRIPT.md) §2.5。
+  ③ **程式**：`SelectScriptPanel`（`OnClickClaim`／`AskConfirm`／`PickBuddhaDrama`／`TryPlayBuddhaTalk`）、`ItemData`／`ItemDatabase`（`BuddhaLines`）、`TriggerChain.ExecuteSelectScript`（讀 `noConfirm`）、地圖編輯器 `TriggerType.cs`＋`triggerTypes.json`（新勾選）。
+  ④ **編譯**：Unity dll 取自 `TempImage/cbuild_20261125.tgz`、套件 dll 取 `Library/ScriptAssemblies`（Ballistics／DipanVfx 用 Unity 編好的、沒從原始碼編），主遊戲帶／不帶 `UNITY_EDITOR` 兩次＋Editor，全部 0 錯誤；地圖編輯器沒編（只多一個參數宣告）。
+  <br>**交接檔 D4（三階要不要有自己的一句）AI 自己定了「要」**：血狂之爭本身就分三階（該隱／芬里爾有專屬劇情），邪佛也分；作者不要的話把 `BuddhaLines` 裡 `bloodline:` 那幾組刪掉就好。
+  <br>**作者要做的**：見 TODO〈獵魔人 × 血狂之爭／邪佛發劇本確認〉（Reimport 四張表、重開地圖編輯器、Sync，實測步驟寫在那裡；邪佛確認要暫時改圖才測得到）。
+
+* [x] **新血統：獵魔人 Hunterborn（獵魔人 → 凡赫辛 → 維達爾）資料表＋立繪＋成品瓶（⏳ 未實機；序列圖暫代；`develop`、未 commit）**（2026-12-03，作者委託、作者不在場時完成後半段）
+  ① **角色圖**（作者一階一階審過）：獵魔人 v1、凡赫辛 v6（作者自己的設計稿，約 5.5 頭身厚塗）、維達爾 v4（面具、插地巨劍、狼頭左肩甲）→ `ArtSource/Bloodlines/Hunterborn/`。
+  ② **資料表**：表A 第 15 列（`DreamDramaId` 93）；表B 150～152（`BodyScale` 1／1.2／1.3、`WalkSpeed` 留空、五屬性佔位照 GPT 概述；152 `DreamWeaponId` **暫借 60 萬劍歸宗**）；藥劑 3150～3152（TipStats 照 GPT、TipLore 由 AI 依冷鋼灰藍液體改寫）；血統池 3150；夢境台詞 drama 93／TalkGroup 90／DramaTalk 262／`lang:1019`「在夢中，我是諸神不敢喚名的獵手，吞神之獸亦將在我面前歸於沉默。」（AI 擬句，作者可改）。只新增列，既有列沒動。
+  ③ **立繪**：`Talk/Hunterborn/{Hunter,VanHelsing,Vidar}/` 各 6 情緒，全部窄版 1024×1536，`fit_talk_portrait.py --tall`；`check_bloodline_portraits.py` FAIL 0、WARN 3（表情動作造成的內容框差，sheet 看過臉都在框上方、沒跳）。meta 照克蘇魯的匯入設定、換新 guid。
+  ④ **成品瓶** `Resources/UI/Icons/Items/positions/bloodline/bloodline_Hunterborn.png`（＋meta）。
+  ⑤ **暫代**：序列圖三階複製古神（狂眷／深淵狂徒／克蘇魯，沒帶 .meta）；`ShadowAnchorTable` 照抄古神 12 列成 `characters/hunterborn/*`——**正式序列圖到了要刪掉重算**。
+  <br>**表情差分這次的坑**：獵魔人補畫四張時 GPT 先畫成 2×2 一張，要它分開後改成一次只給一張；逐張補畫的人物**比原圖小一號**，`align_diff.py` 的恆等保底把縮放擋掉 ⇒ 新工具 `TempImage/bloodline_Hunterborn/tools/scale_diff.py`，用直立姿勢（憤怒）的身高比求共同倍率 1.12 套四張（見 CHATGPT_IMAGE_WORKFLOW §7.9）。
+  <br>**作者要做的**：Unity Reimport 上述 CSV（BloodlineSeriesTable／BloodlineTable／ItemTable／BaseBloodRoll／DramaTable／DramaTalkTable／LanguageTable／ShadowAnchorTable）；跑 `Project Tools → Sync Map Assets`（新的 Talk／SequenceImage 資料夾）；作弊面板給 3150～3152 實喝一輪看立繪揭示與成品瓶；AutoSprite 正式序列圖；專屬武器、神格特效之後依外型再訂。待辦見 TODO〈獵魔人血統〉。
+
 * [x] **被動武器改成「加裝技能」：應龍水珠＝GemTable 的一種效果（⏳ Roslyn 編譯 0 錯誤、未實測；`develop`、未 commit）**（2026-12-03，作者定：所有效果都是可拆裝的單位，一件裝備帶某個效果＝裝了那顆珠子；見 [PASSIVE_WEAPON.md](PASSIVE_WEAPON.md) §2）
   ① **作者拍板**：等級＝每次出手射幾道（lv1 一道）；應龍護身符＝護身符＋應龍水珠 lv1，所以算良品；應龍血統也改成自帶 lv1，跟裝備的等級相加（血統＋護身符＝一組水珠射兩道，不再是兩組）。
   ② **資料**：GemTable 表尾新欄 `PassiveWeaponID`＋新列 **40 應龍水珠**（珠寶類、指到 WeaponTable 72）；ItemTable 表尾新欄 **`InnateFx`**（模板自帶的內建效果），503 填 `40@1`、原本的 `PassiveWeaponIds` 清空；BloodlineTable 62 的 `PassiveWeaponIds` 清空、`Effects` 填 `應龍水珠:1`。其他列都沒動、沒補值。

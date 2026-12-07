@@ -1,4 +1,4 @@
-ID,Name,Category,EquipSlot,IconPath,MaxStack,Description,TipStats,TipLore,WeaponID,TargetMapId,TargetEntrance,HealHp,HealMp,LightRadius,BloodlineID,GemID,BloodlineUpgrade,PassiveWeaponIds,Rarity,UseStatus,InnateFx
+ID,Name,Category,EquipSlot,IconPath,MaxStack,Description,TipStats,TipLore,WeaponID,TargetMapId,TargetEntrance,HealHp,HealMp,LightRadius,BloodlineID,GemID,BloodlineUpgrade,PassiveWeaponIds,Rarity,UseStatus,InnateFx,BuddhaLines
 1,三分裂追蹤飛劍,Weapon,Weapon,UI/Icons/Equipment/weapon_sword,1,飛劍,傷害 1　發射時三分裂、會追蹤敵人,三道寒光鎖魂，避無可避。,1,,,,,,,,
 2,五分裂反彈彎刀,Weapon,Weapon,UI/Icons/Equipment/weapon_scimitar,1,彎刀,傷害 2　五分裂散射、撞牆反彈,刀光亂舞，連牆角的影子都不放過。,2,,,,,,,,
 3,火焰環繞彈,Weapon,Weapon,UI/Icons/Equipment/weapon_skullStaff,1,骷髏權杖,傷害 2　召出環繞自身的火焰彈,權杖低語，亡者之火繞身而行。,3,,,,,,,,
@@ -26,7 +26,7 @@ ID,Name,Category,EquipSlot,IconPath,MaxStack,Description,TipStats,TipLore,Weapon
 102,卷軸,Material,None,UI/Icons/Items/item_reel,99,神秘的卷軸,合成材料,紙頁泛黃，唯一能辨認的是一個「歸」字。,,,,,,,,,
 103,符紙,Consumable,None,UI/Icons/Items/item_talismanPaper,99,驅邪的符紙,消耗品　使用後短暫驅邪,貼上門楣的第七夜，符紙無火自燃。,,,,,,,,,
 104,劇本-紅嫁衣,Consumable,None,UI/Icons/Items/scripts/Script_RedBridalGown,1,劇本,邪佛給你的劇本,一夜之間，風雲變色,1,1,,,,,,,
-105,劇本-血狂之爭,Consumable,None,UI/Icons/Items/scripts/Script_BloodFang,1,劇本,邪佛給你的劇本,,,17,,,,,,,
+105,劇本-血狂之爭,Consumable,None,UI/Icons/Items/scripts/Script_BloodFang,1,劇本,邪佛給你的劇本,,,17,,,,,,,,,,,,bloodline:22=101;series:2=100;bloodline:32=103;series:3=102;bloodline:152=105;series:15=104
 106,B級證明,Currency,None,UI/Icons/Items/item_proofB,999,劇本 B 級證明,劇本證明　可在兌換所兌換,劇本裡走過一遭的憑據。邪佛認得它。,,,,,,,,,,
 107,A級證明,Currency,None,UI/Icons/Items/item_proofA,999,劇本 A 級證明,劇本證明　可在兌換所兌換,看穿了劇本的一層真相，才拿得到的憑據。,,,,,,,,,,
 108,S級證明,Currency,None,UI/Icons/Items/item_proofS,999,劇本 S 級證明,劇本證明　可在兌換所兌換,把劇本最深處的業也斬了——這樣的憑據，世上不多。,,,,,,,,,,
@@ -116,6 +116,7 @@ ID,Name,Category,EquipSlot,IconPath,MaxStack,Description,TipStats,TipLore,Weapon
 77,萬魂鬼手,Weapon,Weapon,UI/Icons/Equipment/icon_soulhand,1,鬼手,傷害 4　一次放出五顆追魂鬼頭，慢慢追著敵人、穿透啃咬,酆都一握，枉死城裡的冤魂都得跟著走。,77,,,,,,,,
 78,路西法之怒,Weapon,Weapon,UI/Icons/Equipment/icon_luciferwrath,1,長劍,傷害 8　頭頂光束劈落腳底、沿地面掃向前方，掃過之處接連爆炸,墮落之王揮劍的那一刻，大地替他記下了每一道傷痕。,78,,,,,,,,,
 79,饕餮印,Weapon,Weapon,UI/Icons/Equipment/icon_taotieseal,1,法印,傷害 6　畫面內每個敵人頭上冒出饕餮幽靈，吐出炸彈追著敵人落下爆炸,饕餮吞盡天地，連自己的身軀也吞了，只剩一顆頭在世間遊蕩。,79,,,,,,,,,
+83,誅魔之刃,Weapon,Weapon,UI/Icons/Equipment/icon_zhumo,1,巨劍,傷害 4　擲出黑劍，如黑色閃電般在敵人之間連鎖貫穿 2 次,黑雷過處無聲；等魔物察覺時，身旁的同伴已經倒下。,83,,,,,,,,,
 36,血滴子,Weapon,Weapon,UI/Icons/Equipment/icon_xuedizi,1,血滴子,傷害 3　旋轉鋸盤、撞牆反彈、穿透 3,鏈頭一收，落地的只剩沒了頭的影子。,36,,,,,,,,
 37,引魂幡,Weapon,Weapon,UI/Icons/Equipment/icon_soulbanner,1,招魂幡,傷害 2　放出一顆會追人的厲鬼頭,幡上每一道褶，都是一個沒走成的魂。,37,,,,,,,,
 38,餓鬼牙符,Weapon,Weapon,UI/Icons/Equipment/icon_ghostfangtalisman,1,牙符,傷害 5　短程飛出一副獠牙、咬住就不放,符上的牙印，是牠自己咬的。,38,,,,,,,,
@@ -151,4 +152,8 @@ ID,Name,Category,EquipSlot,IconPath,MaxStack,Description,TipStats,TipLore,Weapon
 3140,1階古神血統藥劑,Bloodline,None,UI/Icons/Items/positions/bloodline/bloodline_BaseBottle,1,一次性的血統藥劑,斗篷裹身，血肉間萌生異形觸鬚,灰青色液體偶爾自行蠕動，凝成細小觸鬚，凝視太久便彷彿聽見若有似無的低語。,,,,,,,140,,
 3141,2階古神血統藥劑,Bloodline,None,UI/Icons/Items/positions/bloodline/bloodline_BaseBottle,1,一次性的血統藥劑,殼首四目，巨軀背生百觸,深墨綠色液體中有數條觸鬚緩緩盤旋，無論如何轉動瓶身，觸鬚末端始終朝向持瓶者。,,,,,,,141,,
 3142,3階古神血統藥劑,Bloodline,None,UI/Icons/Items/positions/bloodline/bloodline_BaseBottle,1,一次性的血統藥劑,活甲覆體，萬觸歸藏其身,漆黑的液體中浮現無數大小不一的眼睛，每當移開視線，眼睛便會悄然改變位置。,,,,,,,142,,
+3150,1階獵魔人血統藥劑,Bloodline,None,UI/Icons/Items/positions/bloodline/bloodline_BaseBottle,1,一次性的血統藥劑,黑衣蔽首，銀弩獵邪,冷鋼灰藍的液體裡沉著一枚細小的銀色箭鏃，無論怎麼轉動瓶身，箭尖始終指向離你最近的異類。,,,,,,,150,,
+3151,2階獵魔人血統藥劑,Bloodline,None,UI/Icons/Items/positions/bloodline/bloodline_BaseBottle,1,一次性的血統藥劑,魔力入骨，鐵印鎖魂,灰藍的液體中翻湧著幾縷暗紅血絲，每當有魔物靠近，血絲便像被看不見的鎖鏈勒住般驟然收緊。,,,,,,,151,,
+3152,3階獵魔人血統藥劑,Bloodline,None,UI/Icons/Items/positions/bloodline/bloodline_BaseBottle,1,一次性的血統藥劑,銀瞳無波，神威鎮邪,瓶中的液體靜得像一面結冰的湖，湖面倒映的不是持瓶者，而是一頭下顎被踩碎的巨狼。,,,,,,,152,,
 907,測試・古神黑洞,Weapon,Weapon,UI/Icons/Equipment/icon_voidmaw,1,黑洞測試武器,在滑鼠位置放出黑洞：圈內小怪原地束縛 2 秒（原地走路、不能攻擊），第 1 秒受到一次傷害 150，被打死的怪捲入黑洞消失；頭目不受束縛,（測試武器，不會出現在抽選）,907,,,,,,,,,
+908,測試・誅魔之刃,Weapon,Weapon,UI/Icons/Equipment/icon_zhumo,1,誅魔之刃測試武器,夢境版：一次擲出 3 把黑劍（扇形 60°），每把如黑色閃電般在敵人之間連鎖貫穿 5 次（各打 6 隻），先鎖各自前方 25° 內最近的怪,（測試武器，不會出現在抽選；GM 區間傷害＝每下目標最大血量 10%）,908,,,,,,,,,

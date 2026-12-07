@@ -233,6 +233,7 @@
 | `BloodlineID` | **系列起始藥劑**（第 16 欄 / index 15）：`>0` ＝ 對應 `BloodlineTable.csv` 的血統 Id，慣例上是某個系列的第一階。喝下去決定本世走哪一個血統系列，**一世一次、不可逆、不能改吃別系列**。程式端 `ItemData.IsBloodlineStarter` |
 | `GemID` | **能力珠**（第 17 欄 / index 16）：對應 `GemTable` 的 GemID。見 [GEM_SOCKET.md](GEM_SOCKET.md) |
 | `InnateFx` | **天生自帶的內建效果**（第 22 欄 / index 21，2026-12-03「加裝技能」）：`效果ID@等級`，多條用 `\|` 分隔（效果 ID＝GemTable 的 GemID，等級 1~3）。產生這件裝備時一定帶著、**算在品質裡**（自帶一條＝至少良品）；部位類別要合（[EQUIPMENT.md](EQUIPMENT.md) §2.4）。只有裝備讀。目前只有 **503 應龍護身符**＝`40@1`（應龍水珠 lv1）。見 [PASSIVE_WEAPON.md](PASSIVE_WEAPON.md) §2 |
+| `BuddhaLines` | **劇本專用：邪佛發這張劇本時依玩家血統先講的一句**（第 23 欄 / index 22，2026-12-04）：`條件=dramaId`，多組用 `;` 分隔、**左邊先比、第一組成立的生效**（三階寫在系列前面）。條件語法同地圖通用條件（`bloodline:152`、`series:15`…）；dramaId＝DramaTable 的 Type 2 對話。留空＝不講話。目前只有 105 血狂之爭有填。見 [SELECT_SCRIPT.md](SELECT_SCRIPT.md)〈接受確認〉 |
 | `PassiveWeaponIds` | ⚠ **舊掛法，2026-12-03 起不要再填**（改用上一列 `InnateFx`＋GemTable 的被動武器效果；程式還讀只為相容，現在沒有任何一列填它）。原說明：**被動武器掛載**（第 19 欄 / index 18，2026-10-01）：裝備這件就自動帶著的被動武器（WeaponTable ID，被動型模式如 `Familiar`），分號分隔可多把（`72;73`）；任何可裝備列都能填。目前只有 **503 應龍護身符**（`EquipSlot=Amulet`）填 `72`（＝WeaponTable 的應龍水珠）。見 [PASSIVE_WEAPON.md](PASSIVE_WEAPON.md) |
 | `BloodlineUpgrade` | **血統進階藥劑**（第 18 欄 / index 17）：值 = 目標階數（`2` 中階、`3` 高階）。**全系列通用**——不指定血統、只指定階數，實際變成哪一種由 `BloodlineSeriesTable.csv` 決定。程式端 `ItemData.IsBloodlineUpgrade` |
 | `UseStatus` | **喝下時給的狀態**（第 21 欄 / index 20，2026-11-18）：狀態清單 `名稱:等級;…`（StatusEffectTable 的中文名／Key／ID），DoT 一律固定值；只有 `Category=Potion` 會喝。目前全部留空。見 [STATUS_EFFECT.md](STATUS_EFFECT.md) §4 |

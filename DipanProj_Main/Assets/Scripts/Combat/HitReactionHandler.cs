@@ -230,6 +230,40 @@ public class HitReactionHandler : MonoBehaviour
         ApplyPropertyBlock();
     }
 
+    // ── 夾縫閃爍（SpriteFlash shader 的 _Rift*；2026-12-07，維達爾三階，BloodlineRift 每幀餵）──
+    /// <summary>帶子條數（⚠ 要跟 SpriteFlash.shader 的 RIFT_N 一樣；MPB 陣列長度第一次寫入就定死）。</summary>
+    public const int RiftBands = 16;
+    bool _riftOn;
+    float _riftFeetY, _riftH = 1f, _riftH0, _riftH1 = 1f, _riftStep, _riftNoiseA;
+    readonly float[] _riftVis = new float[RiftBands];
+    readonly float[] _riftShift = new float[RiftBands];
+
+    /// <summary>
+    /// **夾縫閃爍**（身體切成水平帶、一條條消失再恢復；由 <c>BloodlineRift</c> 在表演期間每幀呼叫）。
+    /// 跟充能、狀態染色同理，<b>一定要走這支</b>——這個 renderer 的 MPB 只有 <see cref="ApplyPropertyBlock"/> 一個寫入點。
+    /// <paramref name="vis"/>／<paramref name="shift"/> 長度至少 <see cref="RiftBands"/>（多的不讀）。
+    /// </summary>
+    public void SetRift(float feetY, float height, float h0, float h1, float[] vis, float[] shift, float noiseStep, float noiseAlpha)
+    {
+        _riftOn = true;
+        _riftFeetY = feetY; _riftH = Mathf.Max(0.01f, height); _riftH0 = h0; _riftH1 = h1;
+        _riftStep = noiseStep; _riftNoiseA = noiseAlpha;
+        for (int i = 0; i < RiftBands; i++)
+        {
+            _riftVis[i] = vis != null && i < vis.Length ? vis[i] : 1f;
+            _riftShift[i] = shift != null && i < shift.Length ? shift[i] : 0f;
+        }
+        ApplyPropertyBlock();
+    }
+
+    /// <summary>關掉夾縫閃爍（shader 那一段不做事）。重複呼叫無妨。</summary>
+    public void ClearRift()
+    {
+        if (!_riftOn) return;
+        _riftOn = false;
+        ApplyPropertyBlock();
+    }
+
     // 角色環境融合：模式被切換（P → G）或量到新場景數據時重寫一次 MPB。只是一個 int 比較，成本可忽略。
     private void Update()
     {
@@ -258,6 +292,18 @@ public class HitReactionHandler : MonoBehaviour
         _mpb.SetFloat("_StatusTintAmount", _statusTintAmount);   // 0 ＝ shader 那一段不做事
         _mpb.SetColor("_StatusTint", _statusTint);
         CharacterEnvFusion.FillPropertyBlock(_mpb, _envFusionScale);   // 角色環境融合：原狀／未量到場景時只寫 _EnvOn=0，shader 整段跳過
+        _mpb.SetFloat("_RiftOn", _riftOn ? 1f : 0f);                    // 夾縫閃爍：0 ＝ shader 那一段不做事
+        if (_riftOn)
+        {
+            _mpb.SetFloat("_RiftFeetY", _riftFeetY);
+            _mpb.SetFloat("_RiftH", _riftH);
+            _mpb.SetFloat("_RiftH0", _riftH0);
+            _mpb.SetFloat("_RiftH1", _riftH1);
+            _mpb.SetFloat("_RiftStep", _riftStep);
+            _mpb.SetFloat("_RiftNoiseA", _riftNoiseA);
+            _mpb.SetFloatArray("_RiftVis", _riftVis);
+            _mpb.SetFloatArray("_RiftShift", _riftShift);
+        }
         _spriteRenderer.SetPropertyBlock(_mpb);
     }
 

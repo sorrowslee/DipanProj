@@ -48,6 +48,7 @@ public static class PlayModeStaticReset
         // 素材庫單例：走「執行期從 StreamingAssets 載入的 Texture/Sprite」的懶漢單例——static 快取會回傳
         // 上一輪 Play 結束時被銷毀的 sprite → 角色/怪物只剩影子、劇情圖/立繪變空白。丟掉單例，下次存取重載乾淨的圖。
         PlayerSpriteLibrary.ResetForPlayMode();
+        ChainBladeStrike.ResetForPlayMode();           // 連鎖劍氣的共用材質／貼圖快取
         MonsterSpriteLibrary.ResetForPlayMode();
         CharacterMipBias.ResetForPlayMode();           // 【過渡期】角色取樣密度對齊背景（登記表＋場景密度）
         CharacterEnvFusion.ResetForPlayMode();         // 角色環境融合（模式、場景量測結果）

@@ -145,6 +145,27 @@ id,cn,en,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 3063,要不是父王要我來談，我根本不屑跟你同桌！,"If my father hadn't ordered me here, I wouldn't deign to share a table with you!",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 3064,……慢著。公爵，你們的人裡，混進了什麼東西？,...Wait. Duke—what is that among your people?,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 3065,……等等。這股壓迫感……是從哪來的？,...Hold on. This pressure... where is it coming from?,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+3066,……慢著。這股銀器與聖油的味道——,...Wait. That smell of silver and holy oil—,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+3067,獵魔人！管家竟把一個獵魔人帶進了和談大廳？！,A demon hunter! The steward led a demon hunter into the negotiation hall?!,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+3068,多少同胞化成了你們弩箭下的灰……今晚，你休想活著走出去。,"How many of my kin turned to ash beneath your bolts... Tonight, you will not leave this hall alive.",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+3069,難得我跟這吸血鬼想法一致。和談暫停——先收拾這個獵魔人！,"For once, the bloodsucker and I agree. The talks can wait—first, we deal with this hunter!",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+3070,就這一次，狗崽子。別拖我後腿。,"Just this once, mongrel. Don't slow me down.",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+3071,省得我一個一個找上門。,Saves me the trouble of hunting you down one by one.,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+3072,……慢著。這股氣息……我的血在發抖？,...Wait. This presence... why is my blood trembling?,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+3073,遮住半張臉的面具、插在地上的巨劍……不會錯，是沉默之神維達爾！,"A mask over half the face, a great sword planted in the floor... There is no mistake—Vidar, the Silent God!",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+3074,踩碎吞神之狼下顎的那個神……狂族祖先的仇人，就站在我面前。,The god who crushed the jaw of the wolf that devoured a god... the enemy of our ancestors stands before me.,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+3075,殿下，那可是神啊……我們連逃的路都沒有。,"Highness, that is a god... We do not even have a way to run.",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+3076,那就別逃！就算贏不了，也要留下狂族的牙印！,"Then we do not run! Even if we cannot win, we will leave the mark of our fangs!",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+3077,……呵，跟野狗並肩赴死，真是血族最難看的死法。血族，隨我上！,"...Heh. Dying shoulder to shoulder with a mongrel—the ugliest death a vampire could ask for. Blood clan, with me!",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+3078,……,...,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+3079,呵呵……獵魔人，你真以為逃得掉嗎？,"Heh heh... Hunter, did you truly think you could escape?",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+3080,今晚就算要跟這吸血鬼並肩，我也要親手了結你。,"Even if I must stand beside this bloodsucker tonight, I will end you with my own hands.",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+3081,門都封死了。今晚，獵人才是獵物。,"Every door is sealed. Tonight, the hunter is the prey.",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+3082,拔劍吧，獵魔人。,"Draw your weapon, hunter.",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+3083,……追、追上來了。,...Already here?!,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+3084,別退！我們身後就是兩族的子民。,Hold your ground! Behind us stand both our peoples.,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+3085,……呵，退了也是死。那就死得體面些。,...Heh. Retreat means death all the same. Then let us die with some dignity.,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+3086,就算是神，今天也要讓你流血！,"God or not, today we make you bleed!",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 # ── 系統彈窗／流程警告（7001–7099）──,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 7001,劇本已消耗，離開後就無法再進入。\n確定要返回廣場嗎？,"The script has been consumed. You cannot re-enter after leaving.\nReturn to the plaza?",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 7002,劇本已消耗，離開後就無法再進入。\n確定要離開遊戲嗎？,"The script has been consumed. You cannot re-enter after leaving.\nQuit the game?",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
@@ -167,6 +188,7 @@ id,cn,en,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 1016,在夢中，我是吞盡天地的饕餮，山河日月不過一口，諸天神佛皆是我腹中之物,"In my dream, I am Taotie, devourer of heaven and earth. Mountains, rivers, sun and moon are but a single bite, and every god and Buddha ends up in my belly."
 1017,在夢中，我是所有機關生命的始祖，金屬與齒輪組成了我的血肉,"In my dream, I am the forefather of all mechanical life; metal and gears are my flesh and blood."
 1018,我是清醒的噩夢，無數人低語的傳頌者,"I am the waking nightmare, whose name countless voices whisper and proclaim."
+1019,在夢中，我是諸神不敢喚名的獵手\n\n吞神之獸亦將在我面前歸於沉默。,"In my dream, I am the hunter whose name the gods dare not speak; even the beast that devoured a god falls silent before me."
 # ── 兌換系統（10001–10099，2026-11-15）：見 readme/EXCHANGE.md ──
 10001,兌換所,Exchange
 10002,搜尋物品名稱…,Search by name...
@@ -265,3 +287,11 @@ id,cn,en,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 12042,剩餘 {0} 秒,{0}s left
 12043,被控制時不能喝藥,Can't drink while controlled
 12044,常駐（測試用）,Pinned (test)
+# ── 邪佛發劇本：接受確認與血統台詞（13001–13099，2026-12-04）：13001＝確認視窗（{0}＝劇本名）；13011 起＝邪佛依玩家血統的一句，見 readme/SELECT_SCRIPT.md〈接受確認〉──,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+13001,確定要接下「{0}」嗎？,"Take on ""{0}""?",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+13011,帶著這身血脈去？呵呵……他們會把你當成自己人喔。,Going with that blood in your veins? Heh heh... they'll take you for one of their own.,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+13012,始祖親自赴宴？呵呵……那群小輩怕是要跪著迎接了。,The Progenitor attending in person? Heh heh... those whelps may well greet you on their knees.,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+13013,帶著這身狼血去？呵呵……他們會把你當成自己人喔。,Going with a wolf's blood in your veins? Heh heh... they'll take you for one of their own.,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+13014,狼神親臨，那群小狼崽子可要樂壞了。,The wolf god in the flesh—those pups will be beside themselves with joy.,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+13015,這任務對你而言九死一生，要不要考慮一下？,"For you, this task is a walk at death's door. Care to reconsider?",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+13016,連沉默之神也要去蹚這渾水？呵呵……那兩族可要坐立難安了。,Even the Silent God wades into this mess? Heh heh... both clans will be on edge.,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,

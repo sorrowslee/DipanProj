@@ -591,7 +591,9 @@
           "cells": [],
           "params": {
             "dramaId": "77",
-            "next": "首領-雙"
+            "next": "對話-回程攔截-獵魔人",
+            "conditions": "!series:15",
+            "onBlocked": "跳過這顆繼續"
           }
         },
         {
@@ -716,6 +718,30 @@
           "params": {
             "tier": "S",
             "next": "對話-雙首領敗北"
+          }
+        },
+        {
+          "id": "81fddd6c",
+          "name": "對話-回程攔截-獵魔人",
+          "typeId": "drama",
+          "cells": [],
+          "params": {
+            "dramaId": "98",
+            "conditions": "series:15|!bloodline:152",
+            "onBlocked": "跳過這顆繼續",
+            "next": "對話-回程攔截-維達爾"
+          }
+        },
+        {
+          "id": "64cafadf",
+          "name": "對話-回程攔截-維達爾",
+          "typeId": "drama",
+          "cells": [],
+          "params": {
+            "dramaId": "99",
+            "conditions": "bloodline:152",
+            "onBlocked": "跳過這顆繼續",
+            "next": "首領-雙"
           }
         }
       ]

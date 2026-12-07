@@ -293,7 +293,7 @@
           "cells": [],
           "params": {
             "cutsceneId": "talk",
-            "conditions": "!series:2|!series:3",
+            "conditions": "!series:2|!series:3|!series:15",
             "onBlocked": "跳過這顆繼續",
             "next": "和談演出-血族"
           }
@@ -389,7 +389,7 @@
           "cells": [],
           "params": {
             "fireOnFlag": "bfTalkDone",
-            "conditions": "!series:2|!series:3",
+            "conditions": "!series:2|!series:3|!series:15",
             "next": "對話-拉攏"
           }
         },
@@ -633,7 +633,9 @@
           "cells": [],
           "params": {
             "dramaId": "46",
-            "next": "首領退場-拒選"
+            "next": "首領退場-拒選",
+            "conditions": "!series:15",
+            "onBlocked": "跳過這顆繼續"
           }
         },
         {
@@ -1216,7 +1218,8 @@
           "params": {
             "cutsceneId": "talk_fenrir",
             "conditions": "bloodline:32",
-            "onBlocked": "跳過這顆繼續"
+            "onBlocked": "跳過這顆繼續",
+            "next": "和談演出-獵魔人"
           }
         },
         {
@@ -1365,6 +1368,71 @@
             "startDisabled": true,
             "waitClear": true,
             "noLoot": true
+          }
+        },
+        {
+          "id": "73c881b6",
+          "name": "和談演出-獵魔人",
+          "typeId": "playCutscene",
+          "cells": [],
+          "params": {
+            "cutsceneId": "talk_hunter",
+            "conditions": "series:15|!bloodline:152",
+            "onBlocked": "跳過這顆繼續",
+            "next": "和談演出-維達爾"
+          }
+        },
+        {
+          "id": "ad3839a2",
+          "name": "和談演出-維達爾",
+          "typeId": "playCutscene",
+          "cells": [],
+          "params": {
+            "cutsceneId": "talk_vidar",
+            "conditions": "bloodline:152",
+            "onBlocked": "跳過這顆繼續"
+          }
+        },
+        {
+          "id": "1b4b8df1",
+          "name": "表態-獵魔人",
+          "typeId": "watchFlag",
+          "cells": [],
+          "params": {
+            "fireOnFlag": "bfTalkDone",
+            "conditions": "series:15|!bloodline:152",
+            "next": "對話-獵魔人表態"
+          }
+        },
+        {
+          "id": "17143743",
+          "name": "對話-獵魔人表態",
+          "typeId": "drama",
+          "cells": [],
+          "params": {
+            "dramaId": "95",
+            "next": "拒絕選邊"
+          }
+        },
+        {
+          "id": "d7c60019",
+          "name": "表態-維達爾",
+          "typeId": "watchFlag",
+          "cells": [],
+          "params": {
+            "fireOnFlag": "bfTalkDone",
+            "conditions": "bloodline:152",
+            "next": "對話-維達爾表態"
+          }
+        },
+        {
+          "id": "08ccb852",
+          "name": "對話-維達爾表態",
+          "typeId": "drama",
+          "cells": [],
+          "params": {
+            "dramaId": "97",
+            "next": "拒絕選邊"
           }
         }
       ]
@@ -4640,6 +4708,370 @@
           "y": 0.0,
           "facing": "",
           "dramaId": 87,
+          "langId": 0,
+          "seconds": 0.0,
+          "speed": 0.0,
+          "assetId": "",
+          "zoom": 1.0,
+          "flag": "",
+          "parallelNext": false,
+          "background": false
+        },
+        {
+          "type": "cameraFollow",
+          "actorId": "",
+          "hasPos": false,
+          "x": 0.0,
+          "y": 0.0,
+          "facing": "",
+          "dramaId": 0,
+          "langId": 0,
+          "seconds": 0.5,
+          "speed": 0.0,
+          "assetId": "",
+          "zoom": 1.0,
+          "flag": "",
+          "parallelNext": false,
+          "background": false
+        }
+      ]
+    },
+    {
+      "id": "talk_hunter",
+      "autoStartOnEnter": false,
+      "requireFlag": "",
+      "setFlag": "bfTalkDone",
+      "skippable": true,
+      "lockInput": true,
+      "memoryFx": false,
+      "hidePlayer": false,
+      "hideHud": true,
+      "actors": [
+        {
+          "id": "guide",
+          "kind": "npc",
+          "spriteFolder": "Housekeeper",
+          "x": 14.2,
+          "y": -19.6,
+          "facing": "right",
+          "spawnAtStart": true,
+          "flying": false,
+          "scale": 2.53,
+          "animFps": 8.0
+        },
+        {
+          "id": "vampLeader",
+          "kind": "npc",
+          "spriteFolder": "Duke Charlotte",
+          "x": 8.7,
+          "y": -13.4,
+          "facing": "right",
+          "spawnAtStart": true,
+          "flying": false,
+          "scale": 2.95,
+          "animFps": 14.0
+        },
+        {
+          "id": "wolfLeader",
+          "kind": "npc",
+          "spriteFolder": "17th Holy Prince – Elvin",
+          "x": 22.3,
+          "y": -13.4,
+          "facing": "left",
+          "spawnAtStart": true,
+          "flying": false,
+          "scale": 3.37,
+          "animFps": 14.0
+        }
+      ],
+      "steps": [
+        {
+          "type": "bubble",
+          "actorId": "guide",
+          "hasPos": false,
+          "x": 0.0,
+          "y": 0.0,
+          "facing": "",
+          "dramaId": 0,
+          "langId": 3010,
+          "seconds": 2.5,
+          "speed": 0.0,
+          "assetId": "",
+          "zoom": 1.0,
+          "flag": "",
+          "parallelNext": false,
+          "background": false
+        },
+        {
+          "type": "despawn",
+          "actorId": "guide",
+          "hasPos": false,
+          "x": 0.0,
+          "y": 0.0,
+          "facing": "",
+          "dramaId": 0,
+          "langId": 0,
+          "seconds": 0.0,
+          "speed": 0.0,
+          "assetId": "",
+          "zoom": 1.0,
+          "flag": "",
+          "parallelNext": false,
+          "background": false
+        },
+        {
+          "type": "intro",
+          "actorId": "vampLeader",
+          "hasPos": false,
+          "x": 0.0,
+          "y": 0.0,
+          "facing": "",
+          "dramaId": 0,
+          "langId": 3027,
+          "seconds": 4.0,
+          "speed": 0.0,
+          "assetId": "",
+          "zoom": 1.0,
+          "flag": "",
+          "parallelNext": false,
+          "background": false,
+          "portrait": "Modules/BloodFang/Talk/Duke_Charlotte_normal",
+          "portraitSide": "left",
+          "titleLangId": 3026,
+          "descLangId": 3028,
+          "offsetX": 0.0,
+          "offsetY": 0.0
+        },
+        {
+          "type": "intro",
+          "actorId": "wolfLeader",
+          "hasPos": false,
+          "x": 0.0,
+          "y": 0.0,
+          "facing": "",
+          "dramaId": 0,
+          "langId": 3030,
+          "seconds": 4.0,
+          "speed": 0.0,
+          "assetId": "",
+          "zoom": 1.0,
+          "flag": "",
+          "parallelNext": false,
+          "background": false,
+          "portrait": "Modules/BloodFang/Talk/Elvin_normal",
+          "portraitSide": "right",
+          "titleLangId": 3029,
+          "descLangId": 3031,
+          "offsetX": 0.0,
+          "offsetY": 0.0
+        },
+        {
+          "type": "camera",
+          "actorId": "",
+          "hasPos": true,
+          "x": 15.5,
+          "y": -15.0,
+          "facing": "",
+          "dramaId": 0,
+          "langId": 0,
+          "seconds": 0.8,
+          "speed": 0.0,
+          "assetId": "",
+          "zoom": 1.0,
+          "flag": "",
+          "parallelNext": false,
+          "background": false
+        },
+        {
+          "type": "dialogue",
+          "actorId": "",
+          "hasPos": false,
+          "x": 0.0,
+          "y": 0.0,
+          "facing": "",
+          "dramaId": 94,
+          "langId": 0,
+          "seconds": 0.0,
+          "speed": 0.0,
+          "assetId": "",
+          "zoom": 1.0,
+          "flag": "",
+          "parallelNext": false,
+          "background": false
+        },
+        {
+          "type": "cameraFollow",
+          "actorId": "",
+          "hasPos": false,
+          "x": 0.0,
+          "y": 0.0,
+          "facing": "",
+          "dramaId": 0,
+          "langId": 0,
+          "seconds": 0.5,
+          "speed": 0.0,
+          "assetId": "",
+          "zoom": 1.0,
+          "flag": "",
+          "parallelNext": false,
+          "background": false
+        }
+      ]
+    },
+    {
+      "id": "talk_vidar",
+      "autoStartOnEnter": false,
+      "requireFlag": "",
+      "setFlag": "bfTalkDone",
+      "skippable": true,
+      "lockInput": true,
+      "memoryFx": false,
+      "hidePlayer": false,
+      "hideHud": true,
+      "actors": [
+        {
+          "id": "guide",
+          "kind": "npc",
+          "spriteFolder": "Housekeeper",
+          "x": 14.2,
+          "y": -19.6,
+          "facing": "right",
+          "spawnAtStart": true,
+          "flying": false,
+          "scale": 2.53,
+          "animFps": 8.0
+        },
+        {
+          "id": "vampLeader",
+          "kind": "npc",
+          "spriteFolder": "Duke Charlotte",
+          "x": 8.7,
+          "y": -13.4,
+          "facing": "right",
+          "spawnAtStart": true,
+          "flying": false,
+          "scale": 2.95,
+          "animFps": 14.0
+        },
+        {
+          "id": "wolfLeader",
+          "kind": "npc",
+          "spriteFolder": "17th Holy Prince – Elvin",
+          "x": 22.3,
+          "y": -13.4,
+          "facing": "left",
+          "spawnAtStart": true,
+          "flying": false,
+          "scale": 3.37,
+          "animFps": 14.0
+        }
+      ],
+      "steps": [
+        {
+          "type": "bubble",
+          "actorId": "guide",
+          "hasPos": false,
+          "x": 0.0,
+          "y": 0.0,
+          "facing": "",
+          "dramaId": 0,
+          "langId": 3010,
+          "seconds": 2.5,
+          "speed": 0.0,
+          "assetId": "",
+          "zoom": 1.0,
+          "flag": "",
+          "parallelNext": false,
+          "background": false
+        },
+        {
+          "type": "despawn",
+          "actorId": "guide",
+          "hasPos": false,
+          "x": 0.0,
+          "y": 0.0,
+          "facing": "",
+          "dramaId": 0,
+          "langId": 0,
+          "seconds": 0.0,
+          "speed": 0.0,
+          "assetId": "",
+          "zoom": 1.0,
+          "flag": "",
+          "parallelNext": false,
+          "background": false
+        },
+        {
+          "type": "intro",
+          "actorId": "vampLeader",
+          "hasPos": false,
+          "x": 0.0,
+          "y": 0.0,
+          "facing": "",
+          "dramaId": 0,
+          "langId": 3027,
+          "seconds": 4.0,
+          "speed": 0.0,
+          "assetId": "",
+          "zoom": 1.0,
+          "flag": "",
+          "parallelNext": false,
+          "background": false,
+          "portrait": "Modules/BloodFang/Talk/Duke_Charlotte_normal",
+          "portraitSide": "left",
+          "titleLangId": 3026,
+          "descLangId": 3028,
+          "offsetX": 0.0,
+          "offsetY": 0.0
+        },
+        {
+          "type": "intro",
+          "actorId": "wolfLeader",
+          "hasPos": false,
+          "x": 0.0,
+          "y": 0.0,
+          "facing": "",
+          "dramaId": 0,
+          "langId": 3030,
+          "seconds": 4.0,
+          "speed": 0.0,
+          "assetId": "",
+          "zoom": 1.0,
+          "flag": "",
+          "parallelNext": false,
+          "background": false,
+          "portrait": "Modules/BloodFang/Talk/Elvin_normal",
+          "portraitSide": "right",
+          "titleLangId": 3029,
+          "descLangId": 3031,
+          "offsetX": 0.0,
+          "offsetY": 0.0
+        },
+        {
+          "type": "camera",
+          "actorId": "",
+          "hasPos": true,
+          "x": 15.5,
+          "y": -15.0,
+          "facing": "",
+          "dramaId": 0,
+          "langId": 0,
+          "seconds": 0.8,
+          "speed": 0.0,
+          "assetId": "",
+          "zoom": 1.0,
+          "flag": "",
+          "parallelNext": false,
+          "background": false
+        },
+        {
+          "type": "dialogue",
+          "actorId": "",
+          "hasPos": false,
+          "x": 0.0,
+          "y": 0.0,
+          "facing": "",
+          "dramaId": 96,
           "langId": 0,
           "seconds": 0.0,
           "speed": 0.0,

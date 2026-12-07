@@ -1074,6 +1074,7 @@ public class PlayerController : MonoBehaviour, IDamageable
             TrailEffectID = source.TrailEffectID, TrailSpikeID = source.TrailSpikeID, FlameStyleID = source.FlameStyleID, SpiritFxID = source.SpiritFxID, SummonEffectID = source.SummonEffectID,
             FamiliarVfxId = source.FamiliarVfxId, FamiliarSize = source.FamiliarSize, FamiliarSpin = source.FamiliarSpin,
             DropperStyle = source.DropperStyle, DropperVfxId = source.DropperVfxId, DropperSize = source.DropperSize,
+            ChainBladeStyle = source.ChainBladeStyle,
             Recipe = source.Recipe, BulletPrefab = source.BulletPrefab, WeaponSprite = source.WeaponSprite,
             WeaponSprites = source.WeaponSprites
         };
@@ -2371,6 +2372,11 @@ public class PlayerController : MonoBehaviour, IDamageable
         int enemyMask = EnemyLayer.value;
         int damageableMask = enemyMask | envMask; // 連鎖搜尋對象：怪 + 可破壞地上物（牆會被 IDamageable 過濾掉）
 
+        // 連鎖飛劍（2026-12-07，誅魔之刃）：武器表 ChainBladeStyle 有填 ⇒ 不瞬發，改成劍本身飛到每一隻才結算、路徑留黑色閃電（ChainBladeStrike）。
+        // 規則欄位全部沿用連鎖閃電（跳數／每跳半徑／首目標錐形鎖定／首段射程），連鎖珠、遠射珠照樣有效。樣式不認得或資源缺 → 退回下面的瞬發閃電。
+        if (!string.IsNullOrEmpty(weapon.ChainBladeStyle) && TryLaunchChainBlade(weapon, recipe, origin, dir, reach, aimR, enemyMask, envMask))
+            return;
+
         var hitSet = new HashSet<int>();   // 首目標搜尋的排除集（此處為空）
         Transform firstTarget = null;
 
@@ -2415,6 +2421,43 @@ public class PlayerController : MonoBehaviour, IDamageable
             _chainPathBuffer.Add(origin + dir * md);
             BeamVisual.Flash(weapon.BeamFxID, _chainPathBuffer, weapon.BeamWidth * PlayerScale, ChainFlashDuration);
         }
+    }
+
+    // 連鎖飛劍：首目標錐形鎖定（同閃電的 AimConeAngle）→ 交給 ChainBladeStrike 飛；命中時這裡結算傷害與擊中特效（同 RunChain）。
+    private bool TryLaunchChainBlade(WeaponData weapon, ProjectileData recipe, Vector2 origin, Vector2 dir,
+                                     float reach, float aimR, int enemyMask, int envMask)
+    {
+        Collider2D first = null;
+        if (weapon.Recipe.AimConeAngle > 0f)
+        {
+            float coneHalf = Mathf.Min(180f, weapon.Recipe.AimConeAngle);
+            Transform t = FindNearestInCone(origin, reach > 0f ? reach : 12f, dir, coneHalf, new HashSet<int>(), enemyMask | envMask);
+            if (t != null) first = t.GetComponent<Collider2D>();
+        }
+        float size = 1.8f * Mathf.Max(0.05f, weapon.BulletScale);
+        WeaponData w = weapon;   // 閉包抓這一把（集氣快照也是獨立的一份）
+        return ChainBladeStrike.Launch(new ChainBladeStrike.Context
+        {
+            Origin = origin,
+            Dir = dir,
+            FirstTarget = first,
+            Speed = recipe.Speed > 0.01f ? recipe.Speed : 15f,
+            Reach = reach > 0f ? reach : 12f,
+            Jumps = Mathf.Max(0, weapon.Recipe.ChainCount),
+            JumpRadius = weapon.Recipe.ChainRadius > 0.01f ? weapon.Recipe.ChainRadius : 4f,
+            HitRadius = Mathf.Max(aimR, size * 0.22f),
+            Size = size,
+            Style = weapon.ChainBladeStyle,
+            EnemyMask = enemyMask,
+            EnvMask = envMask,
+            Owner = gameObject,
+            OnHit = (go, hitDir, at) =>
+            {
+                if (this == null || go == null) return;   // 玩家已被銷毀（換場景）就不結算
+                ApplyDamage(go, GmWeapons.DamageAgainst(w, go), hitDir);
+                TrySpawnHitEffect(w, at, IsOnEnemyLayer(go), angleDeg: Mathf.Atan2(hitDir.y, hitDir.x) * Mathf.Rad2Deg);
+            },
+        });
     }
 
     // 從 firstTarget 起連鎖：逐跳找最近可傷害目標、結算傷害、畫鋸齒折線。

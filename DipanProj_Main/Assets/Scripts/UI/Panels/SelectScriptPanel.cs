@@ -25,6 +25,12 @@ namespace Dipan.UI
     ///   領取鈕  Resources/UI/SelectScriptPanel/SelectScriptPanel_Btn ＋ 字 Resources/UI/Texts/Text_Gain
     ///
     /// 版面數字都是量測常數（實機不合再調本檔上方 const）。設計哲學同其他面板：全程式建構、零 prefab。
+    ///
+    /// **接受確認（2026-12-04 作者拍板，見 readme/SELECT_SCRIPT.md〈接受確認〉）**：按「領取」不再直接拿走——
+    ///   ① 這張劇本的 <c>BuddhaLines</c>（ItemTable）有一組條件符合玩家目前血統 → 邪佛先講一句（頭像對話）；
+    ///      **同一次發牌（這次開面板）裡每張劇本只講一次**，取消後再點同一張直接跳確認。
+    ///   ② 跳 <see cref="ConfirmPopup"/>「確定要接下…嗎？」：✓＝領取；✗／ESC＝取消、回到選卡。
+    ///   例外：開面板時 <c>confirm=false</c>（新手教學那一次，地圖 selectScript 勾「領取不跳確認」）→ 按了就領，邪佛也不講話。
     /// </summary>
     public class SelectScriptPanel : UIPanel
     {
@@ -71,6 +77,11 @@ namespace Dipan.UI
         static MapTable _mapTable;
         List<CardSpec> _cards = new List<CardSpec>();
         Action<int> _onClaimed;   // 領取完成回呼（帶被領取的劇本 id）；由開啟端（觸發鏈）接鏈用
+        bool _confirm = true;     // 按領取要不要先確認（新手教學那一次＝false）
+        readonly HashSet<int> _spoken = new HashSet<int>();   // 這次發牌裡邪佛已經講過話的劇本（每張只講一次）
+
+        /// <summary>確認視窗的文字（LanguageTable，{0}＝劇本名）。</summary>
+        public const int ConfirmTextId = 13001;
 
         // ───────────────────────── 對外開啟入口 ─────────────────────────
 
@@ -78,12 +89,13 @@ namespace Dipan.UI
         /// 開啟選擇劇本面板。cards＝要擺的卡片（初始＝單張紅嫁衣）；onClaimed＝玩家領取某張後的回呼（帶劇本 id）。
         /// 領取行為＝把該劇本加進背包，之後由 onClaimed 接續（觸發鏈用它接 next）。
         /// </summary>
-        public static SelectScriptPanel Open(List<CardSpec> cards, Action<int> onClaimed = null)
+        /// <param name="confirm">按領取時要不要先跳確認（含邪佛的血統台詞）。只有新手教學那一次傳 false。</param>
+        public static SelectScriptPanel Open(List<CardSpec> cards, Action<int> onClaimed = null, bool confirm = true)
         {
             var ui = UIManager.Instance;
             if (ui == null) return null;
             var p = ui.Open<SelectScriptPanel>();
-            if (p != null) p.Configure(cards, onClaimed);
+            if (p != null) p.Configure(cards, onClaimed, confirm);
             return p;
         }
 
@@ -109,10 +121,12 @@ namespace Dipan.UI
         }
 
         /// <summary>設定要擺的卡片與領取回呼，並重建卡片（每次開啟都重建，支援換牌）。</summary>
-        void Configure(List<CardSpec> cards, Action<int> onClaimed)
+        void Configure(List<CardSpec> cards, Action<int> onClaimed, bool confirm)
         {
             _cards = cards ?? new List<CardSpec>();
             _onClaimed = onClaimed;
+            _confirm = confirm;
+            _spoken.Clear();          // 新的一次發牌：邪佛的話重新算
             RebuildCards();
         }
 
@@ -178,7 +192,7 @@ namespace Dipan.UI
 
             // 領取鈕（底圖 ＋「領取」字圖）。點下＝領取這張卡的劇本。
             int scriptId = spec.scriptItemId;
-            var btn = UIBuilder.Button(cardRt, "GainBtn", "", () => OnClaim(scriptId), Color.white, _btnSprite);
+            var btn = UIBuilder.Button(cardRt, "GainBtn", "", () => OnClickClaim(scriptId), Color.white, _btnSprite);
             var bimg = btn.GetComponent<Image>();
             bimg.preserveAspect = true;
             btn.targetGraphic = bimg;
@@ -196,6 +210,75 @@ namespace Dipan.UI
         }
 
         // ───────────────────────── 領取 ─────────────────────────
+
+        // 按下「領取」：新手那次直接領；其他時候 →（邪佛先講一句）→ 確認視窗 → ✓ 才領。
+        void OnClickClaim(int scriptItemId)
+        {
+            if (!_confirm) { OnClaim(scriptItemId); return; }
+
+            int dramaId = _spoken.Contains(scriptItemId) ? 0 : PickBuddhaDrama(scriptItemId);
+            if (dramaId > 0 && TryPlayBuddhaTalk(dramaId, () => AskConfirm(scriptItemId)))
+            {
+                _spoken.Add(scriptItemId);
+                return;
+            }
+            AskConfirm(scriptItemId);
+        }
+
+        void AskConfirm(int scriptItemId)
+        {
+            if (!IsOpen) return;   // 邪佛講話途中面板被別的流程關掉（換圖等）→ 不再跳確認
+            var inv = InventorySystem.Instance;
+            var d = inv != null ? inv.GetData(scriptItemId) : null;
+            string name = d != null ? d.Name : $"#{scriptItemId}";
+            string msg = string.Format(Dipan.Localization.Language.GetText(ConfirmTextId), name);
+            // ✗ 與 ESC（ConfirmPopup.CloseOnEscape）都只關確認視窗，回到選卡；本面板自己不吃 ESC。
+            ConfirmPopup.Show(msg, () => { if (IsOpen) OnClaim(scriptItemId); });
+        }
+
+        /// <summary>
+        /// 依玩家目前血統挑邪佛要講的那句（ItemTable 的 BuddhaLines：<c>條件=dramaId;條件=dramaId</c>，左邊先比）。沒有就回 0。
+        /// 條件求值走 <see cref="AppearCondition"/>，與地圖觸發點同一套。
+        /// </summary>
+        static int PickBuddhaDrama(int scriptItemId)
+        {
+            var inv = InventorySystem.Instance;
+            var d = inv != null ? inv.GetData(scriptItemId) : null;
+            if (d == null || string.IsNullOrWhiteSpace(d.BuddhaLines)) return 0;
+            foreach (var raw in d.BuddhaLines.Split(';'))
+            {
+                string e = raw.Trim();
+                int eq = e.LastIndexOf('=');
+                if (eq < 0 || !int.TryParse(e.Substring(eq + 1).Trim(), out int dramaId) || dramaId <= 0)
+                {
+                    if (e.Length > 0) Debug.LogWarning($"[SelectScriptPanel] 劇本 {scriptItemId} 的 BuddhaLines 有一組看不懂：「{e}」（格式 條件=dramaId）。");
+                    continue;
+                }
+                if (AppearCondition.Met(e.Substring(0, eq))) return dramaId;
+            }
+            return 0;
+        }
+
+        /// <summary>播邪佛那句（DramaTable Type=2 → TalkPanel），關閉後呼叫 then。播不起來回 false（呼叫端直接跳確認，不卡住）。</summary>
+        static bool TryPlayBuddhaTalk(int dramaId, Action then)
+        {
+            var dd = Dipan.Drama.DramaDatabase.Instance?.Get(dramaId);
+            if (dd == null || dd.Type != 2)
+            {
+                Debug.LogWarning($"[SelectScriptPanel] 邪佛台詞 drama {dramaId} 不存在或不是頭像對話（Type=2），略過直接確認。");
+                return false;
+            }
+            var lines = Dipan.Drama.DramaTalkDatabase.Instance?.GetGroup(dd.TalkGroup);
+            if (lines == null || lines.Count == 0)
+            {
+                Debug.LogWarning($"[SelectScriptPanel] 邪佛台詞 drama {dramaId} 的對話群組 {dd.TalkGroup} 是空的，略過直接確認。");
+                return false;
+            }
+            // 對話關閉 → TalkPanel.OnClose → TriggerChain.NotifyDramaClosed → 下一幀執行 then（同 NPC 交談的接法）。
+            TriggerChain.CompleteAfterDramaAction(then);
+            Dipan.Drama.DramaTalkController.Play(dd.TalkGroup, false);
+            return true;
+        }
 
         void OnClaim(int scriptItemId)
         {

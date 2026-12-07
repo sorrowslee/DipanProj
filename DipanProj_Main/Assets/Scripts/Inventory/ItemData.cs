@@ -57,6 +57,15 @@ namespace Dipan.Inventory
         /// 留空（null）＝沒有。只有裝備讀。
         /// </summary>
         public System.Collections.Generic.List<Affix> InnateFx;
+
+        /// <summary>
+        /// **劇本道具專用：邪佛發這張劇本時，依玩家血統先講的一句話**（第 23 欄 / index 22 <c>BuddhaLines</c>，2026-12-04）。
+        /// 格式：<c>條件=dramaId</c>，多組用 <c>;</c> 分隔，**由左往右第一組成立的生效**（所以三階的寫在系列前面）。
+        /// 條件語法同地圖的通用條件（<see cref="AppearCondition"/>，例 <c>bloodline:152</c>、<c>series:15</c>、<c>series:2|!bloodline:22</c>）；
+        /// dramaId 指 DramaTable 的 Type=2 對話（邪佛頭像一句）。留空＝這張劇本邪佛不多話。只存字串，用的時候才判斷。
+        /// 使用端：<see cref="Dipan.UI.SelectScriptPanel"/>（領取前）。見 readme/SELECT_SCRIPT.md〈接受確認〉。
+        /// </summary>
+        public string BuddhaLines = "";
         public Sprite Icon;           // 由 ItemDatabase 從 Resources 載入
 
         public bool IsEquippable => EquipSlot != EquipSlot.None;

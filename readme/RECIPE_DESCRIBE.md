@@ -214,6 +214,7 @@ ID=21 Name=佛光 Mode=Aura GroundEffectID=2
 - `Range` 首段射程。`AimConeAngle>0`：首段不必正好瞄到，鎖定「以瞄準方向為軸、半角這麼大的錐內最近」的目標；`180`＝任意方向最近。
 - `SplitLv`／`SpreadSpacing`／`SpreadMaxAngle`：一發多道，各自獨立連鎖。
 - 外觀＝武器表 `BeamFxID`（3 電光）／`BeamWidth`。
+- **連鎖飛劍**（2026-12-07，誅魔之刃）：武器表 **`ChainBladeStyle`** 有填（目前只有 `BlackSword`）⇒ 不瞬發、不畫電光，改成**劍本身飛出去、貫穿一隻後閃到下一隻才結算**（`ChainBladeStrike`），像一道快速的黑色閃電。規則欄位全部同上（跳數、每跳半徑、首目標錐形鎖定、多道），另外讀配方 **`Speed`**（首段飛行速度；跳躍段再乘樣式倍率，`BlackSword`×1.2、最低 6；空＝15）與武器 **`BulletScale`**（大小，1＝長 1.8×樣式倍率，`BlackSword` 約 2.4）。首段撞牆就停、跳躍段**穿牆**；每打中一隻插在身上停 0.09 秒才跳；目標半路死掉就從劍當下位置重找。外觀：劍本體＝`Resources/Shaders/ChainBlade.shader`（墨黑＋極淡暗紅外暈＋殘影）；路徑＝鋸齒**黑色閃電**（`Resources/Shaders/ChainBolt.shader`，每段劍到了 0.22 秒閃爍淡掉；⚠ 不能借 DipanVfx 的電弧，那套是純加色、畫不出黑）。樣式設定在 `ChainBladeStrike.Styles`。⚠ 只有玩家：怪物的 Chain 武器填了也照樣瞬發。
 
 ```
 ID=22 Name=連鎖閃電 Mode=Chain FireInterval=0.5 SplitLv=2 SpreadSpacing=30 SpreadMaxAngle=60 Range=15 ChainCount=4 ChainRadius=4 AimConeAngle=180

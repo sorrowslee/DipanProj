@@ -1243,6 +1243,46 @@
 - [ ] 這輪新增的兩支工具 `do_diff4.sh`、`fit_feet.py` 目前只在工作夾，要不要收進 `tools/art/art_remake/tools/`（進 git）由作者決定。
 - [x] ~~`DreamTutorialFlow.DebugForceBloodlineId` 暫時寫死 132（墨子）／142（克蘇魯）~~：2026-11-25 作者測完，已改回 0（隨機）。
 
+## 獵魔人血統（Hunterborn，系列 15）— 2026-12-03 建立（見 [BLOODLINE.md](BLOODLINE.md) §8）
+
+- [ ] **Unity**：Reimport BloodlineSeriesTable／BloodlineTable／ItemTable／BaseBloodRoll／DramaTable／DramaTalkTable／LanguageTable／ShadowAnchorTable；跑 `Project Tools → Sync Map Assets`（新資料夾 `Talk/Hunterborn`、`SequenceImage/Hunterborn`）；作弊面板給 3150～3152 實喝一輪。
+- [x] ~~AutoSprite 正式序列圖~~ → **作者 2026-12-04 換上**；AI 整理（攻擊特效幀、凡赫辛 idle 縮 0.685、維達爾 dead 對齊腳底、維達爾 BodyScale 1.56、影子錨點 12 列重算），見 PROGRESS 同日。
+- [ ] **序列圖整理後實機看**：Sync Map Assets → Reimport BloodlineTable／ShadowAnchorTable → 作弊面板 L →「動作」逐一看三階 idle／walk／attack／dead 大小、影子位置；維達爾已依作者要求改 1.872，2026-12-07 晚又撤回成 1.56。
+- [x] ~~維達爾影子錨點~~ → 正式序列圖的 idle 劍是扛在肩上（不插地），只有 attack 劍尖會落到腳底帶，那列已手算標 `manual`（2026-12-04，PROBLEMS G28）。
+- [ ] **神格特效／擊中特效／自帶效果**：作者依外型再訂。（專屬武器 2026-12-07 已做：誅魔之刃，見下一段）
+- [ ] **文案待作者確認**：藥劑 TipLore 三句與夢境台詞 `lang:1019` 都是 AI 擬的；TipStats 二、三階照 GPT 概述（「魔力入骨，鐵印鎖魂」「銀瞳無波，神威鎮邪」），凡赫辛、維達爾改設計後可能對不上。
+- [ ] **BodyScale 1／1.2／1.56、五屬性**：五屬性仍是佔位值；維達爾 1.56＝補回劍高度（2026-12-07 晚撤回作者先前要的 ×1.2＝1.872；原指定 2026-12-04），見 PROBLEMS G28。
+- [ ] **規範衝突沒解**：`art_direction/CHARACTER_SPRITE_GUIDELINE.md` 寫 4～4.5 頭身像素風，作者核准的二、三階實際是 5.5～6 頭身厚塗，要不要改規範文件作者還沒決定。
+
+## 誅魔之刃（維達爾專武＋正式道具，連鎖飛劍＋黑色閃電）— 2026-12-07
+
+- [ ] **Unity**：Reimport WeaponTable（新欄 `ChainBladeStyle`）／RecipeTable／ItemTable／BloodlineTable；編譯（AI Roslyn 已編過 0 錯誤）；新 shader `Resources/Shaders/ChainBlade.shader`＋`ChainBolt.shader`、新貼圖 `Resources/VfxEffects/ChainBlade/black_sword.png`（月牙劍氣 `black_blade.png` 已退役，移到 `TempImage/weapon_zhumo/retired/`）、新 icon `icon_zhumo.png` 第一次匯入看 Console。
+- [ ] **夢境實測**（維達爾，武器 84）：黑劍與黑色閃電在暗地圖看不看得到（劍：`ChainBladeStrike.Styles` 的 `GlowAmount`；閃電：`ChainBolt.shader` 的 `_GlowAmount`、粗細 `BoltHalfWidth`）、劍的大小（武器 `BulletScale` 1.3 × 樣式 `LengthMul` 1.35）、速度（配方 99 `Speed` 10、跳躍段 ×1.2；作者嫌太快已放慢三次：55／×1.6 → 30／×1.4 → 20／×1.2 → 10／×1.2）、每隻插住停多久（`HitDwell` 0.09）、閃電亂竄幅度與殘留時間（`BoltAmp`、`BoltLife`）、半徑 6 夠不夠、首目標鎖定 25°。
+- [ ] **競技場看效果**：作弊面板（L）→「給道具」填 **908**（測試・誅魔之刃＝夢境版：一次 3 把、各跳 5 次、速度 20、鎖各自前方 25°、大小 1.3；GM 區間傷害＝每下目標最大血量 10%，怪不會一下全死、方便反覆看）或 **83**（正式版），或按「取得所有武器」兩把一起拿；到背包裝上。
+- [x] ~~**新手夢境暫時固定維達爾**：`DreamTutorialFlow.DebugForceBloodlineId` = 152~~：2026-12-07 晚作者測完，已改回 0（隨機）。
+- [ ] **3 把會不會撞同一批怪**：3 把各自獨立連鎖（同連鎖閃電的多道規則），扇形 60°＋各自錐形 25° ⇒ 首目標多半錯開，但後面的跳躍可能收斂到同一群。看起來像疊在一起就說，可改成「同一輪 3 把共用已打清單」（每隻一輪只挨一把）。
+- [ ] **正式版實測**：道具 83 裝上：只跳 2 次、傷害 40、冷卻 1；裝連鎖珠看跳數有沒有加上去。
+- [ ] 正式版要不要進抽選池／掉落、傷害數值，作者再定（目前跟其他專武一樣沒進任何池）。
+- 素材原圖與工具：`TempImage/weapon_zhumo/`（GPT 原圖、去背後的劍氣、icon、shader 預覽 `tools/preview_blade.py`（劍本體）＋`tools/preview_bolt.py`（黑色閃電＋飛劍合成）、轉正的劍 `sword/`）。
+
+## 玩家攻擊動畫改成「出手幀」制 — 2026-12-07 規格已定、未動工
+
+- [ ] 照 [HANDOFF_ATTACK_FIRE_FRAME.md](HANDOFF_ATTACK_FIRE_FRAME.md) 做（動工前先問作者 §3 三題：壓縮秒數、走路時要不要等、收手中再按怎麼接）。
+
+## 獵魔人血統改名＋攻擊調整 — 2026-12-07（見 PROGRESS 同日）
+
+- [ ] **Unity**：Reimport BloodlineSeriesTable／BloodlineTable（新欄 `AttackScale`）／ItemTable／BaseBloodRoll／DramaTable／ShadowAnchorTable；編譯（AI Roslyn 已編過 0 錯誤）；**`Sync Map Assets`**（資料夾 `Slayerborn`→`Hunterborn`：Sync 會把 StreamingAssets 的舊資料夾清掉、複製新的；不跑的話新外型只剩影子）；地圖 MainLobby／GuessLobby 觸發點改了名，一起 Sync。
+- [ ] **實機**：獵魔人／凡赫辛攻擊從手舉起那格播到最後（`AttackFrameRange 8-25`／`6-25`；武器飛出時手要已經舉著。獵魔人 #8～#13 是單手舉弩、#14 起換雙手，若覺得換手那下怪可改 `14-25`）；維達爾攻擊時人跟站著一樣大（`AttackScale 0.89`），不夠再調這欄。
+- 舊存檔不受影響（AI 查過）：存檔記的是血統 **Id**（`BloodlineSystem.CurrentBloodlineId` 存在旗標值），外型資料夾每次由 Id 查表，改資料夾名不會讓舊存檔找不到外型。
+
+## 獵魔人 × 血狂之爭／邪佛發劇本確認 — 2026-12-04 建立（見 [bloodfang/SCRIPT.md](bloodfang/SCRIPT.md) §3.4c、[SELECT_SCRIPT.md](SELECT_SCRIPT.md) §2.5）
+
+- [ ] **Unity**：Reimport ItemTable（新欄 `BuddhaLines`）／LanguageTable／DramaTable／DramaTalkTable；編譯（AI 已用 Roslyn 編過主遊戲兩種＋Editor，0 錯誤）；**重開地圖編輯器**（`selectScript` 多一個勾選「領取不跳確認」）；`Sync Map Assets`（改了 MainLobby／GuessLobby／Main_Square 三張圖）。
+- [ ] **血狂之爭實機（獵魔人）**：作弊面板給 3150 喝下 → 進血狂之爭：管家引路 → 和談互嗆到一半察覺獵魔人（drama 94）→ 表態（95）→ **不跳選邊**、直接兩族聯手圍攻 → 長廊伏擊 → 迎賓大廳攔截（98）→ 雙首領 → S 證明。再用 3152（維達爾）跑一次看 96／97／99。也順手用人類跑一次確認原本的選邊沒被弄壞。
+- [ ] **邪佛確認實機**：目前正常流程唯一的發牌（新手那次）勾了不確認，**要測得先暫時改圖**：編輯器把 `Main_Square`「讓玩家選擇劇本」的 `scriptIds` 改 `104|105`、取消「領取不跳確認」→ Sync → 用 3150（或血族／狂族藥劑）變身後回廣場（第 1 周目、0 通關、背包沒 104）找邪佛。看：點血狂之爭 → 邪佛講一句 → 確認視窗；按 ✗／ESC 回選卡；再點同一張**不重講**、直接確認；點紅嫁衣只有確認。**測完改回 `104`＋勾回**。要不要在作弊面板加一顆「開選擇劇本面板」的測試鈕，作者決定（AI 沒自己加）。
+- [ ] **自動發牌（3 新＋1 舊）做好時**：那邊開面板一律用預設（要確認），不要傳 `confirm=false`／勾 `noConfirm`。
+- [ ] **文案待作者看**：血狂之爭獵魔人台詞 3066–3086、邪佛台詞 13011–13016（13015 是作者範例原句）、確認視窗 13001。艾爾文沒有 `fear` 頭像，維達爾版用 `Elvin_weak` 代替。
+
 ## 古神血統（Eldritchborn，系列 14）— 2026-11-25 建立（見 [BLOODLINE.md](BLOODLINE.md) §8）
 
 - [ ] **AutoSprite 正式序列圖**：三階目前暫代（機甲化身／年／天使）；到了直接覆蓋 `SequenceImage/Eldritchborn/<角色>/`，刪掉 ShadowAnchorTable 的 12 列暫代後跑「計算影子錨點」。深淵狂徒的定稿角色圖是**正面**站姿（作者選定），走路動畫要實機看。
@@ -1268,3 +1308,24 @@
 - [ ] **被動武器改「加裝技能」實機驗收**（2026-12-03，步驟在 [PASSIVE_WEAPON.md](PASSIVE_WEAPON.md) §6）：新給的 503 是「良品」、tooltip 有「應龍水珠 Lv1」；裝備後一組水珠每次一道；變應龍血統後還是一組、每次兩道；手上武器的平行珠會再加道數、切武器跟著變。⚠ 改版前拿到的舊護身符沒有內建效果、不會有水珠。
 - [ ] **應龍水珠的珠子道具還沒出**（效果 40 已是珠寶類，可鑲護身符／戒指）：要出時加 ItemTable 能力珠列＋GemTable 40 的 `Icon`＋珠寶類珠身顏色與素材。
 - [ ] 被動武器效果目前**不進隨機骰池**（`ItemQuality.CanRoll`）；要讓隨機掉的珠寶也可能帶水珠，拿掉那一行即可（作者決定）。
+
+
+## 獵魔人血統＋血狂之爭分流＋邪佛接劇本確認 — 2026-12-03 建立（見 [HANDOFF_HUNTER_BLOODLINE.md](HANDOFF_HUNTER_BLOODLINE.md)）
+
+- [ ] **新血統第 15 系列（獵魔人 → 凡赫辛 → 維達）**：題材已定、角色細節未討論；等作者貼回 GPT 填好的概述單。
+- [ ] **血狂之爭：獵魔人血統進場 → 兩族聯手、不跳選邊、直接走隱藏線、給 S 級證明**；一、二階與維達各一組台詞。規則已拍板、未動工（要等新系列的編號）。
+- [ ] **邪佛發劇本：接受時跳確認提示（新手教學那一次除外）＋對應血統時邪佛先講一句**。流程已拍板、程式未盤點。
+
+## 化神期身邊藍色電弧 — 2026-12-07
+
+- [ ] **Unity**：編譯；Reimport BloodlineTable（新欄 `ArcStyle`）；新 shader `Resources/Shaders/BloodlineArc.shader` 第一次匯入看 Console。
+- [ ] **實測化神期**（喝化神期藥劑，或 `DreamTutorialFlow.DebugForceBloodlineId` 暫改 52）：密度（`BloodlineArc.SpawnPerSec` 6.67、壽命 `LifeMin/Max` 0.36～0.96、閃爍 `Rejag` 5）、離身體多遠（`RadiusX/Y` 0.21／0.50）、粗細（`Width`）、亮度（shader `_GlowAlpha`／程式 `StyleOf` 的 BlueArc）、前後比例（`FrontChance`）。元件欄位是 public，Play 中在 Inspector 調、滿意再告訴 AI 寫回預設。
+- [ ] 維達爾要不要掛 `BlackArc`（作者：待會再說）。
+
+## 維達爾夾縫閃爍 — 2026-12-07
+
+- [ ] **Unity**：編譯；`SpriteFlash.shader` 改了（加 `_Rift*`、頂點多傳世界座標），第一次匯入看 Console 有沒有 shader 錯誤；Reimport BloodlineTable（新欄 `RiftStyle`）。
+- [ ] **其他角色要完全沒變**（`_RiftOn`=0 整段跳過）：隨便看幾隻怪、受擊白閃、中毒染色、自爆怪引信。
+- [ ] **實測維達爾**（新手夢境，變身後 2～4 秒第一次）：站著、走路、攻擊時各看一次帶子穩不穩；節奏（`BloodlineRift` 的 `OutDur`／`Hold`／`InDur`）、閃爍錯位量（`ShiftMax`）、殘留雜訊（`NoiseAlpha`）。Play 中 Inspector 調，滿意再告訴 AI 寫回預設。
+- [ ] ⚠ 已知限制：錯位是用貼圖 uv 位移，如果日後角色圖改成打包圖集（atlas），錯位時會取到隔壁的圖——現在角色序列圖是一張張載入，沒有這個問題。
+

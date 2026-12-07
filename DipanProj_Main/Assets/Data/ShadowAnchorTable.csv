@@ -265,3 +265,15 @@ characters/eldritchborn/cthulhu/attack,-2.5,71,92,auto,25,256,256,
 characters/eldritchborn/cthulhu/walk,0,63.5,79,auto,25,256,256,
 characters/eldritchborn/fanatic/attack,0.8,62.5,77,auto,25,256,256,
 characters/eldritchborn/fanatic/dead,-1,72.7,98,auto,9,256,256,
+characters/hunterborn/hunter/idle,-0.5,60.5,72,auto,22,256,256,2026-12-04 AI 用 shadow_anchor.py 依正式序列圖離線算（整理後的版本）
+characters/hunterborn/hunter/walk,0.5,62.5,67,auto,25,256,256,2026-12-04 AI 用 shadow_anchor.py 依正式序列圖離線算（整理後的版本）
+characters/hunterborn/hunter/attack,-3.0,61.0,103,auto,25,256,256,2026-12-04 AI 用 shadow_anchor.py 依正式序列圖離線算（整理後的版本）
+characters/hunterborn/hunter/dead,1.5,71.5,83,auto,25,256,256,2026-12-04 AI 用 shadow_anchor.py 依正式序列圖離線算（整理後的版本）
+characters/hunterborn/vanhelsing/idle,-3.8,61.5,110,auto,16,256,256,2026-12-04 AI 用 shadow_anchor.py 依正式序列圖離線算（整理後的版本）
+characters/hunterborn/vanhelsing/walk,-2.0,62.5,87,auto,25,256,256,2026-12-04 AI 用 shadow_anchor.py 依正式序列圖離線算（整理後的版本）
+characters/hunterborn/vanhelsing/attack,-0.8,59.5,124,auto,25,256,256,2026-12-04 AI 用 shadow_anchor.py 依正式序列圖離線算（整理後的版本）
+characters/hunterborn/vanhelsing/dead,11.0,76.6,144,auto,25,256,256,2026-12-04 AI 用 shadow_anchor.py 依正式序列圖離線算（整理後的版本）
+characters/hunterborn/vidar/idle,0.0,60.5,98,auto,25,256,256,2026-12-04 AI 用 shadow_anchor.py 依正式序列圖離線算（整理後的版本）
+characters/hunterborn/vidar/walk,-2.8,63.0,106,auto,25,256,256,2026-12-04 AI 用 shadow_anchor.py 依正式序列圖離線算（整理後的版本）
+characters/hunterborn/vidar/attack,-2.2,60.0,106,manual,22,256,256,2026-12-04 AI 手算：揮劍後劍尖低到腳底帶、自動算會被當成一隻腳（AnchorX +16／寬 142）；遮掉 x≥180 的劍再算
+characters/hunterborn/vidar/dead,-2.5,67.8,99,auto,25,256,256,2026-12-04 AI 用 shadow_anchor.py 依正式序列圖離線算（整理後的版本）

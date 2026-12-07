@@ -884,6 +884,18 @@
           "isPortalList": false,
           "isConditionList": false,
           "isTriggerRef": false
+        },
+        {
+          "key": "noConfirm",
+          "type": "Bool",
+          "label": "領取不跳確認(只給新手那次)",
+          "boolDefault": false,
+          "isFlagRef": false,
+          "flagNegatable": false,
+          "isScreenEffectRef": false,
+          "isPortalList": false,
+          "isConditionList": false,
+          "isTriggerRef": false
         }
       ]
     },

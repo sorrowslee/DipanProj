@@ -387,6 +387,9 @@ public class PlayerAnimator : MonoBehaviour, IShadowAnchorSource
         float idleSize = StateSize(lib, bloodline, "idle");
         walkTile = StateTile(lib, bloodline, "walk", tileSize, idleSize);
         attackTile = StateTile(lib, bloodline, "attack", tileSize, idleSize);
+        // 血統表手填的攻擊大小補正（AttackScale，留空＝1）：體積尺度被大武器騙到時用（PROBLEMS G29，維達爾）。
+        // 放在這裡＝Setup 與變身預熱（PlayerSpriteLibrary.PrewarmRoutine）共用，快取鍵一致。
+        attackTile = Mathf.Clamp(attackTile * Dipan.Gacha.BloodlineTable.AttackScaleOf(bloodline), 0.1f, 30f);
     }
 
     static float StateSize(PlayerSpriteLibrary lib, string b, string state)

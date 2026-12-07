@@ -46,6 +46,9 @@ public class WeaponData
     public int DropperVfxId;           // DropperStyle 留空時用的 VfxTable 序列特效（Loop=1）
     public float DropperSize = 1.1f;   // 投彈者顯示高度（世界單位）
 
+    // ── 連鎖飛劍（只有 Mode=Chain 讀；見 ChainBladeStrike，2026-12-07 誅魔之刃）──
+    public string ChainBladeStyle;     // 空＝瞬發連鎖閃電（原本）；BlackSword＝黑劍本身在怪物間逐隻貫穿跳躍、路徑留黑色閃電
+
     public RecipeEntry Recipe;
     public GameObject BulletPrefab;
     public Sprite WeaponSprite;

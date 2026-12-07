@@ -762,6 +762,24 @@ namespace Dipan.Gacha
                 tentacle.SetStyle(def.TentacleStyle);
             }
             else if (tentacle != null) tentacle.SetStyle(null);
+
+            // ⑪ 身邊電弧（角色身邊不斷閃現鋸齒電弧，前後兩層；化神期＝藍色）
+            var arc = go.GetComponent<BloodlineArc>();
+            if (!string.IsNullOrEmpty(def.ArcStyle))
+            {
+                if (arc == null) arc = go.AddComponent<BloodlineArc>();
+                arc.SetStyle(def.ArcStyle);
+            }
+            else if (arc != null) arc.SetStyle(null);
+
+            // ⑫ 夾縫閃爍（每 20～30 秒身體切成水平帶、一條條消失再恢復；改的是角色本身的 shader 參數，經 HitReactionHandler 寫；維達爾）
+            var rift = go.GetComponent<BloodlineRift>();
+            if (!string.IsNullOrEmpty(def.RiftStyle))
+            {
+                if (rift == null) rift = go.AddComponent<BloodlineRift>();
+                rift.SetStyle(def.RiftStyle);
+            }
+            else if (rift != null) rift.SetStyle(null);
         }
     }
 }

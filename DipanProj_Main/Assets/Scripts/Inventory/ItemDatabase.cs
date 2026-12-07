@@ -115,6 +115,10 @@ namespace Dipan.Inventory
                 }
 
                 d.UseStatus = Field(v, 20);
+                // 邪佛發劇本時的血統台詞（第 23 欄 / index 22，2026-12-04）：只存字串，SelectScriptPanel 領取前才判斷條件。
+                d.BuddhaLines = Field(v, 22);
+                if (!string.IsNullOrEmpty(d.BuddhaLines) && !d.IsScript)
+                    Debug.LogWarning($"[ItemDatabase] item {d.ID} {d.Name} 填了 BuddhaLines，但只有劇本（有 TargetMapId）會用到，這欄不會有作用。");
                 if (!string.IsNullOrEmpty(d.UseStatus) && !d.IsPotion)
                     Debug.LogWarning($"[ItemDatabase] item {d.ID} {d.Name} 填了 UseStatus，但只有 Category=Potion 的道具能喝，這欄不會有作用。");
 
