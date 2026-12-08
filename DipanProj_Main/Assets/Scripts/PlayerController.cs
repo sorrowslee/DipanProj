@@ -85,17 +85,18 @@ public class PlayerController : MonoBehaviour, IDamageable
     private Vector2 _burstAimDir;             // 鎖定的方向（子彈／近戰／突進／連鎖用方向）
     private float _lastSkillAlertTime = -99f;
     private const float SkillAlertMinInterval = 0.4f;   // 技能提示（冷卻中/召喚已滿）最短間隔（秒），避免連點洗版
-    // ── 攻擊動畫（2026-08-22 改版）────────────────────────────────────────────────
-    // 舊版：每次發射把 _attackAnimUntil 設成「現在 + 0.12 秒」，攻擊姿勢只維持那 0.12 秒。
-    //       12fps 下 0.12 秒 = 1.4 幀 ⇒ **25 幀的攻擊動畫永遠只播得到前兩幀**。
-    //       起手就是站姿的血統（Cain / Crimson Count）因此看起來完全沒有攻擊動作。
-    // 新版：改成「按下／放開」邊緣驅動，動畫該播多久由動畫自己決定：
-    //       ① 真的打出去 → 從起播幀（自動跳過起手，見 PlayerSpriteLibrary）播一次；
-    //       ② 播完還按著 → **定格在最後一幀**（不重播；作者拍板）；
-    //       ③ 中途放開   → 這一次照樣播完，播完才回 Idle/Walk；
-    //       ④ 放開再按   → 才重新播一次。
-    // 沒有 attack 圖的血統 Has(Attack)=false，整段自動略過、維持原本 Walk/Idle。
-    private bool _attackPoseHeld;   // 攻擊姿勢「持有中」：從打出去那一刻到放開開火為止（放開後動畫仍會播完）
+    // ── 攻擊動畫：出手幀制（2026-12-07）─────────────────────────────────────────────
+    // 規格（作者 2026-12-07，readme/ACTORS_AND_COMBAT.md〈攻擊動畫怎麼播〉）：
+    //   ① 按下開火 → 第 1 張到出手幀（表B AttackReleaseFrame）壓縮在 AttackWindupSeconds 內播完，**到出手幀那一刻才發射**；
+    //   ② 沒按著（點一下）→ 發射後從出手幀自然播到最後一張、回 idle；
+    //   ③ 按著且能射 → **停在出手幀**，後續發射照冷卻走、不再重播舉手（任何武器都一樣：子彈、雷射、佛光、集氣…）；
+    //   ④ 走路／死亡直接取代攻擊動作（走路優先）；⑤ 按著一陣子後放開 → 從出手幀播到最後一張。
+    //   補充：畫面在播走路時**不等**、立刻發射；舉手到一半開始走 ⇒ 這一發立刻射；收手途中又按 ⇒ 跳回出手幀立刻射；
+    //         舉手途中放開 ⇒ 那一發照樣射（持續型武器例外：沒有「這一發」，放開就作廢）；冷卻中按下 ⇒ 跳提示、不舉手；
+    //         換武器／被控制／死亡／開介面／換地圖 ⇒ 這一發作廢（CancelWindup）。
+    // 2026-08-22～12-07 的舊做法（按下當下就發射、程式從圖猜起播幀／結束幀、按住重播）已整套退役。
+    private bool _attackPoseHeld;   // 攻擊姿勢「持有中」：按著開火、而且已經舉手／發射過（放開就解除，動畫會收手播完）
+    private bool _fireHeld;         // 本幀是否按著開火（HandleFiring 寫，TriggerAttackPose 讀）
 
     [Header("攻擊動畫")]
     // ⚠ 這個欄位是從 `MoveOverridesAttackPose`（預設 false）**改名**來的，不是單純改預設值——
@@ -103,22 +104,25 @@ public class PlayerController : MonoBehaviour, IDamageable
     //    換一個新名字＝新的序列化欄位，才會真的吃到這裡的 true。
     [Tooltip("一開始移動就取消攻擊動作（Cancel attack pose when moving）。\n" +
              "true（預設）＝走路優先：一移動就立刻切回走路，攻擊動作沒播完也直接砍掉；站定開火才看得到攻擊動作。\n" +
+             "畫面在播走路時開火不等舉手、立刻發射。\n" +
              "false ＝移動中仍把當次攻擊動作完整播完，播完才還給走路。\n" +
              "2D 單張逐格圖沒辦法上下半身分離，移動與攻擊只能擇一顯示。")]
     public bool CancelAttackPoseWhenMoving = true;
 
-    [Tooltip("按住開火時，攻擊動畫播完要不要從起播幀再來一次（Repeat attack anim while held）。\n" +
-             "true（目前在試）＝反覆出手，站著按住會一直重複攻擊動作。\n" +
-             "false ＝定格在最後一幀（收勢姿勢維持著不動）。\n" +
-             "兩種都不影響「放開後照樣把這一次播完」。移動中一律不重播（要把畫面還給走路）。")]
-    public bool AttackAnimRepeatWhileHeld = true;
+    [Tooltip("舉手時間（Attack Windup Seconds）：按下開火後，攻擊序列圖第 1 張到出手幀壓縮在幾秒內播完，播到出手幀才發射。\n" +
+             "＝每次按下第一發的發射延遲（按住連射的後續發射不等）。全遊戲一個值，Play 中可直接調。0＝不等、按下立刻發射。\n" +
+             "作者 2026-12-07 先定 0.12；12fps 一格約 0.083 秒，低於 0.08 大概看不到舉手、高於 0.2 會覺得武器反應慢。")]
+    public float AttackWindupSeconds = 0.12f;
 
-    [Tooltip("回到 2026-08-22 之前的攻擊動畫行為（Legacy attack anim）：0.12 秒姿勢 + 從第 0 幀無限循環。\n" +
-             "只給 A/B 對比用，正式版請維持 false。")]
-    public bool AttackAnimLegacyMode = false;
+    // 舉手中的這一發（出手幀制）。三種：離散武器的一發、持續型（雷射／佛光）的開啟、集氣武器的按下。
+    private enum WindupKind { Discrete, Continuous, Charge }
+    private bool _windupActive;
+    private WindupKind _windupKind;
+    private float _windupLeft, _windupTotal;
+    private WeaponData _windupWeapon;
+    private bool _windupPressed;        // 這一發是不是「剛按下」（決定失敗時要不要跳提示，同 Shoot 的 pressed）
+    private bool _windupChargeRelease;  // 集氣：舉手途中就放開了 ⇒ 舉完那一刻射出
 
-    private float _attackAnimUntil = -1f;   // 僅 AttackAnimLegacyMode 使用
-    const float AttackAnimLinger = 0.12f;   // 僅 AttackAnimLegacyMode 使用
     private bool _continuousFireWasActive;   // 持續武器（雷射/佛光）攻擊動作只在「開始放的那一下」擺一次，用這個記上一幀狀態
     private float _contManaTimer = 0f;     // 持續型武器（雷射/佛光）的每秒耗魔計時器
     private bool _isDead = false;
@@ -348,7 +352,6 @@ public class PlayerController : MonoBehaviour, IDamageable
         if (_animator != null) _animator.enabled = false;
         _playerAnim = GetComponent<PlayerAnimator>();
         if (_playerAnim == null) _playerAnim = gameObject.AddComponent<PlayerAnimator>();
-        _playerAnim.AttackLoops = AttackAnimLegacyMode;   // 舊行為＝攻擊循環播；新行為＝一次性定格
         _playerAnim.Setup(Bloodline, PlayerAnimFPS, MoveSpeed, ScaledCharacterHeight, BodyScale);
 
         // HP/MP 數值層：每次進遊戲都以 Inspector 值滿血滿魔初始化（HP/MP 刻意不存檔，方便測試）。見 readme/COMBAT.md §7。
@@ -473,6 +476,7 @@ public class PlayerController : MonoBehaviour, IDamageable
             // 集氣狀態保留，但此分支不累加 _chargeElapsed：轉場 LoadingPanel（不暫停時間）與暫停 UI
             // 都只會凍結集氣，不會中斷，也不會趁 UI 開著偷偷完成。
             _moveInput = Vector2.zero;
+            CancelWindup();   // 開介面＝這一發作廢（出手幀制）
             HandleVisuals();
             return;
         }
@@ -490,6 +494,7 @@ public class PlayerController : MonoBehaviour, IDamageable
                 CancelBurst();
                 ClearActiveBeams();
                 ClearActiveAura();
+                CancelWindup();
                 _attackPoseHeld = false;
             }
             bool frozen = _status.IsFrozen;
@@ -531,6 +536,7 @@ public class PlayerController : MonoBehaviour, IDamageable
         if (Dipan.UI.TutorialManager.DrinkOnly)
         {
             _moveInput = Vector2.zero;   // 鎖住移動（不開火）
+            CancelWindup();
             HandleVisuals();
             return;
         }
@@ -601,26 +607,22 @@ public class PlayerController : MonoBehaviour, IDamageable
         if (_attackPoseHeld && (Dipan.UI.UIManager.IsGameplayInputBlocked || !CanFire))
             _attackPoseHeld = false;
 
-        // 路線 B：攻擊→cast；否則 移動→走路 / 靜止→發呆（死亡時 Update 已提前 return，不會蓋掉 Dead 狀態）。
+        // 路線 B：攻擊→attack；否則 移動→走路 / 靜止→發呆（死亡時 Update 已提前 return，不會蓋掉 Dead 狀態）。
         // 沒有 attack 圖的血統 Has(Attack)=false，SetState 會自動退回 Idle，等同維持舊行為。
         //
         // 【移動優先】2D 單張逐格圖沒辦法上下半身分離，移動與攻擊只能擇一顯示，而**走路贏**：
         // 一開始移動就立刻切回 walk，當次攻擊動作沒播完也直接砍掉（`CancelAttackPoseWhenMoving`，預設開）。
         // 不這樣的話「按住開火邊跑」會變成用施法姿勢滑過地板——那是這遊戲最常見的操作。
-        // 站定不動時才輪到攻擊：播完是「再來一次」還是「定格在最後一幀」由 AttackAnimRepeatWhileHeld 決定。
-        // 停下來時若還按著開火，攻擊動作會從起播幀重新擺一次。
+        // 停下來時若還按著開火：SetState 從**出手幀**接回攻擊動作（不重新舉手，作者 2026-12-07）。
         bool moving = currentSpeed > 0.1f;
-        bool wantAttack = _playerAnim.Has(PlayerAnimator.State.Attack)
-                          && (AttackAnimLegacyMode
-                              ? Time.time < _attackAnimUntil                 // 舊行為：0.12 秒計時器
-                              : (_playerAnim.IsAttackPlaying                 // 這一次還沒播完 → 播完（站著時）
-                                 || (_attackPoseHeld && !moving)));          // 站著按住 → 維持攻擊狀態
-        if (CancelAttackPoseWhenMoving && moving) wantAttack = false;
+        bool walkShown = CancelAttackPoseWhenMoving && moving;
+        bool wantAttack = _playerAnim.Has(PlayerAnimator.State.Attack) && !walkShown
+                          && (_windupActive                       // 舉手中
+                              || _playerAnim.IsAttackPlaying     // 停在出手幀／收手還沒播完
+                              || _attackPoseHeld);               // 按著開火（從走路停下來）
 
-        // 播完還按著要「再來一次」還是「定格」——每幀重設，放開的那一刻就變 false，
-        // 於是當次循環播完會自己定格、把畫面交還給 Idle/Walk（兩種模式的收尾行為一致）。
-        // 移動中一律不重播：那段的規則是「完整播一次就還給走路」。
-        _playerAnim.AttackRepeats = AttackAnimRepeatWhileHeld && _attackPoseHeld && !moving;
+        // 按著＝停在出手幀；放開的那一刻就往後播到最後一張（收手）。每幀重設。
+        _playerAnim.HoldAtRelease = _attackPoseHeld && !walkShown;
 
         if (wantAttack)
             _playerAnim.SetState(PlayerAnimator.State.Attack, currentSpeed);
@@ -629,18 +631,152 @@ public class PlayerController : MonoBehaviour, IDamageable
     }
 
     /// <summary>
-    /// 擺一次攻擊姿勢（真的發射成功時呼叫）。
-    /// **同一次按壓只會播一次**：`_attackPoseHeld` 為真代表玩家還沒放開，這時再打出去也不重播
-    /// （慢速武器按住連發時，動畫就停在最後一幀不動，這是作者選的行為）。放開再按才會從起播幀重來。
+    /// 擺出「出手」姿勢（真的發射成功、或持續型武器剛開始放時呼叫）：切到出手幀，按著就停在那、放開就收手。
+    /// 已經停在出手幀就不動（按住連射）；收手途中又射 ⇒ 跳回出手幀。
+    /// **畫面在播走路時不碰動畫**——否則每發都把走路打回第 0 張；停下來時 HandleVisuals 會從出手幀接上。
     /// </summary>
     private void TriggerAttackPose()
     {
-        // 作弊面板「動作」預覽中，真的攻擊出去 → 自動結束預覽（要放在下面兩個 return 之前，否則按住連發時不會停）。
+        // 作弊面板「動作」預覽中，真的攻擊出去 → 自動結束預覽。
         if (_playerAnim != null) _playerAnim.EndPreview();
-        if (AttackAnimLegacyMode) { _attackAnimUntil = Time.time + AttackAnimLinger; return; }
-        if (_attackPoseHeld) return;
-        _attackPoseHeld = true;
-        if (_playerAnim != null) _playerAnim.StartAttack();
+        _attackPoseHeld = _fireHeld;
+        if (_playerAnim == null || WalkShown()) return;
+        if (!_playerAnim.IsAtRelease) _playerAnim.EnterRelease();
+    }
+
+    /// <summary>畫面現在播的是走路（不是攻擊動作）。與 HandleVisuals 同一個判斷。</summary>
+    private bool WalkShown()
+        => CancelAttackPoseWhenMoving && _rb != null && _rb.velocity.magnitude > 0.1f;
+
+    /// <summary>
+    /// 這一發要不要先舉手（出手幀制）。不用舉手的情況＝立刻發射：舉手時間 0、畫面在播走路、這個血統沒有 attack 圖、
+    /// 出手幀＝第 1 張、手還舉著（停在出手幀／收手中 ⇒ 跳回出手幀）、正在演倒地／爬起。
+    /// </summary>
+    private bool NeedWindup()
+    {
+        if (AttackWindupSeconds <= 0.001f || _playerAnim == null) return false;
+        if (WalkShown()) return false;
+        if (!_playerAnim.Has(PlayerAnimator.State.Attack)) return false;
+        if (_playerAnim.ReleaseFrame <= 0) return false;
+        if (_playerAnim.IsHandUp) return false;
+        if (_playerAnim.IsWakeUpBusy) return false;
+        return true;
+    }
+
+    /// <summary>開始舉手；到出手幀時由 <see cref="TickWindup"/> 完成這一發。</summary>
+    private void BeginWindup(WeaponData weapon, WindupKind kind, bool pressed)
+    {
+        _windupActive = true;
+        _windupKind = kind;
+        _windupWeapon = weapon;
+        _windupPressed = pressed;
+        _windupChargeRelease = false;
+        _windupTotal = _windupLeft = Mathf.Max(0.001f, AttackWindupSeconds);
+        _attackPoseHeld = _fireHeld;
+        if (_playerAnim != null)
+        {
+            _playerAnim.EndPreview();
+            _playerAnim.BeginWindup();   // 失敗（極少見）也照樣計時，只是看不到舉手
+        }
+    }
+
+    /// <summary>
+    /// 推進舉手；時間到、或畫面切成走路（舉手到一半開始走）⇒ 完成：離散武器在這一刻發射、集氣若已放開也在這一刻射出、
+    /// 持續型只把手擺到出手幀（光束／佛光由同一幀 HandleFiring 後面的分支生出來）。
+    /// 換了武器 ⇒ 作廢。
+    /// </summary>
+    private void TickWindup(WeaponData weapon, bool forcedWindow)
+    {
+        if (_windupWeapon != weapon) { CancelWindup(); return; }
+        _windupLeft -= Time.deltaTime;
+        if (_windupLeft > 0f && !WalkShown())
+        {
+            if (_playerAnim != null) _playerAnim.SetWindupProgress(1f - _windupLeft / _windupTotal);
+            return;
+        }
+
+        var kind = _windupKind;
+        bool pressed = _windupPressed;
+        bool chargeRelease = _windupChargeRelease;
+        _windupActive = false;
+        _windupWeapon = null;
+        _windupChargeRelease = false;
+
+        switch (kind)
+        {
+            case WindupKind.Discrete:
+                // 失敗（舉手期間魔力被扣光、召喚滿了…）也擺出手姿勢：按著的話下一幀照舊每幀重試（同改版前）。
+                if (Shoot(pressed) && forcedWindow) _forceFireDidFire = true;
+                TriggerAttackPose();
+                break;
+            case WindupKind.Continuous:
+                TriggerAttackPose();
+                break;
+            case WindupKind.Charge:
+                if (chargeRelease) ReleaseChargeShot();
+                else TriggerAttackPose();
+                break;
+        }
+    }
+
+    /// <summary>這一發作廢（換武器、被控制、死亡、開介面、換地圖、不能開火）。沒在舉手就什麼都不做。</summary>
+    private void CancelWindup()
+    {
+        if (!_windupActive) return;
+        _windupActive = false;
+        _windupWeapon = null;
+        _windupChargeRelease = false;
+        if (_playerAnim != null) _playerAnim.AbortWindup();
+    }
+
+    /// <summary>
+    /// 舉手前先檢查這一發會不會失敗（魔力不足、召喚已滿、骨牢沒目標…），會失敗就不舉手——不然「手舉起來卻沒射」。
+    /// 檢查項目與 <see cref="ShootCore"/> 各模式的失敗條件一一對應（提示也一樣只在剛按下時跳）。
+    /// 舉手的 0.1 秒內情況變了（目標死了）由 ShootCore 自己再擋一次。
+    /// </summary>
+    private bool PreflightShot(WeaponData weapon, bool pressed)
+    {
+        if (weapon == null || weapon.Recipe == null) return false;
+        if (_stats != null && weapon.ManaCost > 0f && _stats.Mana < weapon.ManaCost) return false;
+        switch (weapon.Recipe.Mode)
+        {
+            case WeaponMode.Summon:
+                if (!SummonSystem.HasRoom(weapon.Recipe, _summonAlive))
+                {
+                    if (pressed) ShowSkillAlert("召喚數已達上限");
+                    return false;
+                }
+                return true;
+            case WeaponMode.Cage:
+                if (MonsterCage.ActiveCount >= weapon.Recipe.CageMaxTargets)
+                {
+                    if (pressed) ShowSkillAlert("骨牢數已達上限");
+                    return false;
+                }
+                if (PickCageVictim(weapon.Recipe.CageRadius) == null)
+                {
+                    if (pressed) ShowSkillAlert("畫面上沒有可以困住的目標");
+                    return false;
+                }
+                return true;
+            case WeaponMode.Sweep:
+                return true;
+            case WeaponMode.Spirit:
+                return weapon.SpiritFxID > 0 && SpiritFxDatabase.Get(weapon.SpiritFxID) != null;
+            case WeaponMode.Overhead:
+            {
+                float range = weapon.Recipe.Data != null ? weapon.Recipe.Data.BeamRange : RecipeEntry.OverheadDefaultRange;
+                OverheadDrop.CollectEnemiesOfPlayer(BodyCenterWorldPos, range, _overheadTargets);
+                if (_overheadTargets.Count == 0)
+                {
+                    if (pressed) ShowSkillAlert("範圍內沒有目標");
+                    return false;
+                }
+                return true;
+            }
+            default:
+                return weapon.BulletPrefab != null;
+        }
     }
 
     // 依「來源圖朝向」把欲面對方向換成 flipX：
@@ -691,6 +827,7 @@ public class PlayerController : MonoBehaviour, IDamageable
         {
             float t = _fireTimer; _fireTimer = _standbyFireTimer; _standbyFireTimer = t;
             CancelBurst();
+            CancelWindup();
             if (_isCharging) CancelCharge();
         }
 
@@ -715,6 +852,7 @@ public class PlayerController : MonoBehaviour, IDamageable
             }
             _weaponManager.SwitchWeapon(weaponId);
             CancelBurst();   // 換武器時還沒射完的連擊作廢（別用舊武器補射）
+            CancelWindup();  // 舉手中的那一發也作廢
 
             // 卸下當下若正放著持續型武器或集氣中，立刻收乾淨（不等下一幀 HandleFiring 的 guard）。
             if (weaponId == 0)
@@ -783,6 +921,7 @@ public class PlayerController : MonoBehaviour, IDamageable
         if (_weaponManager.ScriptedOverrideId == Mathf.Max(0, weaponId)) return;
         _weaponManager.SetScriptedOverride(weaponId);
         CancelBurst();
+        CancelWindup();
         ClearActiveOrbitalBullets();
         ClearActiveBeams();
         ClearActiveAura();
@@ -793,6 +932,7 @@ public class PlayerController : MonoBehaviour, IDamageable
     public void ClearPersistentWeaponsForMapChange()
     {
         CancelBurst();
+        CancelWindup();
         ClearActiveOrbitalBullets();
         ClearActiveBeams();
         ClearActiveAura();
@@ -875,7 +1015,7 @@ public class PlayerController : MonoBehaviour, IDamageable
         {
             // 窗口剛結束：什麼都沒射出去的話講清楚，不要靜默失敗。
             // ⚠ 集氣武器例外：它是「放開才射」，窗口結束那一刻正是放開的瞬間，晚一點才會射出來。
-            if (!_forceFireDidFire && !_forceFireWarned && !_isCharging && CanFire)
+            if (!_forceFireDidFire && !_forceFireWarned && !_isCharging && !_windupActive && CanFire)
                 Debug.LogWarning("[PlayerController] 教學要求發射武器，整段窗口都沒射出去——" +
                                  "常見原因是技能還在冷卻中、或魔力不足（兩者都不會有錯誤訊息）。");
             _forceFireUntil = 0f;
@@ -887,6 +1027,7 @@ public class PlayerController : MonoBehaviour, IDamageable
         // 放開開火 → 解除攻擊姿勢的「持有」。⚠ 這只是解除持有，**動畫不會被切斷**：
         // HandleVisuals 還會看 IsAttackPlaying，所以點一下也一定看得到完整的攻擊動作。
         // 刻意放在 CanFire 那道 guard **之前**，換武器/進禁武地圖時也要能解開。
+        _fireHeld = firing;
         if (!firing) _attackPoseHeld = false;
 
         // ── 不能開火（沒裝備武器 / 這張地圖禁用武器）：完全不動作 ──
@@ -899,6 +1040,7 @@ public class PlayerController : MonoBehaviour, IDamageable
             if (_activeAura != null) ClearActiveAura();
             if (_isCharging) CancelCharge();
             CancelBurst();
+            CancelWindup();
             // 刻意「不」跳提示：需求是沒武器時完全沒反應；而且開場劇情到柴房撿佛燈前玩家本來就空手，
             // 提示會一路蹦在那段刻意乾淨的演出畫面上（初始森林 13/14 連血球 HUD 都關掉了）。
             return;
@@ -914,17 +1056,26 @@ public class PlayerController : MonoBehaviour, IDamageable
         if (_activeAura != null && (!isAura || weapon != _activeAuraWeapon))
             ClearActiveAura();
 
-        if (isLaser)
-        {
-            UpdateLaser(weapon, firing);
-            if (forced && IsContinuousFireActive) _forceFireDidFire = true;   // 持續型不走 Shoot，另外認定
-            return;
-        }
+        // ── 舉手（出手幀制）：時間到／開始走路 ⇒ 完成這一發 ──
+        if (_windupActive) TickWindup(weapon, forced);
 
-        if (isAura)
+        if (isLaser || isAura)
         {
-            UpdateAura(weapon, firing);
-            if (forced && IsContinuousFireActive) _forceFireDidFire = true;
+            // 持續型：沒在放的時候按著 ⇒ 先舉手，到出手幀才生光束／佛光；之後按著不放照舊每幀維持（不再舉手）。
+            // 舉手途中放開 ⇒ 作廢（持續型沒有「這一發」可以補射）。
+            bool active = isLaser ? _activeBeams.Count > 0 : _activeAura != null;
+            bool open = active;
+            if (!active)
+            {
+                if (!firing) { if (_windupActive) CancelWindup(); }
+                else if (_windupActive) open = false;
+                else if (NeedWindup() && (_stats == null || weapon.ManaCost <= 0f || _stats.Mana >= weapon.ManaCost))
+                { BeginWindup(weapon, WindupKind.Continuous, firePressed); open = false; }
+                else open = true;
+            }
+            if (isLaser) UpdateLaser(weapon, firing && open);
+            else UpdateAura(weapon, firing && open);
+            if (forced && IsContinuousFireActive) _forceFireDidFire = true;   // 持續型不走 Shoot，另外認定
             return;
         }
 
@@ -950,10 +1101,18 @@ public class PlayerController : MonoBehaviour, IDamageable
 
         if (_isCharging) CancelCharge();
 
-        // 離散武器：冷卻好才發射。冷卻中若「按下」攻擊 → 跳提示、不動作、不扣魔（所有離散武器統一走這裡）。
+        // 舉手中：等到出手幀才發射（TickWindup）；途中放開也照樣射。
+        if (_windupActive) return;
+
+        // 離散武器：冷卻好才發射。冷卻中若「按下」攻擊 → 跳提示、不舉手、不扣魔（所有離散武器統一走這裡）。
+        // 要舉手 ⇒ 先檢查這一發會不會失敗（會失敗就不舉手），到出手幀才發射；不用舉手（走路中／出手幀＝1／手還舉著）⇒ 立刻發射。
         if (firing && _fireTimer <= 0)
         {
-            if (Shoot(firePressed))
+            if (NeedWindup())
+            {
+                if (PreflightShot(weapon, firePressed)) BeginWindup(weapon, WindupKind.Discrete, firePressed);
+            }
+            else if (Shoot(firePressed))
             {
                 TriggerAttackPose();   // 真的發射出去才擺攻擊動作
                 if (forced) _forceFireDidFire = true;
@@ -981,6 +1140,9 @@ public class PlayerController : MonoBehaviour, IDamageable
             _chargeElapsed = 0f;
             _chargingWeapon = weapon;
             SpawnChargeVfx(ChargeBlueVfxId);
+            // 出手幀制：按下就舉手到出手幀、集氣期間停在出手幀；放開才射出並收手。
+            if (NeedWindup()) BeginWindup(weapon, WindupKind.Charge, true);
+            else TriggerAttackPose();
             return;
         }
 
@@ -1001,6 +1163,15 @@ public class PlayerController : MonoBehaviour, IDamageable
             return;
         }
 
+        // 放開：舉手還沒舉完 ⇒ 等舉完那一刻再射（TickWindup）；否則現在射。
+        if (_windupActive && _windupKind == WindupKind.Charge) { _windupChargeRelease = true; return; }
+        ReleaseChargeShot();
+    }
+
+    /// <summary>集氣放開的那一發（已集滿 ⇒ ×3 快照）。</summary>
+    private void ReleaseChargeShot()
+    {
+        if (!_isCharging) return;
         bool charged = _chargeReady;
         WeaponData releasedWeapon = _chargingWeapon;
         CancelCharge();
@@ -1052,6 +1223,7 @@ public class PlayerController : MonoBehaviour, IDamageable
 
     private void CancelCharge()
     {
+        if (_windupActive && _windupKind == WindupKind.Charge) CancelWindup();   // 集氣作廢 ⇒ 舉手中的那一下也作廢
         if (_chargeVfx != null) Destroy(_chargeVfx.gameObject);
         _chargeVfx = null;
         _isCharging = false;
@@ -2898,6 +3070,7 @@ public class PlayerController : MonoBehaviour, IDamageable
     private void Die()
     {
         CancelCharge();
+        CancelWindup();
         if (_isDead) return;
         _isDead = true;
 
@@ -2948,7 +3121,6 @@ public class PlayerController : MonoBehaviour, IDamageable
         Bloodline = bloodline;
         BodyScale = bodyScale > 0.01f ? bodyScale : 1f;
         if (_playerAnim == null) _playerAnim = gameObject.AddComponent<PlayerAnimator>();
-        _playerAnim.AttackLoops = AttackAnimLegacyMode;   // 舊行為＝攻擊循環播；新行為＝一次性定格
         _playerAnim.Setup(Bloodline, PlayerAnimFPS, MoveSpeed, ScaledCharacterHeight, BodyScale);
         // 擊退距離是「角色圖寬 × 百分比」算的，而圖寬會跟著體型倍率變大——
         // 不補償的話 1.5 倍體型會被擊退 1.5 倍遠，BodyScale 就不再是純視覺了。

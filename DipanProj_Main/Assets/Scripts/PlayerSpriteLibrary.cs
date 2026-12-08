@@ -104,8 +104,6 @@ public class PlayerSpriteLibrary
             TryGetVisibleBox(bloodline, st, out _, out _);
             yield return null;
         }
-        GetActionStartFrame(bloodline, "attack");   // 起訖幀同一次掃描
-        yield return null;
         TryGetVisibleBoxLastFrame(bloodline, "dead", out _, out _, out _);   // 趴姿幾何（PlayerAnimator.CacheGeometry 的 Dead）
         yield return null;
 
@@ -327,10 +325,10 @@ public class PlayerSpriteLibrary
     // 實測七組血統（2026-08-27）attack 的縮放：Base 0.917、Jiangshi 0.945、Bloodseeker 0.961，其餘 0.99~1.06；
     // walk 與舊高度法幾乎相同（Bloodseeker walk 三種指標一致地小 13%，舊法本來就對）。
     //
-    // 【為什麼不做成 CSV 欄位／不離線把圖縮好】同起播幀：只跟那張圖有關的資訊就從圖算，不變成人工維護
+    // 【為什麼不做成 CSV 欄位／不離線把圖縮好】只跟那張圖有關的資訊就從圖算，不變成人工維護
     // 的資料；離線縮圖要放大的血統會撞 256×256 畫布邊，而且每加一個血統都得記得跑一次腳本。
     // 【成本】只在 Setup（進場／換血統）第一次查詢時掃一次、永久快取；25 張 256² 圖是毫秒級，
-    // 與起播幀掃描同一批貼圖（MapSpriteLoader 已快取）。
+    // 貼圖由 MapSpriteLoader 快取。（例外：被大武器騙到時用表B AttackScale 補正，PROBLEMS G29。）
     // ⚠ 這裡量的是像素（同 GetAlphaLocalBox 的 px ÷ PPU 只差一個常數），所以只能拿來算**同一血統各動作之間的比例**；
     //    絕對顯示高度仍由 PlayerAnimator.Setup 用 idle 的 TryGetVisibleBox 決定，本區不碰。
 
@@ -430,105 +428,15 @@ public class PlayerSpriteLibrary
         return (a.Count % 2 == 1) ? a[m] : 0.5f * (a[m - 1] + a[m]);
     }
 
-    // ─────────────────── 動作「起播幀」：跳過起手，全血統通用、零設定 ───────────────────
+    // ─────────────────── 攻擊的出手幀：手填、不再從圖自動判斷（2026-12-07）───────────────────
     //
-    // 【要解決的問題】攻擊動畫是「一發＝一次」的短表演，但每個血統的素材起手長度都不一樣：
-    // 實測 Bloodseeker / 旱魃 / Base 的第 1 幀就已經是伸手施法的姿勢，Cain 與 Crimson Count
-    // 卻要到第 6~7 幀手才伸出去——前面五、六幀跟站著沒兩樣。以前攻擊姿勢只維持 0.12 秒
-    // （＝12fps 下的 1.4 幀），於是那兩個血統的玩家「永遠只看得到起手」，看起來像攻擊動畫沒播。
-    //
-    // 【規則】起播幀 = 第一個「與站姿的輪廓差異達到該動作**自己峰值** ActionStartPeakRatio」的幀。
-    // 從它開始播，前面的起手直接跳過。
-    //
-    // 【為什麼一定要用「相對自己的峰值」而不是絕對門檻】每個血統的動作幅度差很多——
-    // 實測峰值 Cain 只有 25%、Bloodseeker 有 86%。任何絕對門檻都會對其中一邊失效：
-    // 門檻設高，Cain 整段都達不到（起播幀退回 0，等於沒修）；門檻設低，Bloodseeker 的第 1 幀就過關
-    // （沒差，它本來就該從 1 開始）但殭屍那種前段有小動作的會被誤判成「已經開始」。
-    // 相對峰值讓每個血統只跟自己比，所以同一條規則對所有角色都成立。
-    //
-    // 【為什麼不做成 CSV 欄位】那等於每加一個血統就要有人開一次遊戲、逐幀看、填一個數字，
-    // 而這個數字完全可以從圖本身算出來。這裡的作法與地上物碰撞遮罩（PROBLEMS B9）同一個思路：
-    // 「只跟那張圖有關」的資訊就從圖算，不要變成人工維護的資料。
-    //
-    // 【成本】只在 Setup（進場／換血統）第一次查詢時掃一次，之後永久快取。
-    // 掃描降到 PoseGrid×PoseGrid 的佔用格，50 張 256×256 約數毫秒；換血統時遊戲正暫停在煙霧裡，
-    // 進場則有載入頁，兩處都看不到。⚠ 這裡**只有一條計算路徑**（runtime 當場掃），
-    // 沒有 B9 那種「烘焙版 vs 退路版算出不同結果」的風險；日後若真要烘進 catalog，
-    // 記得兩條路要走同一支函式。
+    // 以前這裡有一套「從輪廓差異自動算起播幀／結束幀」的演算法（ComputeActionRange，2026-08-22～2026-12-07）。
+    // 2026-12-07 攻擊動畫改成「出手幀制」（readme/ACTORS_AND_COMBAT.md〈攻擊動畫怎麼播〉）後**整套退役**：
+    //   ‧ 播放範圍一律「第 1 幀 → 最後一幀」，多餘的幀直接砍圖；
+    //   ‧ 唯一的設定＝表B `AttackReleaseFrame`（出手幀，留空＝1），每個血統都手填（BloodlineTable.AttackReleaseFrameOf）。
+    // 那套演算法現在只留在出圖工具 `tools/art/attack_release/release_sheet.py`，用來產「建議第幾幀」的總覽圖給作者確認。
 
-    /// <summary>
-    /// 「動作真正開始」的門檻：與站姿的輪廓差異達到該動作自己峰值的這個比例，就算動作已經開始。
-    /// 實測 0.6 是甜蜜點——0.75 會把殭屍砍到只剩 13 幀、毛殭剩 10 幀（那兩組本來就沒問題，等於砍過頭）；
-    /// 0.5 以下則開始把起手的小幅度晃動誤判成動作。**這是全遊戲唯一的一個數字，不是每個血統一個。**
-    /// </summary>
-    public const float ActionStartPeakRatio = 0.6f;
-
-    /// <summary>
-    /// 「動作最大幀」的門檻：與站姿的輪廓差異**第一次**達到峰值的這個比例，就當作動作已經到底（出手到底、法杖舉到最高）。
-    /// 攻擊動畫只播到這一幀（＋<see cref="ActionEndTailFrames"/>），後面 AutoSprite 常常多出來的第二拳／手放到別處一律不播。
-    /// 不取嚴格最大值而取「第一次到 90%」：兩拳的圖若第二拳伸得更開，嚴格最大會抓到第二拳。
-    /// 全程式判斷、沒有手填的覆寫（作者拍板：抓歪了重做圖比找幀號快）。
-    /// </summary>
-    public const float ActionEndPeakRatio = 0.9f;
-
-    /// <summary>最大幀之後再多播幾幀當收勢，免得從伸到底直接跳站姿太硬。1＝多一格；0＝到最大幀就停。</summary>
-    public const int ActionEndTailFrames = 1;
-
-    /// <summary>
-    /// 「這條曲線有沒有結構」的門檻：振幅 ＝ (峰值 − 最低) ÷ 峰值。低於這個值就當作**演算法對這組素材失效**。
-    ///
-    /// 【為什麼需要它】上面整套規則的隱含前提是「attack 起手 ≈ 站姿 → 中間出手到底 → 曲線有一個峰」。
-    /// 素材若是「整段都跟站姿差很多」（石像鬼的 idle 是蹲踞石像姿、attack 全程站起來揮擊；
-    /// 泰坦、狼人、覓血者同理），差異曲線就變成一條在高檔震盪的平線、沒有可辨識的峰——
-    /// 「第一次到峰值 90%」等於在雜訊裡挑第一個點，抓在哪一格是隨機的，實測都落在第 1~2 幀
-    /// ＝玩家只看得到起手抖一下，出拳完全沒播（作者 2026-09-09 回報石像鬼與泰坦的症狀）。
-    ///
-    /// 【實測振幅】芬里爾 84%、該隱 74%、望月者 65%、血伯爵 59%、旱魃 55%、山嶽巨人 52%、毛殭 49%、殭屍 44%
-    /// ／／ 石像鬼 30%、泰坦 24%、狼人 21%、覓血者 19%、Base 17%。分界落在 30~44% 之間，取 0.35。
-    /// </summary>
-    public const float ActionFlatCurveAmplitude = 0.35f;
-
-    /// <summary>
-    /// 「算出來的區間短到不可能是真的」的門檻：播放幀數 ÷ 總幀數。
-    ///
-    /// 【為什麼要和振幅**同時**成立才保底】只看振幅會誤傷 Base（振幅 17% 但目前播 9/25 幀、表演正常，
-    /// 它只是 attack 第 1 幀就已經出手）；只看幀數比會誤傷山嶽巨人（播 4/25，但它振幅 52%＝曲線有結構，
-    /// 那 4 幀就是它真正的動作長度）。兩條一起，命中的只有石像鬼(2/25)、狼人(2/25)、覓血者(2/25)、
-    /// 泰坦(4/23) 這四組「明顯壞掉」的，其餘九組**一格都不動**。
-    /// </summary>
-    public const float ActionMinPlayRatio = 0.2f;
-
-    const int PoseGrid = 64;              // 輪廓比對的取樣格數（整張畫布 → PoseGrid×PoseGrid 佔用格）
     const byte PoseAlphaThreshold = 10;   // 與 MapSpriteLoader.AlphaThreshold 同值（去背邊當透明）
-
-    readonly Dictionary<string, int> _startFrame = new Dictionary<string, int>();   // "<血統>/<state>" → 起播幀索引
-    readonly Dictionary<string, int> _endFrame = new Dictionary<string, int>();     // "<血統>/<state>" → 結束幀索引（最大幀＋尾巴；-1＝算不出來，播到最後一幀）
-
-    /// <summary>
-    /// 這個血統這個動作該從第幾幀開始播（0 起算）。算不出來一律回 0＝從頭播，行為與改動前相同。
-    /// 結果快取，同一個血統只會算一次。
-    /// </summary>
-    public int GetActionStartFrame(string bloodline, string state)
-    {
-        string key = Key(bloodline, state);
-        if (_startFrame.TryGetValue(key, out int cached)) return cached;
-        ComputeActionRange(bloodline, state, out int start, out int end);
-        _startFrame[key] = start; _endFrame[key] = end;
-        return start;
-    }
-
-    /// <summary>
-    /// 這個血統這個動作該播到第幾幀為止（0 起算、含）：輪廓差異第一次達到峰值 <see cref="ActionEndPeakRatio"/> 的那幀＋<see cref="ActionEndTailFrames"/>。
-    /// 算不出來回 -1＝播到最後一幀（行為與改動前相同）。與起播幀同一次掃描、同一份快取。
-    /// </summary>
-    public int GetActionEndFrame(string bloodline, string state)
-    {
-        string key = Key(bloodline, state);
-        if (_endFrame.TryGetValue(key, out int cached)) return cached;
-        ComputeActionRange(bloodline, state, out int start, out int end);
-        _startFrame[key] = start; _endFrame[key] = end;
-        return end;
-    }
 
     /// <summary>該動作的總幀數（給報表用）；沒圖或單張回 0。</summary>
     public int GetActionFrameCount(string bloodline, string state)
@@ -537,107 +445,10 @@ public class PlayerSpriteLibrary
         return act.frames != null ? act.frames.Count : 0;
     }
 
-    /// <summary>所有有 attack 圖的血統名（小寫），給編輯器報表用。</summary>
+    /// <summary>所有有某動作圖的血統名（小寫），給編輯器報表用。</summary>
     public IEnumerable<string> BloodlinesWith(string state)
     {
         string suffix = "/" + (state ?? "").Trim().ToLowerInvariant();
         foreach (var k in _byTail.Keys) if (k.EndsWith(suffix)) yield return k.Substring(0, k.Length - suffix.Length);
-    }
-
-    void ComputeActionRange(string bloodline, string state, out int start, out int end)
-    {
-        start = 0; end = -1;
-        if (_loader == null) return;
-        if (!_byTail.TryGetValue(Key(bloodline, state), out var act) || act == null || !act.IsAnimated) return;
-        if (!_byTail.TryGetValue(Key(bloodline, "idle"), out var idle) || idle == null) return;
-
-        var stance = BuildStanceMask(idle);
-        if (stance == null) return;
-        int stanceCells = 0;
-        for (int c = 0; c < stance.Length; c++) if (stance[c]) stanceCells++;
-        if (stanceCells <= 0) return;
-
-        var diffs = new float[act.frames.Count];
-        float peak = 0f;
-        for (int i = 0; i < act.frames.Count; i++)
-        {
-            var g = BuildPoseMask(_loader.GetFrameTexture(act.frames[i]));
-            if (g == null) continue;
-            int d = 0;
-            for (int c = 0; c < g.Length; c++) if (g[c] != stance[c]) d++;
-            diffs[i] = (float)d / stanceCells;
-            if (diffs[i] > peak) peak = diffs[i];
-        }
-        if (peak <= 0.0001f) return;   // 整段都跟站姿一樣（或全部讀不到）→ 別自作聰明，從頭播到尾
-
-        float gate = peak * ActionStartPeakRatio;
-        for (int i = 0; i < diffs.Length; i++)
-            if (diffs[i] >= gate) { start = i; break; }
-
-        // 結束幀：第一次到峰值 90% 的那格（＝出手到底）＋尾巴；一定 ≥ 起播幀
-        float endGate = peak * ActionEndPeakRatio;
-        for (int i = start; i < diffs.Length; i++)
-            if (diffs[i] >= endGate) { end = Mathf.Min(diffs.Length - 1, i + ActionEndTailFrames); break; }
-        if (end >= 0 && end < start) end = start;
-
-        // ── 保底：曲線沒有結構 ＋ 算出來的區間又短得離譜 ⇒ 這組素材不適用上面的規則，整段照播 ──
-        // 判準與理由見 ActionFlatCurveAmplitude / ActionMinPlayRatio 的註解。
-        // 退回「起 0、播到最後一幀」＝這支功能加進來以前的行為，所以最壞情況只是「沒幫上忙」，不會更糟。
-        float low = float.MaxValue;
-        for (int i = 0; i < diffs.Length; i++) if (diffs[i] < low) low = diffs[i];
-        float amplitude = (peak - low) / peak;
-        int lastFrame = end >= 0 ? end : diffs.Length - 1;
-        float playRatio = (float)(lastFrame - start + 1) / diffs.Length;
-        if (amplitude < ActionFlatCurveAmplitude && playRatio < ActionMinPlayRatio)
-        {
-            Debug.Log($"[PlayerSpriteLibrary] 「{bloodline}/{state}」的動作曲線沒有可辨識的峰"
-                      + $"（振幅 {amplitude:P0}、算出來只播 {playRatio:P0}），改為整段照播。");
-            start = 0; end = -1;
-        }
-    }
-
-    /// <summary>
-    /// 「站姿」遮罩：idle 各幀的佔用格取多數決（超過一半的幀都畫了東西的格子才算站姿）。
-    /// 用多數決而不是單取第 1 幀，是因為 idle 本身也在呼吸擺動，單幀會把晃動當成輪廓。
-    /// </summary>
-    bool[] BuildStanceMask(CatalogItem idle)
-    {
-        var votes = new int[PoseGrid * PoseGrid];
-        int used = 0;
-        int n = idle.IsAnimated ? idle.frames.Count : 1;
-        for (int i = 0; i < n; i++)
-        {
-            var g = idle.IsAnimated ? BuildPoseMask(_loader.GetFrameTexture(idle.frames[i]))
-                                    : BuildPoseMask(_loader.GetTexture(idle));
-            if (g == null) continue;
-            used++;
-            for (int c = 0; c < g.Length; c++) if (g[c]) votes[c]++;
-        }
-        if (used == 0) return null;
-        var mask = new bool[PoseGrid * PoseGrid];
-        for (int c = 0; c < mask.Length; c++) mask[c] = votes[c] * 2 > used;
-        return mask;
-    }
-
-    /// <summary>
-    /// 把一張圖降成 PoseGrid×PoseGrid 的佔用格：一格內**只要有一個不透明像素**就算佔用（OR 降取樣）。
-    /// 用 OR 而不是覆蓋率，是因為這裡要偵測的是「手有沒有伸出去」這種細長特徵，
-    /// 算覆蓋率會被細手臂稀釋掉（同 ObjectFootprint.Downsample 的理由）。
-    /// 座標系是畫布相對的，所以 idle 與 attack 就算畫布尺寸不同也對得起來。
-    /// </summary>
-    static bool[] BuildPoseMask(Texture2D tex)
-    {
-        if (tex == null || tex.width <= 0 || tex.height <= 0) return null;
-        var px = PixelsNoAlloc(tex);
-        int w = tex.width, h = tex.height;
-        var mask = new bool[PoseGrid * PoseGrid];
-        for (int y = 0; y < h; y++)
-        {
-            int rowBase = y * w;
-            int gRow = (y * PoseGrid / h) * PoseGrid;
-            for (int x = 0; x < w; x++)
-                if (px[rowBase + x].a > PoseAlphaThreshold) mask[gRow + x * PoseGrid / w] = true;
-        }
-        return mask;
     }
 }

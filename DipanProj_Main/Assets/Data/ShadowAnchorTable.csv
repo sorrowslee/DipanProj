@@ -6,11 +6,11 @@
 "# 演算法（ShadowAnchorMath）：在最底 15% 帶內找腳（連成段）；兩段以上=取最低兩段當腳、中點/兩腳底平均、一段=可見框中心/該段底；全幀取中位數；Width=max(兩腳跨距, 框寬×0.75)。dead=躺姿：只取最後 1/3 幀、X/Y 用剪影中心、寬=剪影寬。披風/長袍/爪子垂到腳邊會算歪，這就是 manual 存在的理由。",,,,,,,,
 "# 演算法（ShadowAnchorMath）：在最底 15% 帶內找腳（連成段）；兩段以上=取最低兩段當腳、中點/兩腳底平均、一段=可見框中心/該段底；全幀取中位數；Width=max(兩腳跨距, 框寬×0.75)。披風/長袍/爪子垂到腳邊會算歪，這就是 manual 存在的理由。",,,,,,,,
 "# 演算法（ShadowAnchorMath）：在最底 15% 帶內找腳（連成段）；兩段以上=兩腳中點/兩腳底平均、一段=可見框中心/該段底；全幀取中位數；Width=max(兩腳跨距, 框寬×0.75)。披風/長袍/爪子垂到腳邊會算歪，這就是 manual 存在的理由。",,,,,,,,
-characters/base/attack,-14,32,156,auto,25,256,256,
+characters/base/attack,-14.0,32.0,156,auto,7,256,256,2026-12-07 出手幀制砍圖後重算（shadow_anchor.py）
 characters/base/dead,2.5,51.2,183,auto,25,256,256,dead 縮放／平移對齊 idle 後重算（2026-11-13）
 characters/base/idle,1,41,99,auto,25,256,256,
 characters/base/walk,-1.8,39.7,110,auto,25,256,256,
-characters/bloodborn/bloodseeker/attack,-4.2,141.5,202,auto,25,512,512,2026-11-13 畫布 256→512 換圖後重算
+characters/bloodborn/bloodseeker/attack,-4.5,141.5,202,auto,13,512,512,2026-11-13 畫布 256→512 換圖後重算；2026-12-07 出手幀制砍圖後重算（shadow_anchor.py）
 characters/bloodborn/bloodseeker/dead,-3,153.6,224,auto,9,512,512,幀數 9→25 已重算
 characters/bloodborn/bloodseeker/idle,-1,123.5,134,auto,14,512,512,幀數 25→14 已重算
 characters/bloodborn/bloodseeker/walk,-7.4,126.5,132,auto,22,512,512,幀數 25→22 已重算
@@ -26,23 +26,23 @@ characters/feralborn/fenrir/attack,3,49.5,151,auto,25,256,256,
 characters/feralborn/fenrir/dead,2,70.6,184,auto,9,256,256,幀數 9→25 已重算
 characters/feralborn/fenrir/idle,3.5,49.5,138,auto,25,256,256,
 characters/feralborn/fenrir/walk,-17,67.4,162,auto,25,256,256,
-characters/jiangshi/hanba/attack,-8,43.5,105,manual,25,256,256,2026-09-03 手改：原本 -29.2 是把窄的布條當第二隻腳；改成兩腳中點
+characters/jiangshi/hanba/attack,-8,43.5,105,manual,16,256,256,2026-09-03 手改：原本 -29.2 是把窄的布條當第二隻腳；改成兩腳中點；2026-12-07 出手幀制砍圖：25→16 張，manual 值沒動（重算參考：X -24.6 Y 43.0 W 128）
 characters/jiangshi/hanba/dead,9.5,40.2,141,auto,9,256,256,幀數 9→25 已重算
 characters/jiangshi/hanba/idle,-2,42,88,manual,25,256,256,2026-09-03 手改：自動算把破布條當成第二隻腳 → 影子壓在近腳上偏左；改成真正兩腳的中點
 characters/jiangshi/hanba/walk,-1,43,90,manual,25,256,256,2026-09-03 手改：同 idle：改成兩腳中點；寬去掉外張的衣襬
-characters/jiangshi/jiangshi/attack,-3.5,123.8,131,manual,25,512,512,2026-11-13 同 idle：換 512 圖重算、寬對齊（auto 143 含前伸雙臂）
+characters/jiangshi/jiangshi/attack,-3.5,123.8,131,manual,8,512,512,2026-11-13 同 idle：換 512 圖重算、寬對齊（auto 143 含前伸雙臂）；2026-12-07 出手幀制砍圖：25→8 張，manual 值沒動（重算參考：X -2.8 Y 123.8 W 148）
 characters/jiangshi/jiangshi/dead,4.5,156.8,199,auto,9,512,512,幀數 9→25 已重算
 characters/jiangshi/jiangshi/idle,-3.5,120.5,131,manual,17,512,512,2026-11-13 換 512 正式圖後重算（舊 manual 是 256 畫布的值→影子太低）；寬拉到≈可見身高一半，idle/walk/attack 同寬
 characters/jiangshi/jiangshi/walk,-4.6,128.5,131,manual,22,512,512,2026-11-13 同 idle：換 512 圖重算、寬對齊
-characters/jiangshi/maojiang/attack,-1,121,175,manual,25,512,512,2026-11-13 同 idle：換 512 圖重算、寬對齊（auto 224 含前伸毛爪）
+characters/jiangshi/maojiang/attack,-1,121,175,manual,24,512,512,2026-11-13 同 idle：換 512 圖重算、寬對齊（auto 224 含前伸毛爪）；2026-12-08 去特效／調整張數：25→24 張，manual 值沒動（重算參考：X -1.2 Y 121.0 W 224）
 characters/jiangshi/maojiang/dead,3,125.7,238,auto,25,512,512,dead 縮放／平移對齊 idle 後重算（2026-11-13）
 characters/jiangshi/maojiang/idle,0.8,101.5,175,manual,17,512,512,2026-11-13 換 512 正式圖後重算（舊 manual 是 256 畫布的值→太低、idle/walk 落差造成浮動）；寬三動作統一 175
 characters/jiangshi/maojiang/walk,-8,114.5,175,manual,23,512,512,2026-11-13 同 idle：換 512 圖重算、寬對齊
-characters/feralborn/moonwatcher/attack,6.5,126.1,177,auto,25,512,512,新序列圖 v3（同幀數同畫布，工具不會自己重算）重算 2026-11-13
+characters/feralborn/moonwatcher/attack,6.5,126.1,177,auto,13,512,512,新序列圖 v3（同幀數同畫布，工具不會自己重算）重算 2026-11-13；2026-12-07 出手幀制砍圖後重算（shadow_anchor.py）
 characters/feralborn/moonwatcher/dead,8.5,133.4,163,auto,25,512,512,新序列圖 v3 dead 縮 0.72 倍對齊 idle 後重算 2026-11-13
 characters/feralborn/moonwatcher/idle,1,123,104,auto,20,512,512,幀數 21→20 已重算
 characters/feralborn/moonwatcher/walk,-17.5,145.8,239,auto,14,512,512,幀數 18→14 已重算
-characters/feralborn/werewolf/attack,-17,44.5,151,auto,25,256,256,
+characters/feralborn/werewolf/attack,-17.0,44.8,155,auto,14,256,256,2026-12-07 出手幀制砍圖後重算（shadow_anchor.py）
 characters/feralborn/werewolf/dead,17.5,34.2,155,auto,9,256,256,幀數 9→25 已重算
 characters/feralborn/werewolf/idle,-4,39.2,110,manual,25,256,256,2026-11-13 作者嫌影子太小：auto 74 只有框寬（站姿窄），拉到≈可見身高一半
 characters/feralborn/werewolf/walk,-5,55.7,149,auto,25,256,256,
@@ -77,11 +77,11 @@ monsters/skeletongeneral/idle,-4.2,45,101,auto,25,256,256,
 monsters/skeletongeneral/walk,6,44.5,112,auto,25,256,256,
 monsters/zhayu/idle,4.5,37.5,131,auto,21,256,256,幀數 1→21 已重算
 monsters/zhayu/walk,-3.2,44,324,auto,8,500,500,
-characters/gaiaborn/gargoyle/attack,-13,55.5,136,auto,25,256,256,
+characters/gaiaborn/gargoyle/attack,-13.0,55.5,132,auto,11,256,256,2026-12-07 出手幀制砍圖後重算（shadow_anchor.py）
 characters/gaiaborn/gargoyle/dead,2,62.6,124,auto,9,256,256,幀數 9→25 已重算
 characters/gaiaborn/gargoyle/idle,-0.5,55,83,auto,15,256,256,幀數 1→15 已重算
 characters/gaiaborn/gargoyle/walk,-5.9,56.8,99,auto,22,256,256,
-characters/gaiaborn/mountaingiant/attack,-11.2,53,165,auto,25,256,256,
+characters/gaiaborn/mountaingiant/attack,-11.2,53.0,166,auto,19,256,256,2026-12-07 出手幀制砍圖後重算（shadow_anchor.py）
 characters/gaiaborn/mountaingiant/dead,6,55,120,auto,9,256,256,幀數 9→25 已重算
 characters/gaiaborn/mountaingiant/idle,-3.2,47.9,144,auto,22,256,256,
 characters/gaiaborn/mountaingiant/walk,-4.2,55.3,110,auto,14,256,256,幀數 1→14 已重算
@@ -93,7 +93,7 @@ characters/blazeborn/fafnir/attack,-13,52,132,auto,25,256,256,
 characters/blazeborn/fafnir/dead,-12,55.7,178,auto,9,256,256,幀數 9→25 已重算
 characters/blazeborn/fafnir/idle,8,46.5,118,manual,21,256,256,2026-09-13 三修：+8。這隻龍的剪影量不出可靠答案——最底層抓到的是拖地的尾尖、上半身重心被左後張開的翅膀拉偏、粗段法對同批人形校驗又給不出一致的校正量（+15.7/+9.5/+14.0/-2.5），所以四種量法各給一個數（-32.5/-5/-15/-3.5）。改成照作者實機回饋直接調：-15 偏左 → 往右。⚠ 要再動就以 4~8px 為一步（256px=一格），別再用演算法推
 characters/blazeborn/fafnir/walk,8,46.5,119,manual,15,256,256,2026-09-13 三修：+8。這隻龍的剪影量不出可靠答案——最底層抓到的是拖地的尾尖、上半身重心被左後張開的翅膀拉偏、粗段法對同批人形校驗又給不出一致的校正量（+15.7/+9.5/+14.0/-2.5），所以四種量法各給一個數（-32.5/-5/-15/-3.5）。改成照作者實機回饋直接調：-15 偏左 → 往右。⚠ 要再動就以 4~8px 為一步（256px=一格），別再用演算法推
-characters/blazeborn/nidhogg/attack,1,53.5,97,auto,25,256,256,
+characters/blazeborn/nidhogg/attack,-2,53.5,95,manual,15,256,256,2026-12-07 出手幀制砍圖後重算：auto 算出 -34.5＝尾巴被當成第二隻腳（同 idle／walk 的離群值），X 對齊 idle／walk 的 -2、改 manual
 characters/blazeborn/nidhogg/dead,-2,68.8,132,auto,9,256,256,幀數 9→25 已重算
 characters/blazeborn/nidhogg/idle,-2,50.5,91,manual,15,256,256,2026-09-13 手改：auto 算出 -36（同批素材的 base/thrall/jiao idle 都在 ±1.2 內，這是離群值）——披風/尾巴那類窄剪影被當成第二隻腳，錨點被拉到身體後方；離線量最底 8px、濾掉寬<10px 的段後，真實接地中點與 thrall/jiao 同一水準，換算回表的尺規是 -2。walk 對齊 idle，換動作時不會跳
 characters/blazeborn/nidhogg/walk,-2,54,98,manual,14,256,256,2026-09-13 手改：auto 算出 -23.9（同批素材的 base/thrall/jiao idle 都在 ±1.2 內，這是離群值）——披風/尾巴那類窄剪影被當成第二隻腳，錨點被拉到身體後方；離線量最底 8px、濾掉寬<10px 的段後，真實接地中點與 thrall/jiao 同一水準，換算回表的尺規是 -2。walk 對齊 idle，換動作時不會跳
@@ -117,23 +117,23 @@ characters/spiritroot/divine form/attack,1.5,40.5,114,auto,25,256,256,
 characters/spiritroot/divine form/dead,-6,56.1,134,auto,9,256,256,幀數 9→25 已重算
 characters/spiritroot/divine form/idle,-4.5,46.7,85,auto,23,256,256,
 characters/spiritroot/divine form/walk,-7.8,43,92,auto,12,256,256,
-characters/spiritroot/foundation/attack,-5,54.5,64,auto,25,256,256,
+characters/spiritroot/foundation/attack,-5.0,54.5,64,auto,12,256,256,2026-12-07 出手幀制砍圖後重算（shadow_anchor.py）；2026-12-08 去特效／調整張數後重算（shadow_anchor.py）
 characters/spiritroot/foundation/dead,4.5,65.8,99,auto,9,256,256,幀數 9→25 已重算
 characters/spiritroot/foundation/idle,-1.8,54.5,62,auto,23,256,256,
 characters/spiritroot/foundation/walk,-3.2,56,66,auto,22,256,256,
-characters/spiritroot/nascent soul/attack,-1.5,47.4,98,auto,25,256,256,
+characters/spiritroot/nascent soul/attack,0.0,47.4,100,auto,14,256,256,2026-12-07 出手幀制砍圖後重算（shadow_anchor.py）；2026-12-08 去特效／調整張數後重算（shadow_anchor.py）
 characters/spiritroot/nascent soul/dead,0.5,55.6,91,auto,9,256,256,幀數 9→25 已重算
 characters/spiritroot/nascent soul/idle,-7,49.3,89,auto,16,256,256,
 characters/spiritroot/nascent soul/walk,-5.5,49.4,86,auto,20,256,256,
-characters/swarmborn/parasite/attack,-5.8,49.5,126,auto,23,256,256,
+characters/swarmborn/parasite/attack,-5.8,49.5,125,auto,13,256,256,2026-12-07 出手幀制砍圖後重算（shadow_anchor.py）；2026-12-08 去特效／調整張數後重算（shadow_anchor.py）；2026-12-08 去特效／調整張數後重算（shadow_anchor.py）
 characters/swarmborn/parasite/dead,11.5,42.1,141,auto,25,256,256,dead 縮放／平移對齊 idle 後重算（2026-11-13）
 characters/swarmborn/parasite/idle,-3.8,34,95,auto,24,256,256,
 characters/swarmborn/parasite/walk,-2,46.5,101,auto,19,256,256,
-characters/swarmborn/ravager/attack,-10.5,42,142,auto,25,256,256,
+characters/swarmborn/ravager/attack,-10.5,42.0,142,auto,23,256,256,2026-12-07 出手幀制砍圖後重算（shadow_anchor.py）
 characters/swarmborn/ravager/dead,8.5,47.8,179,auto,9,256,256,幀數 9→25 已重算
 characters/swarmborn/ravager/idle,1.5,35.5,95,auto,21,256,256,
 characters/swarmborn/ravager/walk,-4,51.8,122,auto,13,256,256,
-characters/swarmborn/swarm emperor/attack,-4,114.4,285,manual,25,512,512,2026-11-13 換 512 圖重算；auto X -15.5 被翼披風拉偏，對齊 idle/walk
+characters/swarmborn/swarm emperor/attack,-4,114.4,285,manual,13,512,512,2026-11-13 換 512 圖重算；auto X -15.5 被翼披風拉偏，對齊 idle/walk；2026-12-08 去特效／調整張數：25→13 張，manual 值沒動（重算參考：X -12.5 Y 115.3 W 298）
 characters/swarmborn/swarm emperor/dead,-3.5,118,420,auto,25,512,512,dead 縮放／平移對齊 idle 後重算（2026-11-13）
 characters/swarmborn/swarm emperor/idle,-2.2,81.5,234,manual,22,512,512,2026-11-13 換 512 正式圖後重算（舊 manual 是 256 畫布）
 characters/swarmborn/swarm emperor/walk,-3.9,128.5,196,manual,22,512,512,2026-11-13 換 512 正式圖後重算
@@ -185,7 +185,7 @@ monsters/17th holy prince – elvin/dodge,-3.5,44.8,133,auto,21,256,256,幀數 2
 monsters/17th holy prince – elvin/idle,-2,45.7,91,auto,23,256,256,
 monsters/17th holy prince – elvin/slash,12.5,54.5,138,auto,25,256,256,
 monsters/17th holy prince – elvin/walk,-1,46.9,90,auto,21,256,256,
-characters/soulborn/warden/attack,-5.8,124.5,159,auto,25,512,512,2026-11-13 換正式 512 序列圖後重算（原為暫代）
+characters/soulborn/warden/attack,-5.8,124.8,150,auto,16,512,512,2026-11-13 換正式 512 序列圖後重算（原為暫代）；2026-12-07 出手幀制砍圖後重算（shadow_anchor.py）
 characters/soulborn/warden/dead,18,153.2,188,auto,9,512,512,幀數 9→25 已重算
 characters/soulborn/warden/idle,-1.8,125.5,126,auto,23,512,512,幀數 19→23 已重算
 characters/soulborn/warden/walk,4.4,127.5,126,auto,22,512,512,幀數 21→22 已重算
@@ -208,7 +208,7 @@ characters/qingqiuborn/mysticfox/dead,1.5,77.4,109,auto,9,256,256,幀數 9→25 
 characters/qingqiuborn/mysticfox/idle,-0.2,62.5,85,auto,15,256,256,幀數 16→15 已重算
 characters/qingqiuborn/mysticfox/walk,-0.5,63.5,91,auto,21,256,256,幀數 20→21 已重算
 monsters/housekeeper/walk,-6.2,36,92,auto,12,256,256,
-characters/angelborn/angel/attack,-31,62.5,125,auto,25,256,256,
+characters/angelborn/angel/attack,-31.5,62.5,117,auto,19,256,256,2026-12-07 出手幀制砍圖後重算（shadow_anchor.py）
 characters/angelborn/angel/dead,17.5,77,261,auto,9,308,308,幀數 9→25 已重算
 characters/angelborn/angel/idle,-2.5,30,160,auto,24,256,256,
 characters/angelborn/angel/walk,-21.5,73.5,121,auto,25,256,256,
@@ -225,16 +225,16 @@ characters/qingqiuborn/spiritfox/idle,0,62.5,75,auto,23,256,256,
 characters/gluttonborn/nian/dead,9.5,75.8,119,auto,9,256,256,幀數 9→25 已重算
 characters/gluttonborn/nian/idle,-1.2,63,113,auto,16,256,256,幀數 25→16 已重算
 characters/gluttonborn/nian/walk,-0.5,62,99,auto,13,256,256,幀數 25→13 已重算
-characters/gluttonborn/preta/attack,-0.8,70,77,auto,25,256,256,幀數 23→25 已重算
+characters/gluttonborn/preta/attack,-0.8,70.0,77,auto,16,256,256,幀數 23→25 已重算；2026-12-07 出手幀制砍圖後重算（shadow_anchor.py）
 characters/gluttonborn/preta/dead,10.5,71,87,auto,9,256,256,幀數 9→25 已重算
 characters/gluttonborn/preta/idle,-0.8,62,60,auto,15,256,256,幀數 24→15 已重算
 characters/gluttonborn/preta/walk,-3.5,64,65,auto,21,256,256,幀數 19→21 已重算
-characters/gluttonborn/nian/attack,-1,62.5,141,auto,25,256,256,
-characters/gluttonborn/taotie/attack,0,65,98,auto,25,256,256,
+characters/gluttonborn/nian/attack,-1.0,62.5,132,auto,16,256,256,2026-12-07 出手幀制砍圖後重算（shadow_anchor.py）
+characters/gluttonborn/taotie/attack,3.5,65.1,99,auto,11,256,256,2026-12-07 出手幀制砍圖後重算（shadow_anchor.py）
 characters/gluttonborn/taotie/dead,2,68.8,92,auto,9,256,256,幀數 9→25 已重算
 characters/gluttonborn/taotie/idle,1,60.2,68,auto,16,256,256,
 characters/gluttonborn/taotie/walk,-3.2,62.5,79,auto,21,256,256,
-characters/machinaborn/machinaincarnate/attack,2.5,64.8,75,auto,25,256,256,2026-11-24 正式序列圖（AI 用 shadow_anchor.py 離線算，同 ShadowAnchorMath）
+characters/machinaborn/machinaincarnate/attack,2.5,64.8,75,auto,16,256,256,2026-11-24 正式序列圖（AI 用 shadow_anchor.py 離線算，同 ShadowAnchorMath）；2026-12-07 出手幀制砍圖後重算（shadow_anchor.py）
 characters/machinaborn/machinaincarnate/dead,5.5,85,87,auto,25,256,256,2026-11-24 正式序列圖（AI 用 shadow_anchor.py 離線算，同 ShadowAnchorMath）
 characters/machinaborn/machinaincarnate/idle,0.2,61.5,53,auto,18,256,256,2026-11-24 正式序列圖（AI 用 shadow_anchor.py 離線算，同 ShadowAnchorMath）
 characters/machinaborn/machinaincarnate/walk,1.2,66,55,auto,21,256,256,2026-11-24 正式序列圖（AI 用 shadow_anchor.py 離線算，同 ShadowAnchorMath）
@@ -242,7 +242,7 @@ characters/machinaborn/automatontyrant/attack,1,36.9,184,auto,25,256,256,2026-11
 characters/machinaborn/automatontyrant/dead,13,63.3,122,auto,25,256,256,2026-11-25 dead 重新縮放後重算（AI 用 shadow_anchor.py 離線算，同 ShadowAnchorMath）
 characters/machinaborn/automatontyrant/idle,-0.2,61.5,132,auto,16,256,256,2026-11-24 正式序列圖（AI 用 shadow_anchor.py 離線算，同 ShadowAnchorMath）
 characters/machinaborn/automatontyrant/walk,-4,53.5,134,auto,25,256,256,2026-11-24 正式序列圖（AI 用 shadow_anchor.py 離線算，同 ShadowAnchorMath）
-characters/machinaborn/mozi/attack,-2.8,62,73,auto,25,256,256,2026-11-24 正式序列圖（AI 用 shadow_anchor.py 離線算，同 ShadowAnchorMath）
+characters/machinaborn/mozi/attack,-2.8,62.0,70,auto,9,256,256,2026-11-24 正式序列圖（AI 用 shadow_anchor.py 離線算，同 ShadowAnchorMath）；2026-12-07 出手幀制砍圖後重算（shadow_anchor.py）
 characters/machinaborn/mozi/dead,1,88.4,116,auto,25,348,348,2026-11-25 dead 重新縮放後重算（AI 用 shadow_anchor.py 離線算，同 ShadowAnchorMath）
 characters/machinaborn/mozi/idle,0,38.2,75,auto,17,256,256,2026-11-24 正式序列圖（AI 用 shadow_anchor.py 離線算，同 ShadowAnchorMath）
 characters/machinaborn/mozi/walk,-7,45.7,88,auto,25,256,256,2026-11-24 正式序列圖（AI 用 shadow_anchor.py 離線算，同 ShadowAnchorMath）
@@ -261,7 +261,7 @@ characters/eldritchborn/cthulhu/dead,15.5,72.6,91,auto,9,256,256,幀數 9→25 �
 monsters/moziturret/attack,0,47.5,160,auto,23,256,256,
 monsters/moziturret/idle,0,47.5,162,auto,1,256,256,
 characters/eldritchborn/abyssalravager/attack,0,61,147,auto,25,256,256,
-characters/eldritchborn/cthulhu/attack,-2.5,71,92,auto,25,256,256,
+characters/eldritchborn/cthulhu/attack,-2.5,71.0,92,auto,8,256,256,2026-12-08 去特效／調整張數後重算（shadow_anchor.py）
 characters/eldritchborn/cthulhu/walk,0,63.5,79,auto,25,256,256,
 characters/eldritchborn/fanatic/attack,0.8,62.5,77,auto,25,256,256,
 characters/eldritchborn/fanatic/dead,-1,72.7,98,auto,9,256,256,
@@ -275,5 +275,5 @@ characters/hunterborn/vanhelsing/attack,-0.8,59.5,124,auto,25,256,256,2026-12-04
 characters/hunterborn/vanhelsing/dead,11.0,76.6,144,auto,25,256,256,2026-12-04 AI 用 shadow_anchor.py 依正式序列圖離線算（整理後的版本）
 characters/hunterborn/vidar/idle,0.0,60.5,98,auto,25,256,256,2026-12-04 AI 用 shadow_anchor.py 依正式序列圖離線算（整理後的版本）
 characters/hunterborn/vidar/walk,-2.8,63.0,106,auto,25,256,256,2026-12-04 AI 用 shadow_anchor.py 依正式序列圖離線算（整理後的版本）
-characters/hunterborn/vidar/attack,-2.2,60.0,106,manual,22,256,256,2026-12-04 AI 手算：揮劍後劍尖低到腳底帶、自動算會被當成一隻腳（AnchorX +16／寬 142）；遮掉 x≥180 的劍再算
+characters/hunterborn/vidar/attack,-2.2,60.0,106,manual,25,256,256,2026-12-04 AI 手算：揮劍後劍尖低到腳底帶、自動算會被當成一隻腳（AnchorX +16／寬 142）；遮掉 x≥180 的劍再算；2026-12-08 去特效／調整張數：22→25 張，manual 值沒動（重算參考：X -5.5 Y 65.3 W 87）
 characters/hunterborn/vidar/dead,-2.5,67.8,99,auto,25,256,256,2026-12-04 AI 用 shadow_anchor.py 依正式序列圖離線算（整理後的版本）

@@ -6,7 +6,8 @@ using UnityEngine;
 /// 多了「一次性動作（dead）播完定格」的支援，並用「血統(bloodline)」決定外型。
 ///
 /// 狀態：Idle / Walk（循環）、Attack / Dead（一次性，播完停在最後一幀）。有圖才會用。
-/// Attack 另外從 <see cref="AttackStartFrame"/>（自動算出的「起手結束幀」）開始播，見 PlayerSpriteLibrary。
+/// Attack 是「出手幀制」（2026-12-07）：舉手（第 1 張 → <see cref="ReleaseFrame"/>）由 PlayerController 驅動、
+/// 壓縮在固定秒數內播完；到出手幀才發射；按住定格在出手幀、放開播到最後一張。見 readme/ACTORS_AND_COMBAT.md〈攻擊動畫怎麼播〉。
 /// 防呆：只有「載得到圖」的狀態才存在（<see cref="Has"/>）；要播沒圖的狀態時自動退回
 /// Dead/Attack→Idle、Walk→Idle；一張圖都沒有就整個不動。
 ///
@@ -31,39 +32,29 @@ public class PlayerAnimator : MonoBehaviour, IShadowAnchorSource
     float _timer;
     float _currentSpeed;
     bool _oneShotDone;   // 一次性動作（dead/attack）是否已播到最後一幀定格
-    int _attackStart;    // 攻擊的起播幀索引（跳過起手；由 PlayerSpriteLibrary 從圖自動算出）
-    int _attackEnd = -1;   // 攻擊結束幀（含）＝最大幀＋尾巴；-1＝最後一幀（同上自動算）
-    int _autoAttackStart, _autoAttackEnd = -1;              // 自動算出來的那組（覆寫清掉時還原用）
-    int _overrideAttackStart = -1, _overrideAttackEnd = -1; // 血統表 AttackFrameRange（0 起算、含）；-1＝不覆寫
+    int _releaseSetting; // 出手幀設定（0 起算，表B AttackReleaseFrame；Setup 時查表）。實際使用夾在 0～最後一張，見 ReleaseFrame
+
+    // ── 攻擊的兩段（2026-12-07 出手幀制）──
+    //  Windup  ：第 1 張 → 出手幀。**由 PlayerController 驅動**（SetWindupProgress），本元件的 Update 不推進——
+    //            發射時機在 PlayerController，兩邊各計一次時間會差一兩幀、手到了武器還沒出去。
+    //  Release ：停在出手幀或從出手幀往後播（收手）。HoldAtRelease＝true 時停在出手幀不動。
+    public enum AttackPhase { None, Windup, Release }
+    AttackPhase _attackPhase = AttackPhase.None;
+
+    /// <summary>出手幀（0 起算、已夾在這組 attack 的範圍內）。沒有 attack 圖回 0。</summary>
+    public int ReleaseFrame => (_attack == null || _attack.Length == 0) ? 0 : Mathf.Clamp(_releaseSetting, 0, _attack.Length - 1);
+
+    /// <summary>正在舉手（第 1 張 → 出手幀，由 PlayerController 推進）。</summary>
+    public bool IsWindingUp => _state == State.Attack && _attackPhase == AttackPhase.Windup && !_oneShotDone;
 
     /// <summary>
-    /// 手填攻擊播放範圍（2026-11-09，表B <c>AttackFrameRange</c>）：蓋過自動判斷的起播幀／結束幀。
-    /// 傳 -1 ＝ 清掉覆寫、還原自動值。由 <c>BloodlineSystem.ApplyTo</c> 每次套用血統時寫入；Setup 換外型後會自動重套。
-    /// ⚠ 為什麼要有手填：自動判斷假設「輪廓跟站姿差最多的那格＝出手到底」，**由上往下劈**的動作（鍾馗）
-    /// 刀舉最高時輪廓最大、真正劈下去反而比較小，會被截在刀舉到半空（PROBLEMS G20）。
+    /// 「手已經舉起來」：停在出手幀、或正在收手還沒播完。這時再按開火**直接跳回出手幀、立刻發射**，不再重新舉手
+    /// （作者 2026-12-07）。收手播完（回 idle）之後才算手放下。
     /// </summary>
-    public void SetAttackRangeOverride(int start0, int end0)
-    {
-        _overrideAttackStart = start0;
-        _overrideAttackEnd = end0;
-        if (start0 < 0) { _attackStart = _autoAttackStart; _attackEnd = _autoAttackEnd; return; }
-        ApplyAttackRangeOverride();
-    }
+    public bool IsHandUp => _state == State.Attack && _attackPhase == AttackPhase.Release && !_oneShotDone;
 
-    void ApplyAttackRangeOverride()
-    {
-        if (_overrideAttackStart < 0 || _attack == null || _attack.Length == 0) return;
-        int last = _attack.Length - 1;
-        _attackStart = Mathf.Clamp(_overrideAttackStart, 0, last);
-        _attackEnd = _overrideAttackEnd < 0 ? last : Mathf.Clamp(Mathf.Max(_overrideAttackEnd, _attackStart), 0, last);
-    }
-
-    /// <summary>
-    /// 攻擊動畫是否要循環播（<b>舊行為</b>）。預設 false＝一次性：從起播幀播到最後一幀後定格，
-    /// 由呼叫端決定何時重播。設 true 會回到 2026-08-22 之前的行為（從第 0 幀無限循環），
-    /// 給 A/B 對比用——由 <c>PlayerController.AttackAnimLegacyMode</c> 設定。
-    /// </summary>
-    [System.NonSerialized] public bool AttackLoops = false;
+    /// <summary>停在出手幀上（不是收手中）。</summary>
+    public bool IsAtRelease => IsHandUp && _idx == ReleaseFrame;
 
     /// <summary>
     /// 攻擊動畫的播放倍率（&lt;1 = 慢）。由血統表B 的 <c>AttackAnimSpeed</c> 經 BloodlineSystem 每次套用時寫入（2026-11-09 加）。
@@ -71,26 +62,14 @@ public class PlayerAnimator : MonoBehaviour, IShadowAnchorSource
     /// </summary>
     [System.NonSerialized] public float AttackFpsMul = 1f;
 
-    /// <summary>攻擊從第幾幀開始播（0 起算）。循環模式（舊行為）恆為 0。</summary>
-    public int AttackStartFrame => AttackLoops ? 0 : _attackStart;
-
-    /// <summary>攻擊播到第幾幀為止（0 起算、含）＝自動算出的「最大幀＋尾巴」；算不出來或循環模式＝最後一幀。後面的幀（AutoSprite 多出來的第二拳等）不播。</summary>
-    public int AttackEndFrame => (AttackLoops || _attack == null || _attack.Length == 0 || _attackEnd < 0) ? Mathf.Max(0, (_attack?.Length ?? 1) - 1) : Mathf.Clamp(_attackEnd, 0, _attack.Length - 1);
-
-    /// <summary>攻擊動畫正在播（還沒定格在最後一幀）。呼叫端用它判斷「這一次還沒播完」。</summary>
+    /// <summary>攻擊動畫正在播（舉手中、停在出手幀、或收手還沒播完）。呼叫端用它判斷「這一次還沒播完」。</summary>
     public bool IsAttackPlaying => _state == State.Attack && !_oneShotDone;
 
     /// <summary>
-    /// 攻擊播到最後一幀時要不要**從起播幀再來一次**（而不是定格在最後一幀）。
-    ///
-    /// 由 <c>PlayerController.HandleVisuals</c> **每幀**設定＝「玩家還按著 且 站著不動 且 開了這個選項」。
-    /// 因為是每幀重設，放開的那一刻它就變 false，當次循環播完就定格 → `IsAttackPlaying` 轉 false
-    /// → 呼叫端把畫面交還給 Idle/Walk。**所以「放開後照樣播完這一次」在兩種模式下都成立。**
-    ///
-    /// ⚠ 循環的是「起播幀 → 最後一幀」，不是整段繞回第 0 幀——起手（第 0 幀到起播幀之間）是一次性的，
-    /// 每輪都重播會變成「施法到一半又把手放下」。
+    /// 停在出手幀（按住開火）。由 <c>PlayerController.HandleVisuals</c> **每幀**設定＝「玩家還按著 且 畫面不是在走路」。
+    /// 放開的那一刻變 false ⇒ 從出手幀往後播到最後一張（收手）→ 播完 <see cref="IsAttackPlaying"/> 轉 false、交還 Idle/Walk。
     /// </summary>
-    [System.NonSerialized] public bool AttackRepeats = false;
+    [System.NonSerialized] public bool HoldAtRelease = false;
 
     // ── 甦醒表演（趴地 → 倒播 dead 爬起）：進場「睜眼醒來」用，見 MapManager.FireEnterTriggersRoutine ──
     // 表演期間 SetState 全部忽略（HandleVisuals 每幀塞 Idle/Walk 也蓋不掉趴姿）；Dead 例外（真死打斷表演）。
@@ -116,7 +95,7 @@ public class PlayerAnimator : MonoBehaviour, IShadowAnchorSource
     //  ‧ 姿勢表演（倒下／趴地／爬起）優先於預覽，演完自動回到預覽。
     //  ‧ idle／walk 照常循環；**dead／attack 本來是一次性的，預覽時播完最後一幀停 PreviewEndHold 秒再從第 0 幀重播**，
     //    不停的話倒地那一幀一閃就跳回站姿、看不清楚。
-    //  ‧ attack 預覽播**全部幀**（0 → 最後一幀），不是實戰的「起播幀 → 結束幀」——目的是逐張檢查素材。
+    //  ‧ attack 預覽照原速播**全部幀**（0 → 最後一幀），不壓縮舉手、不停在出手幀——目的是逐張檢查素材。
     //  ‧ 幾何（GeomState）跟著預覽動作走：預覽 dead 時影子用 dead 的錨點、身上的血統特效會關——跟真的倒地一樣，正好拿來驗。
 
     /// <summary>目前預覽中的動作；null＝沒在預覽（正常遊戲）。由 CheatPanel 設定。</summary>
@@ -132,7 +111,7 @@ public class PlayerAnimator : MonoBehaviour, IShadowAnchorSource
     static void ResetPreviewOnPlay() => PreviewState = null;   // 關掉 Domain Reload 時 static 不會自己清
 
     /// <summary>
-    /// 玩家自己動了（WASD 移動／真的攻擊出去）→ 結束預覽，**當場**把畫面交還給呼叫端接下來的 SetState／StartAttack。
+    /// 玩家自己動了（WASD 移動／真的攻擊出去）→ 結束預覽，**當場**把畫面交還給呼叫端接下來的 SetState／BeginWindup／EnterRelease。
     /// 由 PlayerController 呼叫（作者 2026-11-11：一操作就自動停，再開作弊面板按鈕也是關的）。
     /// ⚠ 不能只把 PreviewState 設成 null：那樣 Update 的「剛關掉預覽」分支會在同一幀之後把狀態重設成 Idle，
     ///   蓋掉呼叫端剛設的 Walk／剛起手的 Attack（閃一幀 idle、攻擊動作被吃掉）。這裡同時清 _inPreview 就不會走那條。
@@ -316,14 +295,10 @@ public class PlayerAnimator : MonoBehaviour, IShadowAnchorSource
         CacheGeometry(lib, bloodline, "dead", State.Dead, tileSize, bodyScale);
         CacheGeometry(lib, bloodline, "attack", State.Attack, attackTile, bodyScale);
 
-        // 攻擊起播幀：跳過「跟站著沒兩樣」的起手。整條規則與門檻見 PlayerSpriteLibrary.ActionStartPeakRatio。
-        _attackStart = (_attack != null && _attack.Length > 0)
-                     ? Mathf.Clamp(lib.GetActionStartFrame(bloodline, "attack"), 0, _attack.Length - 1)
-                     : 0;
-        // 攻擊結束幀：播到「動作最大幀＋尾巴」就當播完（PlayerSpriteLibrary.ActionEndPeakRatio），-1＝播到最後一幀。
-        _attackEnd = (_attack != null && _attack.Length > 0) ? lib.GetActionEndFrame(bloodline, "attack") : -1;
-        _autoAttackStart = _attackStart; _autoAttackEnd = _attackEnd;
-        ApplyAttackRangeOverride();   // 血統表手填的播放範圍（AttackFrameRange）優先
+        // 出手幀（表B AttackReleaseFrame，留空＝第 1 張）。依外型資料夾查表——人類 Base 不經過 BloodlineSystem.ApplyTo，
+        // 由這裡自己查才不會漏。2026-12-07 前這裡是「從圖自動算起播幀／結束幀」，已退役（見 PlayerSpriteLibrary）。
+        _releaseSetting = Dipan.Gacha.BloodlineTable.AttackReleaseFrameOf(bloodline);
+        _attackPhase = AttackPhase.None;
 
         if (_idle == null && _walk != null) { _idle = _walk; if (!_shadow[State.Idle].ok) _shadow[State.Idle] = _shadow[State.Walk]; }   // 沒給 idle 就用 walk 當待機後備
 
@@ -424,35 +399,66 @@ public class PlayerAnimator : MonoBehaviour, IShadowAnchorSource
         {
             _state = s;
             _idx = EntryIndex(s); _timer = 0f; _oneShotDone = false;
+            // 從別的動作切進 Attack（例：按著開火邊走、停下來）＝直接回到出手幀，不重新舉手（作者 2026-12-07）
+            _attackPhase = s == State.Attack ? AttackPhase.Release : AttackPhase.None;
             ApplyFrame();
         }
     }
 
-    /// <summary>進入某狀態時從第幾幀開始。只有 Attack 不是 0（跳過起手），其餘都從頭。</summary>
+    /// <summary>進入某狀態時從第幾幀開始。Attack 從出手幀進入（舉手走 <see cref="BeginWindup"/>），其餘都從頭。</summary>
     int EntryIndex(State s)
     {
         if (s != State.Attack || _attack == null || _attack.Length == 0) return 0;
-        return Mathf.Clamp(AttackStartFrame, 0, _attack.Length - 1);
+        return ReleaseFrame;
+    }
+
+    bool CanDriveAttack => !IsWakeUpBusy && !PreviewState.HasValue && _attack != null && _attack.Length > 0 && _sr != null;
+
+    /// <summary>
+    /// 開始舉手（第 1 張起）。之後由 PlayerController 每幀呼叫 <see cref="SetWindupProgress"/> 推進、
+    /// 發射那一刻呼叫 <see cref="EnterRelease"/>。
+    /// 姿勢表演中、動作預覽中、沒有 attack 圖 ⇒ 回 false（呼叫端就不等、立刻發射）。
+    /// </summary>
+    public bool BeginWindup()
+    {
+        if (!CanDriveAttack) return false;
+        _state = State.Attack;
+        _attackPhase = AttackPhase.Windup;
+        _idx = 0; _timer = 0f; _oneShotDone = false;
+        ApplyFrame();
+        return true;
+    }
+
+    /// <summary>舉手進度 0～1：第 1 張到出手幀平均分配（1＝出手幀）。只在舉手中有作用。</summary>
+    public void SetWindupProgress(float t01)
+    {
+        if (!IsWindingUp) return;
+        int rf = ReleaseFrame;
+        int idx = Mathf.Min(rf, Mathf.FloorToInt(Mathf.Clamp01(t01) * (rf + 1)));
+        if (idx != _idx) { _idx = idx; ApplyFrame(); }
     }
 
     /// <summary>
-    /// 重新播一次攻擊動作（從起播幀開始）。**與 <see cref="SetState"/> 的差別**：SetState 在
-    /// 「已經是 Attack」時什麼都不做（讓動畫繼續往下播），這支則是無條件從頭來——
-    /// 所以「按住不放」不會重播（呼叫端不叫它），「放開再按」才會。
-    ///
-    /// 姿勢表演（倒下／趴地／爬起）進行中不受理，回 false；沒有 attack 圖也回 false。
+    /// 切到出手幀（發射的那一刻）。舉手中＝舉完；收手中＝跳回出手幀；已經不在攻擊動作＝直接擺出出手姿勢。
+    /// 之後按住（<see cref="HoldAtRelease"/>）就停在這張，放開就往後播到最後一張。回傳是否有擺出來。
     /// </summary>
-    public bool StartAttack()
+    public bool EnterRelease()
     {
-        if (IsWakeUpBusy) return false;
-        if (PreviewState.HasValue) return false;   // 動作預覽中：畫面由預覽接管
-        if (_attack == null || _attack.Length == 0 || _sr == null) return false;
+        if (!CanDriveAttack) return false;
         _state = State.Attack;
-        _idx = EntryIndex(State.Attack);
-        _timer = 0f;
-        _oneShotDone = false;
+        _attackPhase = AttackPhase.Release;
+        _idx = ReleaseFrame; _timer = 0f; _oneShotDone = false;
         ApplyFrame();
         return true;
+    }
+
+    /// <summary>取消舉手（這一發作廢：換武器、被控制、開介面…）。不在舉手中就什麼都不做。回 Idle。</summary>
+    public void AbortWindup()
+    {
+        if (!IsWindingUp) return;
+        _attackPhase = AttackPhase.None;
+        _state = State.Idle; _idx = 0; _timer = 0f; _oneShotDone = false;
+        ApplyFrame();
     }
 
     // ───────────────────────── 甦醒表演（睜眼醒來：趴地 → 倒播 dead 爬起） ─────────────────────────
@@ -588,6 +594,7 @@ public class PlayerAnimator : MonoBehaviour, IShadowAnchorSource
         var fallDone = _fallDone; _fallDone = null;
         _poseFpsMul = 1f;
         _state = State.Idle; _idx = 0; _timer = 0f; _oneShotDone = false;
+        _attackPhase = AttackPhase.None;
         ApplyFrame();
         // 兩個回呼最多只有一個非 null（三個表演旗標互斥，且 FinishFallDown 交棒時已把 _fallDone 清成 null），
         // 所以這裡不會「同一次取消觸發兩段流程」。寫成兩個都叫是為了不用先判斷現在是哪一段。
@@ -641,6 +648,7 @@ public class PlayerAnimator : MonoBehaviour, IShadowAnchorSource
             // 剛關掉預覽：回 Idle，下一幀起交還 PlayerController.HandleVisuals。
             _inPreview = false;
             _state = State.Idle; _idx = 0; _timer = 0f; _oneShotDone = false;
+            _attackPhase = AttackPhase.None;
             ApplyFrame();
         }
 
@@ -650,6 +658,13 @@ public class PlayerAnimator : MonoBehaviour, IShadowAnchorSource
 
         bool loop = IsLooping(_state);
         if (!loop && _oneShotDone) return;   // 一次性已定格在最後一幀
+
+        // 攻擊：舉手由 PlayerController 推進（這裡不動）；停在出手幀＝按住中，不推進。
+        if (_state == State.Attack)
+        {
+            if (_attackPhase == AttackPhase.Windup) return;
+            if (HoldAtRelease && _idx <= ReleaseFrame) { _idx = ReleaseFrame; _timer = 0f; ApplyFrame(); return; }
+        }
 
         float fps = BaseFps;
         if (_state == State.Walk && ReferenceSpeed > 0.01f)
@@ -669,10 +684,8 @@ public class PlayerAnimator : MonoBehaviour, IShadowAnchorSource
             }
             else
             {
-                int last = (_state == State.Attack) ? AttackEndFrame : frames.Length - 1;   // Attack 只播到結束幀（最大幀＋尾巴）
-                if (_idx < last) _idx++;
-                else if (_state == State.Attack && AttackRepeats) _idx = EntryIndex(State.Attack);   // 按住 → 從起播幀再來一次
-                else { _oneShotDone = true; break; }   // 停在結束幀
+                if (_idx < frames.Length - 1) _idx++;   // Attack 也一律播到最後一張（多餘的幀砍圖，不設結束幀）
+                else { _oneShotDone = true; break; }   // 停在最後一幀
             }
         }
         ApplyFrame();
@@ -735,8 +748,7 @@ public class PlayerAnimator : MonoBehaviour, IShadowAnchorSource
     // ⚠ Attack 曾經是循環的，那是錯的——實測七組素材的「最後一幀 → 第 1 幀」接縫差異達 23~52%，
     // 而相鄰幀平均只有 3~20%（只有 Base 是無縫的），也就是說這些攻擊動畫天生有起有收、不是循環動畫，
     // 硬循環會每播完一輪跳接一次。idle 則全部都是無縫的（接縫 0.4~3%），循環正確。
-    // AttackLoops = true 只保留給 A/B 對比舊行為。
-    bool IsLooping(State s) => s == State.Idle || s == State.Walk || (s == State.Attack && AttackLoops);
+    bool IsLooping(State s) => s == State.Idle || s == State.Walk;
 
     State Resolve(State s)
     {

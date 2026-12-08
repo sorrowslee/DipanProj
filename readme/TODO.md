@@ -407,7 +407,7 @@
 - [ ] **`SkillId` 仍是死欄**（技能系統不存在，填了只印一則 log）。
 - [ ] **目前三個系列（殭屍、血族、狂族）**，素材與資料都齊。再加系列的步驟見 [BLOODLINE.md](BLOODLINE.md) §7（進階藥劑不用動，程式碼一行不用改）；下一個系列的血統 Id 從 40~42 起。
 - [ ] **狂族（2026-08-27 加）待實機**：`BodyScale` 狼人 1／望月者 1.3／芬里爾 1.5 憑印象給的；立繪除 `normal` 外是暫代圖（與旱魃同一張）。
-- [ ] **狼人的攻擊動畫只播 2 幀、芬里爾只播 3 幀**：起播／結束幀演算法拿「跟 idle 的差異」當動作曲線，狼人 idle 直立、attack 整段前傾 ⇒ 第 1 幀就是峰值。修法二選一：重做 attack 讓起手接近 idle；或把結束幀改成看「相對 attack 第 1 幀的差異」曲線（`PlayerSpriteLibrary.ComputeActionRange`）。先跑 `Project Tools → 角色 → 攻擊動畫幀數報告` 確認。
+- [x] ~~**狼人的攻擊動畫只播 2 幀、芬里爾只播 3 幀**~~（2026-12-07 改出手幀制後不再有自動判斷：狼人出手幀 7、砍成 14 張；芬里爾 12、整段播）：起播／結束幀演算法拿「跟 idle 的差異」當動作曲線，狼人 idle 直立、attack 整段前傾 ⇒ 第 1 幀就是峰值。修法二選一：重做 attack 讓起手接近 idle；或把結束幀改成看「相對 attack 第 1 幀的差異」曲線（`PlayerSpriteLibrary.ComputeActionRange`）。先跑 `Project Tools → 角色 → 攻擊動畫幀數報告` 確認。
 
 **待觀察 / 之後再決定：**
 
@@ -689,7 +689,7 @@
 - [ ] **在 Unity 跑 `Project Tools → 角色 → 計算影子錨點`**：`ShadowAnchorTable.csv` 還沒有這三個角色的列。算完看 `TempImage/ShadowAnchors/` 的拼圖，歪的直接改 `AnchorX/AnchorY/WidthPx` 並把 `Source` 改 `manual`（見 [SHADOW.md](SHADOW.md)）。
 - [ ] **三階的 `BodyScale` 全是 1，未實機看過**。設定上石像鬼 → 山嶽巨人 → 泰坦是越變越大，但引擎會把每個血統的 idle 可見高正規化成同一個世界高度，體型差別得靠這一欄做出來（改 CSV 即時生效）。
 - [ ] **五屬性是佔位值**（力量／體力偏高、敏捷偏低的走向），等角色屬性系統做好再一起校平衡。
-- [ ] **檢查 attack 的起播／結束幀**：狼人與芬里爾撞過「idle 直立、attack 整段前傾 ⇒ 只播 2~3 幀」的坑（PROBLEMS **G6**、[BLOODLINE.md](BLOODLINE.md) §8）。土裔三階會不會也中，實機看過才知道。
+- [x] ~~**檢查 attack 的起播／結束幀**~~（2026-12-07 改出手幀制，沒有自動判斷了；改成「每個血統填出手幀、砍多餘的幀」，見 BLOODLINE §2〈`AttackReleaseFrame`〉）：狼人與芬里爾撞過「idle 直立、attack 整段前傾 ⇒ 只播 2~3 幀」的坑（PROBLEMS **G6**、[BLOODLINE.md](BLOODLINE.md) §8）。土裔三階會不會也中，實機看過才知道。
 
 
 ---
@@ -1044,7 +1044,7 @@
 - [ ] **鍾馗立繪已重繪（2026-11-09，以作者產的母版為準）**：要再跑一次 Sync Map Assets 才會生效；實機看對話與血統揭示面板。（原本想把圖在畫布裡下移 100px 對齊眼線——**無效**：TalkPanel 是量不透明內容框對齊的，圖在畫布裡怎麼移都一樣；要改位置只能填 PortraitTable。）
 - [ ] **萬魂三階立繪的 PortraitTable 18 列（2026-11-09）**：三階全部照〈頂端 975 規則〉：鬼差／酆都 `Scale 1.15／OffsetY −139`、鍾馗 `1.35／−255／OuterToScreen 1`（作者 2026-11-09 同意統一）。⏳ 實機確認。原本：鬼差／酆都 `OffsetY -90`（作者嫌頭頂到畫面最上面）、鍾馗 `Scale 1.35／OffsetY -270／OuterToScreen 1`（要放大有威猛感）。⏳ 實機看過再微調，數字都在 PortraitTable.csv 表尾。
 - [ ] **立繪偏差待作者實機確認**：鬼差頭身偏修長（頭高約 235px，規範 300，臉會比別人小）；鍾馗刀尖碰畫布頂、angry／fear／hurt 左右較寬（最寬 6～1021）；酆都頭高約 250、左右 35～920。程式用內容框排版，實機看了再決定要不要重畫或在 PortraitTable 補。
-- [ ] **鍾馗攻擊動畫倍率 `AttackAnimSpeed`=0.6**（⏳ 未編譯未實測）：實機看劈砍節奏，太慢／太快直接改表B 91 那格。⚠ 0.6 是在「只播得到 3 格」時調的；2026-11-10 改成 `AttackFrameRange 5-17`（13 格）後，0.6 倍＝每次約 1.8 秒，可能要調回 1（約 1.1 秒）。
+- [ ] **鍾馗攻擊動畫倍率 `AttackAnimSpeed`=0.6**（⏳ 未編譯未實測）：實機看劈砍節奏，太慢／太快直接改表B 91 那格。⚠ **2026-12-07 出手幀制後只管收手**（見〈玩家攻擊動畫改成「出手幀」制〉節），下面兩句是舊情況。⚠ 0.6 是在「只播得到 3 格」時調的；2026-11-10 改成 `AttackFrameRange 5-17`（13 格）後，0.6 倍＝每次約 1.8 秒，可能要調回 1（約 1.1 秒）。
 - [ ] **直達藥劑 3091／3092 沒進任何池**（同其他系列的既有缺口）。
 - [x] ~~第 10 個系列的藥劑編號會撞 310~~ → 2026-11-10 全面改號：系列藥劑 ID＝`3000 + 血統 Id`（舊 29 瓶一併搬遷）（見 BLOODLINE §3）。
 - [x] ~~新增血統流程的完整 SOP＋AI 產圖經驗~~ → 2026-11-10 寫進 [CHATGPT_IMAGE_WORKFLOW.md](CHATGPT_IMAGE_WORKFLOW.md) §7（產圖部分；序列圖由作者 AutoSprite 做，不在 AI 流程內）。
@@ -1232,7 +1232,7 @@
 - [x] ~~機偶暴君立繪寬版／直版~~ → 寬版（作者 2026-11-24 同意裝）。原文：機偶暴君立繪寬版／直版：AI 依面板模擬建議寬版（直版在血統轉換框裡上半部空一大塊），等作者拍板。
 - [ ] **第三階藥劑文案**：3132 的 TipStats／TipLore 寫的是「墨銀凝成人貌」（GPT 概述，改設計前），墨子定稿是瓷白機械身軀＋墨黑長袍，要不要改由作者決定。
 - [x] ~~作者用 AutoSprite 產正式序列圖~~ → **2026-11-24 已到**，影子錨點 12 列 AI 已離線重算（墨子長袍沒黏腳，不用手填）。⚠ 要跑 `Sync Map Assets`。
-- [ ] **`BodyScale`／五屬性／`AttackFrameRange` 實機調**（三階目前都是 1、佔位值）。機偶暴君設定上是巨型機關人，應該要比 1 大。
+- [ ] **`BodyScale`／五屬性／出手幀（`AttackReleaseFrame`，2026-12-07 取代 `AttackFrameRange`）實機調**（三階目前都是 1、佔位值）。機偶暴君設定上是巨型機關人，應該要比 1 大。
 - [x] ~~墨子專屬夢境武器~~ → **80 墨家機關塔**（2026-11-24，見 BLOODLINE §5d）。
 - [ ] **機關塔實機看**：從土裡升起的速度與抖動（`GroundEmerge`）、沙土特效大小、塔的大小（MonsterData 46 `Scale` 1.05）、砲彈大小（武器 81 `BulletScale` 0.45）與命中爆炸（VfxTable 63）、滑鼠點哪生哪（配方 95 `SummonAtCursor`）、放彈時機（`ReleaseFrame` 7＝砲管縮回）、八方砲的射程／傷害／間隔（配方 96、武器 81）、10 秒後沉回土裡；新手夢境抽到墨子時能不能順利打完波次。作弊面板「取得所有武器」可拿 **906 測試・墨家機關塔**在一般關卡測（80 號本身不是道具）。
 - [ ] 機關塔強度實機看（2026-11-25 改無敵、傷害 80、間隔 0.65、AnimFPS 28、砲彈 0.55、爆炸 1.3）：跟其他三階專武比還弱／太強就調武器 81 `Damage`、配方 96 `FireInterval`（⚠ 低於 0.6 左右會比 attack 動畫一輪短，要連 MonsterData 46 `AnimFPS` 一起調）。
@@ -1265,14 +1265,25 @@
 - [ ] 正式版要不要進抽選池／掉落、傷害數值，作者再定（目前跟其他專武一樣沒進任何池）。
 - 素材原圖與工具：`TempImage/weapon_zhumo/`（GPT 原圖、去背後的劍氣、icon、shader 預覽 `tools/preview_blade.py`（劍本體）＋`tools/preview_bolt.py`（黑色閃電＋飛劍合成）、轉正的劍 `sword/`）。
 
-## 玩家攻擊動畫改成「出手幀」制 — 2026-12-07 規格已定、未動工
+## 玩家攻擊動畫改成「出手幀」制 — 2026-12-07 完成（⏳ 待 Unity 驗收；見 PROGRESS 同日、交接單已封存 [archive/HANDOFF_ATTACK_FIRE_FRAME.md](archive/HANDOFF_ATTACK_FIRE_FRAME.md)）
 
-- [ ] 照 [HANDOFF_ATTACK_FIRE_FRAME.md](HANDOFF_ATTACK_FIRE_FRAME.md) 做（動工前先問作者 §3 三題：壓縮秒數、走路時要不要等、收手中再按怎麼接）。
+- [x] ~~照交接單做~~：2026-12-07 晚完成（作者：中途不用問）。
+- [ ] **2026-12-08 第二輪改完要再 Reimport BloodlineTable／ShadowAnchorTable、再跑一次 `Sync Map Assets`**（毛殭、維達爾的攻擊圖被改過內容、毛殭／蟲皇／克蘇魯砍了圖、築基期／元嬰期搬回 4 張）。看 `TempImage/attack_fire_frame/release_overview_1208.jpg`（這次動到的 10 組）；去特效前後對照在 `TempImage/attack_fire_frame/fx/*_check.jpg`。
+- [ ] 實機看：寄生體（1～13 張、出手幀 6＝右手伸到最遠）、凡赫辛（出手幀 16＝發射後座那張）、毛殭攻擊大小（`AttackScale` 0.89）、元嬰期／獵殺者／蟲皇放大 1.1 倍後的樣子、築基期／元嬰期合印後停的長度（搬回 4 張，不夠或太長再調）。
+- [ ] **Unity**：編譯（AI Roslyn 已編過 0 錯誤）；Reimport BloodlineTable（第 30 欄改名 `AttackReleaseFrame`）、ShadowAnchorTable、FamiliarAnchorTable；**`Sync Map Assets`**（20 個血統的 attack 砍了 225 張，Sync 會把 StreamingAssets 的舊圖清掉；不跑的話遊戲還載得到舊的那幾張）。
+- [ ] 跑 `Project Tools → 角色 → 攻擊動畫幀數報告`：46 組都有出手幀、沒有「超過總張數」。
+- [ ] **實機**（站著試）：點一下（舉手 → 出手幀發射 → 收手）、按住連射（停在出手幀、不再舉手）、放開（收手）、收手途中又按（跳回出手幀立刻射）、邊走邊射（不等）、舉手到一半開始走（立刻射）、集氣（按下舉手、放開才射）、雷射／佛光（到出手幀才出光束）、Q 換武器打斷、被暈打斷、魔力不足（不舉手）、冷卻中按（跳提示、不舉手）、新手教學「補一發」與柴房佛燈點亮。
+- [ ] **舉手時間**：Player 物件 Inspector 的 **Attack Windup Seconds**（先 0.12），Play 中可直接調；定好告訴 AI 改程式預設值。
+- [ ] **出手幀逐一看**：總覽 `TempImage/attack_fire_frame/release_overview.jpg`（第 1 張／出手幀〔綠框〕／最後一張）、逐張接觸表 `TempImage/attack_fire_frame/final/`。AI 判斷比較沒把握的（2026-12-08 作者已改過毛殭、築基期、元嬰期、寄生體、玄狐、獵魔人、凡赫辛）：山嶽巨人 6（雙臂張開那張）、應龍 8（袖子揚起前）、酆都大帝 14（雙臂前伸；13 是往下揮）、九尾天狐 13、維達爾 12（第二道刀光；第一道在 10）。不對直接改表B 那格。
+- [ ] **砍圖逐一看**：不喜歡就從備份夾 `TempImage/attack_fire_frame/backup_original_20261207/<外型資料夾>/attack/` 把圖連 .meta 搬回去、再 Sync（砍的都在出手幀之後，搬回去出手幀不用改）。石像鬼／山嶽巨人／獵殺者／鬼差／天使是「砍中段、留最後幾張」，接縫看一下順不順。
+- [ ] **收手很長的**（出手後一直伸著手，點一下要 1～2 秒才回站姿）：該隱、化神期、路西法、九尾天狐、酆都大帝、凡赫辛、維達爾（2026-12-08 已砍：蟲皇、克蘇魯）。覺得太久就把尾巴砍短（AI 可做）。
+- [ ] **鍾馗 `AttackAnimSpeed` 0.6**：現在只管收手（出手後 15 張 ×0.6 速 ≈ 2.1 秒），可能要調回 1；玄狐 0.7 同理。
+- [ ] 冷卻長的武器按住時手會定格整段冷卻（規格 3 的已知取捨），實機覺得僵再討論。
 
 ## 獵魔人血統改名＋攻擊調整 — 2026-12-07（見 PROGRESS 同日）
 
 - [ ] **Unity**：Reimport BloodlineSeriesTable／BloodlineTable（新欄 `AttackScale`）／ItemTable／BaseBloodRoll／DramaTable／ShadowAnchorTable；編譯（AI Roslyn 已編過 0 錯誤）；**`Sync Map Assets`**（資料夾 `Slayerborn`→`Hunterborn`：Sync 會把 StreamingAssets 的舊資料夾清掉、複製新的；不跑的話新外型只剩影子）；地圖 MainLobby／GuessLobby 觸發點改了名，一起 Sync。
-- [ ] **實機**：獵魔人／凡赫辛攻擊從手舉起那格播到最後（`AttackFrameRange 8-25`／`6-25`；武器飛出時手要已經舉著。獵魔人 #8～#13 是單手舉弩、#14 起換雙手，若覺得換手那下怪可改 `14-25`）；維達爾攻擊時人跟站著一樣大（`AttackScale 0.89`），不夠再調這欄。
+- [ ] **實機**：獵魔人／凡赫辛攻擊（⚠ 2026-12-07 改出手幀制：出手幀 8／6、到那張才發射、整段播；下面括號是舊做法）從手舉起那格播到最後（`AttackFrameRange 8-25`／`6-25`；武器飛出時手要已經舉著。獵魔人 #8～#13 是單手舉弩、#14 起換雙手，若覺得換手那下怪可改 `14-25`）；維達爾攻擊時人跟站著一樣大（`AttackScale 0.89`），不夠再調這欄。
 - 舊存檔不受影響（AI 查過）：存檔記的是血統 **Id**（`BloodlineSystem.CurrentBloodlineId` 存在旗標值），外型資料夾每次由 Id 查表，改資料夾名不會讓舊存檔找不到外型。
 
 ## 獵魔人 × 血狂之爭／邪佛發劇本確認 — 2026-12-04 建立（見 [bloodfang/SCRIPT.md](bloodfang/SCRIPT.md) §3.4c、[SELECT_SCRIPT.md](SELECT_SCRIPT.md) §2.5）

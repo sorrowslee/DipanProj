@@ -138,13 +138,14 @@ namespace Dipan.Gacha
         public float AttackAnimSpeed = 1f;
 
         /// <summary>
-        /// **手填攻擊播放範圍**（第 30 欄 `AttackFrameRange`，2026-11-10）：格式 <c>起-迄</c>，**1 起算、含頭尾**，
-        /// 數字就是序列圖檔名的編號（例：<c>5-17</c>＝播 _05 到 _17）。留空 ＝ 自動判斷（PlayerSpriteLibrary.ComputeActionRange）。
-        /// ⭐ 作者 2026-11-10 定：**自動判斷抓錯的序列圖一律用這欄解決**（以前的決定是「不手填、重做圖」，鍾馗起改了）。
-        /// 典型會抓錯的：由上往下劈、先高舉再出手的動作——刀舉最高時輪廓最大，會被當成「出手到底」。
-        /// 解析後存成 0 起算：<see cref="AttackFrameStart"/>／<see cref="AttackFrameEnd"/>，-1＝沒填。
+        /// **出手幀**（第 30 欄 <c>AttackReleaseFrame</c>，2026-12-07；這一欄原本是 <c>AttackFrameRange</c>「起-迄」，整欄作廢、改成這個）：
+        /// 攻擊序列圖的第幾張是「武器飛出去」的那一刻，**1 起算**（第幾張，不是檔名編號——砍過圖後兩者會不同）。
+        /// 按下開火 → 第 1 張到這張壓縮在 <c>PlayerController.AttackWindupSeconds</c> 內播完 → 這張的那一刻才發射 →
+        /// 按住定格在這張、放開播到最後一張。**留空＝1**（按下立刻發射，然後整段播完）。
+        /// ⭐ 作者 2026-12-07 定：**每個血統都要填**（做血統時由 AI 填）；多餘的幀（第二拳等）直接砍圖，不設「播到第幾張」。
+        /// 解析後存 0 起算；超過總張數由 <see cref="PlayerAnimator"/> 夾到最後一張。
         /// </summary>
-        public int AttackFrameStart = -1, AttackFrameEnd = -1;
+        public int AttackReleaseFrame;
 
         /// <summary>
         /// **攻擊動作的大小補正**（第 36 欄 <c>AttackScale</c>，2026-12-07）：自動正規化（attack 的體積尺度對齊 idle，
@@ -216,18 +217,14 @@ namespace Dipan.Gacha
     /// </summary>
     public static class BloodlineTable
     {
-        /// <summary>解析 AttackFrameRange「起-迄」（1 起算、含）→ 0 起算。空白或格式錯 → -1／-1（格式錯印警告）。</summary>
-        static void ParseFrameRange(string raw, int id, out int start0, out int end0)
+        /// <summary>解析 AttackReleaseFrame（1 起算的第幾張）→ 0 起算。空白 → 0（＝第 1 張）；格式錯印警告並當 0。</summary>
+        static int ParseReleaseFrame(string raw, int id)
         {
-            start0 = -1; end0 = -1;
-            if (string.IsNullOrWhiteSpace(raw)) return;
-            var parts = raw.Trim().Split('-');
-            if (parts.Length == 2 && int.TryParse(parts[0].Trim(), out int a) && int.TryParse(parts[1].Trim(), out int b) && a >= 1 && b >= a)
-            {
-                start0 = a - 1; end0 = b - 1;
-                return;
-            }
-            Debug.LogWarning($"[BloodlineTable] 血統 {id} 的 AttackFrameRange「{raw}」格式不對（要寫 起-迄，例 5-17，1 起算），改用自動判斷。");
+            if (string.IsNullOrWhiteSpace(raw)) return 0;
+            if (int.TryParse(raw.Trim(), out int f) && f >= 1) return f - 1;
+            Debug.LogWarning($"[BloodlineTable] 血統 {id} 的 AttackReleaseFrame「{raw}」格式不對（要寫一個 ≥1 的整數＝攻擊序列圖的第幾張），當成 1。" +
+                             "（這一欄 2026-12-07 前是 AttackFrameRange「起-迄」，舊格式已作廢。）");
+            return 0;
         }
 
         /// <summary>解析 StepFrames「4;8;12」（1 起算，; 或 , 或空白分隔）→ 0 起算陣列。空白 → null；有壞的數字就整欄不用（印警告）。</summary>
@@ -280,6 +277,22 @@ namespace Dipan.Gacha
                 if (!string.IsNullOrEmpty(d.SpriteFolder) && string.Equals(d.SpriteFolder.Trim(), key, System.StringComparison.OrdinalIgnoreCase))
                     return d.AttackScale;
             return 1f;
+        }
+
+        /// <summary>
+        /// 依「外型資料夾」取出手幀（0 起算）；找不到（表還沒載、沒有這個資料夾）回 0＝第 1 張。
+        /// 給 <see cref="PlayerAnimator.Setup"/> 用——它只拿得到資料夾名，而且人類 Base 不經過 BloodlineSystem.ApplyTo。
+        /// </summary>
+        public static int AttackReleaseFrameOf(string spriteFolder)
+        {
+            if (string.IsNullOrWhiteSpace(spriteFolder)) return 0;
+            EnsureLoaded();
+            if (_byId == null) return 0;
+            string key = spriteFolder.Trim();
+            foreach (var d in _byId.Values)
+                if (!string.IsNullOrEmpty(d.SpriteFolder) && string.Equals(d.SpriteFolder.Trim(), key, System.StringComparison.OrdinalIgnoreCase))
+                    return d.AttackReleaseFrame;
+            return 0;
         }
 
         /// <summary>依 Id 取顯示名；找不到回退字串。</summary>
@@ -382,7 +395,7 @@ namespace Dipan.Gacha
                 // 留空/0/負數一律當 1；上限擋在 5 倍，填錯一個 0 不會讓角色大到蓋滿整個畫面。
                 d.BodyScale = d.BodyScale <= 0.01f ? 1f : Mathf.Clamp(d.BodyScale, 0.2f, 5f);
                 d.AttackAnimSpeed = d.AttackAnimSpeed <= 0.01f ? 1f : Mathf.Clamp(d.AttackAnimSpeed, 0.1f, 3f);
-                ParseFrameRange(CsvUtil.Field(v, 29), id, out d.AttackFrameStart, out d.AttackFrameEnd);
+                d.AttackReleaseFrame = ParseReleaseFrame(CsvUtil.Field(v, 29), id);   // 出手幀（29 欄，2026-12-07；原 AttackFrameRange 作廢）
                 d.StepFrames = ParseStepFrames(CsvUtil.Field(v, 30), id);   // 腳步特效踏地幀（30 欄，2026-11-10）
                 d.GhostStyle = CsvUtil.Field(v, 31);   // 身邊幽靈（31 欄，2026-11-12）。留空 = 無。
                 d.Effects = CsvUtil.Field(v, 32) ?? "";  // 血統內建效果（32 欄，2026-11-18）。留空 = 無。

@@ -33,7 +33,7 @@ namespace Dipan.Gacha
         static BloodlineSystem _instance;
 
         /// <summary>進 Play 時歸零（Domain Reload 已關）。由 PlayModeStaticReset 呼叫。</summary>
-        public static void ResetForPlayMode() { _instance = null; _dreamOverrideId = 0; }
+        public static void ResetForPlayMode() { _instance = null; _dreamOverrideId = 0; _cheatOverrideId = 0; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Bootstrap()
@@ -180,6 +180,47 @@ namespace Dipan.Gacha
             _dreamOverrideId = 0;
         }
 
+        // ───────────────────────── 作弊覆寫（作弊面板「血統」分頁專用）─────────────────────────
+
+        static int _cheatOverrideId;
+
+        /// <summary>目前的作弊變身血統 id（0 = 沒有作弊變身）。見 <see cref="SetCheatOverride"/>。</summary>
+        public static int CheatOverrideId => _cheatOverrideId;
+
+        /// <summary>
+        /// 作弊面板的「變身」（2026-12-08，作者：測血統不想每次等變身演出＋立繪面板、測完還得重開編輯器）：
+        /// 把外觀**直接**換成任一血統，**無視血統規則、不播演出、完全不寫存檔**。
+        ///
+        /// 跟 <see cref="SetDreamOverride"/> 同一種做法（收斂式系統上再疊一層覆寫），而且**優先序最高**
+        /// （作弊 ＞ 夢境 ＞ 存檔）：外型／體型／走速／攻擊倍率／出手幀／神格特效，以及讀
+        /// <see cref="CurrentBloodlineId"/> 的血統自帶效果（狀態效果、被動武器）與出現條件，全部跟著作弊血統走。
+        ///
+        /// 「喝藥劑的規則」刻意**不吃這層**：<see cref="Plan"/> 用 <see cref="RuleBloodlineId"/> 判斷，
+        /// 所以作弊變身不會讓玩家「已定型」，也不會讓進階藥劑沿著作弊血統的系列走。
+        /// 真的喝下血統藥劑時，<see cref="TryDrink"/> 會順手解除作弊變身（不然下一幀又被打回作弊外型）。
+        ///
+        /// 生命週期：static，換圖、死亡回廣場都保留；重新進 Play（<see cref="ResetForPlayMode"/>）就沒了。
+        /// </summary>
+        public static bool SetCheatOverride(int bloodlineId)
+        {
+            if (BloodlineTable.Get(bloodlineId) == null)
+            {
+                Debug.LogWarning($"[BloodlineSystem] 作弊變身的血統 id {bloodlineId} 在表B 找不到，忽略。");
+                return false;
+            }
+            _cheatOverrideId = bloodlineId;
+            Debug.Log($"[BloodlineSystem] 作弊變身 → {BloodlineTable.NameOf(bloodlineId)}（id {bloodlineId}，不寫存檔、不播演出）。");
+            return true;
+        }
+
+        /// <summary>解除作弊變身，回到夢境覆寫／存檔記著的本世血統。沒有作弊變身時無事。</summary>
+        public static void ClearCheatOverride()
+        {
+            if (_cheatOverrideId == 0) return;
+            Debug.Log("[BloodlineSystem] 作弊變身解除 → 回到本世血統。");
+            _cheatOverrideId = 0;
+        }
+
         // ───────────────────────── 對外查詢 ─────────────────────────
 
         /// <summary>
@@ -209,6 +250,21 @@ namespace Dipan.Gacha
         /// 這段期間也喝不了藥（Plan 一樣查得到 null 會擋下），所以不會有「趁表沒載好偷喝第二瓶」的漏洞。
         /// </summary>
         public static int CurrentBloodlineId
+        {
+            get
+            {
+                // 作弊變身：優先序最高，完全不進存檔（見 SetCheatOverride）。
+                if (_cheatOverrideId > 0 && BloodlineTable.Get(_cheatOverrideId) != null) return _cheatOverrideId;
+                return RuleBloodlineId;
+            }
+        }
+
+        /// <summary>
+        /// 「喝藥劑規則」看到的本世血統＝<see cref="CurrentBloodlineId"/> 扣掉作弊變身那一層（夢境覆寫照舊算）。
+        /// <see cref="Plan"/> 一律用它，作弊變身才不會影響「能不能喝、會變成什麼」。
+        /// 也是作弊面板「還原」之後會回到的血統（面板狀態列顯示用）。
+        /// </summary>
+        public static int RuleBloodlineId
         {
             get
             {
@@ -350,7 +406,7 @@ namespace Dipan.Gacha
             if (IsFixedThisCycle)
             {
                 plan.Reason = string.Format(Txt(TxtAlreadyFixed, "你的血脈已定為「{0}」，這一世不能再改變"),
-                                            CurrentDisplayName);
+                                            BloodlineTable.NameOf(RuleBloodlineId));
                 return plan;
             }
 
@@ -376,7 +432,7 @@ namespace Dipan.Gacha
                 return plan;
             }
 
-            int currentId = CurrentBloodlineId;
+            int currentId = RuleBloodlineId;   // 不吃作弊變身（見 SetCheatOverride）
             if (!BloodlineSeriesTable.TryLocate(currentId, out var series, out int currentStage))
             {
                 // 已定型、但目前的血統不隸屬任何系列（表A 沒登記）→ 資料問題，不是玩家的錯，說清楚。
@@ -462,6 +518,10 @@ namespace Dipan.Gacha
 
             sm.SetFlag(GachaConstants.BloodlineFlagKey, toId.ToString());
             inv.RemoveItem(itemId, 1);
+
+            // 作弊變身中真的喝了藥：解除作弊，否則下一幀收斂又會把外型打回作弊血統。
+            // fromId 刻意在解除前取（＝畫面上正頂著的外型），變身演出才會從看得到的那個外型開始。
+            ClearCheatOverride();
 
             // 立刻套用（不等 Update 那一幀，讓喝下去的回饋是即時的）。
             // 走 PlayTransform 是為了讓「閃電＋煙霧」之後能夾在中間換裝——現在是空實作，等同瞬間換。
@@ -636,8 +696,8 @@ namespace Dipan.Gacha
             if (anim != null)
             {
                 anim.AttackFpsMul = def.AttackAnimSpeed;
-                // 手填攻擊播放範圍（表B AttackFrameRange，留空＝-1＝自動判斷）。每次套用都寫，換回別的血統會自動清掉。
-                anim.SetAttackRangeOverride(def.AttackFrameStart, def.AttackFrameEnd);
+                // 出手幀（表B AttackReleaseFrame）不在這裡寫：PlayerAnimator.Setup 自己依外型資料夾查表
+                // （人類 Base 不經過這裡也要吃得到），見 BloodlineTable.AttackReleaseFrameOf。
             }
 
             //    其餘四個屬性（力量／敏捷／魔力／體力）仍然只存不套用——遊戲裡還沒有對應的東西：

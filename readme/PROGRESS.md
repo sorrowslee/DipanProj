@@ -4,6 +4,33 @@
 > **本檔一律倒序（最新在最上）**，新條目直接加在這段註記下方。記錄格式與大小封存規則見 [DOCS_GUIDE.md](DOCS_GUIDE.md)。
 > 較舊條目（專案初期 ~ 2026-11-17，共 522 條；2026-08-21、2026-08-27、2026-10-01、2026-12-03 四次搬入）已**原文照錄**封存至 [archive/PROGRESS-archive.md](archive/PROGRESS-archive.md)，檔頭附逐條索引；查歷史脈絡去那裡，別當作已遺失。
 
+* [x] **攻擊序列圖第二輪：去特效、出手幀往後、大小調整（⏳ 未實機；`develop`、未 commit）**（2026-12-08，作者看過總覽後的 7 點）
+  ① **去特效**（新規則：序列圖裡有特效，能移除就移除、不能就砍那張或請作者重繪，寫進 BLOODLINE §2、CHARACTER_SETUP、tools/art README）：毛殭第 12 張月牙跟身體分開 ⇒ `strip_fx.py island` 去掉；第 11 張月牙黏在爪子上、白毛跟月牙同色移不乾淨 ⇒ **砍掉**（出手幀 12 → 11＝去過特效的那張）。維達爾第 10、12 張白色刀光 ⇒ `lowsat 0.88 0.06`＋`island`（第一次用 0.7／0.15 把灰色的劍也吃掉了，收緊門檻才保住），出手幀仍 12。原圖備份 `TempImage/attack_fire_frame/backup_original_20261208/`。新工具 `tools/art/attack_release/strip_fx.py`。
+  ② **出手幀往後**：築基期 4 → **7**、元嬰期 6 → **9**（手提起來合印那張；兩組各從昨天的備份搬回 4 張合印定格，否則出手後只剩 1 張就跳回站姿）、寄生體 4 → **5**（右手伸出）、玄狐 7 → **10**、獵魔人 8 → **10**、凡赫辛 6 → **10**（弩瞄準好那張）。
+  ③ **收手太長**：蟲皇砍 14-25（剩 13 張）、克蘇魯砍 9-25（整段同一個姿勢，剩 8 張）。
+  ④ **大小**：毛殭 `AttackScale` **0.89**（attack 整段蹲低、體積正規化放大 1.122 倍，原圖身體其實跟 idle 一樣大）；元嬰期／獵殺者／蟲皇 `BodyScale` ×1.1 ⇒ 1.21／1.43／1.32。砍圖、去特效後量 attack 體積，變化都在 ±0.5% 內。
+  ⑤ 影子錨點 attack 列：克蘇魯／築基期／元嬰期 auto 重算，毛殭／維達爾／蟲皇 manual 只改張數。
+  ⑥ **同日再校正**（作者：②的寄生體、凡赫辛還是不對）：**寄生體**第三次才對——第 4～5 張是背後觸手的刀刃揮過去，**右手直直伸到最遠是第 6 張**（全段右緣最遠 214px；第二輪的第 17 張是同一個姿勢）。中間試過「改用第二輪 14～23 張、出手幀＝原第 14 張」也是刀刃那張，作者截圖指出放開後播到的伸手姿勢才對 ⇒ 回到第一輪 1～13 張、出手幀 **6**，第二輪 14～23 張留在備份。⚠ 教訓：**「伸手」要看手／爪本體伸多遠，背後觸手、武器刀刃的揮擊不算**——量每張的右緣最遠處比肉眼看縮圖準。**凡赫辛**舉弩瞄準一段（10～15 張）後第 16 張發射、往後震（弩前緣後退 11px）⇒ 出手幀 **16**。寄生體 attack 體積不變、影子錨點 auto 重算。
+  <br>**作者要做的**：見 TODO〈玩家攻擊動畫改成「出手幀」制〉（Reimport＋再跑一次 Sync）。
+
+* [x] **作弊面板新增「血統」分頁：任選血統直接變身（⏳ Roslyn 編譯 0 錯誤〔編輯器＋打包兩種〕、未實機；`develop`、未 commit）**（2026-12-08，作者：測血統每次都要等變身動畫＋血統轉移介面，測完一種還得重開編輯器才能測下一種）
+  ① **作弊面板**（`UI/Panels/CheatPanel.cs`）新分頁「血統」：下拉選單（人類＋每個系列 1~3 階；清單排成一個系列一列 × 三階三格、超出高度用滾輪捲，綠字＝目前外型、金字＝選中）＋「變身」＋「還原」＋狀態列（目前外型／作弊變身／按還原會回到哪）。
+  ② **`BloodlineSystem`**：新增作弊覆寫層 `SetCheatOverride`／`ClearCheatOverride`／`CheatOverrideId`，優先序 作弊 ＞ 夢境 ＞ 存檔；喝藥規則改讀新的 `RuleBloodlineId`（不吃作弊）；`TryDrink` 成功時順手解除作弊。不寫存檔、不播演出。
+  ③ 說明 [BLOODLINE.md](BLOODLINE.md) §4〈作弊變身〉。
+  <br>**為什麼這樣做**：血統系統是收斂式的（每幀比對存檔血統），直接呼叫 `SetBloodline` 下一幀就被打回去；改存檔又會讓角色定型、測完要重開。照夢境覆寫的模式疊一層，外型以外的東西（血統自帶效果、出手幀、神格特效）也會一起換，測的就是真的那一套。
+  <br>**作者要做的**：Unity 編譯後進任一張圖，L →「血統」→ 選血統 →「變身」→ 關面板看；連換幾種、按「還原」、換圖後確認仍保留。
+
+* [x] **玩家攻擊動畫改成「出手幀」制（⏳ Roslyn 編譯 0 錯誤、未實機；`develop`、未 commit）**（2026-12-07 晚，作者：照交接單做、中途不用問）
+  ① **規則**：按下 → 第 1 張到出手幀壓縮在 `AttackWindupSeconds`（0.12 秒）內播完 → **出手幀那一刻才發射**；按住停在出手幀、後續發射照冷卻走不再舉手；放開播到最後一張。走路中不等；舉手到一半開始走 ⇒ 立刻射；收手中再按 ⇒ 跳回出手幀立刻射；舉手途中放開 ⇒ 照樣射（持續型作廢）；冷卻中按 ⇒ 跳提示不舉手；換武器／被控制／死亡／開介面／換地圖 ⇒ 這一發作廢。雷射／佛光到出手幀才生；集氣按下就舉手、放開才射。細則 [ACTORS_AND_COMBAT.md](ACTORS_AND_COMBAT.md)〈攻擊動畫怎麼播〉。
+  ② **程式**：`PlayerController`（舉手 `BeginWindup`／`TickWindup`／`CancelWindup`、`NeedWindup`、`PreflightShot`〔舉手前先檢查會不會失敗〕、`ReleaseChargeShot`，`TriggerAttackPose`／`HandleVisuals` 改寫；新 Inspector **Attack Windup Seconds**；刪 Attack Anim Repeat While Held／Attack Anim Legacy Mode）、`PlayerAnimator`（`BeginWindup`／`SetWindupProgress`／`EnterRelease`／`AbortWindup`／`HoldAtRelease`／`IsHandUp`；攻擊一律播到最後一張；刪起訖幀與手填覆寫）、`PlayerSpriteLibrary`（`ComputeActionRange` 自動判斷整段刪除，變身預熱少掃一輪）、`BloodlineTable`（第 30 欄改 `AttackReleaseFrame`、`AttackReleaseFrameOf`）、`BloodlineSystem`（不再寫播放範圍）、`Editor/AttackAnimReport`（改印出手幀、標未填／超過總張數）。
+  ③ **資料**：表B 第 30 欄 `AttackFrameRange` → **`AttackReleaseFrame`**，46 個血統全部填（AI 逐張看接觸表定）：人類 1、殭屍 3、毛殭 12、旱魃 8、覓血者 6、血伯爵 13、該隱 8、狼人 7、望月者 5、芬里爾 12、石像鬼 4、山嶽巨人 6、泰坦 9、築基期 4、元嬰期 6、化神期 8、蛟人 10、螭吻 8、應龍 8、龍奴 10、法夫納 11、尼德霍格 6、寄生體 4、獵殺者 7、蟲皇 5、鬼差 9、鍾馗 10、酆都大帝 14、靈狐 3、玄狐 7、九尾天狐 13、神諭者 7、天使 10、路西法 11、餓鬼 9、年 6、饕餮 4、機甲化身 8、機偶暴君 10、墨子 5、狂眷 9、深淵狂徒 17、克蘇魯 1、獵魔人 8、凡赫辛 6、維達爾 12。
+  ④ **砍圖**（只砍出手幀之後的多餘動作；225 張連 .meta 搬到 `TempImage/attack_fire_frame/backup_original_20261207/`）：人類 8-25、殭屍 9-25、旱魃 17-25、覓血者 14-25、狼人 15-25、望月者 14-25、石像鬼 10-23（留最後兩張回蹲姿）、山嶽巨人 10-15、築基期 9-25、元嬰期 11-25（手訣定格）、尼德霍格 16-25、寄生體 14-23、獵殺者 17-18、鬼差 13-21、天使 11-16、餓鬼 17-25、年 17-25、饕餮 12-25、機甲化身 17-25、墨子 10-25（同一個定格）——多半是第二拳／第二刀／第二次揮擊。其餘 26 組整段保留（出手後是正常收手、或一直伸著手）。
+  ⑤ **大小與影子**：砍完量 attack 體積中位數，只有旱魃偏 3.8% ⇒ `AttackScale` **1.04**（其餘 ±1.5% 內）；影子錨點 attack 列 auto 的 18 列用 `shadow_anchor.py` 重算、manual 的 2 列只改張數，尼德霍格重算被尾巴騙到（−34.5）改 manual −2；FamiliarAnchorTable 墨子 attack 點數截到 9。
+  ⑥ **工具**：`tools/art/attack_release/attack_contact.py`（逐張接觸表）、`release_overview.py`（全血統總覽，產物 `TempImage/attack_fire_frame/release_overview.jpg`）。
+  ⑦ **文件**：ACTORS_AND_COMBAT〈攻擊動畫怎麼播〉改寫、BLOODLINE §2（`AttackReleaseFrame`／`AttackScale`／`AttackAnimSpeed`、§7 7c）、PROBLEMS **G30**（G6／G9／G20 封存留存根）、交接單封存到 `archive/`、tools/art/README §2.7。
+  <br>**為什麼難／通則**：發射與動畫要綁同一刻，舉手只能由發射方（PlayerController）推進，動畫元件自己計時會差一兩幀；走路中擺出手姿勢會把走路動畫打回第 0 張，所以走路中只記「按著」、停下才從出手幀接；砍圖會動到 attack 的大小正規化（G29），砍完一定要量。
+  <br>**作者要做的**：見 TODO〈玩家攻擊動畫改成「出手幀」制〉（Reimport、Sync、實機清單、AI 沒把握的出手幀）。
+
 * [x] **新手夢境恢復正常隨機＋維達爾夢境台詞換行**（2026-12-07 晚）：`DreamTutorialFlow.DebugForceBloodlineId` 152 → **0**。LanguageTable 1019 改成「在夢中，我是諸神不敢喚名的獵手`\n\n`吞神之獸亦將在我面前歸於沉默。」（作者：句號單獨掉到第二行很醜，要在「獵手」後換行、「吞神之獸」從第三行開始；英文沒動）。
 
 * [x] **維達爾 `BodyScale` 1.872 → 1.56**（2026-12-07 晚，作者：恢復成放大 1.2 倍之前）。只改表B 152 這一格；`AttackScale` 0.89 是正規化之後的倍率、跟 BodyScale 無關，不用動。

@@ -103,6 +103,9 @@ cd $T
 | 離線算影子錨點（同 Unity 的 ShadowAnchorMath） | `shadow_anchor.py <SequenceImage 下的角色路徑> [動作...]` → 手動填 `ShadowAnchorTable.csv` |
 | 畫上影子看對不對 | `shadow_preview.py <out.jpg> <角色路徑>...` |
 | ⚠ 換了序列圖但幀數、畫布都沒變 | Unity「計算影子錨點」不會重算 → 用 `shadow_anchor.py` 或把該列改回 auto 重跑（PROBLEMS G25） |
+| **攻擊：挑出手幀、決定砍哪幾張**（逐張接觸表，紅框＝程式建議、綠框＝表B 的值） | `../attack_release/attack_contact.py [輸出夾] [每張幾個血統] [Id,Id…]`（從 repo 根目錄執行） |
+| **序列圖裡畫了特效（刀光、月牙…）**：能移除就移除，移不乾淨就砍那張、或請作者重繪（BLOODLINE §2） | `../attack_release/strip_fx.py <in> <out> island`（特效沒黏著身體）／`lowsat V S`（白灰刀光；角色本身白灰色不能用）→ 一定要看 `_check.jpg` |
+| 攻擊：全血統「第 1 張／出手幀／最後一張」總覽（驗收） | `../attack_release/release_overview.py [輸出檔]` |
 
 ### 2.8 UI 圖示換風格（`ui_restyle2/tools/`）
 `prep.py <相對 UI 的路徑>`（準備來源與比例）→ ChatGPT 產圖 → `grab.sh <key>`（收圖並跑 `post.py`：去灰底、對位、`--apply` 寫回）→ `verify.py`（檢查關鍵區域）→ `overview.py`／`peek.py`（總覽）。一張多格圖示表用 `ui_restyle/tools/sheet.py` 切。`redface.py`：切角牌內面換深緋紅。

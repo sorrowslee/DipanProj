@@ -1,4 +1,4 @@
-Id,Key,DisplayName,SpriteFolder,BodyScale,WalkSpeed,Strength,Agility,Magic,Vitality,SkillId,Note,AuraVfxId,HaloStyle,HaloColor,TrailStyle,TrailColor,TrailVfxId,OrbitVfxId,OrbitCount,OrbitSize,AttackVfxId,AttackFxGap,HitVfxId,HitFxGap,DreamWeaponId,PassiveWeaponIds,MistStyle,AttackAnimSpeed,AttackFrameRange,StepFrames,GhostStyle,Effects,FamiliarStyle,TentacleStyle,AttackScale,ArcStyle,RiftStyle
+Id,Key,DisplayName,SpriteFolder,BodyScale,WalkSpeed,Strength,Agility,Magic,Vitality,SkillId,Note,AuraVfxId,HaloStyle,HaloColor,TrailStyle,TrailColor,TrailVfxId,OrbitVfxId,OrbitCount,OrbitSize,AttackVfxId,AttackFxGap,HitVfxId,HitFxGap,DreamWeaponId,PassiveWeaponIds,MistStyle,AttackAnimSpeed,AttackReleaseFrame,StepFrames,GhostStyle,Effects,FamiliarStyle,TentacleStyle,AttackScale,ArcStyle,RiftStyle
 # ─────────────────────────────────────────────────────────────────────────────,,,,,,,,,,,,,,,,,,,,,,,,,
 # 血統表（表B）。一列 = 一種血統（= 某個系列的某一階，或「人類」）。,,,,,,,,,,,,,,,,,,,,,,,,,
 #,,,,,,,,,,,,,,,,,,,,,,,,,
@@ -67,49 +67,49 @@ Id,Key,DisplayName,SpriteFolder,BodyScale,WalkSpeed,Strength,Agility,Magic,Vital
 #   DreamWeaponId 新手夢境教學裡配給這個血統的武器（WeaponTable 的 ID）。進夢自動裝上、醒來自動收回，,,,,,,,,,,,,,,,,,,,,,,,,,
 #                 不進背包、不進存檔（走 WeaponManager 的劇情武器覆寫）。留空 = 夢裡沿用玩家自己裝備的武器。,,,,,,,,,,,,,,,,,,,,,,,,,
 #                 只有第三階會被抽到，所以只需填三階。見 readme/BLOODLINE.md〈夢境武器〉。,,,,,,,,,,,,,,,,,,,,,,,,,
-1,Human,人類,Base,1,5,5,5,1,1,,初始外型（最基礎數值）。輪迴後回到這個狀態,,,,,,,,,,,,,,
-10,Jiangshi,殭屍,Jiangshi/Jiangshi,1,5,20,10,5,20,,殭屍系列 第一階,,,,,,,,,,,,,,
-11,Maojiang,毛殭,Jiangshi/Maojiang,1.5,5,40,15,15,40,,殭屍系列 第二階,,,,,,,,,,,,,,
-12,Hanba,旱魃,Jiangshi/Hanba,1.2,5,60,25,30,60,,殭屍系列 第三階,,Disk,C08A1E,,,,,,,,,,,61
-20,Bloodseeker,覓血者,Bloodborn/Bloodseeker,1,5,15,25,20,15,,血族系列 第一階（數值為佔位，待屬性系統再校）,,,,,,,,,,,,,,
-21,CrimsonCount,血伯爵,Bloodborn/Crimson Count,1.5,5,35,40,40,35,,血族系列 第二階（數值為佔位，待屬性系統再校）,,,,,,,,,,,,,,
-22,Cain,該隱,Bloodborn/Cain,1.5,5,60,55,60,55,,血族系列 第三階（數值為佔位，待屬性系統再校）,,Disc,A01018,,,,,,,,,,,70
-30,Werewolf,狼人,Feralborn/Werewolf,1.2,5,25,15,5,20,,狂族系列 第一階（數值為佔位，待屬性系統再校）,,,,,,,,,,,,,,
-31,Moonwatcher,望月者,Feralborn/Moonwatcher,1.5,5,45,25,10,45,,狂族系列 第二階（BodyScale 憑印象給，實機看過再定）,,,,,,,,,,,,,,
-32,Fenrir,芬里爾,Feralborn/Fenrir,1.4,5,70,40,15,70,,狂族系列 第三階（BodyScale 憑印象給，實機看過再定）,,,,Step,,33,,,,,,,,71,,,,,4;8;12;16;20;24
-40,Gargoyle,石像鬼,Gaiaborn/Gargoyle,1.5,4,25,8,10,25,,土裔系列 第一階（數值為佔位，待屬性系統再校；BodyScale 先填 1，實機看過再定）,,,,,,,,,,,,,,
-41,MountainGiant,山嶽巨人,Gaiaborn/MountainGiant,2,4,50,12,15,50,,土裔系列 第二階（數值為佔位，待屬性系統再校；BodyScale 先填 1，實機看過再定）,,,,,,,,,,,,,,
-42,Titan,泰坦,Gaiaborn/Titan,1.8,4,80,20,25,80,,土裔系列 第三階（數值為佔位，待屬性系統再校；BodyScale 先填 1，實機看過再定）,,,,,,,36,,,,,,,65
-50,Foundation,築基期,SpiritRoot/Foundation,1.1,,15,20,30,15,,靈根系列 第一階（數值為佔位；BodyScale 先填 1、WalkSpeed 留空＝不改速度，實機看過再定）,,,,,,,,,,,,,,
-51,NascentSoul,元嬰期,SpiritRoot/Nascent Soul,1.1,,25,30,55,30,,靈根系列 第二階（同上；SpriteFolder 含空白＝照資料夾實際名稱，勿去掉）,,,,,,,,,,,,,,
-52,DivineForm,化神期,SpiritRoot/Divine Form,1.1,,40,45,85,50,,靈根系列 第三階（同上；SpriteFolder 含空白＝照資料夾實際名稱，勿去掉）,,,,,,,,,,,,,,60,,,,,,,,,,,BlueArc
-60,Jiao,蛟人,Cloudborn/Jiao,1,,18,22,28,18,,雲龍系列 第一階（數值為佔位；BodyScale 先填 1、WalkSpeed 留空＝不改速度，實機看過再定）,,,,,,,,,,,,,,
-61,Chiwen,螭吻,Cloudborn/Chiwen,1.1,,35,35,50,35,,雲龍系列 第二階（同上）,,,,,,,,,,,,,,
-62,Yinglong,應龍,Cloudborn/Yinglong,1,,55,50,75,55,,雲龍系列 第三階（三階特效＝血統自帶效果「應龍水珠 lv1」（Effects 欄；2026-12-03 前是 PassiveWeaponIds 72）；不另掛神格環繞層）,,,,,,,,,,,,,,66,,,,,,,應龍水珠:1
-70,Thrall,龍奴,Blazeborn/Thrall,1,,28,12,12,25,,熾龍系列 第一階（數值為佔位；BodyScale 先填 1、WalkSpeed 留空＝不改速度，實機看過再定）,,,,,,,,,,,,,,
-71,Fafnir,法夫納,Blazeborn/Fafnir,1.5,,50,22,25,50,,熾龍系列 第二階（同上）,,,,,,,,,,,,,,
-72,Nidhogg,尼德霍格,Blazeborn/Nidhogg,1.3,,75,35,45,75,,熾龍系列 第三階（神格特效＝攻擊時罩身熔岩爆 AttackVfxId 39，見 §5b）,,,,,,,,,,39,1.5,,,69,,,,,,,發射增傷:1
-80,Parasite,寄生體,Swarmborn/Parasite,1.1,,15,30,10,12,,蟲族系列 第一階（數值為佔位；BodyScale 先填 1、WalkSpeed 留空＝不改速度，實機看過再定）,,,,,,,,,,,,,,
-81,Ravager,獵殺者,Swarmborn/Ravager,1.3,,45,50,20,35,,蟲族系列 第二階（同上）,,,,,,,,,,,,,,
-82,SwarmEmperor,蟲皇,Swarmborn/Swarm Emperor,1.2,,70,60,55,70,,蟲族系列 第三階（同上；SpriteFolder 含空白＝照資料夾實際名稱，勿去掉；神格特效＝擊中怪物時在怪身上播咬擊 HitVfxId 40，見 §5c）,,,,,,,,,,,,40,,67
-90,Warden,鬼差,Soulborn/Warden,1,,12,20,15,12,,萬魂系列 第一階（五屬性為佔位；BodyScale 以鬼差為 1（鍾馗 1.7／酆都 1.3，作者 2026-11-09 定）、WalkSpeed 留空＝不改速度，實機看過再定；⚠ 序列圖暫代＝龍奴 Thrall，正式圖到了直接覆蓋資料夾）
-91,ZhongKui,鍾馗,Soulborn/ZhongKui,1.7,,60,35,20,55,,萬魂系列 第二階（五屬性為佔位；BodyScale 以鬼差為 1（鍾馗 1.7／酆都 1.3，作者 2026-11-09 定）、WalkSpeed 留空＝不改速度，實機看過再定；⚠ 序列圖暫代＝尼德霍格 Nidhogg，正式圖到了直接覆蓋資料夾）,,,,,,,,,,,,,,,,,0.6,5-17
-92,Fengdu,酆都大帝,Soulborn/Fengdu,1.3,,55,55,85,60,,萬魂系列 第三階（五屬性為佔位；BodyScale 以鬼差為 1（鍾馗 1.7／酆都 1.3，作者 2026-11-09 定）、WalkSpeed 留空＝不改速度，實機看過再定；⚠ 序列圖暫代＝該隱 Cain，正式圖到了直接覆蓋資料夾）；DreamWeaponId＝萬魂鬼手 77（2026-11-09）,,,,,,,,,,,,,,77,,SoulSkull
-100,SpiritFox,靈狐,Qingqiuborn/SpiritFox,1.1,,15,25,20,12,,青丘系列 第一階（五屬性為佔位；BodyScale 以人類為 1（靈狐 1.1／玄狐 1.4／九尾天狐 1.5，作者 2026-11-10 定）、WalkSpeed 留空＝不改速度，實機看過再定；⚠ 序列圖暫代＝靈根 築基期 Foundation，作者 AutoSprite 正式圖到了直接覆蓋資料夾）
-101,MysticFox,玄狐,Qingqiuborn/MysticFox,1.4,,25,45,55,30,,青丘系列 第二階（五屬性為佔位；BodyScale 以人類為 1（靈狐 1.1／玄狐 1.4／九尾天狐 1.5，作者 2026-11-10 定）、WalkSpeed 留空＝不改速度，實機看過再定；⚠ 序列圖暫代＝靈根 元嬰期 Nascent Soul，作者 AutoSprite 正式圖到了直接覆蓋資料夾）；AttackAnimSpeed 0.7（作者 2026-11-10 嫌攻擊太快）,,,,,,,,,,,,,,,,,0.7
-102,NineTailedCelestialFox,九尾天狐,Qingqiuborn/NineTailedCelestialFox,1.5,,40,70,90,50,,青丘系列 第三階（五屬性為佔位；BodyScale 以人類為 1（靈狐 1.1／玄狐 1.4／九尾天狐 1.5，作者 2026-11-10 定）、WalkSpeed 留空＝不改速度，實機看過再定；⚠ 序列圖暫代＝靈根 化神期 Divine Form，作者 AutoSprite 正式圖到了直接覆蓋資料夾）；DreamWeaponId 暫借焚獄炎杖 69（專屬夢境武器待設計：幻術／分身／狐火）,,,,,,,,,,,,,,69
-110,Oracle,神諭者,Angelborn/Oracle,1.2,,15,15,30,15,,天使系列 第一階（五屬性為佔位；BodyScale 2026-11-11 作者實機定（同日再調 1.3→1.2）、WalkSpeed 留空＝不改速度，實機看過再定；⚠ 序列圖暫代＝靈根 築基期 Foundation，作者 AutoSprite 正式圖到了直接覆蓋資料夾）,,,,,,,,,,,,,,,,,,1-12
-111,Angel,天使,Angelborn/Angel,1.6,,40,30,45,40,,天使系列 第二階（五屬性為佔位；BodyScale 2026-11-11 作者實機定（同日再調 1.5→1.6）、WalkSpeed 留空＝不改速度，實機看過再定；⚠ 序列圖暫代＝血族 血伯爵 Crimson Count，作者 AutoSprite 正式圖到了直接覆蓋資料夾）
-112,Lucifer,路西法,Angelborn/Lucifer,1.5,,65,55,80,55,,天使系列 第三階（五屬性為佔位；BodyScale 2026-11-11 作者實機定（同日再調 1.4→1.5）、WalkSpeed 留空＝不改速度，實機看過再定；⚠ 序列圖暫代＝血族 該隱 Cain，作者 AutoSprite 正式圖到了直接覆蓋資料夾）；DreamWeaponId＝78 路西法之怒（2026-11-11 新模式 Sweep：巨神兵式掃射光束＋沿線延遲爆炸）,,,,,,,,,,,,,,78
-120,Preta,餓鬼,Gluttonborn/Preta,1,,20,15,8,18,,暴食系列 第一階（五屬性為佔位；BodyScale 先填 1、WalkSpeed 留空＝不改速度，實機看過再定；⚠ 序列圖暫代＝蟲族 寄生體 Parasite，作者 AutoSprite 正式圖到了直接覆蓋資料夾）
-121,Nian,年,Gluttonborn/Nian,1.4,,55,25,10,55,,暴食系列 第二階（五屬性為佔位；BodyScale 2026-11-12 作者實機定（年 1.4／饕餮 1.5）、WalkSpeed 留空＝不改速度，實機看過再定；⚠ 序列圖暫代＝狂族 望月者 Moonwatcher，作者 AutoSprite 正式圖到了直接覆蓋資料夾）
-122,Taotie,饕餮,Gluttonborn/Taotie,1.5,,75,40,45,70,,暴食系列 第三階（五屬性為佔位；BodyScale 2026-11-12 作者實機定（年 1.4／饕餮 1.5）、WalkSpeed 留空＝不改速度，實機看過再定；⚠ 序列圖暫代＝熾龍 尼德霍格 Nidhogg，作者 AutoSprite 正式圖到了直接覆蓋資料夾）；DreamWeaponId＝79 饕餮印（專屬武器，2026-11-12）；神格特效＝GhostStyle TaotieInk 身邊兩隻水墨饕餮幽靈（2026-11-12，未實測）,,,,,,,,,,,,,,79,,,,,,TaotieInk
-130,MachinaIncarnate,機甲化身,Machinaborn/MachinaIncarnate,1,,18,15,10,20,,機甲系列 第一階（五屬性為佔位；BodyScale 先填 1、WalkSpeed 留空＝不改速度，實機看過再定；序列圖＝作者 AutoSprite 正式圖（2026-11-24））
-131,AutomatonTyrant,機偶暴君,Machinaborn/AutomatonTyrant,1.5,,50,15,10,60,,機甲系列 第二階（五屬性為佔位；BodyScale 1.5＝作者 2026-11-24 定、WalkSpeed 留空＝不改速度，實機看過再定；序列圖＝作者 AutoSprite 正式圖（2026-11-24））,,,,,,,,,,,,,,,,,,3-25
-132,Mozi,墨子,Machinaborn/Mozi,1.43,,65,45,65,65,,機甲系列 第三階（五屬性為佔位；BodyScale 1.43＝作者 2026-11-24 定 1.3、11-25 再 ×1.1、WalkSpeed 留空＝不改速度，實機看過再定；序列圖＝作者 AutoSprite 正式圖（2026-11-24））；DreamWeaponId＝80 墨家機關塔（專屬武器，2026-11-24：召喚會從土裡升起、八方發砲的機關塔，未實測）；神格特效＝FamiliarStyle MoziEagle 肩上的木頭機關鷹（2026-11-24，未實測）,,,,,,,,,,,,,,80,,,,1-9,,,,MoziEagle
-140,Fanatic,狂眷,Eldritchborn/Fanatic,1,,10,18,22,15,,古神系列 第一階（五屬性為佔位，偏魔力；BodyScale 先填 1、WalkSpeed 留空＝不改速度，實機看過再定；⚠ 序列圖暫代＝機甲 機甲化身 MachinaIncarnate，作者 AutoSprite 正式圖到了直接覆蓋資料夾）
-141,AbyssalRavager,深淵狂徒,Eldritchborn/AbyssalRavager,1.4,,55,20,30,55,,古神系列 第二階（五屬性為佔位，力量／體力型；BodyScale 1.4（2026-11-25 作者看正式序列圖後指定）、WalkSpeed 留空＝不改速度，實機看過再定；立繪寬體型 1536×1024；⚠ 序列圖暫代＝暴食 年 Nian，作者 AutoSprite 正式圖到了直接覆蓋資料夾）,,,,,,,,,,,,,,,,,,1-25
-142,Cthulhu,克蘇魯,Eldritchborn/Cthulhu,1.32,,60,50,80,60,,古神系列 第三階（2026-11-25 作者改名：古神之嗣 Eldritch Scion → 克蘇魯 Cthulhu；五屬性為佔位，偏魔力；BodyScale 1.32（2026-11-25 作者：看正式序列圖後定 1.2，同日再放大 1.1 倍）、WalkSpeed 留空＝不改速度，實機看過再定；⚠ 序列圖暫代＝天使 天使 Angel，作者 AutoSprite 正式圖到了直接覆蓋資料夾）；DreamWeaponId＝82 古神黑洞（專屬武器，2026-11-25：出現定身、第 1 秒單擊、致死捲入，未實測）,,,,,,,,,,,,,,82,,,,,,,,,EldritchVoid
-150,Hunter,獵魔人,Hunterborn/Hunter,1,,15,22,8,15,,獵魔人系列 第一階（2026-12-03 加；五屬性為佔位＝GPT 概述「力中／敏高／魔低／體中」；BodyScale 先填 1、WalkSpeed 留空＝不改速度，實機看過再定；序列圖＝作者 AutoSprite 正式圖（2026-12-04））；AttackFrameRange 8-25＝作者 2026-12-07：攻擊要完整播完（自動判斷停在峰值）、但子彈是按下當下就飛出 ⇒ 起點要從「手已舉起對準」那格開始（填 1-25 時變成武器先飛、手才抬）,,,,,,,,,,,,,,,,,,8-25
-151,VanHelsing,凡赫辛,Hunterborn/VanHelsing,1.2,,50,45,25,40,,獵魔人系列 第二階（2026-12-03 加；五屬性為佔位＝GPT 概述「力高／敏高／魔中／體中」；BodyScale 1.2＝GPT 概述的體型初值、WalkSpeed 留空，實機看過再定；設計＝作者自己的設計稿；序列圖＝作者 AutoSprite 正式圖（2026-12-04））；AttackFrameRange 6-25＝作者 2026-12-07：攻擊要完整播完（自動判斷停在峰值）、但子彈是按下當下就飛出 ⇒ 起點要從「手已舉起對準」那格開始（填 1-25 時變成武器先飛、手才抬）,,,,,,,,,,,,,,,,,,6-25
-152,Vidar,維達爾,Hunterborn/Vidar,1.56,,65,60,65,55,,獵魔人系列 第三階（2026-12-03 加；五屬性為佔位＝GPT 概述「力高／敏高／魔高／體中」；BodyScale 1.872＝作者 2026-12-04 實機看後要求再放大 1.2 倍（1.56 × 1.2）；1.56＝想要的 1.3 × 169/141（2026-12-04 換正式序列圖後：idle 第一幀把扛在肩上的劍算進身高 169px、人本身約 141px，遊戲用這個高度定大小 ⇒ 不補償的話人只有設定的 0.83 倍、比凡赫辛還小）、WalkSpeed 留空，實機看過再定；序列圖＝作者 AutoSprite 正式圖（2026-12-04）；⚠ 正式角色圖劍尖插在兩腳之間，影子錨點大概要手動指定）；DreamWeaponId 84 誅魔之刃(夢境版：連鎖黑色劍氣跳 10 次，2026-12-07)；正式道具是 83（跳 2 次）；神格特效／擊中特效未訂；AttackScale 0.89＝作者 2026-12-07「攻擊明顯大不少」：自動正規化把攻擊放大 1.155（idle 扛劍、體積被劍撐大），原圖攻擊身體約 idle 的 0.97 ⇒ 1/(0.97×1.155)≈0.89 讓身體跟 idle 一樣大,,,,,,,,,,,,,,84,,,,,,,,,,0.89,,Rift
+1,Human,人類,Base,1,5,5,5,1,1,,初始外型（最基礎數值）。輪迴後回到這個狀態,,,,,,,,,,,,,,,,,,1
+10,Jiangshi,殭屍,Jiangshi/Jiangshi,1,5,20,10,5,20,,殭屍系列 第一階,,,,,,,,,,,,,,,,,,3
+11,Maojiang,毛殭,Jiangshi/Maojiang,1.5,5,40,15,15,40,,殭屍系列 第二階,,,,,,,,,,,,,,,,,,11,,,,,,0.89
+12,Hanba,旱魃,Jiangshi/Hanba,1.2,5,60,25,30,60,,殭屍系列 第三階,,Disk,C08A1E,,,,,,,,,,,61,,,,8,,,,,,1.04
+20,Bloodseeker,覓血者,Bloodborn/Bloodseeker,1,5,15,25,20,15,,血族系列 第一階（數值為佔位，待屬性系統再校）,,,,,,,,,,,,,,,,,,6
+21,CrimsonCount,血伯爵,Bloodborn/Crimson Count,1.5,5,35,40,40,35,,血族系列 第二階（數值為佔位，待屬性系統再校）,,,,,,,,,,,,,,,,,,13
+22,Cain,該隱,Bloodborn/Cain,1.5,5,60,55,60,55,,血族系列 第三階（數值為佔位，待屬性系統再校）,,Disc,A01018,,,,,,,,,,,70,,,,8
+30,Werewolf,狼人,Feralborn/Werewolf,1.2,5,25,15,5,20,,狂族系列 第一階（數值為佔位，待屬性系統再校）,,,,,,,,,,,,,,,,,,7
+31,Moonwatcher,望月者,Feralborn/Moonwatcher,1.5,5,45,25,10,45,,狂族系列 第二階（BodyScale 憑印象給，實機看過再定）,,,,,,,,,,,,,,,,,,5
+32,Fenrir,芬里爾,Feralborn/Fenrir,1.4,5,70,40,15,70,,狂族系列 第三階（BodyScale 憑印象給，實機看過再定）,,,,Step,,33,,,,,,,,71,,,,12,4;8;12;16;20;24
+40,Gargoyle,石像鬼,Gaiaborn/Gargoyle,1.5,4,25,8,10,25,,土裔系列 第一階（數值為佔位，待屬性系統再校；BodyScale 先填 1，實機看過再定）,,,,,,,,,,,,,,,,,,4
+41,MountainGiant,山嶽巨人,Gaiaborn/MountainGiant,2,4,50,12,15,50,,土裔系列 第二階（數值為佔位，待屬性系統再校；BodyScale 先填 1，實機看過再定）,,,,,,,,,,,,,,,,,,6
+42,Titan,泰坦,Gaiaborn/Titan,1.8,4,80,20,25,80,,土裔系列 第三階（數值為佔位，待屬性系統再校；BodyScale 先填 1，實機看過再定）,,,,,,,36,,,,,,,65,,,,9
+50,Foundation,築基期,SpiritRoot/Foundation,1.1,,15,20,30,15,,靈根系列 第一階（數值為佔位；BodyScale 先填 1、WalkSpeed 留空＝不改速度，實機看過再定）,,,,,,,,,,,,,,,,,,7
+51,NascentSoul,元嬰期,SpiritRoot/Nascent Soul,1.21,,25,30,55,30,,靈根系列 第二階（同上；SpriteFolder 含空白＝照資料夾實際名稱，勿去掉）,,,,,,,,,,,,,,,,,,9
+52,DivineForm,化神期,SpiritRoot/Divine Form,1.1,,40,45,85,50,,靈根系列 第三階（同上；SpriteFolder 含空白＝照資料夾實際名稱，勿去掉）,,,,,,,,,,,,,,60,,,,8,,,,,,,BlueArc
+60,Jiao,蛟人,Cloudborn/Jiao,1,,18,22,28,18,,雲龍系列 第一階（數值為佔位；BodyScale 先填 1、WalkSpeed 留空＝不改速度，實機看過再定）,,,,,,,,,,,,,,,,,,10
+61,Chiwen,螭吻,Cloudborn/Chiwen,1.1,,35,35,50,35,,雲龍系列 第二階（同上）,,,,,,,,,,,,,,,,,,8
+62,Yinglong,應龍,Cloudborn/Yinglong,1,,55,50,75,55,,雲龍系列 第三階（三階特效＝血統自帶效果「應龍水珠 lv1」（Effects 欄；2026-12-03 前是 PassiveWeaponIds 72）；不另掛神格環繞層）,,,,,,,,,,,,,,66,,,,8,,,應龍水珠:1
+70,Thrall,龍奴,Blazeborn/Thrall,1,,28,12,12,25,,熾龍系列 第一階（數值為佔位；BodyScale 先填 1、WalkSpeed 留空＝不改速度，實機看過再定）,,,,,,,,,,,,,,,,,,10
+71,Fafnir,法夫納,Blazeborn/Fafnir,1.5,,50,22,25,50,,熾龍系列 第二階（同上）,,,,,,,,,,,,,,,,,,11
+72,Nidhogg,尼德霍格,Blazeborn/Nidhogg,1.3,,75,35,45,75,,熾龍系列 第三階（神格特效＝攻擊時罩身熔岩爆 AttackVfxId 39，見 §5b）,,,,,,,,,,39,1.5,,,69,,,,6,,,發射增傷:1
+80,Parasite,寄生體,Swarmborn/Parasite,1.1,,15,30,10,12,,蟲族系列 第一階（數值為佔位；BodyScale 先填 1、WalkSpeed 留空＝不改速度，實機看過再定）,,,,,,,,,,,,,,,,,,6
+81,Ravager,獵殺者,Swarmborn/Ravager,1.43,,45,50,20,35,,蟲族系列 第二階（同上）,,,,,,,,,,,,,,,,,,7
+82,SwarmEmperor,蟲皇,Swarmborn/Swarm Emperor,1.32,,70,60,55,70,,蟲族系列 第三階（同上；SpriteFolder 含空白＝照資料夾實際名稱，勿去掉；神格特效＝擊中怪物時在怪身上播咬擊 HitVfxId 40，見 §5c）,,,,,,,,,,,,40,,67,,,,5
+90,Warden,鬼差,Soulborn/Warden,1,,12,20,15,12,,萬魂系列 第一階（五屬性為佔位；BodyScale 以鬼差為 1（鍾馗 1.7／酆都 1.3，作者 2026-11-09 定）、WalkSpeed 留空＝不改速度，實機看過再定；⚠ 序列圖暫代＝龍奴 Thrall，正式圖到了直接覆蓋資料夾）,,,,,,,,,,,,,,,,,,9
+91,ZhongKui,鍾馗,Soulborn/ZhongKui,1.7,,60,35,20,55,,萬魂系列 第二階（五屬性為佔位；BodyScale 以鬼差為 1（鍾馗 1.7／酆都 1.3，作者 2026-11-09 定）、WalkSpeed 留空＝不改速度，實機看過再定；⚠ 序列圖暫代＝尼德霍格 Nidhogg，正式圖到了直接覆蓋資料夾）,,,,,,,,,,,,,,,,,0.6,10
+92,Fengdu,酆都大帝,Soulborn/Fengdu,1.3,,55,55,85,60,,萬魂系列 第三階（五屬性為佔位；BodyScale 以鬼差為 1（鍾馗 1.7／酆都 1.3，作者 2026-11-09 定）、WalkSpeed 留空＝不改速度，實機看過再定；⚠ 序列圖暫代＝該隱 Cain，正式圖到了直接覆蓋資料夾）；DreamWeaponId＝萬魂鬼手 77（2026-11-09）,,,,,,,,,,,,,,77,,SoulSkull,,14
+100,SpiritFox,靈狐,Qingqiuborn/SpiritFox,1.1,,15,25,20,12,,青丘系列 第一階（五屬性為佔位；BodyScale 以人類為 1（靈狐 1.1／玄狐 1.4／九尾天狐 1.5，作者 2026-11-10 定）、WalkSpeed 留空＝不改速度，實機看過再定；⚠ 序列圖暫代＝靈根 築基期 Foundation，作者 AutoSprite 正式圖到了直接覆蓋資料夾）,,,,,,,,,,,,,,,,,,3
+101,MysticFox,玄狐,Qingqiuborn/MysticFox,1.4,,25,45,55,30,,青丘系列 第二階（五屬性為佔位；BodyScale 以人類為 1（靈狐 1.1／玄狐 1.4／九尾天狐 1.5，作者 2026-11-10 定）、WalkSpeed 留空＝不改速度，實機看過再定；⚠ 序列圖暫代＝靈根 元嬰期 Nascent Soul，作者 AutoSprite 正式圖到了直接覆蓋資料夾）；AttackAnimSpeed 0.7（作者 2026-11-10 嫌攻擊太快）,,,,,,,,,,,,,,,,,0.7,10
+102,NineTailedCelestialFox,九尾天狐,Qingqiuborn/NineTailedCelestialFox,1.5,,40,70,90,50,,青丘系列 第三階（五屬性為佔位；BodyScale 以人類為 1（靈狐 1.1／玄狐 1.4／九尾天狐 1.5，作者 2026-11-10 定）、WalkSpeed 留空＝不改速度，實機看過再定；⚠ 序列圖暫代＝靈根 化神期 Divine Form，作者 AutoSprite 正式圖到了直接覆蓋資料夾）；DreamWeaponId 暫借焚獄炎杖 69（專屬夢境武器待設計：幻術／分身／狐火）,,,,,,,,,,,,,,69,,,,13
+110,Oracle,神諭者,Angelborn/Oracle,1.2,,15,15,30,15,,天使系列 第一階（五屬性為佔位；BodyScale 2026-11-11 作者實機定（同日再調 1.3→1.2）、WalkSpeed 留空＝不改速度，實機看過再定；⚠ 序列圖暫代＝靈根 築基期 Foundation，作者 AutoSprite 正式圖到了直接覆蓋資料夾）,,,,,,,,,,,,,,,,,,7
+111,Angel,天使,Angelborn/Angel,1.6,,40,30,45,40,,天使系列 第二階（五屬性為佔位；BodyScale 2026-11-11 作者實機定（同日再調 1.5→1.6）、WalkSpeed 留空＝不改速度，實機看過再定；⚠ 序列圖暫代＝血族 血伯爵 Crimson Count，作者 AutoSprite 正式圖到了直接覆蓋資料夾）,,,,,,,,,,,,,,,,,,10
+112,Lucifer,路西法,Angelborn/Lucifer,1.5,,65,55,80,55,,天使系列 第三階（五屬性為佔位；BodyScale 2026-11-11 作者實機定（同日再調 1.4→1.5）、WalkSpeed 留空＝不改速度，實機看過再定；⚠ 序列圖暫代＝血族 該隱 Cain，作者 AutoSprite 正式圖到了直接覆蓋資料夾）；DreamWeaponId＝78 路西法之怒（2026-11-11 新模式 Sweep：巨神兵式掃射光束＋沿線延遲爆炸）,,,,,,,,,,,,,,78,,,,11
+120,Preta,餓鬼,Gluttonborn/Preta,1,,20,15,8,18,,暴食系列 第一階（五屬性為佔位；BodyScale 先填 1、WalkSpeed 留空＝不改速度，實機看過再定；⚠ 序列圖暫代＝蟲族 寄生體 Parasite，作者 AutoSprite 正式圖到了直接覆蓋資料夾）,,,,,,,,,,,,,,,,,,9
+121,Nian,年,Gluttonborn/Nian,1.4,,55,25,10,55,,暴食系列 第二階（五屬性為佔位；BodyScale 2026-11-12 作者實機定（年 1.4／饕餮 1.5）、WalkSpeed 留空＝不改速度，實機看過再定；⚠ 序列圖暫代＝狂族 望月者 Moonwatcher，作者 AutoSprite 正式圖到了直接覆蓋資料夾）,,,,,,,,,,,,,,,,,,6
+122,Taotie,饕餮,Gluttonborn/Taotie,1.5,,75,40,45,70,,暴食系列 第三階（五屬性為佔位；BodyScale 2026-11-12 作者實機定（年 1.4／饕餮 1.5）、WalkSpeed 留空＝不改速度，實機看過再定；⚠ 序列圖暫代＝熾龍 尼德霍格 Nidhogg，作者 AutoSprite 正式圖到了直接覆蓋資料夾）；DreamWeaponId＝79 饕餮印（專屬武器，2026-11-12）；神格特效＝GhostStyle TaotieInk 身邊兩隻水墨饕餮幽靈（2026-11-12，未實測）,,,,,,,,,,,,,,79,,,,4,,TaotieInk
+130,MachinaIncarnate,機甲化身,Machinaborn/MachinaIncarnate,1,,18,15,10,20,,機甲系列 第一階（五屬性為佔位；BodyScale 先填 1、WalkSpeed 留空＝不改速度，實機看過再定；序列圖＝作者 AutoSprite 正式圖（2026-11-24））,,,,,,,,,,,,,,,,,,8
+131,AutomatonTyrant,機偶暴君,Machinaborn/AutomatonTyrant,1.5,,50,15,10,60,,機甲系列 第二階（五屬性為佔位；BodyScale 1.5＝作者 2026-11-24 定、WalkSpeed 留空＝不改速度，實機看過再定；序列圖＝作者 AutoSprite 正式圖（2026-11-24））,,,,,,,,,,,,,,,,,,10
+132,Mozi,墨子,Machinaborn/Mozi,1.43,,65,45,65,65,,機甲系列 第三階（五屬性為佔位；BodyScale 1.43＝作者 2026-11-24 定 1.3、11-25 再 ×1.1、WalkSpeed 留空＝不改速度，實機看過再定；序列圖＝作者 AutoSprite 正式圖（2026-11-24））；DreamWeaponId＝80 墨家機關塔（專屬武器，2026-11-24：召喚會從土裡升起、八方發砲的機關塔，未實測）；神格特效＝FamiliarStyle MoziEagle 肩上的木頭機關鷹（2026-11-24，未實測）,,,,,,,,,,,,,,80,,,,5,,,,MoziEagle
+140,Fanatic,狂眷,Eldritchborn/Fanatic,1,,10,18,22,15,,古神系列 第一階（五屬性為佔位，偏魔力；BodyScale 先填 1、WalkSpeed 留空＝不改速度，實機看過再定；⚠ 序列圖暫代＝機甲 機甲化身 MachinaIncarnate，作者 AutoSprite 正式圖到了直接覆蓋資料夾）,,,,,,,,,,,,,,,,,,9
+141,AbyssalRavager,深淵狂徒,Eldritchborn/AbyssalRavager,1.4,,55,20,30,55,,古神系列 第二階（五屬性為佔位，力量／體力型；BodyScale 1.4（2026-11-25 作者看正式序列圖後指定）、WalkSpeed 留空＝不改速度，實機看過再定；立繪寬體型 1536×1024；⚠ 序列圖暫代＝暴食 年 Nian，作者 AutoSprite 正式圖到了直接覆蓋資料夾）,,,,,,,,,,,,,,,,,,17
+142,Cthulhu,克蘇魯,Eldritchborn/Cthulhu,1.32,,60,50,80,60,,古神系列 第三階（2026-11-25 作者改名：古神之嗣 Eldritch Scion → 克蘇魯 Cthulhu；五屬性為佔位，偏魔力；BodyScale 1.32（2026-11-25 作者：看正式序列圖後定 1.2，同日再放大 1.1 倍）、WalkSpeed 留空＝不改速度，實機看過再定；⚠ 序列圖暫代＝天使 天使 Angel，作者 AutoSprite 正式圖到了直接覆蓋資料夾）；DreamWeaponId＝82 古神黑洞（專屬武器，2026-11-25：出現定身、第 1 秒單擊、致死捲入，未實測）,,,,,,,,,,,,,,82,,,,1,,,,,EldritchVoid
+150,Hunter,獵魔人,Hunterborn/Hunter,1,,15,22,8,15,,獵魔人系列 第一階（2026-12-03 加；五屬性為佔位＝GPT 概述「力中／敏高／魔低／體中」；BodyScale 先填 1、WalkSpeed 留空＝不改速度，實機看過再定；序列圖＝作者 AutoSprite 正式圖（2026-12-04））；AttackReleaseFrame 10＝弩舉到眼前瞄準好那張（2026-12-07 改出手幀制、12-08 作者要求往後；舊 AttackFrameRange 8-25 作廢）,,,,,,,,,,,,,,,,,,10
+151,VanHelsing,凡赫辛,Hunterborn/VanHelsing,1.2,,50,45,25,40,,獵魔人系列 第二階（2026-12-03 加；五屬性為佔位＝GPT 概述「力高／敏高／魔中／體中」；BodyScale 1.2＝GPT 概述的體型初值、WalkSpeed 留空，實機看過再定；設計＝作者自己的設計稿；序列圖＝作者 AutoSprite 正式圖（2026-12-04））；AttackReleaseFrame 16＝舉弩瞄準一段後發射、往後震的那張（2026-12-07 改出手幀制、12-08 作者校正；舊 AttackFrameRange 6-25 作廢）,,,,,,,,,,,,,,,,,,16
+152,Vidar,維達爾,Hunterborn/Vidar,1.56,,65,60,65,55,,獵魔人系列 第三階（2026-12-03 加；五屬性為佔位＝GPT 概述「力高／敏高／魔高／體中」；BodyScale 1.872＝作者 2026-12-04 實機看後要求再放大 1.2 倍（1.56 × 1.2）；1.56＝想要的 1.3 × 169/141（2026-12-04 換正式序列圖後：idle 第一幀把扛在肩上的劍算進身高 169px、人本身約 141px，遊戲用這個高度定大小 ⇒ 不補償的話人只有設定的 0.83 倍、比凡赫辛還小）、WalkSpeed 留空，實機看過再定；序列圖＝作者 AutoSprite 正式圖（2026-12-04）；⚠ 正式角色圖劍尖插在兩腳之間，影子錨點大概要手動指定）；DreamWeaponId 84 誅魔之刃(夢境版：連鎖黑色劍氣跳 10 次，2026-12-07)；正式道具是 83（跳 2 次）；神格特效／擊中特效未訂；AttackScale 0.89＝作者 2026-12-07「攻擊明顯大不少」：自動正規化把攻擊放大 1.155（idle 扛劍、體積被劍撐大），原圖攻擊身體約 idle 的 0.97 ⇒ 1/(0.97×1.155)≈0.89 讓身體跟 idle 一樣大,,,,,,,,,,,,,,84,,,,12,,,,,,0.89,,Rift

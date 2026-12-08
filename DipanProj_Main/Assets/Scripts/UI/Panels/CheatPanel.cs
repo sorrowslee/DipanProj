@@ -19,6 +19,9 @@ namespace Dipan.UI
     ///   3.「玩家」：無敵開關＝具名不死保護 <c>CombatStats.SetDeathGuard("CheatPanel", …)</c>（照常被打、扣血、跳數字，只是不會死；不存檔）。
     ///   4.「動作」：idle／walk／attack／dead 四顆互斥開關，開一顆＝主角一直輪播那個動作（測序列圖用，dead 也看得到）；
     ///      再按一次同一顆＝全關；玩家按 WASD 移動或真的攻擊出去也會自動關。實作在 <c>PlayerAnimator.PreviewState</c>。不存檔。
+    ///   5.「狀態」：buff／debuff／DoT 測試（readme/STATUS_EFFECT.md）。
+    ///   6.「血統」：下拉選任一血統（人類＋每個系列 1~3 階）→ 按「變身」直接換外型，**無視血統規則、不播變身演出、不寫存檔**；
+    ///      「還原」＝回到存檔的本世血統。實作是 <c>BloodlineSystem.SetCheatOverride</c>（readme/BLOODLINE.md §4〈作弊變身〉）。
     ///
     /// 風格對齊專案：全程式建構、零 prefab / Inspector 接線（同 SettingsPanel / InventoryPanel）。
     /// 開啟時暫停遊戲 + 擋輸入（方便打字），ESC 或右上 X 關閉。
@@ -126,6 +129,7 @@ namespace Dipan.UI
             AddSection("玩家", BuildPlayerSection);
             AddSection("動作", BuildAnimSection);
             AddSection("狀態", BuildStatusSection);   // buff／debuff／DoT（2026-11-18，readme/STATUS_EFFECT.md）
+            AddSection("血統", BuildBloodlineSection); // 作弊變身（2026-12-08，readme/BLOODLINE.md §4〈作弊變身〉）
 
             ShowSection(0);
         }
@@ -136,6 +140,8 @@ namespace Dipan.UI
             RefreshInvincibleButton();                         // 開關狀態以靜態旗標為準（換場景後面板重建也對得上）
             RefreshAnimButtons();                              // 同上：以 PlayerAnimator.PreviewState 為準
             RefreshStatusInfo();                               // 狀態分頁：玩家目前身上的狀態
+            CloseBloodlinePopup();                             // 血統分頁：上次沒收起來的下拉清單
+            RefreshBloodlineInfo();
         }
 
         // ───────────────────────── 分頁框架 ─────────────────────────
@@ -171,6 +177,7 @@ namespace Dipan.UI
         void ShowSection(int index)
         {
             if (index < 0 || index >= _contents.Count) return;
+            CloseBloodlinePopup();   // 下拉清單掛在血統分頁裡，換分頁就收起來
             for (int i = 0; i < _contents.Count; i++)
             {
                 if (_contents[i] != null) _contents[i].SetActive(i == index);
@@ -1081,6 +1088,258 @@ namespace Dipan.UI
                 sb.Append('\n');
             }
             _statusInfo.text = sb.ToString();
+        }
+
+
+        // ───────────────────────── 分頁：血統（作弊變身）─────────────────────────
+        //
+        // 測血統用（作者 2026-12-08）：正常要喝藥劑 → 等變身演出 → 等立繪面板，而且一世只能選一次系列，
+        // 測完一種就得重開才能測下一種。這裡直接走 BloodlineSystem.SetCheatOverride：
+        // **無視血統規則、不播演出、不寫存檔**，可以任意切換；「還原」＝解除覆寫、回到存檔的本世血統。
+        //
+        // 下拉清單是自己刻的（uGUI 內建 Dropdown 要 template，見 ExchangePanel.DropMenu 的理由），
+        // 而且血統有 45 個以上、一長條塞不下，所以清單排成「一個系列一列 × 三階三格」，超出高度可用滾輪捲。
+        // 清單內容在**打開時**才從表A／表B 現讀（面板 OnBuild 時表不一定載好；之後加新系列也不用改這裡）。
+
+        const float BlRowH = 40f;          // 清單每列高
+        const float BlSeriesColW = 150f;   // 清單左欄（系列名）寬
+        int _blSelectedId = -1;            // 下拉目前選的血統 id（-1＝還沒選過，開分頁時帶入目前外型）
+        RectTransform _blRoot;             // 血統分頁的內容根（清單擋板掛在它底下）
+        Text _blDropLabel;
+        Text _blStatus;
+        RectTransform _blPopup;            // 開著時才存在：擋板＋清單
+        float _blDropX, _blDropY, _blDropW, _blDropH;
+
+        void BuildBloodlineSection(RectTransform root)
+        {
+            _blRoot = root;
+            var head = UIBuilder.Text(root, "Head", "血統", 28, ColAccent, TextAnchor.UpperLeft);
+            Place(head.rectTransform, 0f, 0f, 600f, 40f);
+
+            var hint = UIBuilder.Text(root, "Hint",
+                "選一個血統按「變身」＝直接換成那個外型：無視血統規則（不必逐階、不會定型）、不播變身演出、不寫存檔，可以一直換。\n" +
+                "選「人類（主角原型）」＝主角原本的外型；「還原」＝取消作弊、回到存檔裡的本世血統。換圖保留，重新進 Play 就恢復；真的喝血統藥劑也會自動取消。",
+                18, new Color(1f, 1f, 1f, 0.6f), TextAnchor.UpperLeft);
+            Place(hint.rectTransform, 0f, 46f, GroupW, 56f);
+
+            const float G1Y = 116f, G1H = 124f, Row1Y = 160f, RowH = 56f;
+            AddGroup(root, "作弊變身（外型／體型／走速／出手幀／神格特效／血統自帶效果都會跟著換）", G1Y, G1H, ColGroupB);
+
+            // 下拉鈕：顯示目前選的血統，點開清單
+            _blDropX = 14f; _blDropY = Row1Y; _blDropW = 640f; _blDropH = RowH;
+            var drop = UIBuilder.Button(root, "BloodlineDrop", "▾", ToggleBloodlinePopup, ColInputBg);
+            Place((RectTransform)drop.transform, _blDropX, _blDropY, _blDropW, _blDropH);
+            var arrow = drop.GetComponentInChildren<Text>();
+            if (arrow != null)
+            {
+                arrow.color = ColAccent;
+                arrow.alignment = TextAnchor.MiddleRight;
+                UIBuilder.Stretch(arrow.rectTransform, 0f, 18f, 0f, 0f);
+            }
+            _blDropLabel = UIBuilder.Text(drop.transform, "Value", "", 24, Color.white, TextAnchor.MiddleLeft);
+            UIBuilder.Stretch(_blDropLabel.rectTransform, 18f, 50f, 0f, 0f);
+
+            // ⚠ 標籤不能傳空字串（理由同 InvincibleBtn：空標籤不會建 Text 子物件）。
+            var go = UIBuilder.Button(root, "BloodlineTransformBtn", "變身", OnClickBloodlineTransform, ColBtn);
+            Place((RectTransform)go.transform, _blDropX + _blDropW + 16f, Row1Y, 160f, RowH);
+
+            var back = UIBuilder.Button(root, "BloodlineRestoreBtn", "還原", OnClickBloodlineRestore, ColNavIdle);
+            Place((RectTransform)back.transform, _blDropX + _blDropW + 16f + 160f + 16f, Row1Y, 160f, RowH);
+
+            _blStatus = UIBuilder.Text(root, "BloodlineStatus", "", 20, new Color(1f, 1f, 1f, 0.85f), TextAnchor.UpperLeft);
+            Place(_blStatus.rectTransform, 14f, G1Y + G1H + 16f, GroupW - 28f, 120f);
+
+            RefreshBloodlineInfo();
+        }
+
+        /// <summary>下拉鈕上顯示的名字：「殭屍・第2階　毛殭」；人類（不屬於任何系列）顯示「人類（主角原型）」。</summary>
+        static string BloodlineOptionLabel(int id)
+        {
+            if (id == Dipan.Gacha.BloodlineTable.HumanId) return "人類（主角原型）";
+            if (Dipan.Gacha.BloodlineSeriesTable.TryLocate(id, out var s, out int stage))
+                return $"{s.DisplayName}・第{stage}階　{Dipan.Gacha.BloodlineTable.NameOf(id, "?")}";
+            return Dipan.Gacha.BloodlineTable.NameOf(id, $"血統 {id}");
+        }
+
+        void SetBloodlineSelection(int id)
+        {
+            _blSelectedId = id;
+            if (_blDropLabel != null) _blDropLabel.text = BloodlineOptionLabel(id);
+        }
+
+        void ToggleBloodlinePopup()
+        {
+            if (_blPopup != null) { CloseBloodlinePopup(); return; }
+            OpenBloodlinePopup();
+        }
+
+        void CloseBloodlinePopup()
+        {
+            if (_blPopup == null) return;
+            Destroy(_blPopup.gameObject);
+            _blPopup = null;
+        }
+
+        void OpenBloodlinePopup()
+        {
+            if (_blRoot == null) return;
+
+            // 列：第一列人類，其後每個系列一列（照 SeriesId 排）。表B 沒有那一列的階段格子直接不畫。
+            var series = new List<Dipan.Gacha.BloodlineSeriesDef>(Dipan.Gacha.BloodlineSeriesTable.All);
+            series.Sort((a, b) => a.SeriesId.CompareTo(b.SeriesId));
+            int rows = 1 + series.Count;
+
+            // 擋板：大到蓋住整個畫面（同 ExchangePanel.DropMenu），點清單以外就收起來。
+            var blocker = UIBuilder.Button(_blRoot, "BloodlineDropBlocker", null, CloseBloodlinePopup, new Color(0f, 0f, 0f, 0.001f));
+            _blPopup = (RectTransform)blocker.transform;
+            UIBuilder.Stretch(_blPopup, -3000f, -3000f, -3000f, -3000f);
+            _blPopup.SetAsLastSibling();
+
+            // 清單框：貼在下拉鈕正下方，高度最多到內容區底（超出就捲）。座標要補擋板多出去的 3000。
+            float rootH = FrameH - TitleH - Pad * 2f;
+            float listY = _blDropY + _blDropH + 4f;
+            float listW = GroupW - 28f;
+            float contentH = rows * BlRowH;
+            float listH = Mathf.Min(contentH + 8f, rootH - listY);
+            var list = UIBuilder.Image(_blPopup, "List", null, new Color(0.06f, 0.06f, 0.08f, 0.98f));
+            list.raycastTarget = true;   // 吃掉清單上的點擊，不穿到擋板
+            Place(list.rectTransform, _blDropX + 3000f, listY + 3000f, listW, listH);
+            SlotOutline.Create(list.transform, "Border", ColAccent * 0.7f, 2f);
+
+            // 捲動：Viewport（RectMask2D 裁切）＋ Content（高度＝全部列）。面板開著時 timeScale=0，ScrollRect 用 unscaled 時間，照常能捲。
+            var viewGo = UIBuilder.Create("Viewport", list.transform);
+            var view = UIBuilder.Stretch(UIBuilder.Rect(viewGo), 4f, 4f, 4f, 4f);
+            viewGo.AddComponent<RectMask2D>();
+            var contentGo = UIBuilder.Create("Content", view);
+            var content = UIBuilder.Rect(contentGo);
+            content.anchorMin = new Vector2(0f, 1f);
+            content.anchorMax = new Vector2(1f, 1f);
+            content.pivot = new Vector2(0f, 1f);
+            content.anchoredPosition = Vector2.zero;
+            content.sizeDelta = new Vector2(0f, contentH);
+            var sr = list.gameObject.AddComponent<ScrollRect>();
+            sr.viewport = view;
+            sr.content = content;
+            sr.horizontal = false;
+            sr.vertical = true;
+            sr.movementType = ScrollRect.MovementType.Clamped;
+            sr.inertia = false;
+            sr.scrollSensitivity = BlRowH;
+
+            float cellW = (listW - 8f - BlSeriesColW - 3f * 8f) / 3f;
+
+            // 第 0 列：人類
+            AddBloodlineRowLabel(content, 0, "—");
+            AddBloodlineCell(content, 0, 0, Dipan.Gacha.BloodlineTable.HumanId, cellW);
+
+            for (int r = 0; r < series.Count; r++)
+            {
+                var s = series[r];
+                AddBloodlineRowLabel(content, r + 1, s.DisplayName);
+                for (int st = 1; st <= Dipan.Gacha.BloodlineSeriesTable.MaxStage; st++)
+                {
+                    int id = s.IdOfStage(st);
+                    if (id <= 0 || Dipan.Gacha.BloodlineTable.Get(id) == null) continue;
+                    AddBloodlineCell(content, r + 1, st - 1, id, cellW);
+                }
+            }
+
+            // 目前選的那一列捲進可視範圍（大概置中）
+            int selRow = 0;
+            for (int r = 0; r < series.Count; r++)
+                for (int st = 1; st <= Dipan.Gacha.BloodlineSeriesTable.MaxStage; st++)
+                    if (series[r].IdOfStage(st) == _blSelectedId) selRow = r + 1;
+            float viewH = listH - 8f;
+            if (contentH > viewH)
+            {
+                float y = Mathf.Clamp(selRow * BlRowH - viewH * 0.5f + BlRowH * 0.5f, 0f, contentH - viewH);
+                sr.verticalNormalizedPosition = 1f - y / (contentH - viewH);
+            }
+        }
+
+        void AddBloodlineRowLabel(RectTransform content, int row, string text)
+        {
+            var t = UIBuilder.Text(content, $"Series_{row}", text, 20, ColAccent, TextAnchor.MiddleLeft);
+            Place(t.rectTransform, 14f, row * BlRowH, BlSeriesColW - 14f, BlRowH);
+        }
+
+        void AddBloodlineCell(RectTransform content, int row, int col, int id, float cellW)
+        {
+            int stageNo = col + 1;
+            string name = Dipan.Gacha.BloodlineTable.NameOf(id, "?");
+            string label = id == Dipan.Gacha.BloodlineTable.HumanId ? "人類（主角原型）" : $"{stageNo}　{name}";
+            bool selected = id == _blSelectedId;
+            bool current = id == Dipan.Gacha.BloodlineSystem.CurrentBloodlineId;
+
+            var b = UIBuilder.Button(content, $"Bl_{id}", label, () =>
+            {
+                SetBloodlineSelection(id);
+                CloseBloodlinePopup();
+            }, selected ? ColNavOn : new Color(1f, 1f, 1f, 0.06f));
+            Place((RectTransform)b.transform, BlSeriesColW + col * (cellW + 8f), row * BlRowH + 3f, cellW, BlRowH - 6f);
+            var t = b.GetComponentInChildren<Text>();
+            if (t != null)
+            {
+                t.fontSize = 20;
+                t.alignment = TextAnchor.MiddleLeft;
+                t.color = current ? ColOk : (selected ? ColAccent : Color.white);   // 綠＝目前外型、金＝選中
+                UIBuilder.Stretch(t.rectTransform, 14f, 6f, 0f, 0f);
+            }
+        }
+
+        void OnClickBloodlineTransform()
+        {
+            CloseBloodlinePopup();
+            if (Dipan.Gacha.BloodlineSystem.IsPerforming)
+            {
+                AlertPanel.Toast("作弊：變身演出進行中，等演出結束再換");
+                return;
+            }
+            if (UnityEngine.Object.FindObjectOfType<PlayerController>() == null)
+            {
+                AlertPanel.Toast("作弊：找不到主角（不在地圖裡？）");
+                return;
+            }
+            if (!Dipan.Gacha.BloodlineSystem.SetCheatOverride(_blSelectedId))
+            {
+                AlertPanel.Toast($"作弊：血統 id {_blSelectedId} 在血統表找不到");
+                return;
+            }
+            AlertPanel.Toast($"作弊：變身為「{Dipan.Gacha.BloodlineTable.NameOf(_blSelectedId)}」（關掉面板觀看）");
+            RefreshBloodlineInfo();
+        }
+
+        void OnClickBloodlineRestore()
+        {
+            CloseBloodlinePopup();
+            if (Dipan.Gacha.BloodlineSystem.CheatOverrideId == 0)
+            {
+                AlertPanel.Toast("作弊：目前沒有作弊變身，不用還原");
+                return;
+            }
+            Dipan.Gacha.BloodlineSystem.ClearCheatOverride();
+            AlertPanel.Toast($"作弊：還原為「{Dipan.Gacha.BloodlineSystem.CurrentDisplayName}」");
+            RefreshBloodlineInfo();
+        }
+
+        void RefreshBloodlineInfo()
+        {
+            // 第一次開分頁：下拉預設帶入目前外型的血統
+            if (_blSelectedId < 0 || Dipan.Gacha.BloodlineTable.Get(_blSelectedId) == null)
+                SetBloodlineSelection(Dipan.Gacha.BloodlineSystem.CurrentBloodlineId);
+            else if (_blDropLabel != null && string.IsNullOrEmpty(_blDropLabel.text))
+                SetBloodlineSelection(_blSelectedId);
+
+            if (_blStatus == null) return;
+            int cheat = Dipan.Gacha.BloodlineSystem.CheatOverrideId;
+            int dream = Dipan.Gacha.BloodlineSystem.DreamOverrideId;
+            var sb = new System.Text.StringBuilder();
+            sb.Append("目前外型：").Append(BloodlineOptionLabel(Dipan.Gacha.BloodlineSystem.CurrentBloodlineId)).Append('\n');
+            sb.Append("作弊變身：").Append(cheat > 0 ? BloodlineOptionLabel(cheat) : "無").Append('\n');
+            if (dream > 0) sb.Append("夢境覆寫：").Append(BloodlineOptionLabel(dream)).Append('\n');
+            sb.Append("按「還原」會回到：").Append(BloodlineOptionLabel(Dipan.Gacha.BloodlineSystem.RuleBloodlineId))
+              .Append(Dipan.Gacha.BloodlineSystem.IsFixedThisCycle ? "（存檔的本世血統）" : "（存檔還沒選血統）");
+            _blStatus.text = sb.ToString();
         }
 
         // ───────────────────────── 版面小工具 ─────────────────────────
