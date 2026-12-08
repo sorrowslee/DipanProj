@@ -840,6 +840,24 @@ namespace Dipan.Gacha
                 rift.SetStyle(def.RiftStyle);
             }
             else if (rift != null) rift.SetStyle(null);
+
+            // ⑬ 九尾開屏（每 20～30 秒九條實體狐尾從背後開屏成大半圓，再崩解成櫻花瓣落到腳邊；畫在角色之下＋前方花瓣一層；九尾天狐）
+            var foxTail = go.GetComponent<BloodlineFoxTail>();
+            if (!string.IsNullOrEmpty(def.TailStyle))
+            {
+                if (foxTail == null) foxTail = go.AddComponent<BloodlineFoxTail>();
+                foxTail.SetStyle(def.TailStyle);
+            }
+            else if (foxTail != null) foxTail.SetStyle(null);
+
+            // ⑭ 六翼虛影（每 20～30 秒背後六片翅膀虛影刺出放大，再崩解成黑白羽毛落到腳邊；畫在角色之下＋前方羽毛一層；路西法）
+            var wingGhost = go.GetComponent<BloodlineWingGhost>();
+            if (!string.IsNullOrEmpty(def.WingStyle))
+            {
+                if (wingGhost == null) wingGhost = go.AddComponent<BloodlineWingGhost>();
+                wingGhost.SetStyle(def.WingStyle);
+            }
+            else if (wingGhost != null) wingGhost.SetStyle(null);
         }
     }
 }

@@ -204,6 +204,20 @@ namespace Dipan.Gacha
         /// 目前只有維達爾 152（填 <c>Rift</c>），任何非空值都一樣。留空 = 無。見 readme/BLOODLINE.md §5b〈`RiftStyle`：夾縫閃爍〉。
         /// </summary>
         public string RiftStyle;
+
+        /// <summary>
+        /// **九尾開屏**（第 39 欄 `TailStyle`，2026-12-08，<see cref="BloodlineFoxTail"/>）：每 20～30 秒九條實體狐尾從背後開屏成大半圓，
+        /// 再從尾尖往根崩解成櫻花瓣飄落到腳邊。目前只有九尾天狐 102（填 <c>NineTail</c>），任何非空值都一樣。留空 = 無。
+        /// 見 readme/BLOODLINE.md §5b〈`TailStyle`：九尾開屏〉。
+        /// </summary>
+        public string TailStyle;
+
+        /// <summary>
+        /// **六翼虛影**（第 40 欄 `WingStyle`，2026-12-08，<see cref="BloodlineWingGhost"/>）：每 20～30 秒背後六片翅膀各浮現一片半透明虛影，
+        /// 沿原方向刺出放大，再崩解成黑白羽毛飄落到腳邊。目前只有路西法 112（填 <c>LuciferWings</c>），任何非空值都一樣。留空 = 無。
+        /// 見 readme/BLOODLINE.md §5b〈`WingStyle`：六翼虛影〉。
+        /// </summary>
+        public string WingStyle;
     }
 
     /// <summary>
@@ -406,6 +420,8 @@ namespace Dipan.Gacha
                 d.AttackScale = atkScale <= 0.01f ? 1f : Mathf.Clamp(atkScale, 0.3f, 3f);
                 d.ArcStyle = CsvUtil.Field(v, 36);   // 身邊電弧（36 欄，2026-12-07）。留空 = 無。
                 d.RiftStyle = CsvUtil.Field(v, 37);  // 夾縫閃爍（37 欄，2026-12-07）。留空 = 無。
+                d.TailStyle = CsvUtil.Field(v, 38);  // 九尾開屏（38 欄，2026-12-08）。留空 = 無。
+                d.WingStyle = CsvUtil.Field(v, 39);  // 六翼虛影（39 欄，2026-12-08）。留空 = 無。
 
                 _byId[id] = d;
             }

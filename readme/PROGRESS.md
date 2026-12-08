@@ -13,6 +13,21 @@
   ⑥ **同日再校正**（作者：②的寄生體、凡赫辛還是不對）：**寄生體**第三次才對——第 4～5 張是背後觸手的刀刃揮過去，**右手直直伸到最遠是第 6 張**（全段右緣最遠 214px；第二輪的第 17 張是同一個姿勢）。中間試過「改用第二輪 14～23 張、出手幀＝原第 14 張」也是刀刃那張，作者截圖指出放開後播到的伸手姿勢才對 ⇒ 回到第一輪 1～13 張、出手幀 **6**，第二輪 14～23 張留在備份。⚠ 教訓：**「伸手」要看手／爪本體伸多遠，背後觸手、武器刀刃的揮擊不算**——量每張的右緣最遠處比肉眼看縮圖準。**凡赫辛**舉弩瞄準一段（10～15 張）後第 16 張發射、往後震（弩前緣後退 11px）⇒ 出手幀 **16**。寄生體 attack 體積不變、影子錨點 auto 重算。
   <br>**作者要做的**：見 TODO〈玩家攻擊動畫改成「出手幀」制〉（Reimport＋再跑一次 Sync）。
 
+* [x] **路西法三階特效「六翼虛影」（⏳ Roslyn 編譯 0 錯誤〔編輯器＋打包〕、shader 未實機；`develop`、未 commit）**（2026-12-08，作者：背後三對翅膀後面出現對應的虛影，朝各自方向刺出放大、半透明，之後化成黑白羽毛往下飄落；黑翼紫光、白翼白金光；觸發同天狐；素材先請 GPT 畫）
+  ① 新元件 **`Scripts/Gacha/BloodlineWingGhost.cs`**＋新 shader **`Resources/Shaders/BloodlineWingGhost.shader`**＋翅膀圖 **`Resources/VfxEffects/BloodlineWingGhost/wing_black.png`／`wing_white.png`**（GPT 1 次額度、洋紅底去背；跟原稿比對夠像，沒改用裁切）。
+  ② 表B 新欄 **`WingStyle`**（第 40 欄）只填 112＝`LuciferWings`（其他列沒動）；`BloodlineTable`、`BloodlineSystem.ApplyGodhoodFx`（第 ⑭ 層）。
+  ③ 模擬 `tools/art/bloodline_Angelborn/fx/sim_wings.py`（作者看 v1→v2：黑羽從「針葉」改寬、改質感）＋驗證 `port_check_wings.py`（遊戲版逐像素，左右面向都比過；比對時發現黑羽光暈在 Linear 空間太亮，shader 改 ×0.3）。GIF `TempImage/bloodline_Angelborn_fx/`。說明 BLOODLINE §5b〈`WingStyle`：六翼虛影〉。
+  <br>**作者要做的**：Unity 編譯（新 shader 看 Console）、Reimport BloodlineTable 與兩張翅膀圖；作弊面板「血統」→ 路西法 → 變身，等 2～4 秒看第一次；左右轉身、邊走邊演都看一下。
+
+* [x] **九尾天狐三階特效「九尾開屏」（⏳ Roslyn 編譯 0 錯誤〔編輯器＋打包〕、shader 未實機；`develop`、未 commit）**（2026-12-08，作者：類似克蘇魯觸手但換成狐尾，像孔雀開屏，開屏後每條尾巴分裂成櫻花瓣落下；定實體尾巴、繞過頭頂的大半圓、淡粉櫻花、落到腳底地面才淡出；看過模擬 GIF 後「如果能做得一樣就太棒了」）
+  ① 新元件 **`Scripts/Gacha/BloodlineFoxTail.cs`**＋新 shader **`Resources/Shaders/BloodlineFoxTail.shader`**：九條實體狐尾從後腰開屏成大半圓 → 從尾尖往根崩解（前緣染粉）→ 每條 30 片櫻花瓣飄落、落地平躺淡出；每 20～30 秒一次。尾巴毛色與花瓣形狀全部程式算、不用貼圖；兩個 renderer（後層尾巴＋後方花瓣、前層落在腳前的花瓣）。
+  ② 表B 新欄 **`TailStyle`**（第 39 欄）只填 102＝`NineTail`（其他列沒動）；`BloodlineTable`、`BloodlineSystem.ApplyGodhoodFx`（第 ⑬ 層）。
+  ③ 模擬 `tools/art/bloodline_Qingqiuborn/fx/sim_tails.py`（GIF `TempImage/bloodline_Qingqiuborn/fx/nine_tails_v1.gif`）＋驗證 `port_check.py`（C#＋shader 翻成 numpy 逐像素光柵化，面向左右都比過，與模擬一致）。說明 BLOODLINE §5b〈`TailStyle`：九尾開屏〉。
+  <br>**為什麼這樣做**：作者要「跟模擬一樣」，所以先寫模擬定稿，再把 C# 與 shader 逐行翻回 numpy 畫一次，確認翻成遊戲座標（y 往上、面向鏡射、網格 UV、外框寬）沒有出錯——shader 在 Unity 外編不了，這是交付前唯一能看到「遊戲版長什麼樣」的方法。
+  ④ **尾巴造型重做**（同日，作者：櫻花沒問題，但尾巴太像白色的海帶）：改成原圖那叢尾巴的火焰／逗號形——長 1.2、最寬 0.40 身高，32% 處最寬後快速收成尖勾，九條同向順時針捲；拿掉平行毛流、毛溝與波浪邊，改成外亮內暗的體積漸層＋三筆往尾尖收攏的毛束線；扇面前端 8°→20°。元件與 shader 同步改；`port_check.py` 加 `gif` 參數，GIF 直接用遊戲版算式逐像素畫（`TempImage/bloodline_Qingqiuborn/fx/nine_tails_v2.gif`）；`sim_tails.py` 標為過期。Roslyn 重編 0 錯誤。
+  ⑤ **加強厚度與毛茸茸**（同日，作者：沒有厚重感、毛茸茸的感覺，看起來是薄薄一片）：毛邊（往尾尖傾斜、成簇、末端漸透的毛尖）＋圓柱體光影＋短毛絲紋理＋尾巴之間的投影帶（網格多一層 kind 2）；拿掉硬外框。GIF `nine_tails_v3.gif`；Roslyn 重編 0 錯誤。
+  <br>**作者要做的**：Unity 編譯（新 shader 看 Console 有沒有 shader 錯誤）、Reimport BloodlineTable；作弊面板「血統」→ 九尾天狐 → 變身，等 2～4 秒看第一次；左右轉身、邊走邊演都看一下。
+
 * [x] **作弊面板新增「血統」分頁：任選血統直接變身（⏳ Roslyn 編譯 0 錯誤〔編輯器＋打包兩種〕、未實機；`develop`、未 commit）**（2026-12-08，作者：測血統每次都要等變身動畫＋血統轉移介面，測完一種還得重開編輯器才能測下一種）
   ① **作弊面板**（`UI/Panels/CheatPanel.cs`）新分頁「血統」：下拉選單（人類＋每個系列 1~3 階；清單排成一個系列一列 × 三階三格、超出高度用滾輪捲，綠字＝目前外型、金字＝選中）＋「變身」＋「還原」＋狀態列（目前外型／作弊變身／按還原會回到哪）。
   ② **`BloodlineSystem`**：新增作弊覆寫層 `SetCheatOverride`／`ClearCheatOverride`／`CheatOverrideId`，優先序 作弊 ＞ 夢境 ＞ 存檔；喝藥規則改讀新的 `RuleBloodlineId`（不吃作弊）；`TryDrink` 成功時順手解除作弊。不寫存檔、不播演出。
