@@ -4,6 +4,50 @@
 > **本檔一律倒序（最新在最上）**，新條目直接加在這段註記下方。記錄格式與大小封存規則見 [DOCS_GUIDE.md](DOCS_GUIDE.md)。
 > 較舊條目（專案初期 ~ 2026-11-17，共 522 條；2026-08-21、2026-08-27、2026-10-01、2026-12-03 四次搬入）已**原文照錄**封存至 [archive/PROGRESS-archive.md](archive/PROGRESS-archive.md)，檔頭附逐條索引；查歷史脈絡去那裡，別當作已遺失。
 
+* [x] **血統角色高度對照表（`ArtSource/BloodlineLineup/`，`develop`、未 commit）**（2026-12-08，作者：調不同血統大小時沒有參照物、都憑感覺）
+  新工具 `tools/art/art_remake/tools/bloodline_lineup.py`（從鬼母那次的臨時腳本 `TempImage/bloodline_Yomiborn/tools/lineup.py` 擴充）：讀表A／表B 自動排版，每張 Base 打頭＋若干整個系列，張數依最大寬自動決定、各張寬度平均；顯示高＝idle 第一幀可見高（alpha > 10）× `BodyScale`，跟 `PlayerAnimator.ResolveTiles` 同算法。目前 16 系列 48 血統共 6 張，索引 `ArtSource/BloodlineLineup/README.md`。
+  規則寫進 BLOODLINE §2〈角色高度對照表〉與 §7 第 4c 步、tools/art README §2.6：**新增血統、改 `BodyScale`、換 idle 圖之後要重跑**。
+  <br>**作者要做的**：照圖調 `BodyScale`，調完叫 AI 重跑（或自己跑上面那行）。
+
+* [x] **伊邪那美 angry 立繪換動作**（2026-12-08，作者：伸手那張手掌有問題，換動作不用修手）：GPT 在原立繪對話（「Generate Izanami Portrait」）照 normal 重產。第一版「雙手藏袖、布被風往外翻飛」作者判斷**不像憤怒**（沒有臉時情緒全靠動作：布四散沒有方向性、像被吹或受驚）→ 退回；作者選「握拳為自己鼓勵」：前手屈肘、緊握的拳舉在胸前約肩高，另一手垂在身側也握拳，身體微前傾、兜帽略低、袍子靜止（拳頭寫明「手指全收進掌心、拇指壓在手指上」，一次就對）。去背 `cutout_magenta_keep`→`defringe`→`clean_magenta`，`fit_talk_portrait.py --tall --cx 440`（同整組）。check：FAIL 0、WARN 1（頂差 36＝原本 hurt／fear 就比較低）。被退的兩版留在 `TempImage/bloodline_Yomiborn/work/`（`talk_Izanami_angry_OLD_installed.png` 伸手版、`talk_Izanami_angry_v2_windy_rejected.png` 翻飛版）。`.meta` 沒動。**通則：無臉角色的憤怒要有「朝向目標／蓄力」的方向性，四散的布只會讀成被吹或受驚。**
+* [x] **伊邪那美夢境台詞改句**（2026-12-08，作者）：LanguageTable 1020 → 「在夢中，我是萬物之母，`\n`眾生最初的起點，也是最後的歸宿」（「萬物之母，」後換行）；英文照新句改寫、同位置換行。
+* [x] **死氣波光束尾端改成收尖＋煙絲啃碎**（2026-12-08，作者實機截圖：結尾節點一刀切的方頭不好看）：`DeathBeam.shader` 新參數 `_TipLen` 2.4／`_TipTaper` 0.08／`_TipBreak` 0.7——最後 2.4 單位整條帶子（黑芯、煙、外光一起）往尾尖收成一點，尾段再被煙絲雜訊啃碎；原本頭尾各 0.35 的線性淡出只留砲口端。numpy 預覽 `TempImage/weapon_deathwave/deathbeam_tip_preview.png`。只改 shader，C# 沒動。
+* [x] **新手夢境固定伊邪那美**（2026-12-08，作者）：`DreamTutorialFlow.DebugForceBloodlineId` 0 → **162**（測死氣波／白貓用），⚠ 測完要改回 0。
+* [x] **死氣波：伊邪那美專武（黑色雷射＋浮出骷髏、三道追蹤）＋玩家武器「死氣波」（⏳ Roslyn 編譯 0 錯誤、未實機；`develop`、未 commit）**（2026-12-08，作者規格：雷射型、黑色基底、黑色雷射旁漂浮骷髏出現消失、追蹤、一次分裂三個＝三階專屬強化版；另做一把玩家裝備用的「死氣波」，特效一樣、沒有追蹤跟分裂）
+  ① **新外觀**：武器表新欄 **`LaserStyle`**（只有 Laser 讀；空＝照舊 BeamFxID）。填 `DeathSkull` ⇒ `PlayerController` 改建新元件 **`Scripts/Weapon/DeathBeamVisual.cs`**＋新 shader **`Resources/Shaders/DeathBeam.shader`**（premultiplied：黑芯＋灰黑死氣＋極淡冷灰外光，程序化雜訊）；光束兩側不定時浮出煙霧骷髏（沿用 `VfxEffects/BloodlineMist/soul_skull`，不另產圖）。為什麼另寫：DipanVfx BeamVisual 全是加色、畫不出黑（同誅魔之刃黑色閃電）。改到：`WeaponData`／`WeaponModeSpec`（欄位＋Laser 有效欄，工坊自動跟上）／`WeaponManager`（讀欄、不認得的樣式報問題）／兩處武器拷貝（`PlayerAbilities`、集氣快照）／`MapManager` 換圖收掉／`PlayModeStaticReset`。numpy 照 shader 公式預覽 `TempImage/weapon_deathwave/deathbeam_preview.png`。
+  ② **資料**（只新增列＋武器表表頭一欄）：配方 **100**（正式：單道、穿透 50、長 9、DOT 0.25 秒）／**101**（夢境：`SplitLv 2`＋`SpreadSpacing 30`＝3 道扇形 60°、`HomingLv 5`、長 11、DOT 0.2 秒）；武器 **85 死氣波**（傷害 20、寬 0.6）／**86 死氣波(夢境)**（傷害 30、寬 0.8）／**909 測試-死氣波**（＝86，GM 區間）；耗魔 0（同其他專武）；ItemTable **85 死氣波**（正式道具，沒進抽選池）＋**909 測試・死氣波**；表B 162 `DreamWeaponId` 84 → **86**。
+  ③ **icon**（ChatGPT 燃燈劫專案，附既有三張武器 icon＋伊邪那美角色圖，一次過）：青銅框裡的白骨骷髏、張口吐出一道黑煙、旁邊兩個小亡魂 → `Resources/UI/Icons/Equipment/icon_deathwave.png`（500×500，`.meta` 照 icon_zhumo、換 guid）。
+  <br>**作者要做的**：見 TODO〈死氣波〉。
+* [x] **伊邪那美 `BodyScale` 1.5 → 1.3（跟鬼婆一樣）、白貓 `Size` 0.48 → 0.38（約八成）**（2026-12-08，作者）：只改表B 162 與 PetTable 各一格，體型表 `ArtSource/BloodlineLineup/` 重跑。貓的大小以人類身高為準，不受伊邪那美縮放影響。
+* [x] **鬼母四件小修：白貓放大兩倍、三階攻擊位移、一階更名鬼乩身、TempImage 還原（⏳ 未實機；`develop`、未 commit）**（2026-12-08，作者委託）
+  ① **白貓** `PetTable` `Size` 0.24 → **0.48**；體型表工具 `bloodline_lineup.py` 加畫寵物（表B `PetStyle` → PetTable，畫在主人右邊、高＝Size×K），`ArtSource/BloodlineLineup/` 重跑。
+  ② **伊邪那美往右攻擊、放開回 idle 會往右挪**：attack 原圖人物畫在畫布偏左（換算 idle 像素偏後約 7.7px），程式只有 Y 有腳底錨點、X 一律畫布中心 ⇒ attack 10 張整組右移 11px（不重取樣），影子錨點 attack 列 AnchorX −12 → −1。新坑 PROBLEMS **G31**、新工具 `tools/art/art_remake/tools/hcenter.py`；全血統掃過，神諭者 attack 也有同方向偏移，未處理。原圖備份 `TempImage/bloodline_Yomiborn/backup_attack_shift_20261208/`。
+  ③ **一階更名**：鬼婆憑依(50%)／OnibabaPossession50 → **鬼乩身／OnibabaVessel**——表B 160（Key、DisplayName、SpriteFolder）、ShadowAnchorTable 4 列、表A／BaseBloodRoll 備註；`SequenceImage/Yomiborn/OnibabaVessel`、`Talk/Yomiborn/OnibabaVessel` 資料夾連 .meta 改名（guid 不變），序列圖檔名前綴也改；`ArtSource/Bloodlines/Yomiborn/OnibabaVessel.png`。StreamingAssets 的舊資料夾交給 Sync Map Assets 清（它會刪 GameAssets 已不存在的圖）。
+  ④ **TempImage**：作者誤刪後從垃圾桶還原（因 AI 先建了新的 TempImage 而被改名成「TempImage 下午4.36.15」）；AI 把新建的 `bloodline_Yomiborn/icon_v2` 併回去、刪掉空的新資料夾、改回原名。
+  <br>**作者要做的**：Reimport `BloodlineTable`／`BloodlineSeriesTable`／`BaseBloodRoll`／`ShadowAnchorTable`／`PetTable`；**Sync Map Assets**（改名＋攻擊圖平移都要）；實機看伊邪那美攻擊放開還會不會挪、白貓大小。
+* [x] **鬼母藥瓶 icon 換紋章（白兜帽 → 二階黑面）**（2026-12-08，作者：原版看起來太像天使）：`Resources/UI/Icons/Items/positions/bloodline/bloodline_Yomiborn.png` 換成 GPT 改圖版——瓶身、框、瓶塞不變，中央紋章改成骨白底上的鬼婆黑頭（長黑髮、全黑無五官、只露一張小尖牙嘴），藥液改成黑墨帶灰煙（第一版全黑在背包深色格裡會消失，第二版定稿）。去背 `cutout_magenta_keep`→`defringe`，內容框對齊其他瓶（y 30～467）。`.meta` 沒動。舊圖與兩版原圖在 `TempImage/bloodline_Yomiborn/icon_v2/`。
+* [x] **伊邪那美的白貓寵物（新的一層 `PetStyle`／`BloodlinePet`）（⏳ Roslyn 編譯 0 錯誤、未實機；`develop`、未 commit）**（2026-12-08，作者：進化成伊邪那美後白貓自動出現，除非作弊面板轉換血統或未來的輪迴，否則不會消失）
+  ① **程式**：新元件 `Scripts/Gacha/BloodlinePet.cs`（地上跟著走、坐下、趴下睡、醒來）＋`PetTable.cs`（載入 `Assets/Data/PetTable.csv`）；`BloodlineTable` 第 41 欄 `PetStyle`、`BloodlineSystem.ApplyGodhoodFx` 第 ⑮ 層；`FamiliarTableProvider` 加 `petCSV`（`MainScene.unity` 已直接拖好、`PetTable.csv.meta` 自建 guid）；`PlayModeStaticReset` 加 `PetTable.ResetForPlayMode()`。
+  ② **跟隨**：沿宿主走過的路（記錄腳底軌跡）⇒ 不穿牆、不必查可走層；速度＝宿主速度＋落後量追趕、平滑加減速，宿主一直走時不會走走停停；落後太遠／換圖／傳送直接出現在身後淡入。
+  ③ **休息**：停 3～6 秒坐下（會舔爪子）、再 8～14 秒趴下睡；走開時坐著倒播 sitDown 站起、睡著接 lieDown 倒播＋wakeUp（伸懶腰）。
+  ④ **大小**：以人類角色高為準（不乘 BodyScale），站姿可見高 0.24 角色高；各動作大小補正由銜接幀量出（sleep 那組畫大了 ⇒ 0.70）。Python 照抄邏輯跑過一段「走、停、轉彎、睡、回頭」的模擬，狀態切換與距離都正常；大小預覽 `TempImage/bloodline_Yomiborn/work/pet_preview.jpg`。
+  ⑤ **資料**：表B 162 `PetStyle`=IzanamiCat（表頭加 `PetStyle`，其他列沒動）。文件 BLOODLINE §5b〈`PetStyle`：寵物〉、§8。
+  <br>**作者要做的**：Reimport `BloodlineTable`／`PetTable`、Sync Map Assets（白貓序列圖）、作弊面板變伊邪那美實機看大小／跟隨／坐下睡覺；`Size` 等參數直接改 PetTable.csv。
+* [x] **鬼母正式序列圖接上：切割、砍攻擊幀、出手幀、大小、影子（⏳ 未實機；`develop`、未 commit）**（2026-12-08，作者委託）
+  ① **切割**：作者 AutoSprite 抓回的 20 張合圖（三階 ×4 動作＋白貓 8 動作）照 `Editor/SpriteSheetSplitter.cs` 同一演算法（Python 移植 `TempImage/bloodline_Yomiborn/tools/split_sheet.py`；AI 無法點 Unity 選單）切進 `SequenceImage/Yomiborn/<角色>/{idle,walk,attack,dead}` 與 `Companions/IzanamiCat/<動作>`，跨線率全 0%；暫代圖與「封存 3」已刪。
+  ② **攻擊**（BLOODLINE §7 第 7c 步）：三階都沒有畫進圖的特效（孤立塊、半透明比例都正常）。出手後都是同一個定格 ⇒ 砍：一階 14～25、二階 12～25、三階 11～25（原圖備份 `TempImage/bloodline_Yomiborn/backup_attack_original_20261208/`）；表B `AttackReleaseFrame` **13／11／10**（一、二階是刀揮到身前那張，程式建議的是舉刀最高那張，屬「由上往下劈」常見誤判）。砍完量攻擊大小：顯示時第 1 張相對 idle 0.996／0.987／1.010 ⇒ `AttackScale` 不填。
+  ③ **大小**：一階 idle 原圖畫太大（第一幀高 190、其他動作約 130），dead 第一幀只有 idle 的 0.69 ⇒ 用 `fix_dead_scale.py` 以腳底把 idle 縮 0.692、腳底對齊 dead（同凡赫辛，PROBLEMS G23；備份 `backup_idle_original_20261208/`）；二、三階各動作腳底／dead 都在容許內。`BodyScale` 跟其他血統並排比過定 **1／1.3／1.5**（表B 160～162，Note 同步改）。
+  ④ **影子**：`ShadowAnchorTable` 12 列暫代改成 `shadow_anchor.py` 依正式圖離線算（auto）。
+  <br>**作者要做的**：Reimport `BloodlineTable`／`ShadowAnchorTable`、Sync Map Assets、實機看出手幀與大小；待辦見 TODO〈鬼母血統〉。
+* [x] **新血統：鬼母 Yomiborn（鬼婆憑依(50%) → 鬼婆 → 伊邪那美）角色圖＋白貓隨從圖＋立繪＋成品瓶＋資料表（⏳ 未實機；序列圖暫代；`develop`、未 commit）**（2026-12-08，作者委託）
+  ① **角色圖**（一階一階審）：一階＝作者自己用 GPT 調的版本（半張老鬼婆臉＋半張咬牙流淚的主角臉、灰紫老人手臂、破布婦人衣、菜刀），AI 只轉規範；二階＝作者設計稿轉規範，追加「只露一張小嘴」（無眼無鼻）、菜刀握法修正（刀口朝外、刀背靠腿）；三階＝作者設計稿轉規範，雙手空、白長手套、不透明布料、裙襬落地不攤開、**腳完全藏在裙裡（無腳角色，作者選 B）**；另設計三階隨從**白貓**（站姿基準圖）。定稿 → `ArtSource/Bloodlines/Yomiborn/{OnibabaPossession50,Onibaba,Izanami,IzanamiCat}.png`。
+  ② **資料表**（只新增列）：表A 第 16 列（`DreamDramaId` 106）；表B 160～162（`BodyScale` 全 1、`WalkSpeed` 留空、五屬性佔位；162 `DreamWeaponId` **暫借 84**）；藥劑 3160～3162（TipStats／TipLore 照 GPT 概述）；血統池 3160；夢境台詞 drama 106／TalkGroup 103／DramaTalk 298／`lang:1020`「我是萬物最初的母親，亦是眾生最後的歸宿。」（GPT 概述原句）。
+  ③ **立繪**：`Talk/Yomiborn/{OnibabaPossession50,Onibaba,Izanami}/` 各 6 情緒，全部窄版；`fit_talk_portrait.py --tall`，轉換面板要露臉所以整組平移（一階 `--cx 400`、二階 `--cx 360`、三階 `--cx 440`；二階憤怒那張動作太大單獨用 `--cx 430` 免得被畫布切邊）；`check_bloodline_portraits.py` FAIL 0。**作者定的立繪規則**：一階的主角半臉永遠是掙扎表情、情緒全由鬼婆半臉＋肢體表現（normal＝鬼婆冷笑）；二階無五官、只用嘴形＋肢體；三階無臉、只用節制的手勢。meta 照獵魔人、換新 guid。
+  ④ **成品瓶** `Resources/UI/Icons/Items/positions/bloodline/bloodline_Yomiborn.png`（黑白交融液、白兜帽黑洞徽章、頸繫灰白粗布）。
+  ⑤ **暫代**：序列圖一階←獵魔人 Hunter、二階←凡赫辛、三階←克蘇魯（只複製 png）；`AttackReleaseFrame` 跟著暫代圖填 10／16／1；`ShadowAnchorTable` 照抄 12 列成 `characters/yomiborn/*`——**正式序列圖到了：刪掉 12 列重算、重填出手幀**。
+  <br>**這次的坑**（詳見 CHATGPT_IMAGE_WORKFLOW §7.10）：洋紅底滲進黑髮／黑皮膚變成暗紅細條（新工具 `clean_redspill.py`）；角色本身帶紫（一階鬼婆手臂）時去溢色會把手臂洗灰（`clean_magenta.py --strong-only`）；GPT 編輯常常拿錯底圖（指定 v3a 卻改 v3b）；表情差分一次要五張又全畫成開心，改成一次一張就全對。
+  <br>**作者要做的**：Unity Reimport 上述 8 張 CSV；`Project Tools → Sync Map Assets`（新的 Talk／SequenceImage 資料夾）；作弊面板給 3160～3162 實喝看立繪揭示與成品瓶；AutoSprite 正式序列圖（白貓八組動作提示詞在對話裡給過）；三階專武、神格特效（白貓隨從的閒晃程式）之後再做。待辦見 TODO〈鬼母血統〉。
+
 * [x] **攻擊序列圖第二輪：去特效、出手幀往後、大小調整（⏳ 未實機；`develop`、未 commit）**（2026-12-08，作者看過總覽後的 7 點）
   ① **去特效**（新規則：序列圖裡有特效，能移除就移除、不能就砍那張或請作者重繪，寫進 BLOODLINE §2、CHARACTER_SETUP、tools/art README）：毛殭第 12 張月牙跟身體分開 ⇒ `strip_fx.py island` 去掉；第 11 張月牙黏在爪子上、白毛跟月牙同色移不乾淨 ⇒ **砍掉**（出手幀 12 → 11＝去過特效的那張）。維達爾第 10、12 張白色刀光 ⇒ `lowsat 0.88 0.06`＋`island`（第一次用 0.7／0.15 把灰色的劍也吃掉了，收緊門檻才保住），出手幀仍 12。原圖備份 `TempImage/attack_fire_frame/backup_original_20261208/`。新工具 `tools/art/attack_release/strip_fx.py`。
   ② **出手幀往後**：築基期 4 → **7**、元嬰期 6 → **9**（手提起來合印那張；兩組各從昨天的備份搬回 4 張合印定格，否則出手後只剩 1 張就跳回站姿）、寄生體 4 → **5**（右手伸出）、玄狐 7 → **10**、獵魔人 8 → **10**、凡赫辛 6 → **10**（弩瞄準好那張）。

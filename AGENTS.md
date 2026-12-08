@@ -66,7 +66,7 @@ Built-in Render Pipeline、Unity 2022.3）。核心迴圈與底層架構已完�
 | 放/改 NPC、NPC 對話/開介面、未來護送 | [readme/NPC_SYSTEM.md](readme/NPC_SYSTEM.md)（NpcTable 分表、圖沿用 Monsters/SequenceImage 角色圖庫；編輯器與主遊戲的 NpcInstance 是鏡像） |
 | **做劇本**（把口述流程做成關卡：觸發鏈、旗標、演出、出生點、傳送門、分流）| [readme/SCRIPTING_GUIDE.md](readme/SCRIPTING_GUIDE.md)——AI 直接編 `.dipanmap`，改完**一定跑 `tools/scripting/validate_map.py <模組>`**；劇本地圖的傳送門一律「初始停用、劇情開門」 |
 | 陣營/多方互打劇本、動「誰能傷誰」 | [readme/FACTION.md](readme/FACTION.md)（規則單一真相＝`FactionRelations.cs`：敵對/傷害乘數/切層都只改它；擺劇本照 §3 一條龍） |
-| 血統／角色外型／立繪／體型 | [readme/BLOODLINE.md](readme/BLOODLINE.md)（表A 唯一真相；`BodyScale` 純視覺；五屬性只存不套用） |
+| 血統／角色外型／立繪／體型 | [readme/BLOODLINE.md](readme/BLOODLINE.md)（表A 唯一真相；`BodyScale` 純視覺；五屬性只存不套用）——**只要改了任何血統的 `BodyScale`（作者要求調體型時）、新增血統或換 idle 圖，同一次改動裡一定要重跑 `python3 tools/art/art_remake/tools/bloodline_lineup.py` 更新 `ArtSource/BloodlineLineup/` 的角色高度對照表**，不用等作者提醒（BLOODLINE〈角色高度對照表〉） |
 | 發光／亮度／光圈／環境亮度 | [readme/ATMOSPHERE.md](readme/ATMOSPHERE.md)＋[readme/SCENE_EFFECT.md](readme/SCENE_EFFECT.md)（同框 12 盞上限寫死在兩處） |
 | **裝備體系**：武器數值、能力珠效果、品質稀有度、內建特殊效果、給道具時寫死或動態骰、**任何傷害／血量／魔力數字** | [readme/EQUIPMENT.md](readme/EQUIPMENT.md)（單一真相）——**配方的行為欄填等級**（`PierceLv` 等，換算看 GemTable）；全身同種效果**等級相加**；屬性 → 欄位對應只認 `EquipAttributes.cs`；**2026-11-17 起數值尺度 ×10**，新增任何傷害／血量欄或常數照新尺度填，**CSV「留空時的預設值」也要照新尺度**（最容易漏） |
 | 兌換所／**物品稀有度（白藍黃紫）**／新增貨幣 | [readme/EXCHANGE.md](readme/EXCHANGE.md)——稀有度的顏色與名稱只認 `RarityInfo`（`Scripts/Exchange/ExchangeData.cs`），別再各自定義一套 |

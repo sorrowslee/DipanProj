@@ -1,0 +1,8 @@
+Key,Folder,Size,Fps,RunFps,TransitionFps,ScaleWalk,ScaleRun,ScaleSitDown,ScaleSitIdle,ScaleLieDown,ScaleSleep,ScaleWakeUp,FollowDist,StartDist,RunDist,WalkSpeed,RunSpeed,CatchUpMul,TeleportDist,SitMin,SitMax,LieMin,LieMax,WakeLieFrame,WakeUpFrame,AppearTime,ShadowWidth,Note
+# 寵物表（2026-12-08，BloodlinePet 用；表B 的 PetStyle 填這裡的 Key）。序列圖在 GameAssets/Main/Characters/SequenceImage/<Folder>/{idle,walk,run,sitDown,sitIdle,lieDown,sleep,wakeUp}/（來源圖朝右）。
+# Size＝站著（idle 第一幀，含尾巴）的可見高 ÷ 人類角色高（PlayerController.CharacterWorldHeight，不乘宿主 BodyScale——伊邪那美 1.5 倍，貓不跟著變大）。Fps／RunFps／TransitionFps＝一般循環／跑步／坐下趴下站起醒來的播放速度。
+# Scale*＝各動作相對 idle 的大小補正（AutoSprite 各動作畫的貓大小不一；2026-12-08 由相鄰動作的銜接幀量出：sitDown 末幀↔sitIdle、sitIdle↔lieDown 首幀、lieDown 末幀↔sleep、wakeUp 末幀↔idle）。
+# 距離都 × 角色高：FollowDist＝沿宿主走過的路落後多遠就停；StartDist＝停著時落後超過多少才起步（坐著／睡著時也是這個門檻）；RunDist＝超過多少改用跑的；TeleportDist＝超過多少直接出現在宿主身後。
+# WalkSpeed／RunSpeed＝× 角色高／秒；CatchUpMul＝跑步至少是宿主目前速度的幾倍。SitMin～SitMax＝停下幾秒後坐下；LieMin～LieMax＝坐了幾秒後趴下睡。
+# 醒來＝lieDown 倒播到 WakeLieFrame、接 wakeUp 的 WakeUpFrame 播到完（兩幀都是趴低的姿勢，1 起算）。AppearTime＝出現時淡入秒數。ShadowWidth＝影子寬 ÷ 該動作可見寬。
+IzanamiCat,Yomiborn/Companions/IzanamiCat,0.38,12,16,15,0.98,0.98,0.99,0.96,0.90,0.70,1,0.55,0.9,1.6,0.5,2.8,1.15,10,3,6,8,14,10,7,0.8,0.85,伊邪那美（162）的白貓：沿宿主走過的路跟著走、停下來會坐下舔爪子再趴下睡；宿主走開就起身（睡著時伸懶腰）跟上

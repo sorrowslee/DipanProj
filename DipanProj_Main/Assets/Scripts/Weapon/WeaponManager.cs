@@ -255,6 +255,13 @@ public class WeaponManager : MonoBehaviour
             if (weapon.ChainBladeStyle.Length > 0 && !ChainBladeStrike.IsKnownStyle(weapon.ChainBladeStyle))
                 problems?.Add($"ChainBladeStyle「{weapon.ChainBladeStyle}」不認得（新樣式加在 ChainBladeStrike.Styles），會退回瞬發閃電。");
         }
+        // 黑色雷射樣式：只有 Laser 讀（2026-12-08，死氣波）。不認得的樣式照樣讀進來，DeathBeamVisual 會退回 DeathSkull。
+        if (WeaponModeSpec.IsEffective(wmode, "LaserStyle"))
+        {
+            weapon.LaserStyle = S("LaserStyle");
+            if (weapon.LaserStyle.Length > 0 && !DeathBeamVisual.IsKnownStyle(weapon.LaserStyle))
+                problems?.Add($"LaserStyle「{weapon.LaserStyle}」不認得（新樣式加在 DeathBeamVisual.Styles），會用 DeathSkull。");
+        }
 
         weapon.Recipe = recipe;
         weapon.BulletPrefab = BulletPrefab;

@@ -1357,3 +1357,21 @@
 - [ ] 規則：計時到了如果角色不是 idle，就**保留這一場不倒數重來**，等角色**連續 idle 約 0.5 秒**才開演（避免腳步停一下就觸發）；判斷用 `PlayerAnimator.CurrentAnimState == State.Idle`（預覽動作 `PreviewState` 開著時要不要算 idle，動工時確認）。
 - [ ] 演到一半開始走路或攻擊：**照樣演完**（半途收掉像出錯，虛影／尾巴本來就跟著角色走）；倒下時照舊整個收掉。
 - [ ] 順便可考慮：A 類四個的間隔與第一次等待集中到一個共用設定點（現在要改四處）——作者若要「統一調整節奏」再一起做。
+
+
+## 鬼母血統（Yomiborn，第 16 系列）— 2026-12-08
+
+- [ ] **作者**：Reimport CSV（BloodlineSeriesTable／BloodlineTable／ItemTable／BaseBloodRoll／DramaTable／DramaTalkTable／LanguageTable／ShadowAnchorTable）＋ Sync Map Assets；作弊面板給 3160～3162 實喝一輪。
+- [x] **正式序列圖**（2026-12-08）：20 張合圖照 `SpriteSheetSplitter` 同一演算法切好（暫代已刪、封存 3 已刪）；attack 砍出手後的定格〔一階 14～25、二階 12～25、三階 11～25，備份 `TempImage/bloodline_Yomiborn/backup_attack_original_20261208/`〕、`AttackReleaseFrame` 13／11／10；沒有畫進圖的特效；攻擊大小量過（±1.3% 內，`AttackScale` 不填）；一階 idle 畫太大以腳底縮 0.692（PROBLEMS G23，備份 `backup_idle_original_20261208/`）；影子錨點 12 列重算（拼圖 `work/shadow_check.jpg`）。
+- [ ] **作者實機看**：①出手幀 13／11／10（AI 選「刀／手伸到最遠」那張，按住會停在這張）②三階 attack 砍掉的「掌心慢慢翻上」要不要留（備份裡有）③伊邪那美 attack 影子 AnchorX −12（裙襬往左拖，自動算的）。
+- [ ] **`BodyScale`**：2026-12-08 AI 並排比過定 1／1.3／1.5（`TempImage/bloodline_Yomiborn/work/lineup_try.jpg`），⏳ 實機再調。
+- [ ] **三階專屬夢境武器**：162 `DreamWeaponId` 暫借 84 誅魔之刃（夢境版）。
+- [x] **白貓寵物**（2026-12-08）：新的一層 `PetStyle`／`BloodlinePet`（地上跟著走、坐下、睡覺），表B 162 已填 `IzanamiCat`，見 BLOODLINE §5b〈`PetStyle`：寵物〉。
+- [ ] **作者實機看白貓**：①大小（`Size` 2026-12-08 依作者 0.24 → 0.48 → 0.38，伊邪那美 BodyScale 1.5 → 1.3；體型表 lineup_06 有畫）②跟隨距離與走／跑切換、有沒有滑步 ③坐下（正面坐 → 側面坐會轉一下，素材差異）、趴下、醒來伸懶腰 ④換地圖、死亡、劇情藏主角後有沒有正常出現。打包前確認 GameManagers 的 FamiliarTableProvider 有 Pet CSV（AI 已直接改場景拖好）。
+
+## 死氣波（伊邪那美專武＋玩家武器，2026-12-08）
+
+- [ ] **作者**：Reimport `RecipeTable`／`WeaponTable`／`ItemTable`／`BloodlineTable`；作弊面板（L）給道具 **909 測試・死氣波**（夢境版 3 道追蹤）與 **85 死氣波** 到競技場看：黑光束在各種地板上讀不讀得出來、死氣煙與外光的量、骷髏大小／多寡／停留時間。外觀參數：shader 材質 Properties（顏色、煙量、外光量、流速）與 `DeathBeamVisual.Styles`（骷髏數量、大小、壽命）。
+- [ ] **數值**：傷害（正式 20／0.25 秒、夢境 30／0.2 秒）、長度、寬度都是起手值。新手夢境已固定伊邪那美（`DreamTutorialFlow.DebugForceBloodlineId`=162，2026-12-08 作者要求），**測完記得改回 0**。
+- [ ] 正式道具 85 目前沒有任何取得途徑（同誅魔之刃 83，之後放兌換所或劇本）。
+

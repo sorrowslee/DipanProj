@@ -218,6 +218,13 @@ namespace Dipan.Gacha
         /// 見 readme/BLOODLINE.md §5b〈`WingStyle`：六翼虛影〉。
         /// </summary>
         public string WingStyle;
+
+        /// <summary>
+        /// **寵物**（第 41 欄 `PetStyle`，2026-12-08，<see cref="BloodlinePet"/>）：在地上跟著宿主走、停下來會坐下睡覺的小動物，
+        /// 只要血統是這一個就一直在（死亡、換地圖都不消失）。填 PetTable.csv 的 Key（目前只有伊邪那美的 <c>IzanamiCat</c>）。留空 = 無。
+        /// 見 readme/BLOODLINE.md §5b〈`PetStyle`：寵物〉。
+        /// </summary>
+        public string PetStyle;
     }
 
     /// <summary>
@@ -422,6 +429,7 @@ namespace Dipan.Gacha
                 d.RiftStyle = CsvUtil.Field(v, 37);  // 夾縫閃爍（37 欄，2026-12-07）。留空 = 無。
                 d.TailStyle = CsvUtil.Field(v, 38);  // 九尾開屏（38 欄，2026-12-08）。留空 = 無。
                 d.WingStyle = CsvUtil.Field(v, 39);  // 六翼虛影（39 欄，2026-12-08）。留空 = 無。
+                d.PetStyle = CsvUtil.Field(v, 40);   // 寵物（40 欄，2026-12-08）。留空 = 無。
 
                 _byId[id] = d;
             }

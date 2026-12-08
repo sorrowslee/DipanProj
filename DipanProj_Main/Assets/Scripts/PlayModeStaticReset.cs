@@ -49,12 +49,14 @@ public static class PlayModeStaticReset
         // 上一輪 Play 結束時被銷毀的 sprite → 角色/怪物只剩影子、劇情圖/立繪變空白。丟掉單例，下次存取重載乾淨的圖。
         PlayerSpriteLibrary.ResetForPlayMode();
         ChainBladeStrike.ResetForPlayMode();           // 連鎖劍氣的共用材質／貼圖快取
+        DeathBeamVisual.ResetForPlayMode();            // 黑色雷射（死氣波）的共用材質／骷髏圖快取
         MonsterSpriteLibrary.ResetForPlayMode();
         CharacterMipBias.ResetForPlayMode();           // 【過渡期】角色取樣密度對齊背景（登記表＋場景密度）
         CharacterEnvFusion.ResetForPlayMode();         // 角色環境融合（模式、場景量測結果）
         NpcDatabase.ResetForPlayMode();                // NPC 種類表（NpcTable.csv）
         ShadowAnchorTable.ResetForPlayMode();          // 影子錨點表（ShadowAnchorTable.csv）
         FamiliarTable.ResetForPlayMode();              // 隨從表（FamiliarTable.csv／FamiliarAnchorTable.csv）
+        PetTable.ResetForPlayMode();                   // 寵物表（PetTable.csv，伊邪那美的白貓）
         DropTable.ResetForPlayMode();                  // 掉落表（DropTable.csv）
         EquipAttributes.ResetForPlayMode();            // 裝備體系：「讀不到 GemTable 改用備援曲線」只警告一次的旗標
         Dipan.Inventory.ItemQuality.ResetForPlayMode();  // 品質系統：快取的 WeaponManager 參照（停 Play 後會變成已銷毀物件）與警告旗標

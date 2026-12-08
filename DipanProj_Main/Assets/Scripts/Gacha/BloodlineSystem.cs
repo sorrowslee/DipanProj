@@ -858,6 +858,15 @@ namespace Dipan.Gacha
                 wingGhost.SetStyle(def.WingStyle);
             }
             else if (wingGhost != null) wingGhost.SetStyle(null);
+
+            // ⑮ 寵物（地上跟著走、停下來坐下睡覺；伊邪那美的白貓）。血統沒換就一直在，死亡／換地圖都不消失。
+            var pet = go.GetComponent<BloodlinePet>();
+            if (!string.IsNullOrEmpty(def.PetStyle))
+            {
+                if (pet == null) pet = go.AddComponent<BloodlinePet>();
+                pet.SetStyle(def.PetStyle);
+            }
+            else if (pet != null) pet.SetStyle(null);
         }
     }
 }

@@ -1409,6 +1409,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   familiarCSV: {fileID: 4900000, guid: 87bf57b21cf6d4bdeb7c7b2374acbd09, type: 3}
   familiarAnchorCSV: {fileID: 4900000, guid: 2233b3d139b8e4a37854db93405e696f, type: 3}
+  petCSV: {fileID: 4900000, guid: 642f369cf7be4def97c7055908129803, type: 3}
 --- !u!114 &550503362
 MonoBehaviour:
   m_ObjectHideFlags: 0

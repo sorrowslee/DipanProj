@@ -612,6 +612,7 @@ public class MapManager : MonoBehaviour
         DestroyAllOfType<Sorrows.Ballistics.LaserBeam>();
         DestroyAllOfType<GroundEffectInstance>();
         DestroyAllOfType<ChainBladeStrike>();   // 連鎖飛劍（誅魔之刃，2026-12-07）：飛到一半換圖就收掉
+        DestroyAllOfType<DeathBeamVisual>();    // 黑色雷射（死氣波，2026-12-08）：淡出中／骷髏還在飄的換圖就收掉
         DestroyAllOfType<VfxInstance>();
 
         // 地上掉落物與互動點（拾取/劇情）屬「當前地圖」的暫態物件，換圖一併清掉（永久化屬 Phase 2）。

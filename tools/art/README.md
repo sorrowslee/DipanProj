@@ -47,6 +47,9 @@ cd $T
 | 背景／狀況 | 工具 |
 |---|---|
 | 不確定，自動判斷四角底色 | `autocut.py <in> <out>`（`NOHOLES=1` 關掉挖洞，黑毛角色用） |
+| 洋紅底去背後還有洋紅／紫溢色（2026-12-08 鬼母） | `clean_magenta.py <cut> [--strong-only]`（就地；角色本身帶紫時加 `--strong-only`，只清純洋紅） |
+| 洋紅底去背後黑髮、黑皮膚裡留暗紅細條（2026-12-08 鬼母） | `clean_redspill.py <cut>`（就地；洋紅系紅轉同明度暗灰，鏽色不受影響） |
+| 角色換動作時左右跳一下（攻擊放開往前挪，2026-12-08 伊邪那美） | `hcenter.py <SpriteFolder>`（唯讀；各動作頭／腳水平位置換算成 idle 像素，偏的那組整數平移，PROBLEMS G31） |
 | 洋紅 #FF00FF，角色有紫色（寶石、紫火） | `cutout_magenta_keep.py` → 再 `defringe.py` 去紫邊 |
 | 洋紅，角色有**發光紫眼／紫光**（色距去背會整個挖掉） | `cutout_magenta_border.py`（只去跟畫布邊相連的背景） |
 | 洋紅，灰毛角色（全圖去洋紅溢色） | `cutout_magenta.py` |
@@ -93,6 +96,7 @@ cd $T
 | 跟核准立繪並排比畫風／比例 | `cmp_std.py <out.jpg> <立繪>...` |
 | 看頭頂實際位置（上半部 50px 格線） | `topgrid.py <out.jpg> <立繪>...` |
 | 多張並排、武器與握刀手比對 | `sbs.py`、`weapon_cmp.py` |
+| ⭐ **血統角色高度對照表**（調 `BodyScale` 的參照；Base 打頭、各系列三階並排，算法同遊戲）。**新增血統、改 `BodyScale`、換 idle 圖後要重跑** | `bloodline_lineup.py`（repo 根目錄跑；輸出 `ArtSource/BloodlineLineup/lineup_NN.jpg`＋索引 README；說明 readme/BLOODLINE.md〈角色高度對照表〉） |
 
 ### 2.7 序列圖（AutoSprite 產出後）
 | 要做的事 | 工具 |

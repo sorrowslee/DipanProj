@@ -65,6 +65,19 @@
 
 ---
 
+### 黑色雷射 `LaserStyle`（2026-12-08，死氣波）
+
+BeamFxTable 那套（DipanVfx `BeamVisual`）的 shader 全是**加色**（alpha 輸出 0），畫不出黑色。武器表新欄 **`LaserStyle`**（只有 Laser 讀；空＝照舊走 `BeamFxID`）填了樣式名，`PlayerController` 就不建 BeamVisual、改建 **`Scripts/Weapon/DeathBeamVisual.cs`**（同樣 `Create`→`Track(beam.Points)`→放開 `Stop()`；行為、命中、追蹤、分裂全照 LaserBeam，這裡只畫）。
+
+| 樣式 | 長相 | 用在 |
+|---|---|---|
+| `DeathSkull` | 黑芯（邊緣被煙扭動、粗細沿線起伏）＋往前流的灰黑死氣＋極淡冷灰外光（讓黑光束在暗地板讀得出輪廓）；光束兩側不定時浮出煙霧骷髏（沿用酆都大帝霧裡的 `VfxEffects/BloodlineMist/soul_skull`），淡入、往外往上飄、淡出，一半畫在光束後、一半在前 | 85 死氣波、86 死氣波(夢境)、909 測試 |
+
+- **shader** `Resources/Shaders/DeathBeam.shader`（premultiplied，`Blend One OneMinusSrcAlpha`；程序化 fbm 雜訊、不用貼圖）。帶子全寬＝`BeamWidth`×2.6（煙要散出命中寬之外），砲口 0.35 單位淡入；**尾端**（2026-12-08 作者：結尾一刀切的方頭不好看）最後 `_TipLen` 2.4 單位整條帶子收成尖（剩 `_TipTaper` 8% 寬）、尾段再被煙絲啃碎（`_TipBreak`）。公式與 numpy 預覽 `TempImage/weapon_deathwave/tools/preview.py` 一一對應。
+- **骷髏**：每秒每單位光束長度 0.55 顆、一條最多 7 顆、高＝`BeamWidth`×1.25（夾在 0.5～1.2）、壽命約 1～1.3 秒。骷髏留在**世界座標**：掃動光束時會被留在後面淡掉。放開後光束 0.25 秒淡出，骷髏飄完才整個銷毀；換地圖 `MapManager` 直接收掉。
+- 參數都在 `DeathBeamVisual.Styles`（新樣式加一筆、武器表填名字）；shader 的顏色與雜訊在材質 Properties。
+- ⚠ 只給玩家：怪物的雷射走 `MonsterWeaponUser`，填了 `LaserStyle` 也照 BeamFxID 畫。
+
 ## 三、連鎖閃電（Mode=Chain，複用光束渲染當電弧）
 
 連鎖閃電與雷射「外觀同源、機制不同」：雷射是「按住維持、往前 march＋撞牆反彈」的持續光束；連鎖閃電是「**點一下放一發**（吃 `FireInterval`）、命中首怪後在敵人之間逐跳」的離散攻擊。兩者都長成「一條折線」，所以**外觀都走 `BeamVisual`**（同一張 BeamFxTable），只是折線的點來源不同。

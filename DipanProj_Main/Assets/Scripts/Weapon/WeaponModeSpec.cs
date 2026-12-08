@@ -405,6 +405,10 @@ public static class WeaponModeSpec
             // ── 連鎖飛劍（只有 Mode=Chain，2026-12-07）──
             F(W, "ChainBladeStyle", FieldKind.Text, "連鎖飛劍", "連鎖飛劍樣式（shader）", "",
               help: "空＝瞬發連鎖閃電；BlackSword＝黑劍本身飛出去逐隻貫穿、路徑留黑色閃電（誅魔之刃），劍飛到每一隻才結算、穿牆跳躍。新樣式加在 ChainBladeStrike.Styles"),
+
+            // ── 黑色雷射（只有 Mode=Laser，2026-12-08）──
+            F(W, "LaserStyle", FieldKind.Text, "光束外觀", "黑色雷射樣式（shader）", "",
+              help: "空＝照 BeamFxID 畫（DipanVfx，加色光束）；DeathSkull＝黑芯光束＋灰黑死氣＋旁邊不定時浮出煙霧骷髏（死氣波）。有填時 BeamFxID 不用。新樣式加在 DeathBeamVisual.Styles"),
         };
         return L;
     }
@@ -457,7 +461,7 @@ public static class WeaponModeSpec
             .Eff("PierceLv", "BlockedByEnvironment").Eff(Multi)
             .Eff("SplitTiming", "SubRecipeID", "BounceTarget", "BounceLv", "HomingLv")
             .Eff("Range", "DotInterval", "GroundEffectID", "GroundEffectHitTarget", "TrailStep")
-            .Eff("Damage", "HitEffectID", "HitEffectEnemyOnly", "TrailEffectID").Eff(BeamVisual)
+            .Eff("Damage", "HitEffectID", "HitEffectEnemyOnly", "TrailEffectID", "LaserStyle").Eff(BeamVisual)
             .Lbl("SplitLv", "光束道數").Lbl("Range", "光束長度（-1＝無限）").Lbl("HomingLv", "光束彎曲追蹤等級")
             .Lbl("SplitTiming", "分裂時機（只認 OnHit）").Lbl("TrailStep", "火焰柱間距（配 TrailEffectID）");
 

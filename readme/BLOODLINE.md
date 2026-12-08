@@ -158,6 +158,21 @@ Unity 怎麼算 bounds 影響。
 這三個的 `BodyScale` 目前一律先填 1，實機看過再調（改 CSV 即時生效）。
 `BodyScale` 就是拿來用眼睛校正這個落差的，**調到看順眼為止即可，不必追求數學上的等高**。
 
+#### 角色高度對照表（`ArtSource/BloodlineLineup/`，2026-12-08 起）
+
+調 `BodyScale` 時看這組圖當參照物，不要純憑感覺：每張最左邊固定是**人類 Base（黃線＝它的頭頂＝倍率 1）**，後面依 `SeriesId`
+排各系列三階（一個系列不拆兩張），左側刻度每 0.5 倍一條；所有張的比例尺相同，跨張也能比。
+顯示高跟遊戲**同一套算法**（`PlayerAnimator.ResolveTiles`）：**idle 第一幀的不透明像素框高（alpha > 10）× `BodyScale`**，腳底對齊。
+所以舉過頭的武器、頭頂的光環也算進「身高」（該隱的血環、維達爾扛肩的劍、鍾馗的大刀）——這種角色身體看起來會比同倍率的人小，正是要用眼睛補的地方（PROBLEMS **G28**）。
+
+```
+python3 tools/art/art_remake/tools/bloodline_lineup.py     # repo 根目錄跑；讀 BloodlineTable／BloodlineSeriesTable，自動排版、覆寫 lineup_NN.jpg 與 README.md
+```
+
+⚠ **以下任一件事做完都要重跑、讓對照表跟著表B 走**：新增系列／血統、改任何一列的 `BodyScale`、換某血統的 idle 序列圖。
+**作者要求調某隻角色的體型時，改完 `BodyScale` 就在同一次改動裡重跑，不用等作者提醒**（2026-12-08 作者定；AGENTS.md 路由表也有寫）。
+圖是腳本產的，**不要手改**；張數變少時多出來的舊 `lineup_NN.jpg` 要手動刪（橋接器刪不掉檔案時請作者刪）。
+
 變身演出的煙霧、環繞電弧與雷柱粗細都會自動跟著這個倍率放大（取變身前後**較大**的那一個），不必另外調。
 影子也會在換血統時重新量（`BlobShadow.Refresh()`）。
 
@@ -733,6 +748,7 @@ ConfirmPopup.Show(plan.ConfirmText, () => {
 | `RiftStyle` | **夾縫閃爍**（2026-12-07 加，第 38 欄＝索引 37）：每 20～30 秒身體切成 16 條等寬水平帶，隨機一條條消失、只剩上下兩條時再隨機恢復（電視雜訊感）。改的是角色本身的 shader 參數。目前只有維達爾 152（`Rift`），任何非空值都一樣。見下方〈`RiftStyle`：夾縫閃爍〉 | 沒有這一層 |
 | `TailStyle` | **九尾開屏**（2026-12-08 加，第 39 欄＝索引 38）：每 20～30 秒九條實體狐尾從背後開屏成大半圓，再從尾尖往根崩解成櫻花瓣、落到腳邊淡出。目前只有九尾天狐 102（`NineTail`），任何非空值都一樣。見下方〈`TailStyle`：九尾開屏〉 | 沒有這一層 |
 | `WingStyle` | **六翼虛影**（2026-12-08 加，第 40 欄＝索引 39）：每 20～30 秒背後六片翅膀各浮現一片半透明虛影（黑翼紫光、白翼白金光），沿原方向刺出放大，再崩解成黑白羽毛飄落到腳邊。目前只有路西法 112（`LuciferWings`），任何非空值都一樣。見下方〈`WingStyle`：六翼虛影〉 | 沒有這一層 |
+| `PetStyle` | **寵物**（2026-12-08 加，第 41 欄＝索引 40）：在地上跟著宿主走的小動物，沿宿主走過的路跟隨、停下來會坐下再趴下睡；只要血統沒換就一直在（死亡、換地圖都不消失）。填 `PetTable.csv` 的 Key，目前只有伊邪那美 162（`IzanamiCat`）。見下方〈`PetStyle`：寵物〉 | 沒有這一層 |
 | `FamiliarStyle` | **隨從**（2026-11-24 加，第 34 欄＝索引 33）：停在肩上的小動物，不定時繞一圈再回來，宿主倒下時飛走。填 `FamiliarTable.csv` 的 Key，目前只有 **`MoziEagle`**（墨子 132）。見下方〈`FamiliarStyle`：隨從〉 | 沒有這一層 |
 
 ⚠ **刻意不在程式裡判斷「是不是第三階」。** 誰有特效由表決定——之後想給二階也加一點光、
@@ -762,6 +778,7 @@ ConfirmPopup.Show(plan.ConfirmText, () => {
 | 維達爾（152） | （留空） | （留空） | — | （留空） | — ／ **`RiftStyle`=Rift**（夾縫閃爍，2026-12-07） |
 | 九尾天狐（102） | （留空） | （留空） | — | （留空） | — ／ **`TailStyle`=NineTail**（九尾開屏＋櫻花崩解，2026-12-08；⏳ 已編譯、未實機） |
 | 路西法（112） | （留空） | （留空） | — | （留空） | — ／ **`WingStyle`=LuciferWings**（六翼虛影＋黑白羽毛，2026-12-08；⏳ 已編譯、未實機） |
+| 伊邪那美（162） | （留空） | （留空） | — | （留空） | — ／ **`PetStyle`=IzanamiCat**（地上跟著走的白貓，2026-12-08；⏳ 已編譯、未實機） |
 
 ### ⭐ 一個血統只掛一層（2026-09-10 作者拍板）
 
@@ -1230,6 +1247,31 @@ Scale 填 1 就好。素材接近正方形時，罩出來就是一顆比角色�
 - 羽毛：⚠ 第一版黑羽只剩紫羽軸一條線，作者說「像針葉樹的一根針」；加寬到 1.6 倍＋紫硬邊又變成「紫色樹葉」。定案＝寬 1.35 倍、本體用翅膀圖上的深灰棕（80,68,74）＋右半亮面、深色外框、外圍**柔和**紫光暈、羽軸壓暗。
 - ⚠ 遊戲版黑羽光暈要 ×0.3：模擬是整層模糊（光暈被攤開、峰值只剩一半），而且 Linear 色彩空間疊色比 sRGB 亮（PROBLEMS **E11**）；照模擬數值直接搬會變成一圈亮紫描邊。
 
+### `PetStyle`：寵物（`BloodlinePet`，2026-12-08，伊邪那美）
+
+作者要的是「優雅的白貓，像墨子那樣放一隻在身邊晃」；2026-12-08 補充：**玩家進化成伊邪那美後白貓自動出現，除非用作弊面板轉換血統、或未來的輪迴，否則不會消失**。跟 `FamiliarStyle`（停在肩上會飛的隨從）是兩回事：寵物自己在地上走、坐、睡，不貼在宿主身上。⏳ **已用 Roslyn 編譯（主遊戲有／無 UNITY_EDITOR、Editor）0 錯誤，未實機看過。**
+
+| 部件 | 檔案 | 說明 |
+|---|---|---|
+| 元件 | `Scripts/Gacha/BloodlinePet.cs` | 獨立物件 `BloodlinePet_<Key>`＋`_Shadow`（parent＝玩家的父節點），材質與排序圖層跟宿主一樣 |
+| 表 | `Assets/Data/PetTable.csv`（`Scripts/Gacha/PetTable.cs`） | 一列一種寵物：序列圖資料夾、大小、各動作大小補正、跟隨距離與速度、多久坐下／趴下、醒來的銜接幀。欄位說明在 CSV 檔頭註解 |
+| 提供者 | `FamiliarTableProvider.petCSV`（跟隨從共用同一個提供者） | 2026-12-08 已直接改 `MainScene.unity` 把 PetTable.csv 拖好；沒拖時編輯器直接讀 Assets/Data（會印警告），**build 裡寵物不會出現** |
+| 序列圖 | `SequenceImage/Yomiborn/Companions/IzanamiCat/{idle,walk,run,sitDown,sitIdle,lieDown,sleep,wakeUp}/`（各 25 張，來源圖朝右） | 作者 AutoSprite 做（基準圖 `ArtSource/Bloodlines/Yomiborn/IzanamiCat.png`） |
+
+**出現／消失**：跟其他神格特效一樣由 `BloodlineSystem.ApplyGodhoodFx` 依表B 掛上／撤下——血統是伊邪那美就在，換成別的血統（作弊面板、輪迴）才 `SetStyle(null)` 拆掉。死亡、變身倒地、換地圖都不拆：宿主倒下時貓只是不動，照樣在旁邊坐下、睡著。第一次出現、劇情藏起主角後重新現身、宿主瞬間移動（換圖、傳送、落後超過 `TeleportDist`）⇒ 直接出現在宿主身後並淡入 `AppearTime` 秒。變身演出期間遊戲暫停（`timeScale 0`），淡入會停在 0，演出結束才淡出來。
+
+**跟隨：沿宿主走過的路**。記錄宿主腳底每走 0.05 角色高的點，貓沿這條路走，停在「沿路落後 `FollowDist`」處——宿主不能穿牆，所以貓也不穿牆，**不查可走層**。宿主繞回貓身邊（路線打結）直接抄近路。速度＝宿主速度＋落後量追趕（每落後 1 單位快 2.5／秒），上限取 `RunSpeed` 與宿主速度×`CatchUpMul` 的大者，加減速平滑——宿主一直走時貓用差不多的速度跟著、不會走走停停；宿主停了、貓追到 `FollowDist` 才停。走／跑動作依實際速度選（有遲滯），播放速度跟著速度微調。停著時落後超過 `StartDist` 才起步。
+
+**休息**：停著 `SitMin`～`SitMax` 秒 → 坐下（sitDown）→ 坐著（sitIdle，會舔爪子）→ 再 `LieMin`～`LieMax` 秒 → 趴下（lieDown）→ 睡（sleep）。宿主走遠：坐著 ⇒ sitDown 倒播站起來；睡著 ⇒ lieDown 倒播到 `WakeLieFrame`（10）接 wakeUp 的 `WakeUpFrame`（7）播到完（兩幀都是趴低的姿勢，伸懶腰站起來）。坐下／趴下播到一半被打斷就從那一幀倒回去。
+
+**大小與定位**：以**人類角色高**（`CharacterWorldHeight`，**不乘宿主 BodyScale**）為準——idle 第一幀（含尾巴）可見高＝角色高 × `Size` **0.38**（2026-12-08 作者：先從 0.24〔真實貓比例、約到人類膝蓋，太小〕放大兩倍成 0.48，再縮成約八成；伊邪那美 BodyScale 1.3，貓不跟著變大）。體型表 `ArtSource/BloodlineLineup/` 會把寵物畫在主人右邊（`bloodline_lineup.py` 讀 PetTable），改 `Size` 後重跑。AutoSprite 各動作畫的貓大小不一，每個動作另乘 `Scale*`：由相鄰動作的銜接幀量出（walk／run 0.98、sitDown 0.99、sitIdle 0.96、lieDown 0.90、**sleep 0.70**〔睡姿那組畫大了約四成〕、wakeUp 1）。貼地點＝各動作第一幀的可見底緣，水平＝畫布中心。排序用宿主同一套 Y 排序（「腳底→宿主排序基準」的同一段位移），所以跟宿主、地上物都正確交錯。影子是程式生成的柔邊橢圓（寬＝該動作可見寬 × `ShadowWidth`）。預覽圖（模擬大小與貼地）：`TempImage/bloodline_Yomiborn/work/pet_preview.jpg`。
+
+**已知的小跳動**：sitDown 結尾是正面坐、sitIdle 是側面坐，換動作那一下會轉一下；wakeUp 第 1 幀的坐姿比 sitIdle 小一點（只有「趴到一半被叫醒」才會從 wakeUp 第 1 幀開始）。都是素材本身的差異。
+
+**要調什麼改哪裡**：大小 `Size`；跟多近 `FollowDist`；多快坐下／睡著 `SitMin／SitMax`、`LieMin／LieMax`；走路滑步 `WalkSpeed`＋`Fps`；跑步 `RunSpeed`＋`RunFps`；坐下趴下的快慢 `TransitionFps`。改 CSV 後重進 Play 生效。
+
+**加一隻新的寵物**：序列圖放 `SequenceImage/<系列>/Companions/<名字>/`（八個動作資料夾，缺的會用相近動作代替並印警告）→ PetTable 加一列（量各動作的 `Scale*`）→ 表B 填 `PetStyle`。程式不用改。
+
 ## 5c. 第六層：`BloodlineHitFx`（打到怪物時，在**那隻怪**身上播）
 
 > **一句話**：三階血統的擊中特效**凌駕一般武器**——打到怪物時，武器自己的 `HitEffectID` 讓位，
@@ -1347,6 +1389,7 @@ Scale 填 1 就好。素材接近正方形時，罩出來就是一顆比角色�
 | 墨子 132 | **墨家機關塔** 80／95（2026-11-24，取代暫借的山崩地裂 65） | **Summon** 召喚友軍怪 46 `MoziTurret`（`BrainType=Turret`）：冷卻 1 秒、同時最多 **4** 座（2026-11-25 作者：2→4）、**滑鼠點哪就從哪升起**（配方 95 `SummonAtCursor=1`；離玩家超過 `Range`（空=8）就拉回射程邊緣、點在牆上就找最近站得住的點，2026-11-24 作者要求）。機關塔**從土裡升起**（`GroundEmerge`：遮罩擋住地面以下、整隻由下往上推 0.6 秒＋抖動＋出場煙 VfxTable 62＝特效庫 fanfx1_magic_puff_B 白色（作者在特效預覽器挑的），煙從地面冒出往上蓋過整座塔，畫布高＝塔高×1.7 自動縮放；先前試過 VfxTable 8 沙土爆炸（太大、一半在地下）與棕色貼地塵浪，都被作者退），不移動，射程 7 內有敵怪就開火：武器 81「機關塔-八方砲」配方 96＝8 方向放射（`SplitLv 7`＋`SpreadSpacing 45`）、每發傷害 **80**、間隔 **0.65** 秒（2026-11-25 作者：太弱、比不上其他三階 → 原 6／1.5；塔 `AnimFPS` 14→28，attack 23 張一輪 0.82 秒，配「冷卻 0.65＋放彈前 0.21」≈ 0.86 秒一輪，動畫不會被下一發切斷）、速度 9、飛 0.85 秒；砲彈 `Weapon/single/weapon_mohistShell`（GPT 產；`BulletScale` 0.55（11-24 先對齊砲管口徑 0.45，11-25 作者要再大一點），原本 1.6 比砲管大三倍）、命中 **VfxTable 63**（Scale 1.3，11-25 放大）（特效庫 expfx1_symmetrical_explosion_C 橘，作者嫌原本 43 炮彈爆炸太醜；43 另有血魔重炮／落星羅盤在用，所以沒改 43、另開新列）；塔本體 `Scale` 1.05（作者：放大 0.5 倍，原 0.7）；**無敵、不會被鎖定**（2026-11-25 作者改回：怪多時塔還沒開火就被拆掉；`TurretBrain` 出生即 `SetUntargetable`＝搬到 Mist 層＋擋 TakeDamage，`FindNearestEnemy` 也跳過虛體。11-24 試過「可被打、血量＝玩家最大血量 × 0.1」，`OwnerHpRatio` 欄與程式保留、46 號該格已清空）；放彈幀＝attack 第 7 張（砲管縮回）。存在 10 秒（MonsterData `LifeSeconds`）後沉回土裡。**不是正式道具**（作者 2026-11-24：非常規武器）：ItemTable 不放 80，測試用另做 **906「測試・墨家機關塔」**（WeaponTable 906 直接用配方 95，icon 暫用 `icon_mohistTurret`＝基礎圖縮製），同電龍 901～905 的格式、不進抽選。⏳ 已編譯、未實測 |
 | 克蘇魯 142 | **古神黑洞** 82／97（2026-11-25，取代暫借的虛空吞口 22） | GroundCast 定點法陣＋地面特效 11：**以角色腳底為圓心放一圈 6 個黑洞**（2026-11-25 作者改；配方 `CastRingRadius` 4.8／`CastCount` 6，黑洞半徑 2.4 ⇒ 六個剛好相鄰、涵蓋離角色約 2.4～7.2；每個各自 150，重疊處吃多次；原本是滑鼠位置放 1 個）（每個半徑 2.4、存在 2 秒），**出現瞬間圈內一般怪束縛**（原地走路、不能打，**被拖向黑洞中心**、面向不變；`PullSpeed` 2，2026-11-25 作者加）、**第 1 秒單擊一次 150**、**打死的旋轉縮小捲入中心**（掉寶落在中心）；頭目不束縛、只吃傷害、正常死亡。冷卻 2.5、耗魔 0。外觀暫借 VoidMaw。測試武器 907「測試・古神黑洞」。見 [GROUND_EFFECT.md](GROUND_EFFECT.md)〈黑洞〉。⏳ 已編譯、未實測 |
 | 維達爾 152 | **誅魔之刃** 84／99（2026-12-07，取代暫借的萬劍歸宗 60） | **Chain＋連鎖飛劍**（武器表 `ChainBladeStyle=BlackSword`，新外觀，見 [RECIPE_DESCRIBE.md](RECIPE_DESCRIBE.md)〈Chain〉）：**誅魔之刃這把黑劍本身**擲出去（圖示那把黑色鋸齒巨劍轉水平、壓成墨黑、劍格寶石留一點暗紅：`Resources/VfxEffects/ChainBlade/black_sword`，shader `Custom/ChainBlade`：極淡暗紅外暈、殘影），貫穿第一隻後**像一道快速的黑色閃電**閃向半徑 6 內下一隻沒打過的怪，路徑留鋸齒黑電弧（shader `Custom/ChainBolt`）（作者 2026-12-07：不要半月型劍氣，要黑劍本身貫穿跳躍），**一次擲出 3 把**（`SplitLv` 2、間距 30°＝扇形 60°）、**每把跳 5 次＝各打 6 隻**（作者 2026-12-07 改：原本 1 把跳 10 次）、每隻傷害一樣 80（不遞增不遞減）、首目標錐形鎖定 25°、冷卻 0.8、速度 20（跳躍段 ×1.2；作者：基礎版的兩倍）、大小 1.3；擊中特效 57 血濺（只在生物身上播）。**正式道具是另一把 83／98**（ItemTable 83「誅魔之刃」、icon `UI/Icons/Equipment/icon_zhumo`）：只跳 2 次、傷害 40、冷卻 1、沒有首目標鎖定（作者：最初那把只能跳 2 次、沒有其他特殊能力），沒進任何抽選池；競技場測試用另有 **908「測試・誅魔之刃」**（夢境版數值，GM 區間：傷害＝最大血量 10%） |
+| 伊邪那美 162 | **死氣波(夢境)** 86／101（2026-12-08，取代暫借的誅魔之刃 84） | **Laser＋黑色雷射**（武器表 `LaserStyle=DeathSkull`，新外觀，見 [LASER.md](LASER.md)〈黑色雷射 LaserStyle〉）：一次 **3 道**（`SplitLv 2`＋`SpreadSpacing 30`＝扇形 60°）、**追蹤彎曲 `HomingLv 5`**、穿透 50、長 11、每 0.2 秒 DOT 30、`BeamWidth` 0.8。黑芯光束＋灰黑死氣，旁邊不定時浮出煙霧骷髏。正式道具（玩家能裝的）是 **85 死氣波**（配方 100：單道、不追蹤、長 9、每 0.25 秒 20、寬 0.6，特效一樣）；競技場測試 **909**（＝86） |
 
 ⚠ **放射狀要用 `360 − 360/N`，不要填 360**：分裂角度是「頭尾兩顆各在 ±角度/2」，填 360 會讓第一顆和最後一顆重疊在同一個方向。
 
@@ -1392,6 +1435,7 @@ Scale 填 1 就好。素材接近正方形時，罩出來就是一顆比角色�
    —— **兩個資料夾都要開一層系列資料夾**（名字＝表A 的 `Key`），表B 的 `SpriteFolder` 就填 `<系列Key>/<角色資料夾>`
 4. **跑 `Project Tools → Sync Map Assets`**
 4b. ⭐ **立繪驗證（必做，每個新血統、每次換任何一張主角立繪都要）**：照 §2〈主角立繪驗證〉跑工具＋看圖＋實機各一次，三階都要（不是只看新的那一階）。**沒跑過不准說「立繪好了」。**
+4c. **更新角色高度對照表**：序列圖放好、`BodyScale` 填好後跑 `python3 tools/art/art_remake/tools/bloodline_lineup.py`，打開新系列所在那張跟其他血統並排看大小（見 §2〈角色高度對照表〉）；之後實機調 `BodyScale` 也要再跑一次
 5. `ItemTable.csv` 加**三瓶**（見 §3 的編號規則：藥劑 ID＝`3000 + 血統 Id`；**名稱一律 `N階<系列名>血統藥劑`**，例「1階機甲血統藥劑」——2026-11-25 作者：少了「血統」兩字，「機甲藥劑」看不出是什麼）：第一階（`BloodlineID` = Stage1Id）、
    第二階直達（= Stage2Id）、第三階直達（= Stage3Id）。例：第 10 系列＝3100／3101／3102。
    三瓶的 `IconPath` 都填共用血瓶 `UI/Icons/Items/positions/bloodline/bloodline_BaseBottle`
@@ -1416,7 +1460,8 @@ Scale 填 1 就好。素材接近正方形時，罩出來就是一顆比角色�
 - **表B 現有的 `WalkSpeed` 數字是屬性系統前的佔位值**（人類 5、其他 12 個血統一律 10），接上之後等於「一喝藥就兩倍速」。要嘛重填成實際想要的速度、要嘛清空該格（＝不改速度），實機調過再定
 - **玩家沒地方「事後」查自己的血統與階段**——喝下去當下有立繪揭示面板，但之後就沒地方看了。等角色資訊面板
 - `SkillId` 仍是死欄（技能系統不存在）
-- 目前十三個系列（殭屍、血族、狂族、土裔、靈根、雲龍、熾龍、蟲族、萬魂、青丘、天使、暴食、機甲），資料都齊（萬魂、天使的序列圖暫代，見下）；再加系列照 §7 走。**雲龍／熾龍的 `BodyScale` 以鬼差為 1：鍾馗 1.7、酆都 1.3（2026-11-09 作者看過正式序列圖後指定）、`WalkSpeed` 留空、五屬性是佔位值，六個血統都還沒實機看過**；尼德霍格的神格特效已填（§5b）、應龍的神格三層已清空改由被動武器應龍水珠撐（§5e），都還沒實機看過。狂族的立繪除了 `normal` 之外目前是暫代圖（與旱魃同一張），美術到了直接覆蓋檔案即可
+- 目前十六個系列（獵魔人、鬼母見下方各自一條；殭屍、血族、狂族、土裔、靈根、雲龍、熾龍、蟲族、萬魂、青丘、天使、暴食、機甲），資料都齊（萬魂、天使的序列圖暫代，見下）；再加系列照 §7 走。**雲龍／熾龍的 `BodyScale` 以鬼差為 1：鍾馗 1.7、酆都 1.3（2026-11-09 作者看過正式序列圖後指定）、`WalkSpeed` 留空、五屬性是佔位值，六個血統都還沒實機看過**；尼德霍格的神格特效已填（§5b）、應龍的神格三層已清空改由被動武器應龍水珠撐（§5e），都還沒實機看過。狂族的立繪除了 `normal` 之外目前是暫代圖（與旱魃同一張），美術到了直接覆蓋檔案即可
+- **鬼母系列（2026-12-08 加）目前的狀態**：表A 第 16 列（Key `Yomiborn`、`DreamDramaId`=106）、表B 160～162（鬼乩身 OnibabaVessel〔2026-12-08 由「鬼婆憑依(50%)／OnibabaPossession50」更名〕／鬼婆 Onibaba／伊邪那美 Izanami；`BodyScale` 1／1.3／1.3（三階 2026-12-08 作者從 1.5 縮成跟鬼婆一樣）、`WalkSpeed` 留空、五屬性佔位；162 `DreamWeaponId`＝**86 死氣波(夢境)**，見 §5d；正式道具 85 死氣波）、三瓶藥劑 3160～3162、血統池 3160、夢境台詞 drama 106／TalkGroup 103／DramaTalk 298（`lang:1020`）。**立繪與成品瓶已裝**（`Talk/Yomiborn/*` 三階都窄版；成品瓶 `bloodline_Yomiborn.png`）；定稿角色圖與白貓隨從基準圖在 `ArtSource/Bloodlines/Yomiborn/`。**三階神格特效＝白貓寵物**（表B 162 `PetStyle`=IzanamiCat，見 §5b〈`PetStyle`：寵物〉）。**正式序列圖已接上**（2026-12-08；白貓 8 組動作在 `Companions/IzanamiCat/`）：attack 砍出手後的定格、`AttackReleaseFrame` 13／11／10、`AttackScale` 不填；一階 idle 以腳底縮 0.692（G23）；三階 attack 整組右移 11px（人物畫在畫布偏左，放開攻擊回 idle 會往前跳，PROBLEMS **G31**）；`ShadowAnchorTable` 12 列已依正式圖重算。⚠ 伊邪那美是**無腳角色**（裙襬落地）。立繪規則：一階主角半臉固定掙扎、情緒由鬼婆半臉表現；二階只用嘴形＋肢體；三階只用手勢。產圖過程見 [CHATGPT_IMAGE_WORKFLOW.md](CHATGPT_IMAGE_WORKFLOW.md) §7.10、待辦見 TODO〈鬼母血統〉。
 - **獵魔人系列（2026-12-03 加；原名「弒魔 Slayerborn」，2026-12-07 作者改名為獵魔人血統、Key `Hunterborn`）目前的狀態**：表A 第 15 列（`DreamDramaId`=93）、表B 150～152（獵魔人 Hunter／凡赫辛 VanHelsing／維達爾 Vidar；`BodyScale` 1／1.2／1.3（GPT 概述初值，待實機）、`WalkSpeed` 留空、五屬性佔位照 GPT 概述）、三瓶藥劑 3150～3152（冷鋼灰藍液；TipLore 是 AI 寫的「液體異象」：銀箭鏃指向異類／血絲被鎖鏈勒緊／冰湖倒映下顎被踩碎的巨狼）、血統池 3150、夢境台詞 drama 93／TalkGroup 90／DramaTalk 262（`lang:1019`，AI 擬句待作者定）。**立繪與成品瓶已裝**：`Talk/Hunterborn/{Hunter,VanHelsing,Vidar}/` 各 6 情緒（三階都窄版 1024×1536）、`bloodline_Hunterborn.png`。定稿角色圖在 `ArtSource/Bloodlines/Hunterborn/`（凡赫辛是作者自己的設計稿；維達爾劍尖插在兩腳之間，**影子錨點大概要手動指定**）。**序列圖＝作者 AutoSprite 正式圖（2026-12-04）**，AI 整理過：攻擊特效幀（獵魔人 #15–16 擦掉箭／換乾淨幀、凡赫辛 #15–16 換成前後幀、維達爾 #07–09 劍殘影整張移除，備份 `TempImage/bloodline_Hunterborn/seq/`）、凡赫辛 idle 縮 0.685、維達爾 dead 下移 9px 對齊腳底；**維達爾 `BodyScale` 1.56**（2026-12-07 晚作者要求撤回 ×1.2；先前 1.872＝補 idle 把扛肩的劍算進身高＝1.56，PROBLEMS G28；作者實機看後再放大 1.2 倍）；`ShadowAnchorTable` 12 列已依正式圖重算（維達爾 attack 手算 `manual`）。維達爾 `DreamWeaponId` **84 誅魔之刃（夢境版）**（2026-12-07，見 §5d；正式道具 83）；神格特效、擊中特效、自帶效果作者之後依外型再訂。**劇本互動（2026-12-04）**：血狂之爭裡系列 15 不跳選陣營、直接走隱藏線，台詞分一二階／維達爾兩組（[bloodfang/SCRIPT.md](bloodfang/SCRIPT.md) §3.4c）；邪佛發血狂之爭時先講一句（獵魔人／凡赫辛 drama 104、維達爾 105，[SELECT_SCRIPT.md](SELECT_SCRIPT.md) §2.5）。產圖過程見 [CHATGPT_IMAGE_WORKFLOW.md](CHATGPT_IMAGE_WORKFLOW.md) §7.9、交接 [HANDOFF_HUNTER_BLOODLINE.md](HANDOFF_HUNTER_BLOODLINE.md)。
 - **古神系列（2026-11-25 加）目前的狀態**：⚠ **第三階 2026-11-25 改名：古神之嗣 Eldritch Scion → 克蘇魯 Cthulhu**（表B 142 `Key`／`DisplayName`／`SpriteFolder`、序列圖／立繪／StreamingAssets 資料夾 `Eldritchborn/Cthulhu`、ShadowAnchorTable 鍵、`ArtSource/.../Cthulhu.png` 一起改；序列圖檔名仍是 `EldritchScion-iso_…`，程式只看資料夾）。表A 第 14 列（`DreamDramaId`=92）、表B 140～142（狂眷／深淵狂徒／克蘇魯；`BodyScale` 1／**1.4**／**1.32**（2026-11-25 作者看正式序列圖後指定；克蘇魯先 1.2、同日再 ×1.1）；深淵狂徒出手幀 **17**（2026-12-07 出手幀制；原 `AttackFrameRange`=1-25 作廢——作者：攻擊要播完；#1-14 蓄力、#15-18 撲擊、#19-25 收招）、`WalkSpeed` 留空、五屬性佔位＝一、三階偏魔力、二階力量體力型）、三瓶藥劑 3140～3142（一階文案照 GPT 概述；二、三階的形貌短句是 AI 依改版後的設計重寫——「殼首四目，巨軀背生百觸」「活甲覆體，萬觸歸藏其身」，作者可再改）、血統池 3140（權重 10）、夢境台詞 drama 92／TalkGroup 89／DramaTalk 261（`lang:1018`「我是清醒的噩夢，無數人低語的傳頌者」（2026-11-25 作者改句））。**立繪與成品瓶已裝**：`Talk/Eldritchborn/{Fanatic,AbyssalRavager,EldritchScion}/` 各 6 情緒（深淵狂徒寬體型 1536×1024，巨軀；2026-11-25 作者回報「右下角缺一塊」後重排：最高點＝頭頂線、**最低點＝畫布底**、不切不淡，`fit_talk_portrait.py --wide --cx 630`，見 PROBLEMS G27）、成品瓶 `bloodline_Eldritchborn.png`（深墨綠液、縱瞳眼＋四觸手徽章、觸手纏繞瓶塞）。**正式序列圖已放（2026-11-25）**；`ShadowAnchorTable` 原本照抄暫代 12 列，換圖後幀數相同（25）的 5 列沒被重算——克蘇魯 walk／attack 沿用天使（有翅膀）的錨點 X −21.5／−31 ⇒ 作者回報「影子往後跑」——已刪掉 fanatic attack／dead、abyssalravager attack、cthulhu walk／attack，**要跑一次「計算影子錨點」補回**；AutoSprite 用的定稿角色圖在 `ArtSource/Bloodlines/Eldritchborn/`（深淵狂徒是作者選定的**正面**站姿，不是 3/4）。克蘇魯 `DreamWeaponId`＝**82 古神黑洞**（2026-11-25 專武，見 §5d）；神格特效＝`TentacleStyle`=EldritchVoid（虛空觸手，§5b，⏳ 未實測）。產圖過程見 [CHATGPT_IMAGE_WORKFLOW.md](CHATGPT_IMAGE_WORKFLOW.md) §7.8。
 - **機甲系列（2026-11-24 加）目前的狀態**：表A 第 13 列（`DreamDramaId`=91）、表B 130～132（機甲化身／機偶暴君／墨子；`BodyScale` 1／**1.5**／**1.43**（2026-11-24 作者定 1／1.5／1.3，11-25 墨子再 ×1.1；墨子肩上的老鷹大小跟 `ScaledCharacterHeight` 走，自動跟著放大）、`WalkSpeed` 留空、五屬性佔位＝力量／體力為主、墨子加魔力，待實機）、三瓶藥劑 3130／3131／3132（TipStats／TipLore 照 GPT 概述；⚠ 第三階那句「墨銀凝成人貌」是改設計前寫的，墨子定稿是瓷白機械身軀，作者決定要不要改）、血統池 3130（權重 10）、夢境台詞 drama 91／TalkGroup 88／DramaTalk 260（`lang:1017`「在夢中，我是所有機關生命的始祖，金屬與齒輪組成了我的血肉（2026-11-25 作者改句）」）。**立繪與成品瓶已裝**（2026-11-24 作者確認）：`Talk/Machinaborn/{MachinaIncarnate,AutomatonTyrant,Mozi}/` 各 6 情緒（機甲化身、墨子 1024×1536；**機偶暴君是寬體型 1536×1024**，無臉、表情靠肢體；2026-11-24 整組縮 0.6、以面罩對齊重排——原圖巨軀畫滿畫布，血統轉換面板只看得到胸口一塊木頭，見 CHATGPT_IMAGE_WORKFLOW §7.7），成品瓶 `Resources/UI/Icons/Items/positions/bloodline/bloodline_Machinaborn.png`（琥珀銅液、齒輪包魯班鎖的徽章、青銅齒輪瓶塞、青玉頸飾）。原檔在 `TempImage/bloodline_Machinaborn/portrait/`、`icon/`。主角血統立繪 2026-11-13 起走半身排法，**PortraitTable 不用加列**。**序列圖已換成作者 AutoSprite 正式圖**（2026-11-24 同日）；`ShadowAnchorTable` 的 `characters/machinaborn/*` 12 列由 AI 用 `shadow_anchor.py`（ShadowAnchorMath 的 Python 移植）離線重算（墨子長袍沒把兩隻靴子黏在一起，自動算就夠）。墨子 `DreamWeaponId`＝**80 墨家機關塔**（2026-11-24 專武，見 §5d；「墨侍」隨從不做——老鷹已經是隨從）；神格特效＝`FamiliarStyle` MoziEagle 肩上的木頭機關鷹（2026-11-24，見 §5b〈`FamiliarStyle`：隨從〉，⏳ 未實測）。產圖過程見 [CHATGPT_IMAGE_WORKFLOW.md](CHATGPT_IMAGE_WORKFLOW.md) §7.7。

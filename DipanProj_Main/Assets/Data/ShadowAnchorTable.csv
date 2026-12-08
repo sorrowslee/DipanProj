@@ -277,3 +277,15 @@ characters/hunterborn/vidar/idle,0.0,60.5,98,auto,25,256,256,2026-12-04 AI 用 s
 characters/hunterborn/vidar/walk,-2.8,63.0,106,auto,25,256,256,2026-12-04 AI 用 shadow_anchor.py 依正式序列圖離線算（整理後的版本）
 characters/hunterborn/vidar/attack,-2.2,60.0,106,manual,25,256,256,2026-12-04 AI 手算：揮劍後劍尖低到腳底帶、自動算會被當成一隻腳（AnchorX +16／寬 142）；遮掉 x≥180 的劍再算；2026-12-08 去特效／調整張數：22→25 張，manual 值沒動（重算參考：X -5.5 Y 65.3 W 87）
 characters/hunterborn/vidar/dead,-2.5,67.8,99,auto,25,256,256,2026-12-04 AI 用 shadow_anchor.py 依正式序列圖離線算（整理後的版本）
+characters/yomiborn/onibabavessel/idle,2.0,66.5,64,auto,15,256,256,2026-12-08 AI 用 shadow_anchor.py 依正式序列圖離線算
+characters/yomiborn/onibabavessel/walk,-4.2,71.5,61,auto,20,256,256,2026-12-08 AI 用 shadow_anchor.py 依正式序列圖離線算
+characters/yomiborn/onibabavessel/attack,-3.5,68.8,78,auto,13,256,256,2026-12-08 AI 用 shadow_anchor.py 依正式序列圖離線算
+characters/yomiborn/onibabavessel/dead,6.0,78.9,86,auto,25,256,256,2026-12-08 AI 用 shadow_anchor.py 依正式序列圖離線算
+characters/yomiborn/onibaba/idle,-4.5,68.5,58,auto,17,256,256,2026-12-08 AI 用 shadow_anchor.py 依正式序列圖離線算
+characters/yomiborn/onibaba/walk,-4.0,65.0,72,auto,25,256,256,2026-12-08 AI 用 shadow_anchor.py 依正式序列圖離線算
+characters/yomiborn/onibaba/attack,-2.5,70.5,69,auto,11,256,256,2026-12-08 AI 用 shadow_anchor.py 依正式序列圖離線算
+characters/yomiborn/onibaba/dead,11.5,68.5,103,auto,25,256,256,2026-12-08 AI 用 shadow_anchor.py 依正式序列圖離線算
+characters/yomiborn/izanami/idle,-0.5,68.8,63,auto,23,256,256,2026-12-08 AI 用 shadow_anchor.py 依正式序列圖離線算
+characters/yomiborn/izanami/walk,-8.2,68.9,88,auto,14,256,256,2026-12-08 AI 用 shadow_anchor.py 依正式序列圖離線算
+characters/yomiborn/izanami/attack,-1.0,44.0,90,auto,10,256,256,2026-12-08 AI 用 shadow_anchor.py 依正式序列圖離線算（attack 整組右移 11px 對齊 idle 後重算）
+characters/yomiborn/izanami/dead,0.0,73.4,96,auto,25,256,256,2026-12-08 AI 用 shadow_anchor.py 依正式序列圖離線算

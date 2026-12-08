@@ -145,7 +145,7 @@
 
 **Spirit（靈獸）** 也沒放進寬表（2026-11-19 新增）。配方只吃 `FireInterval`／`Speed`（游速）／`LifeTime`（游幾秒）／`HomingLv`（追畫面裡最近的怪）／`DotInterval`（同一隻怪多久被咬一次）／`SplitLv`／`SpreadSpacing`／`SpreadMaxAngle`（一次幾隻、扇形出發）；武器表吃 `Damage`／`HitEffectID`／`HitEffectEnemyOnly`／`BulletScale`（大小）／`FireEffectID`，**`SpiritFxID` 必填**。見 [§3 Spirit 靈獸](#spirit-靈獸)。
 
-**武器表（WeaponTable）欄位** 也依模式分：`Damage` 除 Summon 外都吃；子彈外觀（`WeaponSpritePath`…`AnimFPS`）只有 Normal／Orbital／Parabolic，`BulletScale`（施放大小）另外也給 Aura／SkyStrike／GroundCast／Melee／Dash（範圍與視覺一起放大）；光束外觀（`BeamFxID`／`BeamWidth`）是 Laser／Chain／SkyStrike／Sweep；靈獸外觀 `SpiritFxID` 只有 Spirit（必填）；`TrailEffectID` 是 Normal／Orbital／Parabolic／Laser；`SummonEffectID` 只有 Summon；`ID`／`Name`／`RecipeID`／`ManaCost`／`FireEffectID` 通用。
+**武器表（WeaponTable）欄位** 也依模式分：`Damage` 除 Summon 外都吃；子彈外觀（`WeaponSpritePath`…`AnimFPS`）只有 Normal／Orbital／Parabolic，`BulletScale`（施放大小）另外也給 Aura／SkyStrike／GroundCast／Melee／Dash（範圍與視覺一起放大）；光束外觀（`BeamFxID`／`BeamWidth`）是 Laser／Chain／SkyStrike／Sweep（Laser 另有 `LaserStyle`＝黑色雷射，有填就不看 BeamFxID，見 [LASER.md](LASER.md)〈黑色雷射 LaserStyle〉）；靈獸外觀 `SpiritFxID` 只有 Spirit（必填）；`TrailEffectID` 是 Normal／Orbital／Parabolic／Laser；`SummonEffectID` 只有 Summon；`ID`／`Name`／`RecipeID`／`ManaCost`／`FireEffectID` 通用。
 
 ---
 

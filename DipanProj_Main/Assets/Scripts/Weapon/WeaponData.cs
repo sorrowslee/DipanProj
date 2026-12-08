@@ -49,6 +49,9 @@ public class WeaponData
     // ── 連鎖飛劍（只有 Mode=Chain 讀；見 ChainBladeStrike，2026-12-07 誅魔之刃）──
     public string ChainBladeStyle;     // 空＝瞬發連鎖閃電（原本）；BlackSword＝黑劍本身在怪物間逐隻貫穿跳躍、路徑留黑色閃電
 
+    // ── 黑色雷射（只有 Mode=Laser 讀；見 DeathBeamVisual，2026-12-08 死氣波）──
+    public string LaserStyle;          // 空＝照 BeamFxID 走 DipanVfx BeamVisual（原本）；DeathSkull＝黑芯死氣光束＋旁邊浮出骷髏
+
     public RecipeEntry Recipe;
     public GameObject BulletPrefab;
     public Sprite WeaponSprite;

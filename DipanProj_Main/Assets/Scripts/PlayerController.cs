@@ -145,6 +145,8 @@ public class PlayerController : MonoBehaviour, IDamageable
     private readonly List<LaserBeam> _activeBeams = new List<LaserBeam>();
     // 每道光束的外觀（DipanVfx BeamVisual，讀 beam.Points 畫）；火焰噴射器模式沒有（改沿路鋪火焰）。
     private readonly List<BeamVisual> _beamVisuals = new List<BeamVisual>();
+    // 武器表 LaserStyle 有填的雷射（黑色雷射，2026-12-08 死氣波）改用這個畫，見 DeathBeamVisual。
+    private readonly List<DeathBeamVisual> _deathBeamVisuals = new List<DeathBeamVisual>();
     private readonly List<float> _beamAngleOffsets = new List<float>();
     private WeaponData _activeBeamWeapon;
     // 火焰噴射器：雷射的 TrailEffectID > 0 時，沿光束路徑維護一排循環火焰 Vfx（不畫光束本體）
@@ -1246,7 +1248,7 @@ public class PlayerController : MonoBehaviour, IDamageable
             TrailEffectID = source.TrailEffectID, TrailSpikeID = source.TrailSpikeID, FlameStyleID = source.FlameStyleID, SpiritFxID = source.SpiritFxID, SummonEffectID = source.SummonEffectID,
             FamiliarVfxId = source.FamiliarVfxId, FamiliarSize = source.FamiliarSize, FamiliarSpin = source.FamiliarSpin,
             DropperStyle = source.DropperStyle, DropperVfxId = source.DropperVfxId, DropperSize = source.DropperSize,
-            ChainBladeStyle = source.ChainBladeStyle,
+            ChainBladeStyle = source.ChainBladeStyle, LaserStyle = source.LaserStyle,
             Recipe = source.Recipe, BulletPrefab = source.BulletPrefab, WeaponSprite = source.WeaponSprite,
             WeaponSprites = source.WeaponSprites
         };
@@ -2169,9 +2171,19 @@ public class PlayerController : MonoBehaviour, IDamageable
                 // 其餘依武器 BeamFxID 掛一條 BeamVisual，LateUpdate 讀 beam.Points（2026-11-18，readme/DIPAN_VFX.md §4d）。
                 if (weapon.TrailEffectID <= 0)
                 {
-                    var visual = BeamVisual.Create(weapon.BeamFxID, width);
-                    visual.Track(beam.Points);
-                    _beamVisuals.Add(visual);
+                    if (!string.IsNullOrEmpty(weapon.LaserStyle))
+                    {
+                        // 黑色雷射（武器表 LaserStyle，2026-12-08 死氣波）：BeamVisual 是加色畫不出黑，改用 DeathBeamVisual
+                        var dv = DeathBeamVisual.Create(weapon.LaserStyle, width);
+                        dv.Track(beam.Points);
+                        _deathBeamVisuals.Add(dv);
+                    }
+                    else
+                    {
+                        var visual = BeamVisual.Create(weapon.BeamFxID, width);
+                        visual.Track(beam.Points);
+                        _beamVisuals.Add(visual);
+                    }
                 }
             }
             _activeBeams.Add(beam);
@@ -2187,6 +2199,9 @@ public class PlayerController : MonoBehaviour, IDamageable
         for (int i = 0; i < _beamVisuals.Count; i++)
             if (_beamVisuals[i] != null) _beamVisuals[i].Stop();
         _beamVisuals.Clear();
+        for (int i = 0; i < _deathBeamVisuals.Count; i++)
+            if (_deathBeamVisuals[i] != null) _deathBeamVisuals[i].Stop();
+        _deathBeamVisuals.Clear();
         _beamAngleOffsets.Clear();
         _activeBeamWeapon = null;
         ClearActiveFlames();   // 火焰噴射器：放開/切武器時一併清掉火焰柱
