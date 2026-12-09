@@ -126,6 +126,53 @@ namespace Dipan.MapRuntime
             return sp;
         }
 
+        // ---- 背景專用（2026-12-09，PROBLEMS E51）----
+
+        /// <summary>
+        /// 背景大圖的貼圖：載入時就**不留 CPU 端副本**（<c>LoadImage(…, markNonReadable: true)</c>）。
+        /// 背景只拿來顯示、沒有任何地方讀它的像素，而它是全專案最大的圖（最大 3764×6688，留副本要多佔 100MB 以上）。
+        ///
+        /// <para>⚠ 快取鍵刻意加 <c>bg|</c> 前綴、跟 <see cref="GetTexture"/> 分開：這張貼圖**不能讀像素**，
+        /// 萬一同一張圖也被當地上物擺（要掃透明度算碰撞），那條路會另外載一份可讀的，不會拿到這一份而丟例外。</para>
+        /// </summary>
+        public Texture2D GetBackgroundTexture(CatalogItem item)
+        {
+            if (item == null) return null;
+            string key = "bg|" + item.id;
+            if (_textures.TryGetValue(key, out var tex) && tex != null) return tex;
+
+            string path = CatalogLoader.ResolveAssetPath(_assetRoot, item);
+            if (!File.Exists(path))
+            {
+                Debug.LogWarning($"[MapSpriteLoader] 找不到圖檔：{path}");
+                return null;
+            }
+            tex = new Texture2D(2, 2, TextureFormat.RGBA32, true);   // mipChain=true：同 GetTexture
+            tex.LoadImage(File.ReadAllBytes(path), true);             // true = 上傳後丟掉 CPU 副本
+            tex.filterMode = SceneFilterMode;
+            tex.wrapMode = TextureWrapMode.Clamp;
+            _liveTextures.Add(tex);
+            _textures[key] = tex;
+            return tex;
+        }
+
+        /// <summary>
+        /// 背景用的整張 sprite（pivot 置中、PPU 同 <see cref="GetWholeSprite"/>，所以大小與位置完全一樣）。
+        /// 網格用 FullRect：貼圖不可讀，算不了「貼合外形」的網格；背景本來就是一整塊矩形，也不需要。
+        /// </summary>
+        public Sprite GetBackgroundSprite(CatalogItem item, float tileSize)
+        {
+            if (item == null) return null;
+            string key = $"bg|{item.id}|whole|{tileSize}";
+            if (_sprites.TryGetValue(key, out var sp) && sp != null) return sp;
+            var tex = GetBackgroundTexture(item);
+            if (tex == null) return null;
+            float ppu = TileNativePx / Mathf.Max(0.0001f, tileSize);
+            sp = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), ppu, 0, SpriteMeshType.FullRect);
+            _sprites[key] = sp;
+            return sp;
+        }
+
         // ---- 動畫地上物：依「幀的相對路徑」載入（一筆 catalog item 對多張幀圖）----
 
         /// <summary>載入（並快取）某幀 PNG 的貼圖，key = 相對路徑。失敗回 null。</summary>

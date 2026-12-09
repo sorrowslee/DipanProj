@@ -62,7 +62,6 @@ public static class DevQuickStart
         Dipan.Flow.GameFlowManager.TitleFlowEnabled = true;
         Dipan.Save.SaveManager.DevFreshCharacter = false;   // 先清乾淨（同上，避免關閉時殘留上一輪的 true）
         Dipan.Save.SaveManager.DevPreClearedModules = null; // 同上：不清的話「1關後」選過一次就會黏住
-        MapManager.DevLoadingHoldSecondsOverride = 0f;   // 編輯器測試：載入頁不停留那段等待（build 沒這支腳本，維持正式秒數）
 
         string t = Cur;
         if (string.IsNullOrEmpty(t)) return;   // 關閉＝走正式流程

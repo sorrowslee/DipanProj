@@ -17,7 +17,7 @@
 | B | 地圖載入 (Map Loader) | B1~B18 |
 | C | 地圖編輯器 / 素材同步 | C1~C16（⚠ C6/C7 排在 C1 前面） |
 | D | 存檔 / 常駐單例 (Save & Persistent Singletons) | D1~D25 |
-| E | 效能 / 顯示 (Performance & Display) | E1~E50（⚠ E21 誤植在 J 段開頭、E31 誤植在 F 段開頭，都維持原位不搬；E36/E37 接在 E31 前面；E38、E39 在 E 段本體結尾；E40~E44 接在 E39 之後、E36 之前；E45 接在 E44 之後；E46 接在 E45 之後；E47 接在 E46 之後；E48 接在 E47 之後；E49 接在 E48 之後；E50 接在 E49 之後） |
+| E | 效能 / 顯示 (Performance & Display) | E1~E51（⚠ E21 誤植在 J 段開頭、E31 誤植在 F 段開頭，都維持原位不搬；E36/E37 接在 E31 前面；E38、E39 在 E 段本體結尾；E40~E44 接在 E39 之後、E36 之前；E45 接在 E44 之後；E46 接在 E45 之後；E47 接在 E46 之後；E48 接在 E47 之後；E49 接在 E48 之後；E50 接在 E49 之後；E51 接在 E50 之後） |
 | F | 戰鬥 / 傷害 (Combat) | F1~F48（⚠ G 章整段插在 F3 與 F4 之間；**F27 在 G 章之前、F26 之後**；F28 接在 F27 之後。**F28 其實是顯示問題偽裝成碰撞問題**；F29 接在 F28 之後、F30、F31 接在 F29 之後；F32 接在 F31 之後；F33~F37 接在 F32 之後；F38~F40 接在 F37 之後；F41 接在 F40 之後；F42 接在 F41 之後；F43 接在 F42 之後；F44 接在 F43 之後；F45 接在 F44 之後；F46 接在 F45 之後；F47 接在 F46 之後；F48 接在 F47 之後） |
 | G | 角色圖像 / 序列化 (Character Visuals & Serialization) | G1~G31（位置在 F3 之後）；**G13 在 F26 之後、H 段標題之前；G14~G18 誤接在 H 段標題之後、H1 之前**（維持原位不搬）；G19 接在 G18 之後；G20 接在 G19 之後；G21、G22 接在 G20 之後；G23 接在 G22 之後；G24 接在 G23 之後；G25 接在 G24 之後；G26 接在 G25 之後；G27 接在 G26 之後；G28 接在 G27 之後；G29 接在 G28 之後；G30 接在 G29 之後；G31 接在 G30 之後。**G6、G9、G20 已淘汰**（2026-12-07 攻擊改出手幀制），原文封存、存根在原位 |
 | H | 流程 / 存讀檔 (Game Flow & Save UI) | H1~H2 |
@@ -1020,6 +1020,15 @@
 - **連帶災情**：怪物上狀態時會順便建頭上圖示，例外一路往上丟、發生在 `StatusController` 被打開（`enabled = true`）之前 ⇒ 狀態記上了卻永遠不計時 ⇒ **所有怪物的燃燒／中毒都不扣血**（作者在艾爾文身上測到；玩家沒有頭上圖示所以正常）。改成先打開元件再處理畫面，畫面那段 `try/catch` 只印錯誤。
 - **通則**：**拿現成 `.meta` 當範本時，檢查每個平台的 `maxTextureSize` ≥ 圖的尺寸**；執行期用像素座標切圖的程式，一律以 `texture.width/height` 換算，不要相信合成時的尺寸。**呈現（圖示、染色、特效）出錯絕不能拖垮邏輯**：先讓邏輯生效，畫面放在最後、包住例外。
 
+### E51. 讀取頁越來越慢（每加一個血統就更慢）——預載把「別人的圖」也解了一份
+- **症狀**：剛開遊戲後第一次進任何地方（競技場、劇本、從頭開始）讀取都很久，而且是「最近才開始」（2026-12-08 作者回報）。競技場自己只有 2 張背景，一樣慢。
+- **原因**：`MapLoader.PreloadModuleRoutine` 預載「該 module＋Main」的**所有** catalog 項目，只排除了怪物序列圖。但 Main 裡還有兩大類 `MapLoader` 根本不用：主角序列圖（`Characters/SequenceImage/`，走 `PlayerSpriteLibrary`）與立繪（`Talk`，走 `DramaTalkDatabase`），各有各的 `MapSpriteLoader`、快取不共用——解出來的貼圖沒有任何人拿，還常駐記憶體。實算 catalog：Main 非怪物 953 Mpx 裡有 895 Mpx（94%）是這兩類；11/06 是 153 張立繪＋2282 幀，12/08 變成 297 張＋4363 幀，剛好翻倍。**跟 2026-09-23 怪物序列圖是同一個坑，當時只補了怪物那一類。**
+  另外兩個小的：① 載入頁先固定乾等 `Loading Screen Hold Seconds`（2 秒）才開始載；② 分幀是「每 3 筆讓一幀」，打包版開 VSync 時每讓一次白等 16.7ms，連全部命中快取都要空轉約 3 秒。
+- **解法**：① `MapLoader.IsUsedByMapLoader` 排除主角序列圖／`Talk`／`Drama`（排除法，新分類預設照舊預載）；② 固定停留整個拿掉（2026-12-08 作者定：載得快就讓它一閃而過；`loadingScreenHoldSeconds` 與 `DevLoadingHoldSecondsOverride` 都已刪除）；③ 分幀改時間預算（`PreloadFrameBudgetMs` 10ms）。預載量：Main 953 → 58 Mpx、紅嫁衣 1021 → 103、血狂之爭 1110 → 193、競技場 956 → 61。已核對所有 `.dipanmap` 引用到且在 catalog 裡的 205 筆素材都還在預載範圍內。
+- **如果之後想加回「載入圖至少顯示幾秒」**：要等在 `PlaceAndSetup` **之前**。載入頁不暫停遊戲，放完玩家、生完怪才等的話，怪會在載入頁後面先打人。
+- **2026-12-09 補（背景）**：進關卡還會順便解 Main 的背景（邪佛廣場一張就 25M 像素），那幾張只有 Main 的地圖才用 ⇒ 背景改成只預載「這個 module 的地圖實際引用到的」（`MapLoader.CollectBackgroundIds` 讀地圖檔拿清單；**不能用「背景屬於哪個 module」判斷，夢境教學的地圖借的是 Main 的背景**）。背景貼圖另外改成不留 CPU 副本（`MapSpriteLoader.GetBackgroundTexture`，快取鍵加 `bg|` 前綴跟可讀的分開）。
+- **通則**：**每個有自己 `MapSpriteLoader` 的系統，都要從 `MapLoader` 的預載裡排除**——之後再有新系統自己開 loader（或在 catalog 加新分類）時，回頭檢查 `IsUsedByMapLoader`。「分幀」用時間預算、不要用固定筆數。Console 現在會印預載與整段載入的秒數，覺得變慢時先看那兩行。
+
 ### E36. 大白天每隻怪身上都掛著一圈光，而且一直閃
 - **症狀**（2026-09-17，競技場的戰狼）：把怪放進 `Atmosphere=1`、沒壓暗的**亮**地圖，每隻怪身上都有一圈青白光暈；
   而且圖會**一閃一閃**，像貼圖在抖。
@@ -1760,7 +1769,7 @@
 - **原因**：`EditorSettings` 的 **Enter Play Mode Options 沒開**（`m_EnterPlayModeOptionsEnabled: 0`），每次進 Play 都做完整的 **Domain Reload（重載所有腳本組件）＋ Scene Reload**；腳本量一大就明顯慢。
 - **解法**：開 **Edit → Project Settings → Editor → Enter Play Mode Settings**（＝把 `m_EnterPlayModeOptionsEnabled` 設 1；選項 `3` = Domain/Scene reload 都停用）→ 進 Play 幾乎瞬間。改過腳本那次仍要重新編譯＋載入，無法避免；沒改程式的 Play 才會秒進。
 - **代價與保險（重要）**：關掉 Domain Reload 後 **C# `static` 不會每次 Play 自動歸零**，上一輪殘留會讓「**第二次以後的 Play**」行為異常——最典型是 **static 事件累積訂閱者**（`TriggerChain.OnTriggerFired` → 重複觸發／呼叫到已銷毀物件）與**抑制旗標殘留**（`MapManager.SuppressAutoStart` 沒被重設 → dev 直接進關卡時全黑）。已加 `Assets/Scripts/PlayModeStaticReset.cs`（`[RuntimeInitializeOnLoadMethod(SubsystemRegistration)]`，每次進 Play 最早期統一重置這些 static，並呼叫 `TriggerChain.ResetForPlayMode()` 清集合/事件、`FlagRegistry.Reload()` 清快取）。**之後若又踩到「第二次 Play 才出現」的殘留，把該類別的 static 加進 `PlayModeStaticReset` 清即可。** UnityEngine.Object 的 static 快取（程序生成 sprite 等）靠既有 `if (x==null) x=Build()` 會自動重建（Unity 對已銷毀物件 `==null` 回 true），不必處理。
-- **附帶**：`MapManager` 加 `DevLoadingHoldSecondsOverride`，`DevQuickStart` 在編輯器測試時把載入頁停留秒數設 0（build 沒那支腳本，維持正式秒數讓玩家看載入圖）。（2026-07-09 記）
+- **附帶**（⚠ 2026-12-08 已移除，載入頁不再有停留秒數，見 **E51**）：`MapManager` 加 `DevLoadingHoldSecondsOverride`，`DevQuickStart` 在編輯器測試時把載入頁停留秒數設 0（build 沒那支腳本，維持正式秒數讓玩家看載入圖）。（2026-07-09 記）
 
 ### I3. 關掉 Domain Reload 後「第二次以後的 Play」角色/怪物只剩影子、劇情圖空白
 - **症狀**：開了 Enter Play Mode Options（見 I2）後，**第一次 Play 正常；第二次進同一關，角色本體不見、只剩腳下影子，還能移動**（怪物同理；劇情大圖／對話立繪也可能變空白）。

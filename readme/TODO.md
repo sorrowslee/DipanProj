@@ -1375,3 +1375,16 @@
 - [ ] **數值**：傷害（正式 20／0.25 秒、夢境 30／0.2 秒）、長度、寬度都是起手值。新手夢境已固定伊邪那美（`DreamTutorialFlow.DebugForceBloodlineId`=162，2026-12-08 作者要求），**測完記得改回 0**。
 - [ ] 正式道具 85 目前沒有任何取得途徑（同誅魔之刃 83，之後放兌換所或劇本）。
 
+## 載入時間（2026-12-08 建立；見 [RESOURCE_LOADING.md](RESOURCE_LOADING.md)、PROBLEMS **E51**）
+
+- [x] ~~實機驗收 E51 的修正~~ → **2026-12-09 作者實測通過**（編輯器整輪測過、速度明顯變快；Windows 打包與發布也正常）。原驗收內容：進一次關卡看 Console 兩行秒數；**每張地圖的背景大小、位置、清晰度跟以前一樣**（背景改走不可讀貼圖＋FullRect 網格）；夢境教學洞窟 → 廣場換房不會停一下；開遊戲後第一次進圖，讀取頁關掉那一刻不再卡；房間互跳、回廣場、對話立繪、變身都照常。
+- [x] ~~當前血統外型放進讀取頁預熱~~ → 2026-12-09 已做（`MapManager.PrewarmPlayerSkinRoutine`）。
+- [x] ~~背景丟 CPU 副本、不載別的 module 的背景~~ → 2026-12-09 已做。
+- [ ] 背景只載起始房、其餘進場後**非同步**載（血狂之爭 10 張 92 Mpx）；不能單純換房才載，理由見 RESOURCE_LOADING〈之後可做〉。
+- [ ] `MonsterSpriteLibrary.PreloadModuleRoutine` 也是固定筆數分幀（每 8 張），可比照改時間預算。
+- [ ] 素材盤點（2026-12-08 實測，都沒動）：
+  - 主角序列圖有 10 個血統共 714 幀是 512×512：Bloodseeker、Cain、Crimson Count、Moonwatcher、Jiangshi、Maojiang、Fengdu、Warden、ZhongKui、Swarm Emperor。
+  - Main 裡每次都載的怪 10 種 401 幀：`Family_*`、`ZhaYu*`、`Butterfly`、`MoziTurret`、`Buddha_Hand`——哪些只屬於某一關、該搬進 `Modules/`，待作者判斷。
+  - 長寬不是 4 的倍數：地上物 101 張（500×500 最多）、背景 26 張裡 18 張（1448×1086）。
+  - 有幾張地圖引用了 catalog 裡沒有的素材 id（`Modules/Tutorial/Background/Stage_Cave`、`Modules/Tutorial/Environment/fireLight`、`Modules/BloodFang/Background/Stage_BloodFangInitialScene`），是既有狀況、可能是舊地圖檔殘留，未查。
+- [ ] 長期：地圖素材改走 Unity 匯入資產（壓縮貼圖、非同步載入）。

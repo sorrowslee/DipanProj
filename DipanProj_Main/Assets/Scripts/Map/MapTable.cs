@@ -73,6 +73,14 @@ public class MapTable : MonoBehaviour
 
     public MapTableRow Get(int id) => _byId.TryGetValue(id, out var r) ? r : null;
 
+    /// <summary>某 Module 的所有地圖列（讀取頁用來查這個 module 會用到哪些背景，見 MapManager.LoadMapRoutine）。</summary>
+    public List<MapTableRow> RowsOfModule(string module)
+    {
+        var list = new List<MapTableRow>();
+        foreach (var r in _rows) if (r != null && r.module == module) list.Add(r);
+        return list;
+    }
+
     /// <summary>找某 Module 的首張地圖（IsLevelStart=1）；多張時取第一張並警告，找不到回 null。</summary>
     public MapTableRow FindLevelStart(string module)
     {

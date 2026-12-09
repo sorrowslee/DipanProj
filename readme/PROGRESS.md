@@ -4,6 +4,22 @@
 > **本檔一律倒序（最新在最上）**，新條目直接加在這段註記下方。記錄格式與大小封存規則見 [DOCS_GUIDE.md](DOCS_GUIDE.md)。
 > 較舊條目（專案初期 ~ 2026-11-17，共 522 條；2026-08-21、2026-08-27、2026-10-01、2026-12-03 四次搬入）已**原文照錄**封存至 [archive/PROGRESS-archive.md](archive/PROGRESS-archive.md)，檔頭附逐條索引；查歷史脈絡去那裡，別當作已遺失。
 
+* [x] **讀取頁再瘦一輪：背景只載本 module 用到的＋背景不留 CPU 副本＋玩家外型進讀取頁預熱（⏳ Roslyn 編譯 0 錯誤〔帶／不帶 `UNITY_EDITOR` 各一次〕、未實機；`develop`、未 commit）**（2026-12-09，接前一條；見 [RESOURCE_LOADING.md](RESOURCE_LOADING.md)、[PROBLEMS.md](PROBLEMS.md) **E51**）
+  ① **背景清單**：`MapManager` 用 `MapTable.RowsOfModule` 列出這個 module 的地圖，`MapLoader.CollectBackgroundIds` 只讀文字抓各檔的 `backgroundId`，`PreloadModuleRoutine` 的背景只載清單裡的。進關卡不再順便解 Main 的 4 張背景（含 25M 像素的邪佛廣場）：紅嫁衣 103 → 73 Mpx、血狂之爭 193 → 163、競技場 61 → 31；進 Main 不變。
+  ② **背景不留 CPU 副本**：`MapSpriteLoader.GetBackgroundTexture／GetBackgroundSprite`（`LoadImage(…, markNonReadable: true)`＋FullRect 網格），`BuildBackground` 改走它。血狂之爭 10 張背景約省 490MB 記憶體。
+  ③ **玩家外型預熱**：`MapManager.PrewarmPlayerSkinRoutine`——開遊戲後第一次進圖時，在讀取頁裡先載 prefab 預設外型與存檔血統（同 E47 的 `PlayerSpriteLibrary.PrewarmRoutine`），不再擠在讀取頁關掉的那一兩幀。
+  <br>**為什麼不是「只載起始房的背景」**：原規劃是其餘背景換房時再載，但同 module 換房是同步建圖、沒有讀取頁，25M 像素的背景當場解會明顯停一下 ⇒ 改成「整個 module 用到的仍在讀取頁載完，只是不載別人的」。要再省得做非同步解碼，記在 TODO。
+  <br>**差點漏掉的**：背景不能單純用「屬於本 module」判斷——夢境教學的兩張地圖借的是 `Main/Background/Stage_Cave`、`Stage_Square`（掃全部地圖才發現）。所以改成讀地圖檔拿清單；任何一張讀不到就退回全載。
+  <br>**通則**：不可讀的貼圖要用**獨立的快取鍵**（這裡是 `bg|` 前綴），不要跟可讀的共用——否則哪天同一張圖被另一條路拿去讀像素，會在執行期丟例外。
+  <br>**作者要做的**：見 TODO〈載入時間〉第一項。
+
+* [x] **讀取頁變慢：預載只解 `MapLoader` 自己用的圖＋拿掉固定停留 2 秒＋分幀改時間預算（⏳ Roslyn 編譯 0 錯誤〔帶／不帶 `UNITY_EDITOR` 各一次〕、未實機；`develop`、未 commit）**（2026-12-08，作者：最近剛進遊戲不管去競技場、劇本或從頭開始都很慢；見 [RESOURCE_LOADING.md](RESOURCE_LOADING.md)、[PROBLEMS.md](PROBLEMS.md) **E51**）
+  只改 `Scripts/Map/MapLoader.cs`（`PreloadModuleRoutine`、新增 `IsUsedByMapLoader`／`PreloadFrameBudgetMs`）與 `Scripts/Map/MapManager.cs`（`LoadMapRoutine` 跨 module 分支；刪掉 `loadingScreenHoldSeconds`／`DevLoadingHoldSecondsOverride`）、`Editor/DevQuickStart.cs`（刪掉設定覆寫的那一行）。載入頁的停留先改成「最短顯示 2 秒」，作者同日決定整個不要：載完就關。預載像素量：Main 953 → 58 Mpx、紅嫁衣 1021 → 103、血狂之爭 1110 → 193、競技場 956 → 61（讀 catalog 與 PNG 檔頭實算）。
+  <br>**怎麼找到的**：先懷疑美術太大，但競技場自己只有 3 Mpx 卻一樣慢 ⇒ 問題在每條路都會載的 Main 包；再比對 git 裡各時期的 catalog，Main 的立繪與主角序列圖在 11/06 → 12/08 之間剛好翻倍，跟「最近才變慢」對上。
+  <br>**通則**：有自己 `MapSpriteLoader` 的系統都要從 `MapLoader` 預載排除（E51）；「一包每次都載的共用資源」要定期看它長了多少。
+  <br>**沒做的**（記在 TODO〈載入時間〉）：當前血統外型放進讀取頁預熱、背景不要整個 module 全載、長期改走 Unity 匯入資產；素材面的盤點（512px 的主角序列圖、非 4 倍數尺寸、Main 裡的關卡專用怪）。
+  <br>**作者要做的**：開 Unity 進一次關卡，看 Console 的 `[MapManager] 進入 module…載入耗時` 與 `[MapLoader] 已預載…耗時` 兩行；確認房間互跳、對話立繪、變身照常。
+
 * [x] **血統角色高度對照表（`ArtSource/BloodlineLineup/`，`develop`、未 commit）**（2026-12-08，作者：調不同血統大小時沒有參照物、都憑感覺）
   新工具 `tools/art/art_remake/tools/bloodline_lineup.py`（從鬼母那次的臨時腳本 `TempImage/bloodline_Yomiborn/tools/lineup.py` 擴充）：讀表A／表B 自動排版，每張 Base 打頭＋若干整個系列，張數依最大寬自動決定、各張寬度平均；顯示高＝idle 第一幀可見高（alpha > 10）× `BodyScale`，跟 `PlayerAnimator.ResolveTiles` 同算法。目前 16 系列 48 血統共 6 張，索引 `ArtSource/BloodlineLineup/README.md`。
   規則寫進 BLOODLINE §2〈角色高度對照表〉與 §7 第 4c 步、tools/art README §2.6：**新增血統、改 `BodyScale`、換 idle 圖之後要重跑**。

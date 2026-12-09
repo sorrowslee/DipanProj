@@ -33,10 +33,6 @@ public class MapManager : MonoBehaviour
     public string startModule = "RedBridalGown";
     public bool autoStartLevel = true;
 
-    [Header("載入頁")]
-    [Tooltip("載入頁出現後、開始實際載入前的等待秒數（讓載入圖先停留一下，不會一閃而過）。")]
-    public float loadingScreenHoldSeconds = 2f;
-
     GameObject _player;
     TeleportWatcher _watcher;
     CutsceneWatcher _cutscene;
@@ -95,12 +91,6 @@ public class MapManager : MonoBehaviour
     /// 由 GameFlowManager 新遊戲 / 劇情 end='fall' 墜落尾段設定，優先於所有其他起關邏輯。
     /// </summary>
     public static int BootStartMapId;
-
-    /// <summary>
-    /// （測試用）&gt;=0 = 覆寫載入頁「停留秒數」（開發時設 0，省掉每次進關卡那段刻意的等待）。&lt;0 = 不覆寫、用 Inspector 的 loadingScreenHoldSeconds。
-    /// 由 Editor-only 的 DevQuickStart 在編輯器 Play 設 0；build 沒那支腳本，維持正式的停留秒數（讓玩家看載入圖）。
-    /// </summary>
-    public static float DevLoadingHoldSecondsOverride = -1f;
 
     void Awake()
     {
@@ -177,8 +167,8 @@ public class MapManager : MonoBehaviour
             LoadingPanel lp = (UIManager.Instance != null) ? UIManager.Instance.Open<LoadingPanel>() : null;
             if (lp != null) { lp.SetModule(row.module); lp.SetProgress(0f); }
             yield return null;
-            float hold = DevLoadingHoldSecondsOverride >= 0f ? DevLoadingHoldSecondsOverride : loadingScreenHoldSeconds;
-            if (hold > 0f) yield return new WaitForSecondsRealtime(hold);
+            // 載入頁不刻意停留（2026-12-08 作者定，PROBLEMS E51）：原本會先固定等 2 秒才開始載；現在載完就關。
+            float loadStartedAt = Time.realtimeSinceStartup;
 
             ClearTransientGameplay();
 
@@ -198,8 +188,16 @@ public class MapManager : MonoBehaviour
             RunProgress.Instance.OnEnterModule(row.module);
 
             // 預載本 module（+Main 共用）的所有素材貼圖 → 進去後房間互跳不必再讀取。進度 0~0.6。
+            // 背景只預載「這個 module 的地圖實際用到的」（2026-12-09）；查不到清單就回 null＝照舊全載。
+            HashSet<string> backgroundIds = null;
+            if (mapTable != null)
+            {
+                var mapPaths = new List<string>();
+                foreach (var r in mapTable.RowsOfModule(row.module)) mapPaths.Add(r.path);
+                backgroundIds = mapLoader.CollectBackgroundIds(mapPaths);
+            }
             yield return StartCoroutine(mapLoader.PreloadModuleRoutine(
-                row.module, p => { if (lp != null) lp.SetProgress(p * 0.4f); }));
+                row.module, p => { if (lp != null) lp.SetProgress(p * 0.4f); }, backgroundIds));
 
             // 怪物序列圖另外預載（怪物庫有自己的快取，上面那支暖不到它；不預載的話第一次生怪會卡一下）。進度 0.4~0.5。
             yield return StartCoroutine(MonsterSpriteLibrary.Instance.PreloadModuleRoutine(
@@ -222,6 +220,11 @@ public class MapManager : MonoBehaviour
                 _loading = false;
                 yield break;
             }
+
+            // 玩家外型預熱（只有還沒生出玩家的那一次有事做，見 PrewarmPlayerSkinRoutine）。
+            yield return StartCoroutine(PrewarmPlayerSkinRoutine());
+
+            Debug.Log($"[MapManager] 進入 module「{row.module}」載入耗時 {Time.realtimeSinceStartup - loadStartedAt:F2} 秒。");
 
             PlaceAndSetup(row, entrance);
             _loadedModule = row.module;
@@ -555,6 +558,41 @@ public class MapManager : MonoBehaviour
         && p.y >= b.yMin + SpawnProbeRadius && p.y <= b.yMax - SpawnProbeRadius;
 
     /// <summary>玩家保留並移動：沒有就生一次（透過 MainSpawner），有就移到落點。</summary>
+    /// <summary>
+    /// 在讀取頁裡先把玩家外型的序列圖載好（2026-12-09）。只有「玩家還沒生出來」的那一次（開遊戲後第一次進圖）有事做：
+    /// 那一次 PlacePlayer 生出玩家後，<c>PlayerController.Start</c> 會同步載 prefab 預設外型，
+    /// 接著 <c>BloodlineSystem.Update</c> 再同步換成存檔的血統——各約 80 幀的讀檔＋解碼＋掃像素，剛好擠在讀取頁關掉的那一兩幀。
+    /// 這裡用跟它們**相同的參數**呼叫 <see cref="PlayerSpriteLibrary.PrewarmRoutine"/>（同喝藥變身 E47 的做法），到時候全部命中快取。
+    /// 任何一步拿不到資料就直接略過＝原本的行為（當場同步載），不會出錯。
+    /// </summary>
+    IEnumerator PrewarmPlayerSkinRoutine()
+    {
+        if (_player == null) _player = GameObject.FindGameObjectWithTag("Player");
+        if (_player != null) yield break;   // 玩家已經在場上：外型早就載過了
+
+        if (playerSpawner == null) playerSpawner = FindObjectOfType<MainSpawner>();
+        if (playerSpawner == null) yield break;
+        string playerId = playerSpawner.DefaultPlayerID;
+        var mapping = playerSpawner.PlayerMappings.Find(m => m.PlayerID == playerId);
+        var proto = mapping.Prefab != null ? mapping.Prefab.GetComponent<PlayerController>() : null;
+        if (proto == null) yield break;
+
+        const float BudgetMs = 10f;   // 讀取頁裡沒有畫面要顧，每幀可以做久一點
+        var lib = PlayerSpriteLibrary.Instance;
+
+        // ① prefab 的預設外型：PlayerController.Start 用 (Bloodline, ScaledCharacterHeight, BodyScale) 呼叫 Setup。
+        float protoScale = proto.BodyScale > 0.01f ? proto.BodyScale : 1f;
+        yield return lib.PrewarmRoutine(proto.Bloodline, proto.CharacterWorldHeight * protoScale, protoScale, BudgetMs);
+
+        // ② 存檔（或夢境／作弊覆寫）的本世血統：BloodlineSystem.ApplyTo → SetBloodline(SpriteFolder, BodyScale)。
+        var def = Dipan.Gacha.BloodlineTable.Get(Dipan.Gacha.BloodlineSystem.CurrentBloodlineId);
+        if (def != null && !string.IsNullOrEmpty(def.SpriteFolder) && def.SpriteFolder != proto.Bloodline)
+        {
+            float scale = def.BodyScale > 0.01f ? def.BodyScale : 1f;
+            yield return lib.PrewarmRoutine(def.SpriteFolder, proto.CharacterWorldHeight * scale, scale, BudgetMs);
+        }
+    }
+
     void PlacePlayer(Vector2 pos)
     {
         if (_player == null) _player = GameObject.FindGameObjectWithTag("Player");

@@ -43,12 +43,15 @@
 因為資源是「每張圖用到才載」，若每次換圖都彈讀取頁，RedBridalGown 內房間互跳也讀取＝很怪。改成**依 `module` 分兩條路徑**（`MapManager` 記著 `_loadedModule`，`row.module != _loadedModule` 即為「進入新 module」）：
 
 **A. 跨 module（進入新大地圖，如 Main→RedBridalGown、回 Main、首次進場）：**
-1. 開 `LoadingPanel`、`SetModule(row.module)`、停留 `loadingScreenHoldSeconds` 秒（預設 2，`WaitForSecondsRealtime`）。
+1. 開 `LoadingPanel`、`SetModule(row.module)`，**立刻開始載**。載入頁沒有刻意的停留時間（2026-12-08 作者定：原本先固定等 2 秒，已拿掉；載完就關，載得快就一閃而過）。
 2. `ClearTransientGameplay()` 清暫態物件。
-3. **預載整個 module 資源**：`mapLoader.PreloadModuleRoutine(module, …)`——把 catalog 內屬於該 `module`＋`Main`（共用）的每筆圖先解碼快取（最重的磁碟讀取＋PNG 解碼一次做完）。進度 0~0.4。
+3. **預載整個 module 資源**：`mapLoader.PreloadModuleRoutine(module, …)`——把 catalog 內屬於該 `module`＋`Main`（共用）、**而且是 `MapLoader` 自己會用的**（背景、地上物）每筆圖先解碼快取。進度 0~0.4。
+   ⚠ **怪物序列圖、主角序列圖、立繪（`Talk`）、劇情大圖（`Drama`）不在這裡載**：它們各有自己的 `MapSpriteLoader`、快取不共用，在這裡解等於白做（`MapLoader.IsUsedByMapLoader`，PROBLEMS **E51**）。分幀用時間預算：每幀做滿 `PreloadFrameBudgetMs`（10ms）才讓出。
+   **背景另有規則（2026-12-09）**：只載「這個 module 的地圖實際引用到的背景」——`MapManager` 用 `MapTable.RowsOfModule` 列出地圖、`MapLoader.CollectBackgroundIds` 讀各檔的 `backgroundId`（不看背景放在哪個 module 的資料夾；任何一張地圖檔讀不到就退回「module＋Main 的背景全載」）。背景貼圖走 `MapSpriteLoader.GetBackgroundTexture`：不留 CPU 副本、不能讀像素。
 3b. **怪物序列圖**：`MonsterSpriteLibrary.PreloadModuleRoutine`——解碼每一幀、算腳底與影子錨點（2026-09-23）。進度 0.4~0.5。
 3c. **怪物外觀預熱**：`MonsterSpriteLibrary.PrewarmModuleRoutine`——對每一列「圖屬於本 module」的 MonsterData 走 `MonsterController.PrewarmVisuals`，用**跟生怪完全相同的參數**把各動作 Sprite、碰撞框像素框、外觀元件的共用資源（血衛士的血霧材質）先建好（2026-11-07，PROBLEMS **E45**）。進度 0.5~0.6。
 4. 分幀建目標圖 `mapLoader.LoadMapRoutine`。進度 0.6~0.95。
+4b. **玩家外型預熱**（2026-12-09）：`MapManager.PrewarmPlayerSkinRoutine`——只有玩家還沒生出來的那一次（開遊戲後第一次進圖）有事做，先載 prefab 預設外型與存檔血統。⚠ 參數要跟 `PlayerController.Start`／`SetBloodline` 傳給 `PlayerAnimator.Setup` 的一致，否則預熱的快取對不上。
 5. 放玩家／相機／氛圍／場景特效／怪／觸發點（`PlaceAndSetup`）。
 6. `_loadedModule = row.module`；關 `LoadingPanel`。
 
@@ -76,11 +79,31 @@
 | 在哪 | 欄位 | 預設 | 說明 |
 |---|---|---|---|
 | `MapLoader` | `objectsPerFrame` | 8 | 地上物每幀建幾個（小=每幀更輕但載較久、大=快但每幀較重） |
-| `MapManager` | `loadingScreenHoldSeconds` | 2 | 載入頁出現後、開始載入前的停留秒數（設 0 = 立刻載） |
+| `MapLoader` | `PreloadFrameBudgetMs`（程式常數） | 10 | 預載時每幀最多做幾毫秒 |
 
 ---
 
+## 覺得讀取變慢時怎麼查
+
+Console 會印兩行秒數：`[MapLoader] 已預載 module…耗時 X 秒（略過：…）` 與 `[MapManager] 進入 module…載入耗時 X 秒`。
+預載那行的「筆數」如果突然變多，先懷疑有新的素材分類或新系統的圖被算進來（PROBLEMS **E51**）。
+
+## 會拖慢載入的素材規範（2026-12-08 盤點）
+
+素材是執行期解 PNG，載入時間大致跟**解出來的像素數**成正比。尺寸總表見 [PERF_QUALITY_AUDIT.md](PERF_QUALITY_AUDIT.md) §4，這裡只列跟載入有關的：
+
+- **`Main` 是每次都載的共用包**：只有某關才用的背景、地上物、怪，一律放 `Modules/<module>/`。
+- **序列圖畫布**：主角與一般怪 256×256；只有大體型才用 512×512（每幀 4 倍成本）。內容盡量撐滿畫布、少留白。
+- **序列圖幀數**：每個動作 ≤25 幀。
+- **長寬用 4 的倍數**（256／512／1024…，不要 500、1448×1086）：之後要改成壓縮貼圖時才壓得了。
+- **背景**：總像素 ≤25M（§4.1）；背景沒有透明，輸出時不要帶 alpha 通道。
+
+現況與待清的項目在 [TODO.md](TODO.md)〈載入時間〉。
+
 ## 之後可做
+
+- **背景只載起始房、其餘進場後非同步載**：血狂之爭 10 張背景 92 Mpx，仍佔它那包的一半以上。同 module 換房是同步建圖、沒有讀取頁，所以不能單純「換房才載」（25M 像素當場解會停一下）；要做得用非同步解碼（例如 `UnityWebRequestTexture`），並保留同步退路。
+- **長期：改走 Unity 匯入資產**（AssetBundle／Addressables 的壓縮貼圖、可非同步），執行期解 PNG 是最慢的路。
 
 - **開場 Intro 期間預載**：利用開場漫畫／墜落動畫那段時間，在背景把第一關先載好，進 `MainScene` 就不必當場載（體感最佳）。
 - 大底圖 / 大量家具的 `Texture2D.LoadImage` 仍是同步解碼，必要時再做更細的分批或快取策略。
@@ -91,10 +114,12 @@
 
 - `Assets/Scripts/UI/Panels/LoadingPanel.cs` — 載入頁。
 - `Assets/Scripts/Map/MapLoader.cs` — `LoadMapRoutine` / `BuildObjectsRoutine` / `PreloadModuleRoutine`（module 預載）/ `LastLoadOk` / `objectsPerFrame`。
-- `Assets/Scripts/Map/MapManager.cs` — `LoadMapRoutine`（跨/同 module 分支）/ `PlaceAndSetup` / `_loadedModule` / `loadingScreenHoldSeconds` / `_loading`。
+- `Assets/Scripts/Map/MapManager.cs` — `LoadMapRoutine`（跨/同 module 分支）/ `PlaceAndSetup` / `_loadedModule` / `_loading`。
 - `Assets/Resources/Loading/<module>.png` — 各關卡載入圖。
 
 ---
 
 *建立於 2026-06-30：地圖載入改「分幀 + 載入頁」——解決進場／換圖同步建圖造成的凍住。*
 *更新於 2026-07-02：改成 **module 級**——跨 module（進大地圖）才出讀取頁並預載整包資源；同 module 房間互跳命中快取、同步快速建圖、不出讀取頁。*
+*更新於 2026-12-09：背景只載本 module 地圖用到的、背景不留 CPU 副本、玩家外型進讀取頁預熱。*
+*更新於 2026-12-08：預載排除主角序列圖／立繪／劇情圖、拿掉載入頁固定停留 2 秒（`loadingScreenHoldSeconds` 欄位已刪）、分幀改時間預算（PROBLEMS E51）。*

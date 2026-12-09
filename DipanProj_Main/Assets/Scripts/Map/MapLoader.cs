@@ -211,33 +211,80 @@ public class MapLoader : MonoBehaviour
     /// （最重的磁碟讀取＋PNG 解碼一次做完）。之後同 module 房間互跳因為都命中快取，建圖很快、不必再出讀取頁。
     /// onProgress 回報 0~1。由 MapManager 在「進入新 module」時呼叫。
     /// </summary>
-    public IEnumerator PreloadModuleRoutine(string module, System.Action<float> onProgress)
+    /// <summary>預載時每一幀最多花多少毫秒（做滿才讓出一幀）。原本是「每 3 筆讓一幀」：打包版開著 VSync，
+    /// 每讓一次就是白等 16.7ms，連全部命中快取的時候都要空轉好幾秒（2026-12-08，PROBLEMS E51）。</summary>
+    const float PreloadFrameBudgetMs = 10f;
+
+    /// <summary>
+    /// 這筆素材是不是 MapLoader 自己會用到的（背景／地上物）。**不是的就不要在這裡預載**——
+    /// 主角序列圖走 <see cref="PlayerSpriteLibrary"/>、立繪走 DramaTalkDatabase、劇情大圖走 DramaDatabase，
+    /// 各有各的 MapSpriteLoader（快取不共用），在這裡解碼＝解一份永遠沒人拿的貼圖（同怪物序列圖那個坑）。
+    /// 用排除法而不是白名單：之後新增的分類預設照舊預載，行為保守。
+    /// </summary>
+    static bool IsUsedByMapLoader(CatalogItem it)
+    {
+        if (it.id != null && it.id.Contains(PlayerSpriteLibrary.Marker)) return false;
+        if (it.category == MapAssetCategories.Talk || it.category == MapAssetCategories.Drama) return false;
+        return true;
+    }
+
+    /// <param name="backgroundIds">
+    /// 這個 module 的地圖實際用到的背景（<see cref="CollectBackgroundIds"/>）。有給 ⇒ 背景只預載清單裡的
+    /// （不管那張背景放在哪個 module 的資料夾——夢境教學的地圖就是借 Main 的背景）；
+    /// null ⇒ 照舊把「這個 module＋Main」的背景全部預載。
+    /// </param>
+    public IEnumerator PreloadModuleRoutine(string module, System.Action<float> onProgress, ICollection<string> backgroundIds = null)
     {
         if (_catalog?.items == null || _sprites == null) { onProgress?.Invoke(1f); yield break; }
 
         var items = new List<CatalogItem>();
-        int skippedMonsters = 0;
+        int skippedMonsters = 0, skippedOthers = 0, skippedBackgrounds = 0;
         foreach (var it in _catalog.items)
         {
-            if (it == null || (it.module != module && it.module != "Main")) continue;
+            if (it == null) continue;
+            bool inScope = it.module == module || it.module == "Main";
+            // 背景：有清單就只看清單（2026-12-09）。原本進任何關卡都會把 Main 的背景（含 25M 像素的邪佛廣場）一起解，
+            // 但那幾張只有在 Main 自己的地圖才用得到。
+            if (backgroundIds != null && it.category == MapAssetCategories.Background)
+            {
+                if (!backgroundIds.Contains(it.id)) { if (inScope) skippedBackgrounds++; continue; }
+            }
+            else if (!inScope) continue;
             // ⚠ 怪物序列圖**不在這裡預載**（2026-09-23）：怪物走 MonsterSpriteLibrary **自己的** MapSpriteLoader（快取不共用），
             //   在這裡解碼等於白做——解一份放在永遠用不到的快取裡（還多佔一份記憶體），真正生怪時照樣同步重解一次
             //   ⇒ 第一次生一批怪整個畫面卡一下（夢境教學按下左鍵那一刻）。怪物改由 MonsterSpriteLibrary.PreloadModuleRoutine 預載。
             if (it.id != null && it.id.Contains(MonsterSpriteLibrary.Marker)) { skippedMonsters++; continue; }
+            // ⚠ 主角序列圖／立繪／劇情大圖同理（2026-12-08，PROBLEMS E51）：Main 裡這幾類佔了九成以上的像素，
+            //   而且每加一個血統就多一批，讀取頁會越來越慢。見 IsUsedByMapLoader。
+            if (!IsUsedByMapLoader(it)) { skippedOthers++; continue; }
             items.Add(it);
         }
 
         int total = Mathf.Max(1, items.Count), done = 0;
+        var totalSw = System.Diagnostics.Stopwatch.StartNew();
+        var frameSw = System.Diagnostics.Stopwatch.StartNew();
         foreach (var it in items)
         {
-            _sprites.GetTexture(it);   // 解碼＋快取主圖（動畫物件＝第一幀）
-            if (it.IsAnimated && it.frames != null)
-                for (int f = 0; f < it.frames.Count; f++) _sprites.GetFrameTexture(it.frames[f]);
+            if (it.category == MapAssetCategories.Background)
+                _sprites.GetBackgroundTexture(it);   // 背景走專用那條（不留 CPU 副本；BuildBackground 拿的是同一份）
+            else
+            {
+                _sprites.GetTexture(it);   // 解碼＋快取主圖（動畫物件＝第一幀）
+                if (it.IsAnimated && it.frames != null)
+                    for (int f = 0; f < it.frames.Count; f++) _sprites.GetFrameTexture(it.frames[f]);
+            }
             done++;
-            if (done % 3 == 0) { onProgress?.Invoke((float)done / total); yield return null; }
+            // 用真實時間切幀（不是固定筆數）：全部命中快取時一幀就跑完；單張大背景本來就切不開，解完就讓。
+            if (frameSw.Elapsed.TotalMilliseconds >= PreloadFrameBudgetMs)
+            {
+                onProgress?.Invoke((float)done / total);
+                yield return null;
+                frameSw.Restart();
+            }
         }
         onProgress?.Invoke(1f);
-        Debug.Log($"[MapLoader] 已預載 module「{module}」(+Main) 素材：{items.Count} 筆（怪物序列圖 {skippedMonsters} 筆交給 MonsterSpriteLibrary）。");
+        Debug.Log($"[MapLoader] 已預載 module「{module}」(+Main) 素材：{items.Count} 筆，耗時 {totalSw.Elapsed.TotalSeconds:F2} 秒" +
+                  $"（略過：怪物序列圖 {skippedMonsters} 筆交給 MonsterSpriteLibrary；主角序列圖／立繪／劇情圖 {skippedOthers} 筆各有自己的載入器；本 module 地圖用不到的背景 {skippedBackgrounds} 張）。");
     }
 
     /// <summary>依當前地圖的 monsterSpawn 出生點生怪。需在 MonsterSpawner.Awake 之後呼叫（MapManager 在 Start 驅動）。</summary>
@@ -319,18 +366,46 @@ public class MapLoader : MonoBehaviour
     }
 
     /// <summary>地圖檔路徑解析：先 StreamingAssets/MapAssets，再（編輯器）GameAssets。</summary>
-    string ResolveMapPath(string assetRoot)
+    string ResolveMapPath(string assetRoot) => ResolveMapPath(assetRoot, mapPath);
+
+    static string ResolveMapPath(string assetRoot, string relPath)
     {
-        string p = Path.Combine(assetRoot, mapPath.Replace('/', Path.DirectorySeparatorChar));
+        if (string.IsNullOrEmpty(relPath)) return null;
+        string p = Path.Combine(assetRoot, relPath.Replace('/', Path.DirectorySeparatorChar));
         if (File.Exists(p)) return p;
 
-        string alt = Path.Combine(CatalogLoader.StreamingDir, mapPath.Replace('/', Path.DirectorySeparatorChar));
+        string alt = Path.Combine(CatalogLoader.StreamingDir, relPath.Replace('/', Path.DirectorySeparatorChar));
         if (File.Exists(alt)) return alt;
 #if UNITY_EDITOR
-        string alt2 = Path.Combine(CatalogLoader.GameAssetsDir, mapPath.Replace('/', Path.DirectorySeparatorChar));
+        string alt2 = Path.Combine(CatalogLoader.GameAssetsDir, relPath.Replace('/', Path.DirectorySeparatorChar));
         if (File.Exists(alt2)) return alt2;
 #endif
         return null;
+    }
+
+    static readonly System.Text.RegularExpressions.Regex BackgroundIdRegex =
+        new System.Text.RegularExpressions.Regex("\"backgroundId\"\\s*:\\s*\"([^\"]*)\"");
+
+    /// <summary>
+    /// 查一批地圖檔各自用哪張背景（catalog id），給 <see cref="PreloadModuleRoutine"/> 當「要預載哪些背景」的清單。
+    /// 只讀文字抓 <c>backgroundId</c> 那一欄，不解析整張地圖。沒設背景的地圖直接略過。
+    /// **任何一張地圖檔讀不到就回 null**（＝呼叫端退回「這個 module＋Main 的背景全部預載」的舊行為，寧可多載不要漏）。
+    /// </summary>
+    public HashSet<string> CollectBackgroundIds(IEnumerable<string> mapPaths)
+    {
+        if (mapPaths == null || string.IsNullOrEmpty(_assetRoot)) return null;
+        var ids = new HashSet<string>();
+        foreach (var rel in mapPaths)
+        {
+            string abs = ResolveMapPath(_assetRoot, rel);
+            if (abs == null) return null;
+            string text;
+            try { text = File.ReadAllText(abs); }
+            catch (System.Exception) { return null; }
+            var m = BackgroundIdRegex.Match(text);
+            if (m.Success && !string.IsNullOrEmpty(m.Groups[1].Value)) ids.Add(m.Groups[1].Value);
+        }
+        return ids;
     }
 
     void BuildRoot()
@@ -346,7 +421,7 @@ public class MapLoader : MonoBehaviour
     {
         if (string.IsNullOrEmpty(_map.backgroundId)) return;
         var item = _catalog.Find(_map.backgroundId);
-        var sprite = _sprites.GetWholeSprite(item, _map.tileSize);
+        var sprite = _sprites.GetBackgroundSprite(item, _map.tileSize);   // 背景專用：不留 CPU 副本（見 MapSpriteLoader.GetBackgroundTexture）
         if (sprite == null) { Debug.LogWarning($"[MapLoader] 背景找不到：{_map.backgroundId}"); return; }
 
         // 【過渡期】角色取樣密度對齊背景：把這張背景的「貼圖像素 / 世界單位」告訴 CharacterMipBias
