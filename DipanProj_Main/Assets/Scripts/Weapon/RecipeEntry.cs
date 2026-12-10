@@ -5,7 +5,12 @@ using Dipan.Data;
 
 public enum BounceTarget { None, Environment, Enemy }
 public enum GroundEffectHitTarget { Enemy, Environment, Any, Ground }
-public enum LaunchSource { Player, Offscreen }
+/// <summary>拋物線的發射來源。OffscreenEachSide（2026-12-10，慾望地獄）＝上下左右四邊各丟一份（每邊顆數＝一發幾顆，總共 ×4）。</summary>
+public enum LaunchSource { Player, Offscreen, OffscreenEachSide }
+/// <summary>拋物線的落點（2026-12-10）：Mouse＝滑鼠附近（扇形＋並排，舊行為）；Screen＝畫面內隨機各處（不看滑鼠）；
+/// MouseRect＝以滑鼠為中心的矩形內隨機（寬高＝螢幕寬高 × <see cref="RecipeEntry.LandingRectSize"/>，廣角效果放大）。
+/// Screen／MouseRect 都只落在**怪物走得到的地方**（MapNavGrid），整個範圍抽不到就不丟那一顆。</summary>
+public enum LandingArea { Mouse, Screen, MouseRect }
 // 命中迸發子武器的觸發過濾：打到敵人 / 環境(牆壁+可破壞地上物) / All(任一都觸發)
 public enum SubWeaponHitTarget { Enemy, Environment, All }
 
@@ -50,6 +55,22 @@ public class RecipeEntry
     public int GroundEffectID = 0;
     public GroundEffectHitTarget GroundEffectHitTarget = GroundEffectHitTarget.Enemy;
     public LaunchSource LaunchSource = LaunchSource.Player;
+    /// <summary>拋物線落點：滑鼠附近（預設）或畫面內隨機各處。</summary>
+    public LandingArea LandingArea = LandingArea.Mouse;
+    /// <summary>LandingArea=MouseRect 的矩形大小：寬＝螢幕寬 × 這個、高＝螢幕高 × 這個（2026-12-10，慾望地獄＝0.25）。</summary>
+    public float LandingRectSize = 0.25f;
+    /// <summary>
+    /// 全身廣角效果加的角度（執行期，<see cref="PlayerAbilities.Resolve"/> 填；表上沒有這欄）。
+    /// 扇形照舊在 <c>ComputeSpreadAngle</c> 裡加；另外 MouseRect 落點矩形用它放大：每 +10° 矩形 +10%（<see cref="LandingRectScale"/>）。
+    /// </summary>
+    [NonSerialized] public float ExtraSpreadAngle;
+    /// <summary>MouseRect 矩形的放大倍率＝1＋廣角角度÷100。</summary>
+    public float LandingRectScale => 1f + Math.Max(0f, ExtraSpreadAngle) / 100f;
+    /// <summary>拋物線：每顆炸彈各自從這裡隨機抽一個地面特效（2026-12-10，慾望地獄的三色愛心）。空＝照 <see cref="GroundEffectID"/>。
+    /// 抽到那一列的 <c>BulletTint</c> 會染這顆子彈、<c>LandBurstID</c> 會在落地時炸，見 readme/GROUND_EFFECT.md〈隨機池〉。</summary>
+    public int[] GroundEffectPool = new int[0];
+    /// <summary>拋物線：飛行秒數亂數幅度（0.2＝每顆在 ±20% 內隨機）。0＝同一發全部同時落地。</summary>
+    public float FlightTimeJitter = 0f;
 
     /// <summary>範圍半徑：Parabolic 落地爆炸／SkyStrike 落雷 AOE／Melee 扇形半徑（原 BlastRadius）。0 = 無。</summary>
     public float AreaRadius = 0f;
@@ -281,6 +302,15 @@ public class RecipeEntry
         d.ArcHeight = Fl("ArcHeight", 2f);
         e.LaunchSource = ParseLaunchSource(G("LaunchSource"));
         d.LandingScatterRadius = Fl("LandingScatterRadius", 0f);
+        string landing = (G("LandingArea") ?? "").Trim();
+        e.LandingArea = landing.Equals("Screen", StringComparison.OrdinalIgnoreCase) ? LandingArea.Screen
+                      : landing.Equals("MouseRect", StringComparison.OrdinalIgnoreCase) ? LandingArea.MouseRect
+                      : LandingArea.Mouse;
+        e.LandingRectSize = Math.Max(0.01f, Math.Min(1f, Fl("LandingRectSize", 0.25f)));
+        d.GroundBounces = Math.Max(0, In("GroundBounces", 0));
+        d.GroundBounceDistance = Math.Max(0f, Fl("GroundBounceDistance", 1f));
+        e.GroundEffectPool = CsvFieldParse.IntList(G("GroundEffectPool"));
+        e.FlightTimeJitter = Math.Max(0f, Math.Min(0.9f, Fl("FlightTimeJitter", 0f)));
 
         // ── 雷射 ──
         d.IsLaser = mode == WeaponMode.Laser;
@@ -388,6 +418,7 @@ public class RecipeEntry
         var c = (RecipeEntry)MemberwiseClone();   // 全欄位淺拷貝（值型別欄位天生獨立）
         c.Data = ClonePd(Data);
         c.SummonIds = (int[])SummonIds?.Clone();
+        c.GroundEffectPool = (int[])GroundEffectPool?.Clone();
         return c;
     }
 
@@ -421,6 +452,8 @@ public class RecipeEntry
             FlightTime = src.FlightTime,
             ArcHeight = src.ArcHeight,
             LandingScatterRadius = src.LandingScatterRadius,
+            GroundBounces = src.GroundBounces,
+            GroundBounceDistance = src.GroundBounceDistance,
             IsLaser = src.IsLaser,
             DotInterval = src.DotInterval,
             BeamRange = src.BeamRange,
@@ -477,7 +510,13 @@ public class RecipeEntry
     }
 
     static LaunchSource ParseLaunchSource(string value)
-        => (!string.IsNullOrEmpty(value) && value.Equals("Offscreen", StringComparison.OrdinalIgnoreCase)) ? LaunchSource.Offscreen : LaunchSource.Player;
+    {
+        if (string.IsNullOrEmpty(value)) return LaunchSource.Player;
+        value = value.Trim();
+        if (value.Equals("Offscreen", StringComparison.OrdinalIgnoreCase)) return LaunchSource.Offscreen;
+        if (value.Equals("OffscreenEachSide", StringComparison.OrdinalIgnoreCase)) return LaunchSource.OffscreenEachSide;
+        return LaunchSource.Player;
+    }
 
     static SubWeaponHitTarget ParseSubWeaponHitTarget(string value)
     {

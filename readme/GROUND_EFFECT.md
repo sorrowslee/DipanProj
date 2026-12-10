@@ -198,6 +198,31 @@ GroundEffectTable 最後一欄 `FireStyleID`（GroundFireTable ID）：填了就
   `MonsterController`（`MarkSuckInDeath`；`LateUpdate` 先生殘影再把自己搬到中心、跳過 `DeathVfxId`）、新檔 `Combat/SuckInDeathFx.cs`。
 - 數值（半徑 2.4、存在 2 秒、傷害 150、冷卻 2.5、施放距離 9）都是起手值，到武器工坊調。
 
+## 拋物線隨機池：炸彈變體（BulletTint／LandBurstID／BlastStatus，2026-12-10，慾望地獄）
+
+配方 `GroundEffectPool`（`12|13|14`）讓**每顆拋物線炸彈各自抽一列地面特效**。抽到的那一列多讀四欄（GroundEffectTable 最後三欄；一般放地面特效的地方都不看）：
+
+| 欄 | 意思 |
+|---|---|
+| `BulletSprite` | 那顆炸彈改用這張圖（相對 Resources、不含副檔名；不看武器表的子彈圖）。**優先用這個**：染色會連金屬框一起染，換圖可以只換核心顏色。留空＝照武器表 |
+| `BulletTint` | 那顆炸彈的圖再乘上這個顏色（`SpriteRenderer.color`；圖要畫成灰階才染得漂亮）。留空＝不染 |
+| `LandBurstID` | 落地時在落點炸 ExplosionTable 這一列，半徑＝落地爆炸半徑（`AreaRadius × BulletScale`，同武器 `HitBurstID` 的拋物線規則）。0／留空＝不炸 |
+| `BlastStatus` | 落地爆炸（`AreaRadius`）**打到的單位**給這些狀態（`名稱:等級;…`，持續時間照狀態表；頭目照規則免疫控制）。留空＝無 |
+
+**這一列的 `Duration` 填 0＝只當炸彈變體、不放地面特效**；不是 0 就照舊在落點放這個地面特效（可以「變體＋留一灘」並存）。
+
+一顆炸彈落地的順序：武器 `Damage` 炸一圈（`AreaRadius`，打到的給 `BlastStatus`）→（`Duration`≠0 才）放地面特效 → 炸 `LandBurstID` → 武器自己的擊中特效（有填才播）。
+
+目前三列（慾望地獄 87／88，起手值；`Duration` 0，都不留地面圈）：
+
+| ID | 顏色（`BulletSprite`） | `BlastStatus` | 爆炸 |
+|---|---|---|---|
+| 12 | 粉紅 `weapon_lustbomb_pink` | `Slow:6`（−45% 移速 3 秒，頭目免疫） | ExplosionTable 2 |
+| 13 | 深紅 `weapon_lustbomb` | `Stun:19`（**必暈**：lv19＝100%，1 秒；頭目免疫） | ExplosionTable 3 |
+| 14 | 紫羅蘭 `weapon_lustbomb_violet` | `Poison:3`（疊層 DoT，固定值） | ExplosionTable 4 |
+
+> 演進：第一版（同日）是「爆炸＋留 3 秒同色地面愛心圈、圈裡每 0.5 秒扣血給狀態」，作者說爆炸煙太小、會被後面冒出來的地面圈蓋住，改成**沒有地面圈、爆炸放大（半徑 1.2→2）直接上 debuff**。當時加在 DipanVfx 地上燃燒的 `ScorchTint`／`EmberColor` 欄與 GroundFireTable 2～4 一併撤回（暫代圈圖移到 `TempImage/bloodline_Succuborn/lusthell_removed_20261210/`）。
+
 ## 順便給狀態（StatusFx，2026-11-18）
 
 GroundEffectTable 最後一欄 `StatusFx`：狀態清單 `名稱:等級;…`（StatusEffectTable 的中文名／Key／ID），每次傷害打到單位時順便給（DoT 一律固定值）。留空＝無，目前全部留空。

@@ -1359,6 +1359,20 @@
 - [ ] 順便可考慮：A 類四個的間隔與第一次等待集中到一個共用設定點（現在要改四處）——作者若要「統一調整節奏」再一起做。
 
 
+## 慾望血統（Succuborn，第 17 系列）— 2026-12-09
+
+- [ ] **作者**：Reimport CSV（BloodlineSeriesTable／BloodlineTable／ItemTable／BaseBloodRoll／DramaTable／DramaTalkTable／LanguageTable／ShadowAnchorTable）＋ `Project Tools → Sync Map Assets`（新的序列圖與立繪資料夾都走 catalog）；作弊面板給 3170～3172 實喝一輪，看背包瓶子、血統轉換面板（三階）、「測試說話npc」六種表情。
+- [ ] **作者看立繪**（18 張總覽 `TempImage/bloodline_Succuborn/out/portraits_18.jpg`）：工具 FAIL 0；剩一條 WARN＝魅魔 normal 在轉換面板的頭部右緣 637（窗 635），超出的 2px 是貼在唇邊的手指，臉完整。色慾 fear／hurt 為了跟 normal 頂端對齊各放大約 1%（身體前縮的姿勢頭會比較低）。
+- [x] **正式序列圖**（2026-12-10）：12 張合圖照 `SpriteSheetSplitter` 同一演算法切好（暫代移到 `TempImage/bloodline_Succuborn/backup_placeholder_seq_20261210/`）；二階 walk＝fly、attack＝kiss；attack 砍出手後的定格、`AttackReleaseFrame` 4／15／10；大小一致；影子 12 列重算（二階三列手填）；體型表重跑。
+- [ ] **作者實機看**：①出手幀 4／15／10（一階＝出拳最遠、二階＝飛吻手伸最遠、三階＝手伸出抬掌那張；按住會停在這張）②一階 attack 第 1 張是正面張手的起手式、跟 idle 不太一樣（舉手段只有 0.12 秒，應該看不出來）③二階飄著走時影子留在地上看起來對不對 ④`BodyScale` 1／1.2／1.3（體型表 lineup_06 看起來合理，實機再調）。
+- [ ] `ArtSource/封存 3/` 與 `封存 3.zip` 還在（AI 沒有刪除權限），作者確認後自行刪除或叫 AI 申請刪除。
+- [x] **三階專屬夢境武器**（2026-12-10）：慾望地獄 88（夢境：四邊各 3 顆）／87（玩家：1 顆）／910（測試），見 BLOODLINE §5d。擊中特效、自帶效果還沒定。
+- [ ] **作者**：Reimport `RecipeTable`／`WeaponTable`／`ItemTable`／`BloodlineTable`／`GroundEffectTable`／`GroundFireTable`（還原成原本一列）／`ExplosionTable`（新圖 `weapon_lustheart`、`icon_lusthell` 讓 Unity 匯入）；作弊面板給 **910 測試・慾望地獄**（夢境版）與 **87 慾望地獄**（玩家版）到競技場試。要看的：①炸彈大小（`BulletScale` 1≈色慾身高 1/4）②從四邊飛進來、落在滑鼠周圍的矩形（寬高＝螢幕 1/4），牆、水裡不會有落點 ③**彈兩下**的距離與高度（`GroundBounceDistance` 1、高度＝距離×0.45）④三色煙塵爆炸（ExplosionTable 2～4，半徑 2）的顏色、大小——可在地圖編輯器「特效預覽器 → 自製特效」直接調、存回 ⑤被炸到的有沒有中 debuff：粉紅緩速／深紅必暈（1 秒）／紫中毒；頭目不吃控制 ⑥數值：夢境 60、玩家 40、半徑 2 ⑦裝廣角珠看矩形有沒有變大。
+- [x] **慾望地獄的正式美術**（2026-12-10 晚）：第一版 GPT 灰階卡通炸彈＋三色 icon 作者嫌太像網頁遊戲 → 改成 GPT「哥德式心形鍛造手雷」（綠底去背），炸彈與 icon 用同一張；粉紅／紫羅蘭由 AI 只把寶石核心換色（框、引信不動），地面特效表新欄 `BulletSprite` 指定三色各用哪張。原檔 `TempImage/bloodline_Succuborn/lusthell/grenade_gpt.png`。
+- [x] **爆炸的圈**（2026-12-10 改成貼地橢圓＋破碎，作者看預覽說可以）：ExplosionTable 2～4 `RingSquash` 0.55、`RingBreakup` 0.7；可在特效預覽器「自製特效 → 爆炸」直接調。不行就 `RingWidth` 填 0 拿掉。⚠ shader 沒編譯驗證過，Unity 匯入後看 Console 有沒有 shader 錯誤。
+- [ ] **作者實機看色慾新攻擊（kiss 第三版）**：Reimport BloodlineTable／ShadowAnchorTable＋Sync Map Assets；看①出手幀 12（手往前送最遠；按住停在這張）②放開後收手（13～25，約 1 秒）③腳底有沒有跳、影子。
+- [ ] **作者實機看手雷大小**：2026-12-10 晚依作者放大兩倍（武器表 87／88／910 `BulletScale` 1→2）；`BulletScale` 也會放大爆炸範圍，所以配方 102／103 `AreaRadius` 同時 2→1，爆炸半徑維持 2。
+
 ## 鬼母血統（Yomiborn，第 16 系列）— 2026-12-08
 
 - [ ] **作者**：Reimport CSV（BloodlineSeriesTable／BloodlineTable／ItemTable／BaseBloodRoll／DramaTable／DramaTalkTable／LanguageTable／ShadowAnchorTable）＋ Sync Map Assets；作弊面板給 3160～3162 實喝一輪。

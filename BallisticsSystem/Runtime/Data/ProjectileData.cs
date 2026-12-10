@@ -41,6 +41,10 @@ namespace Sorrows.Ballistics
         public float ArcHeight = 2f;
         /// <summary>拋物線專用：落點隨機半徑（世界單位）。實際落點 = 目標點 + Random.insideUnitCircle * 此半徑。</summary>
         public float LandingScatterRadius = 0f;
+        /// <summary>拋物線專用：落地後再往前彈幾下才炸（2026-12-10，慾望地獄）。0＝一落地就炸（舊行為）。見 <see cref="ParabolicBehavior"/>。</summary>
+        public int GroundBounces = 0;
+        /// <summary>拋物線專用：第一下彈多遠（世界單位），之後每下減半。</summary>
+        public float GroundBounceDistance = 1f;
 
         // ── 雷射光束（持續掃射型）。與 IsOrbital / IsParabolic 互斥。 ──
         public bool IsLaser;
@@ -62,7 +66,7 @@ namespace Sorrows.Ballistics
             if (WanderAngle > 0f) list.Add(new WanderBehavior(WanderAngle));   // 放在追蹤之後：先轉向目標、再疊上擺盪
             if (IsOrbital) list.Add(new OrbitalBehavior(OrbitalRadius, Speed));
             // 拋物線：FlightTime = 飛行秒數，不論遠近都飛這麼久才落地（Speed 對拋物線無意義）
-            if (IsParabolic) list.Add(new ParabolicBehavior(ArcHeight, FlightTime));
+            if (IsParabolic) list.Add(new ParabolicBehavior(ArcHeight, FlightTime, GroundBounces, GroundBounceDistance));
             return list;
         }
     }

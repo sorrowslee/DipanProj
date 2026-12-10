@@ -47,6 +47,10 @@ namespace Dipan.Vfx
         public float RingWidth = 0.06f;
         public Color RingColor = new Color(1f, 0.6f, 0.24f);
         public float RingIntensity = 1.5f;
+        /// <summary>衝擊波圈上下壓扁（2026-12-10）：圈的高＝寬 × 這個；斜俯視角的地面圈填 0.5～0.65 看起來才像貼在地上。1＝正圓（舊行為）。只壓畫面，傷害範圍照舊是圓。</summary>
+        public float RingSquash = 1f;
+        /// <summary>衝擊波圈破碎程度（2026-12-10，0～1）：越大圈越斷斷續續、粗細不一、邊緣抖動，像地上掃開的一陣塵。0＝舊樣子。</summary>
+        public float RingBreakup = 0f;
 
         public int SparkCount = 24;
         public float SparkSpeed = 4f;        // 火星往外噴的速度（×半徑／1.5）
@@ -131,6 +135,8 @@ namespace Dipan.Vfx
                 d.RingWidth = Mathf.Max(0f, row.GetFloat("RingWidth", d.RingWidth));
                 d.RingColor = VfxAssets.ParseColor(row.Get("RingColor", ""), d.RingColor);
                 d.RingIntensity = Mathf.Max(0f, row.GetFloat("RingIntensity", d.RingIntensity));
+                d.RingSquash = Mathf.Clamp(row.GetFloat("RingSquash", d.RingSquash), 0.1f, 1f);
+                d.RingBreakup = Mathf.Clamp01(row.GetFloat("RingBreakup", d.RingBreakup));
                 d.SparkCount = Mathf.Max(0, row.GetInt("SparkCount", d.SparkCount));
                 d.SparkSpeed = Mathf.Max(0f, row.GetFloat("SparkSpeed", d.SparkSpeed));
                 d.SparkColor = VfxAssets.ParseColor(row.Get("SparkColor", ""), d.SparkColor);

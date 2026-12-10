@@ -136,6 +136,28 @@ public class GroundEffectManager : MonoBehaviour
             data.SuckInKill = row.GetInt("SuckInKill", 0) == 1;
             data.PullSpeed = row.GetFloat("PullSpeed", 0f);
 
+            // 拋物線隨機池（2026-12-10）：抽到這一列的炸彈染色＋落地爆炸。兩欄留空＝舊行為
+            string tint = row.Get("BulletTint");
+            if (!string.IsNullOrWhiteSpace(tint))
+            {
+                tint = tint.Trim();
+                if (ColorUtility.TryParseHtmlString(tint.StartsWith("#") ? tint : "#" + tint, out Color tc))
+                {
+                    data.BulletTint = tc;
+                    data.HasBulletTint = true;
+                }
+                else Debug.LogWarning($"[GroundEffectTable] {data.ID}「{data.Name}」的 BulletTint「{tint}」看不懂（要 #RRGGBB），不染色。");
+            }
+            data.LandBurstID = row.GetInt("LandBurstID", 0);
+            data.BulletSpritePath = row.Get("BulletSprite") ?? "";
+            if (!string.IsNullOrWhiteSpace(data.BulletSpritePath))
+            {
+                data.BulletSprite = Resources.Load<Sprite>(data.BulletSpritePath.Trim());
+                if (data.BulletSprite == null)
+                    Debug.LogWarning($"[GroundEffectTable] {data.ID}「{data.Name}」的 BulletSprite 找不到 Resources/{data.BulletSpritePath}（檢查是不是 Sprite 類型），照武器表的子彈圖。");
+            }
+            data.BlastStatus = row.Get("BlastStatus");
+
             if (!string.IsNullOrEmpty(data.AniPath) && data.AniNumber > 0)
             {
                 var sprites = new Sprite[data.AniNumber];

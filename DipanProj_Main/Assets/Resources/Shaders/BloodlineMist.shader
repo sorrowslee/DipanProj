@@ -1,4 +1,7 @@
 // 萬魂黑霧（第三階神格特效「常駐黑霧＋霧中凝結骷髏」）—— 由 Scripts/Gacha/BloodlineMist.cs 掛在玩家身後。
+// 2026-12-10 共用給七宗罪－色慾（MistStyle=LustHeart）：同一支 shader，元件在建材質時覆寫顏色與濃淡（Properties 預設值＝酆都，不動），
+//   _SkullTex 換成愛心貼圖，另加 4 顆小愛心（_SmallHearts，w=0 不畫；酆都不設 ⇒ 全 0 ⇒ 完全沒影響）。
+//   色慾的對照預覽：tools/art/bloodline_Succuborn/fx/preview.py（改算式要一起改）。
 // 見 readme/BLOODLINE.md §5b〈`MistStyle`：身後黑霧〉。
 //
 // ⭐ **骨架是 `Custom/BloodMist`（血霧衛士）**，那支又是 `UI/BossAura`（Boss 開戰黑霧）的世界版：
@@ -39,6 +42,8 @@ Shader "Custom/BloodlineMist"
         _RimAmount ("輪廓冥光量（黑霧在暗地板上靠它讀出形狀）", Range(0, 2)) = 0.55
         _Scatter ("散射加光", Range(0, 1)) = 0.05
         _SkullAlpha ("骷髏濃度", Range(0, 1)) = 0.85
+        _EmblemGlow ("凝結圖案（骷髏／大愛心）的散射加光", Range(0, 1)) = 0.10
+        _QuadAspect ("quad 寬/高（程式每幀餵；小愛心用）", Float) = 0.708
 
         _DensityLo ("密度下限（往上＝霧變稀）", Range(0, 1)) = 0.10
         _DensityHi ("密度上限（往下＝霧變濃）", Range(0, 1)) = 0.85
@@ -87,7 +92,8 @@ Shader "Custom/BloodlineMist"
             sampler2D _SmokeA, _SmokeB, _SkullTex;
             float4 _WorldOffset, _SkullPos;
             float4 _DeepColor, _GlowColor, _SkullColor;   // float4 不是 fixed4（乘倍率時 fixed 會被夾住）
-            float _Fade, _Seed, _SkullT;
+            float _Fade, _Seed, _SkullT, _EmblemGlow, _QuadAspect;
+            float4 _SmallHearts[4];   // 小愛心：xy＝uv 中心、z＝大小（佔 quad 寬）、w＝不透明度（0＝這格沒有）
             float _BodyTint, _WispBoost, _RimAmount, _Scatter, _SkullAlpha;
             float _DensityLo, _DensityHi, _FogMinAlpha, _MaxOpacity;
             float _TexScale, _FlowSpeed, _RiseSpeed, _WarpAmount;
@@ -168,7 +174,22 @@ Shader "Custom/BloodlineMist"
                     float3 skc = lerp(_DeepColor.rgb, _SkullColor.rgb, lum);
                     col = lerp(col, skc, sk);
                     a = max(a, sk * 0.92);
-                    scatter += _GlowColor.rgb * sk * lum * 0.10;
+                    scatter += _GlowColor.rgb * sk * lum * _EmblemGlow;
+                }
+
+                // ── 小愛心（色慾）：從霧裡往上飄；位置／大小／淡入淡出全由元件算好 ──
+                // 不用 if 分支：取樣放在分支外，mipmap 的導數才正確（小愛心只有 30~40px，靠 mipmap 才不閃）。
+                [unroll] for (int n = 0; n < 4; n++)
+                {
+                    float4 h = _SmallHearts[n];
+                    float2 hk = (uv - h.xy) / max(h.z, 1e-3) * float2(1.0, 1.0 / max(_QuadAspect, 1e-3)) + 0.5;
+                    float hin = step(0.0, hk.x) * step(hk.x, 1.0) * step(0.0, hk.y) * step(hk.y, 1.0);
+                    float4 hs = tex2D(_SkullTex, saturate(hk));
+                    float hsk = hs.a * hin * saturate(h.w);
+                    float3 hc = lerp(_GlowColor.rgb, _SkullColor.rgb, hs.r);
+                    col = lerp(col, hc, hsk);
+                    a = max(a, hsk * 0.95);
+                    scatter += _GlowColor.rgb * hsk * 0.15;
                 }
 
                 // ── 吹散裁切（_Fade：出現時由下往上長出來；消失時上方先散）──

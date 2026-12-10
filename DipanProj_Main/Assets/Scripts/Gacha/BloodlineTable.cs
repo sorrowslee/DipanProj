@@ -126,8 +126,9 @@ namespace Dipan.Gacha
         public int[] PassiveWeaponIds = System.Array.Empty<int>();
 
         /// <summary>
-        /// **身後黑霧**（第 28 欄，2026-11-09，<see cref="BloodlineMist"/>）：<c>SoulSkull</c> = 黑霧＋霧中週期凝結骷髏頭；
-        /// 其他非空值 = 只有黑霧。留空 = 無。目前只有酆都大帝（92）。見 readme/BLOODLINE.md §5b。
+        /// **身後霧**（第 28 欄，2026-11-09，<see cref="BloodlineMist"/>）：<c>SoulSkull</c> = 黑霧＋霧中週期凝結骷髏頭（酆都大帝 92）；
+        /// <c>LustHeart</c> = 半透明粉霧＋凝結大愛心＋常態上飄的小愛心（七宗罪－色慾 172，2026-12-10）；
+        /// 其他非空值 = 只有黑霧。留空 = 無。見 readme/BLOODLINE.md §5b。
         /// </summary>
         public string MistStyle;
 

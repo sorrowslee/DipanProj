@@ -264,8 +264,14 @@ public static class WeaponModeSpec
             // ── 拋物線 ──
             F(R, "FlightTime",           FieldKind.Float, "拋物線", "飛行秒數", "1", 0.05f, 30f, "不論遠近都飛這麼久才落地（原本借用 Speed 欄）"),
             F(R, "ArcHeight",            FieldKind.Float, "拋物線", "弧頂高度", "2", 0f, 50f, "視覺假高度（世界單位）"),
-            F(R, "LaunchSource",         FieldKind.Enum,  "拋物線", "發射來源", "Player", help: "Player／Offscreen（從畫面外飛進來）", options: new[] { "Player", "Offscreen" }),
+            F(R, "LaunchSource",         FieldKind.Enum,  "拋物線", "發射來源", "Player", help: "Player／Offscreen（從畫面外隨機一邊飛進來）／OffscreenEachSide（上下左右四邊各丟一份：每邊顆數＝一發幾顆，總共 ×4）", options: new[] { "Player", "Offscreen", "OffscreenEachSide" }),
             F(R, "LandingScatterRadius", FieldKind.Float, "拋物線", "落點隨機半徑", "0", 0f, 20f),
+            F(R, "LandingArea",          FieldKind.Enum,  "拋物線", "落點範圍", "Mouse", help: "Mouse＝落在滑鼠附近（扇形＋並排）；Screen＝畫面內隨機各處；MouseRect＝以滑鼠為中心的矩形內隨機（大小看「落點矩形大小」、廣角效果放大）；Screen／MouseRect 只落在走得到的地方", options: new[] { "Mouse", "Screen", "MouseRect" }),
+            F(R, "LandingRectSize",      FieldKind.Float, "拋物線", "落點矩形大小", "0.25", 0.01f, 1f, "只有 LandingArea=MouseRect：矩形寬＝螢幕寬×這個、高＝螢幕高×這個；廣角每 +10° 矩形 +10%"),
+            F(R, "GroundBounces",        FieldKind.Int,   "拋物線", "落地彈跳次數", "0", 0, 8, "落地後順著飛進來的方向往前彈幾下才炸；落點仍是最後停下來的點；0＝一落地就炸"),
+            F(R, "GroundBounceDistance", FieldKind.Float, "拋物線", "第一下彈多遠", "1", 0f, 20f, "世界單位；之後每下減半；高度＝距離×0.45"),
+            F(R, "GroundEffectPool",     FieldKind.IntList, "拋物線", "地面特效隨機池", "", help: "用 | 分隔；每顆炸彈各自隨機抽一個（填了就不看 GroundEffectID）；抽到那列的 BulletTint 染子彈、LandBurstID 落地時炸"),
+            F(R, "FlightTimeJitter",     FieldKind.Float, "拋物線", "飛行秒數亂數幅度", "0", 0f, 0.9f, "0.2＝每顆在 ±20% 內隨機；0＝同一發全部同時落地"),
 
             // ── 雷射 ──
             F(R, "DotInterval", FieldKind.Float, "雷射", "傷害節拍（秒）", "0.5", 0.02f, 10f, "光束每 N 秒對掃到的目標各結算一次"),
@@ -452,6 +458,7 @@ public static class WeaponModeSpec
         M(d, WeaponMode.Parabolic, "拋物線", "丟炸彈：飛行中不撞東西，落地才爆炸／放地面特效", bullets: true)
             .Eff("FireInterval", "RotationSpeed").Eff(Multi)
             .Eff("FlightTime", "ArcHeight", "LaunchSource", "LandingScatterRadius", "AreaRadius")
+            .Eff("LandingArea", "LandingRectSize", "GroundBounces", "GroundBounceDistance", "GroundEffectPool", "FlightTimeJitter")
             .Eff("GroundEffectID", "GroundEffectHitTarget", "TrailStep").Eff(Charge).Eff(Burst).Eff(Parallel)
             .Eff("Damage", "HitEffectID", "TrailEffectID", "TrailSpikeID").Eff(BulletVisual)
             .Lbl("SplitLv", "一發幾顆").Lbl("AreaRadius", "落地爆炸半徑").Lbl("GroundEffectHitTarget", "地面特效觸發對象（填 Ground）");

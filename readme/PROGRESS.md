@@ -4,6 +4,60 @@
 > **本檔一律倒序（最新在最上）**，新條目直接加在這段註記下方。記錄格式與大小封存規則見 [DOCS_GUIDE.md](DOCS_GUIDE.md)。
 > 較舊條目（專案初期 ~ 2026-11-17，共 522 條；2026-08-21、2026-08-27、2026-10-01、2026-12-03 四次搬入）已**原文照錄**封存至 [archive/PROGRESS-archive.md](archive/PROGRESS-archive.md)，檔頭附逐條索引；查歷史脈絡去那裡，別當作已遺失。
 
+* [x] **色慾攻擊動作換成 kiss 第三版**（2026-12-10 晚）：第二版作者發現**眼罩不見**（AI 驗收只看動作與大小、漏看角色特徵）→ 提示詞最前面加「每一張都戴黑色蕾絲眼罩、不能拿掉、眼睛不可見、服裝配件同參考圖」重產。第三版（`~/Downloads/Lust-iso_custom_kiss_right (2).png`）：25 張頭部放大逐張看過，眼罩都在；動作同第二版結構、第 25 張≈第 1 張；**出手幀 12**（右緣 341/512 最遠）、大小 0.999×idle；`ShadowAnchorTable` lust/attack 重算（−0.8, 60.5, 寬 50）。第二版備份 `backup_attack_cast_20261210b/kiss_v2_no_blindfold/`。**換序列圖的驗收要加一條：角色特徵（眼罩、髮型、服裝配件）每一張都在——頭部放大檢查。**
+
+* [x] **色慾攻擊動作換成 kiss 第二版**（2026-12-10 晚）：第一版出手幀作者要 21（最後的飛吻），但出手前一律壓 0.12 秒、轉身會一閃而過；討論過乒乓播放後作者決定重產序列圖——AI 指出原提示詞寫了色慾沒有的 wings／tail、沒限制原地不轉身、沒說節奏與不畫特效，給了新提示詞與驗收重點（頭尾姿勢一致、不轉身不移動、出手在第 8～12 張左右且清楚、出手前短、不畫特效、大小一致）。第二版（`~/Downloads/Lust-iso_custom_kiss_right (1).png`，512 格）：原地手到唇邊→往前送飛吻→收回，第 25 張≈第 1 張；縮成 256、25 張全留、**出手幀 14**（手最遠）、大小 1.002×idle、沒有特效；`ShadowAnchorTable` lust/attack 重算（−0.8, 60.5, 寬 49, 25 張）。第一版裝上的 21 張備份在 `backup_attack_cast_20261210b/kiss_v1_installed_1-21/`。
+
+* [x] **色慾攻擊動作換成 kiss**（2026-12-10 晚，作者下載新序列圖 `~/Downloads/Lust-iso_custom_kiss_right.png`、要求切圖換掉）：5×5 合圖用 `split_sheet.py` 切（格 256、跨線 0%）；動作＝手送出飛吻（第 10 張手伸最遠）→ 轉身甩披風 → 再舉手飛吻（21～25 定格）。出手幀 AI 原本選 10（第一次送手），作者糾正為 **21**（最後舉手飛吻才是攻擊幀）；AI 提醒舉手段壓在 0.12 秒內、整段轉身會很快，作者說先設 21 看效果；22～25 定格砍掉；新圖 `.meta` 照舊 attack 的設定複製、換 guid。大小 0.979×idle（不必 `AttackScale`）、沒有畫進圖的特效；`ShadowAnchorTable` lust/attack 重算（−0.8, 68.6, 寬 52, 21 張）。原 cast 10 張（連 `.meta`）與砍掉的 4 張備份在 `TempImage/bloodline_Succuborn/backup_attack_cast_20261210b/`。下載資料夾的原圖沒動。
+
+* [x] **慾望地獄改用哥德式圓球炸彈**（2026-12-10 晚，作者：心形手雷縮小後看不出是炸彈也看不出是愛心，要哥德風格但炸彈形狀；心形先保留備用）：GPT 第一次照「一眼看得出是炸彈、寫實厚重」寫被擋（違法活動防範），作者同意改寫法——寫成「暗黑奇幻 RPG 的魔法道具圖示：黑鐵圓球＋青銅鏤空籠架＋頂部麻繩燈芯、非寫實」就過了。新檔 `weapon_lustbomb`（＝`icon_lustbomb`）＋`_pink`／`_violet`（只換紅寶石核心：色相窗收窄到純紅 ±7，金框不被染；右上引信火光排除）；武器表 87／88／910、地面特效表 12～14 `BulletSprite`、道具表 87／910 `IconPath` 都切過去，道具說明拿掉已經不存在的「愛心圈」。心形手雷 `weapon_lustheart*`／`icon_lusthell` 檔案保留。預覽 `TempImage/bloodline_Succuborn/lusthell/bomb2_preview.jpg`。
+
+* [x] **慾望地獄手雷放大兩倍**（2026-12-10 晚，作者：炸彈太小）：武器 87／88／910 `BulletScale` 1→2；因為 `BulletScale` 也乘在爆炸半徑上（`AreaRadius × BulletScale`），配方 102／103 `AreaRadius` 2→1，爆炸範圍維持 2。作者看衝擊波圈預覽後拍板用貼地橢圓＋破碎。
+
+* [x] **爆炸衝擊波圈：貼地橢圓＋破碎（⏳ C# Roslyn 0 錯誤、shader 未編譯、未實機）**（2026-12-10 晚，作者看實機截圖：爆炸旁邊的圓圈太圓、不好看；選「貼地橢圓＋破碎，不行就拿掉」）：ExplosionTable 新欄 `RingSquash`（壓扁）／`RingBreakup`（破碎），`ExplosionBurst` 壓 y、`DipanShockRing.shader` 加 `_Breakup`（角度噪聲：兩通道相減拉對比，決定斷口／粗細／抖動，淡出時斷口變大）。慾望地獄 2～4 填 0.55／0.7、亮度 1.5→1.1、寬 0.07。numpy 預覽 `TempImage/bloodline_Succuborn/lusthell/ring_preview.png`。不喜歡就把這三列 `RingWidth` 填 0（＝拿掉圈）。
+
+* [x] **慾望地獄手雷重畫**（2026-12-10 晚，作者：炸彈不夠有設計感、icon 太像網頁遊戲，要像個武器；icon 跟扔出的炸彈用同一顆、不要三色混在一起）：GPT 重畫成**哥德式心形鍛造手雷**（青銅鏤空框、心形寶石核心、黑玫瑰藤；綠底 #00FF00 去背＋去綠溢色）。深紅原圖＝`weapon_lustheart`＝`icon_lusthell`；粉紅／紫羅蘭＝AI 用 HSV 只把高飽和紅色（寶石核心、玫瑰）轉色，青銅框與引信不動（`_pink`／`_violet`）。地面特效表新欄 **`BulletSprite`**（拋物線隨機池抽到時換子彈圖；`SpawnParabolicBomb` 先換圖再套 `BulletTint`），12～14 改填圖、清掉 `BulletTint`。Roslyn 0 錯誤。預覽 `TempImage/bloodline_Succuborn/lusthell/grenade_preview.jpg`。
+
+* [x] **慾望地獄換上 GPT 美術**（2026-12-10 晚；當天下午 OpenAI 網頁版對話服務異常、Claude 分頁的 ChatGPT `backend-api` 全 403，恢復後補上）：炸彈 `Weapon/single/weapon_lustheart.png`＝GPT 灰階愛心炸彈（洋紅底去背後再轉純灰階，三色染色預覽 `TempImage/bloodline_Succuborn/lusthell/bomb_tinted_preview.jpg`）；icon `UI/Icons/Equipment/icon_lusthell.png`＝GPT 三色愛心炸彈＋粉紫煙（黑底：從四邊連通的暗區 max(rgb)<36 依亮度給半透明，炸彈本體不會被吃透）。同檔名覆蓋、`.meta` 沒動。
+
+* [x] **慾望地獄改版：拿掉地面圈、爆炸直接上 debuff、落點改滑鼠矩形＋避開不可走（⏳ C# Roslyn 編譯 0 錯誤〔DipanVfx → 彈道 → 主遊戲，帶／不帶 `UNITY_EDITOR`〕、未實機；`develop`、未 commit）**（2026-12-10，作者：煙太小被地面圈蓋住→不要圈、爆炸放大、炸到的中 debuff；落點不要全畫面亂丟、改滑鼠為中心 1/4 螢幕的矩形，不可走的地方不要丟；問矩形能不能用珠子調）
+  ① **爆炸給狀態**：地面特效新欄 `BlastStatus`，`TryApplyParabolicBlast` 對打到的單位上狀態；隨機池那一列 `Duration` 0＝只當炸彈變體、不放地面特效。GroundEffect 12～14 改成變體（`Slow:6`／`Stun:19`／`Poison:3`），配方 102／103 `AreaRadius` 1.2→2；ExplosionTable 2～4 煙放大（`SmokeSize` 1.5、6 團、`MaxVisualRadius` 3.2）。
+  ② **撤回**上一版加在 DipanVfx 地上燃燒的 `ScorchTint`／`EmberColor`／`EmberSize` 與 GroundFireTable 2～4（`git show HEAD:` 還原，沒人用了）；暫代圈圖移到 `TempImage/bloodline_Succuborn/lusthell_removed_20261210/`。
+  ③ **落點**：`LandingArea` 多 `MouseRect`＋新欄 `LandingRectSize`（0.25＝螢幕寬高的 1/4）；Screen／MouseRect 只落在 `MapNavGrid` 可走格，試 16 次不行就不丟那一顆。**廣角**效果放大矩形（每 +10° +10%；`RecipeEntry.ExtraSpreadAngle` 由 `PlayerAbilities.Resolve` 填）。沒有能縮小的珠子。
+  ④ 美術：ChatGPT 仍失敗（新對話卡「思考中」），炸彈與 icon 還是暫代。文件 RECIPE_DESCRIBE〈Parabolic〉、GROUND_EFFECT〈拋物線隨機池〉、DIPAN_VFX §4、BLOODLINE §5d／§8、TODO。
+
+* [x] **七宗罪－色慾專武「慾望地獄」＋玩家弱版（⏳ C# Roslyn 編譯 0 錯誤〔DipanVfx → 彈道 → 主遊戲，帶／不帶 `UNITY_EDITOR`〕、未實機；美術是暫代；`develop`、未 commit）**（2026-12-10，作者規格：沿用「從畫面外丟炸彈」、上下左右各丟 3 顆三色愛心、落地彈兩下爆炸、同色煙塵＋3 秒同色地面圈，粉紅緩速／深紅暈眩（必暈）／紫中毒；玩家版一次一顆、隨機一邊）
+  ① **彈道套件** `ParabolicBehavior`：新增落地彈跳（`ProjectileData.GroundBounces`／`GroundBounceDistance`）——整段拆成「主弧＋N 段彈跳弧」，給的落點＝最後停下來的點；`Initialize` 多一個飛行秒數倍率。
+  ② **配方新欄**（RecipeTable 最後五欄、`WeaponModeSpec` 掛在 Parabolic）：`LaunchSource` 多 `OffscreenEachSide`、`LandingArea`（Mouse／Screen）、`GroundBounces`、`GroundBounceDistance`、`GroundEffectPool`、`FlightTimeJitter`。`PlayerController.ShootParabolic` 拆出 `SpawnParabolicBomb`，加 `RandomPointInView`／`OffscreenStartOnSide`；`TryTriggerGroundEffect` 可指定 ID。
+  ③ **地面特效新欄** `BulletTint`／`LandBurstID`（只在被隨機池抽到時讀）；GroundEffect 12～14 三色圈（`StatusFx` Slow:6／Stun:19／Poison:3）。
+  ④ **DipanVfx 地上燃燒新欄** `ScorchTint`／`EmberColor`／`EmberSize`（沒有火舌也能冒同色光點）；GroundFireTable 2～4、ExplosionTable 2～4（同色煙塵爆炸）。
+  ⑤ **資料**：配方 102／103、武器 87／88／910、道具 87／910、表B 172 `DreamWeaponId` 86→88。
+  ⑥ **美術**：ChatGPT 連續回「圖像無法使用」（換普通描述、新對話都一樣），先用程式畫暫代：灰階愛心炸彈（染色後三色見 `tools/art/bloodline_Succuborn/lusthell/`）、灰階愛心圈＋發光遮罩、icon。文件 RECIPE_DESCRIBE〈Parabolic〉、GROUND_EFFECT〈拋物線隨機池〉、DIPAN_VFX §4、BLOODLINE §5d／§8。
+  <br>**作者要做的**：見 TODO〈慾望血統〉（Reimport 七張 CSV、作弊面板 910／87 到競技場試）。
+
+* [x] **色慾粉霧位置修正（⏳ 未實機）**（2026-12-10，作者實機截圖：粉霧離腳底太遠、腳下很遠都有，頭上反而沒什麼）：`BloodlineMist` 加色慾自己的霧團位置 `LustWidthFactor` 1.5／`LustHeightFactor` 1.55／`LustCenterAboveBody` +0.18（酆都的三個值不動），`ApplyPalette` 加 `_TopFade0` 0.68、`_TopNarrow` 0.70；大／小愛心的 uv 與大小換算成同樣的世界位置。Roslyn 0 錯誤。預覽腳本同步。
+* [x] **七宗罪－色慾的三階神格特效：身後半透明粉霧＋愛心（⏳ C# Roslyn 編譯 0 錯誤〔帶／不帶 `UNITY_EDITOR`〕、shader 未編譯、未實機；`develop`、未 commit）**（2026-12-10，作者：跟酆都一樣常態在身後，粉色氣息加愛心）
+  作者選：愛心＝**常態小愛心上飄＋偶爾凝結一顆大愛心**、愛心用 **GPT 手繪貼圖**（同骷髏做法）、霧色＝**B 半透明粉色煙**（A／B numpy 預覽並排比過，`TempImage/bloodline_Succuborn/fx/lust_mist_AB.png`）、大小沿用酆都。
+  ① **沒有新元件**：`BloodlineMist` 加樣式 `LustHeart`——`ApplyPalette()` 建材質時覆寫顏色與濃淡（SoulSkull 不覆寫，酆都不變）、圖案貼圖換成 `VfxEffects/BloodlineMist/lust_heart.png`（新，開 mipmap）、大愛心沿用骷髏狀態機（`HeartUv`／`HeartSize`）、新增小愛心（最多 4 顆，`TickSmall`）。
+  ② **shader** `BloodlineMist.shader`：新 `_SmallHearts[4]`、`_QuadAspect`、`_EmblemGlow`（預設 0.10＝原本寫死的骷髏散射量）；小愛心 4 格不走分支、w=0 不畫。
+  ③ **資料**：表B 172 `MistStyle`=LustHeart；`BloodlineTable.cs` 註解。對照預覽腳本 `tools/art/bloodline_Succuborn/fx/preview.py`。文件 BLOODLINE §5b〈`LustHeart`〉、§8。
+  <br>**作者要做的**：Reimport `BloodlineTable`，作弊面板變 172 看粉霧（清單見 TODO〈慾望血統〉），順便看一次酆都黑霧有沒有變。
+
+* [x] **慾望血統正式序列圖接上：切割、砍攻擊幀、出手幀、影子（⏳ 未實機；`develop`、未 commit）**（2026-12-10，作者委託；合圖放在 `ArtSource/封存 3`）
+  ① **切割**：12 張合圖用 `split_sheet.py`（`Editor/SpriteSheetSplitter.cs` 的 Python 移植；AI 無法點 Unity 選單）切進 `SequenceImage/Succuborn/<角色>/{idle,walk,attack,dead}`，跨線率全 0%。作者指定：**二階 walk 用 fly（飄著走）、attack 用 kiss（飛吻）**；一、三階照慣例（attack＝cast）。暫代圖移到 `TempImage/bloodline_Succuborn/backup_placeholder_seq_20261210/`。
+  ② **攻擊**：沒有畫進圖的特效（孤立塊 0）。出手後都是同一個定格 ⇒ 砍：一階 5～25、二階 16～25、三階 11～25（備份 `backup_attack_original_20261210/`）；表B `AttackReleaseFrame` **4／15／10**（量每張上半身右緣最遠；三階同伊邪那美，手伸出後只剩掌心慢慢上抬）。
+  ③ **大小**：`seq_measure.py` 各動作顯示大小 0.97～1.01、dead 第一幀與 idle 等高 ⇒ 不必縮圖、`AttackScale` 不填。`BodyScale` 維持 1／1.2／1.3，體型表重跑看過合理。
+  ④ **影子**：`ShadowAnchorTable` 12 列用 `shadow_anchor.py` 重算；二階 idle／attack 的 auto 被尾巴尖拉到身後（X −9.5、寬 87）⇒ 手填雙腳中點；walk（fly）手填 Y 61＝地面，讓影子留在地上、腳懸空。
+  <br>**作者要做的**：Reimport `BloodlineTable`／`ShadowAnchorTable`、`Sync Map Assets`、實機看出手幀與飄著走；`ArtSource/封存 3` 還在（AI 刪不掉）。
+
+* [x] **慾望血統改名**（2026-12-10，作者：系列中文名「魅魔」→「慾望」，英文 Key `Succuborn` 沿用）：表A DisplayName、三瓶藥劑名稱「N階慾望血統藥劑」、血統池與表B 備註、文件同步改；二階角色名「魅魔 Succubus」不變。
+
+* [x] **新增第 17 個血統系列：慾望血統 Succuborn（慾奴 → 魅魔 → 七宗罪－色慾）（`develop`、未 commit；序列圖暫代）**（2026-12-09，作者：GPT 填概述、AI 主導產圖；三階武器與三階特效這階段不做；「序列圖就先用舊的」）
+  ① **角色圖**（三階都作者審過，`ArtSource/Bloodlines/Succuborn/`）：二階先畫成包覆戰甲被退（「像惡魔女戰士」）→ 改照作者請 GPT 畫的示意圖、但只取概念照規範重做 → D1 宮廷魅魔定稿；三階「黑曜聖像」（約 7.5 頭身、作者核准例外）；一階最後改成**性轉過渡**：半紮長髮＋角芽、整套衣服換成「半裙過渡」（四版比較後作者選定），舊一階留作 `DesireThrall_old_tunic.png`。
+  ② **立繪 18 張＋成品瓶**：母版三張與瓶子並行（4 分頁），表情差分**一次一張**（開心→難過→受傷→憤怒→畏懼），共約 21 次額度、擋圖 0、生成失敗 2 次（重送就過）。`fit_talk_portrait.py --tall`（魅魔 `--top 221 --cx 442`：羊角高出頭頂、臉偏右）＋ `check_bloodline_portraits.py` FAIL 0／WARN 1（見 TODO）。
+  ③ **資料**：表A 17、表B 170～172、藥劑 3170～3172、血統池 3170、夢境 drama 107／TalkGroup 104／DramaTalk 299／`lang:1021`、ShadowAnchorTable 12 列（複製暫代來源）；172 `DreamWeaponId` 暫借 86。角色高度對照表已重跑（lineup_06）。
+  <br>**作者要做的**：見 TODO〈慾望血統〉第一項（Reimport 八張 CSV＋Sync Map Assets＋實喝一輪）。
+
 * [x] **讀取頁再瘦一輪：背景只載本 module 用到的＋背景不留 CPU 副本＋玩家外型進讀取頁預熱（⏳ Roslyn 編譯 0 錯誤〔帶／不帶 `UNITY_EDITOR` 各一次〕、未實機；`develop`、未 commit）**（2026-12-09，接前一條；見 [RESOURCE_LOADING.md](RESOURCE_LOADING.md)、[PROBLEMS.md](PROBLEMS.md) **E51**）
   ① **背景清單**：`MapManager` 用 `MapTable.RowsOfModule` 列出這個 module 的地圖，`MapLoader.CollectBackgroundIds` 只讀文字抓各檔的 `backgroundId`，`PreloadModuleRoutine` 的背景只載清單裡的。進關卡不再順便解 Main 的 4 張背景（含 25M 像素的邪佛廣場）：紅嫁衣 103 → 73 Mpx、血狂之爭 193 → 163、競技場 61 → 31；進 Main 不變。
   ② **背景不留 CPU 副本**：`MapSpriteLoader.GetBackgroundTexture／GetBackgroundSprite`（`LoadImage(…, markNonReadable: true)`＋FullRect 網格），`BuildBackground` 改走它。血狂之爭 10 張背景約省 490MB 記憶體。

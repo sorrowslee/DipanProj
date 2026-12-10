@@ -2396,54 +2396,170 @@ public class PlayerController : MonoBehaviour, IDamageable
         LayerMask pierceableLayers = 0;
         LayerMask nonBounceLayers = 0;
         Vector3 bulletScale = weapon.BulletPrefab.transform.localScale * PlayerScale * weapon.BulletScale;
-        WeaponData firedWeapon = weapon;
 
         Vector2 basePerp = new Vector2(-baseDir.y, baseDir.x);
+        RecipeEntry recipeEntry = weapon.Recipe;
+        LandingArea landingArea = recipeEntry.LandingArea;   // 2026-12-10：Screen＝畫面內隨機、MouseRect＝滑鼠矩形內隨機（慾望地獄）
+        bool randomLanding = landingArea != LandingArea.Mouse;
+        Rect landingRect = landingArea == LandingArea.MouseRect ? MouseLandingRect(mouseTarget, recipeEntry) : ViewRect(ParabolicScreenInset);
+        int sides = launchSrc == LaunchSource.OffscreenEachSide ? 4 : 1;        // 上下左右四邊各丟一份
+        for (int side = 0; side < sides; side++)
         for (int li = 0; li < lanes.Length; li++)
         for (int i = 0; i < count; i++)
         {
-            // 計算扇形角度
-            float angleDeg = baseAngleDeg;
-            if (count > 1)
-            {
-                float t = (float)i / (count - 1);
-                angleDeg = baseAngleDeg - totalSpreadDeg * 0.5f + totalSpreadDeg * t;
-            }
-            float rad = angleDeg * Mathf.Deg2Rad;
-            Vector2 spreadDir = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad));
-            Vector2 spreadTarget = fanReference + spreadDir * distance + basePerp * lanes[li];
-
             // 落點隨機誤差（圓盤內均勻分布）
             Vector2 scatter = scatterRadius > 0f ? (Vector2)Random.insideUnitCircle * scatterRadius : Vector2.zero;
-            Vector2 finalTarget = spreadTarget + scatter;
-
-            // 起點：Player 共用玩家位置；Offscreen 每顆都重抽一個視野外的隨機點
-            Vector2 startPos = (launchSrc == LaunchSource.Offscreen)
-                ? ResolveParabolicStartPos(LaunchSource.Offscreen, finalTarget)
-                : fanReference;
-
-            Vector2 fireDir = finalTarget - startPos;
-            fireDir = (fireDir.sqrMagnitude < 0.0001f) ? Vector2.right : fireDir.normalized;
-
-            BulletInstance bullet = BallisticsEngine.Spawn(recipe, weapon.BulletPrefab, startPos, fireDir,
-                collisionMask, pierceableLayers, nonBounceLayers,
-                null, // 拋物線不走 OnHit 流程
-                weapon.WeaponSprite, weapon.SpriteAngleOffset, bulletScale, weapon.WeaponSprites, weapon.AnimFPS,
-                (b, pos) => TrySpawnTrailEffect(firedWeapon, pos, b), flipYWhenMovingLeft: weapon.FlipYWhenLeft);
-
-            if (bullet == null) continue;
-            WeaponCastService.AttachFlame(firedWeapon, bullet, PlayerScale);
-
-            foreach (var b in bullet.GetBehaviors())
+            Vector2 finalTarget;
+            if (randomLanding)
             {
-                if (b is ParabolicBehavior parabolic)
+                // 範圍內隨機一點（不排扇形）；只落在怪走得到的地方，整個範圍抽不到就不丟這一顆（作者：丟進牆裡一定打不到怪）
+                if (!TryRandomWalkablePoint(landingRect, out finalTarget)) continue;
+                finalTarget += scatter;
+            }
+            else
+            {
+                // 計算扇形角度
+                float angleDeg = baseAngleDeg;
+                if (count > 1)
                 {
-                    parabolic.Initialize(startPos, finalTarget);
-                    break;
+                    float t = (float)i / (count - 1);
+                    angleDeg = baseAngleDeg - totalSpreadDeg * 0.5f + totalSpreadDeg * t;
                 }
+                float rad = angleDeg * Mathf.Deg2Rad;
+                Vector2 spreadDir = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad));
+                Vector2 spreadTarget = fanReference + spreadDir * distance + basePerp * lanes[li];
+                finalTarget = spreadTarget + scatter;
             }
 
-            bullet.OnGroundLanded += (b, landPos) => HandleParabolicLanded(firedWeapon, b, landPos);
+            // 起點：Player 共用玩家位置；Offscreen 每顆都重抽一個視野外的隨機點；OffscreenEachSide 從第 side 邊的畫面外
+            Vector2 startPos = launchSrc == LaunchSource.Offscreen ? ResolveParabolicStartPos(LaunchSource.Offscreen, finalTarget)
+                             : launchSrc == LaunchSource.OffscreenEachSide ? OffscreenStartOnSide(side)
+                             : fanReference;
+
+            SpawnParabolicBomb(weapon, recipe, startPos, finalTarget, collisionMask, pierceableLayers, nonBounceLayers, bulletScale);
+        }
+    }
+
+    /// <summary>LandingArea=Screen 的落點離畫面邊緣至少留這麼多（世界單位），炸開的煙與地面圈才不會整個在畫面外。</summary>
+    private const float ParabolicScreenInset = 1.2f;
+
+    /// <summary>
+    /// 生一顆拋物線炸彈（2026-12-10 從 ShootParabolic 拆出來）。
+    /// 配方有 <c>GroundEffectPool</c> 時這顆各自抽一個地面特效：那一列的 <c>BulletTint</c> 染子彈、落地時放那一列、並炸它的 <c>LandBurstID</c>
+    /// （慾望地獄：粉紅＝緩速、深紅＝暈眩、紫＝中毒，見 readme/GROUND_EFFECT.md〈隨機池〉）。
+    /// </summary>
+    private void SpawnParabolicBomb(WeaponData weapon, ProjectileData recipe, Vector2 startPos, Vector2 finalTarget,
+                                    LayerMask collisionMask, LayerMask pierceableLayers, LayerMask nonBounceLayers, Vector3 bulletScale)
+    {
+        WeaponData firedWeapon = weapon;
+        RecipeEntry re = weapon.Recipe;
+
+        // 這顆抽到的地面特效（沒有隨機池＝照配方 GroundEffectID，由落地時的 TryTriggerGroundEffect 處理）
+        int poolGeId = 0;
+        GroundEffectData variant = null;
+        if (re.GroundEffectPool != null && re.GroundEffectPool.Length > 0)
+        {
+            poolGeId = re.GroundEffectPool[Random.Range(0, re.GroundEffectPool.Length)];
+            if (_groundEffectManager != null && poolGeId > 0) variant = _groundEffectManager.GetEffect(poolGeId);
+        }
+
+        Vector2 fireDir = finalTarget - startPos;
+        fireDir = (fireDir.sqrMagnitude < 0.0001f) ? Vector2.right : fireDir.normalized;
+
+        BulletInstance bullet = BallisticsEngine.Spawn(recipe, weapon.BulletPrefab, startPos, fireDir,
+            collisionMask, pierceableLayers, nonBounceLayers,
+            null, // 拋物線不走 OnHit 流程
+            weapon.WeaponSprite, weapon.SpriteAngleOffset, bulletScale, weapon.WeaponSprites, weapon.AnimFPS,
+            (b, pos) => TrySpawnTrailEffect(firedWeapon, pos, b), flipYWhenMovingLeft: weapon.FlipYWhenLeft);
+
+        if (bullet == null) return;
+        WeaponCastService.AttachFlame(firedWeapon, bullet, PlayerScale);
+
+        // 換圖／染色：抽到的那一列有 BulletSprite 就換成那張（三色各一張，只換核心顏色）；有 BulletTint 再乘顏色（SpriteRenderer.color 是乘法）
+        if (variant != null && bullet.TryGetComponent<SpriteRenderer>(out var bulletSr))
+        {
+            if (variant.BulletSprite != null) bulletSr.sprite = variant.BulletSprite;
+            if (variant.HasBulletTint) bulletSr.color = variant.BulletTint;
+        }
+
+        float jitter = re.FlightTimeJitter;
+        float timeScale = jitter > 0f ? Random.Range(1f - jitter, 1f + jitter) : 1f;
+        foreach (var b in bullet.GetBehaviors())
+        {
+            if (b is ParabolicBehavior parabolic)
+            {
+                parabolic.Initialize(startPos, finalTarget, timeScale);
+                break;
+            }
+        }
+
+        bullet.OnGroundLanded += (b, landPos) => HandleParabolicLanded(firedWeapon, b, landPos, poolGeId, variant);
+    }
+
+    /// <summary>目前鏡頭看得到的範圍，四邊各內縮 <paramref name="inset"/>（太小的畫面就不內縮）。沒有鏡頭時退回玩家身邊 8×8。</summary>
+    private Rect ViewRect(float inset)
+    {
+        Camera cam = Camera.main;
+        if (cam == null) return new Rect((Vector2)transform.position - Vector2.one * 4f, Vector2.one * 8f);
+        float halfH = cam.orthographicSize;
+        float halfW = halfH * cam.aspect;
+        float ix = Mathf.Min(inset, halfW * 0.5f), iy = Mathf.Min(inset, halfH * 0.5f);
+        Vector2 c = cam.transform.position;
+        return Rect.MinMaxRect(c.x - halfW + ix, c.y - halfH + iy, c.x + halfW - ix, c.y + halfH - iy);
+    }
+
+    /// <summary>
+    /// LandingArea=MouseRect 的落點矩形（2026-12-10，慾望地獄）：以滑鼠點為中心，寬＝螢幕寬 × <c>LandingRectSize</c>、高＝螢幕高 × 同一個比例，
+    /// 再乘廣角放大倍率（<see cref="RecipeEntry.LandingRectScale"/>：每 +10° 矩形 +10%）。
+    /// </summary>
+    private Rect MouseLandingRect(Vector2 center, RecipeEntry recipe)
+    {
+        Camera cam = Camera.main;
+        float halfH = cam != null ? cam.orthographicSize : 5f;
+        float halfW = cam != null ? halfH * cam.aspect : halfH * 16f / 9f;
+        float k = recipe.LandingRectSize * recipe.LandingRectScale;
+        Vector2 half = new Vector2(halfW * k, halfH * k);   // 全寬 2·halfW × k 的一半
+        return new Rect(center - half, half * 2f);
+    }
+
+    /// <summary>矩形內最多試這麼多次找一個走得到的點（同一發每顆各自找）。</summary>
+    private const int LandingTries = 16;
+
+    /// <summary>
+    /// 在 <paramref name="area"/> 內隨機找一個**怪物走得到**的點（<see cref="MapNavGrid.IsWalkableWorld"/>：牆、水、家具都算不可走）。
+    /// 試 <see cref="LandingTries"/> 次都落在不可走的地方就回 false（呼叫端不丟這顆）。沒建尋徑格（單場景測試）時一律算可走。
+    /// </summary>
+    private bool TryRandomWalkablePoint(Rect area, out Vector2 point)
+    {
+        MapNavGrid grid = MapNavGrid.Instance;
+        for (int t = 0; t < LandingTries; t++)
+        {
+            point = new Vector2(Random.Range(area.xMin, area.xMax), Random.Range(area.yMin, area.yMax));
+            if (grid == null || grid.IsWalkableWorld(point)) return true;
+        }
+        point = area.center;
+        return false;
+    }
+
+    /// <summary>
+    /// 畫面外某一邊的隨機起點（0 上、1 下、2 左、3 右）：沿著那一邊在中段 80% 內隨機，再往外推 1 單位。
+    /// LaunchSource=OffscreenEachSide 用（上下左右各丟一份）。
+    /// </summary>
+    private Vector2 OffscreenStartOnSide(int side)
+    {
+        Camera cam = Camera.main;
+        if (cam == null) return (Vector2)transform.position;
+        float halfH = cam.orthographicSize;
+        float halfW = halfH * cam.aspect;
+        Vector2 c = cam.transform.position;
+        const float margin = 1f;
+        float u = Random.Range(-0.8f, 0.8f);
+        switch (side & 3)
+        {
+            case 0:  return new Vector2(c.x + u * halfW, c.y + halfH + margin);   // 上
+            case 1:  return new Vector2(c.x + u * halfW, c.y - halfH - margin);   // 下
+            case 2:  return new Vector2(c.x - halfW - margin, c.y + u * halfH);   // 左
+            default: return new Vector2(c.x + halfW + margin, c.y + u * halfH);   // 右
         }
     }
 
@@ -2918,23 +3034,34 @@ public class PlayerController : MonoBehaviour, IDamageable
         WeaponCastService.AttachFlame(fired, subBullet, PlayerScale);
     }
 
-    private void HandleParabolicLanded(WeaponData firedWeapon, BulletInstance bullet, Vector2 landPos)
+    /// <param name="poolGeId">這顆從配方 GroundEffectPool 抽到的地面特效（0＝沒有隨機池，照配方 GroundEffectID）。</param>
+    /// <param name="variant">poolGeId 那一列（有 LandBurstID 就在這裡一起炸）。</param>
+    private void HandleParabolicLanded(WeaponData firedWeapon, BulletInstance bullet, Vector2 landPos,
+                                       int poolGeId = 0, GroundEffectData variant = null)
     {
         if (firedWeapon == null) return;
         // 拋物線最終落地：飛行中不撞怪，落地才以 AreaRadius 做一次性 AOE 殺傷（可選），再觸發地面特效與擊中特效
-        TryApplyParabolicBlast(firedWeapon, landPos);
-        TryTriggerGroundEffect(firedWeapon.Recipe, landPos, false, false, true);
+        TryApplyParabolicBlast(firedWeapon, landPos, variant);
+        // 隨機池那一列 Duration=0＝只當炸彈變體（染色／爆炸／爆炸給的狀態），不放地面特效（慾望地獄，2026-12-10）
+        if (variant == null || variant.Duration != 0f)
+            TryTriggerGroundEffect(firedWeapon.Recipe, landPos, false, false, true, poolGeId);
         float blastRadius = firedWeapon.Recipe != null ? firedWeapon.Recipe.AreaRadius * firedWeapon.BulletScale : -1f;   // 同 TryApplyParabolicBlast
+        // 隨機池那一列自己的爆炸（2026-12-10，三色愛心各炸各色的煙）：半徑同武器 HitBurstID 的拋物線規則
+        if (variant != null && variant.LandBurstID > 0 && _vfxManager != null)
+            _vfxManager.SpawnExplosion(variant.LandBurstID, landPos, blastRadius > 0f ? blastRadius : -firedWeapon.CastVisualScale);
         TrySpawnHitEffect(firedWeapon, landPos, burstRadius: blastRadius);
     }
 
     // 拋物線落地殺傷：AreaRadius > 0 時，對落點半徑內怪物以武器 Damage 炸一次。
     // 與地面火堆（GroundEffect）獨立——可同時「炸傷一次 ＋ 留一灘火延燒」。傷害只結算在怪物上、吃怪物無敵時間、擊退方向由爆心朝外。
-    private void TryApplyParabolicBlast(WeaponData firedWeapon, Vector2 landPos)
+    /// <param name="variant">拋物線隨機池抽到的那一列；它的 <c>BlastStatus</c> 給這次爆炸打到的單位（2026-12-10，慾望地獄的三色 debuff）。</param>
+    private void TryApplyParabolicBlast(WeaponData firedWeapon, Vector2 landPos, GroundEffectData variant = null)
     {
         if (firedWeapon == null || firedWeapon.Recipe == null) return;
         float radius = firedWeapon.Recipe.AreaRadius * firedWeapon.BulletScale;   // 須彌珠：爆炸範圍跟子彈一起變大
         if (radius <= 0f || firedWeapon.Damage <= 0f) return;
+        var blastStatus = (variant != null && !string.IsNullOrWhiteSpace(variant.BlastStatus))
+            ? StatusSpec.ParseStatuses(variant.BlastStatus, $"地面特效 {variant.ID}「{variant.Name}」的 BlastStatus") : null;
 
         // 範圍含怪物與地上物(Environment),兩者都實作 IDamageable
         Collider2D[] hits = Physics2D.OverlapCircleAll(landPos, radius, EnemyLayer | EnvLayer);
@@ -2943,16 +3070,22 @@ public class PlayerController : MonoBehaviour, IDamageable
             Collider2D col = hits[i];
             if (col == null) continue;
             Vector2 hitDir = ((Vector2)col.transform.position - landPos).normalized;
-            CombatSystem.Apply(gameObject, col.gameObject, GmWeapons.DamageAgainst(firedWeapon, col.gameObject), hitDir);
+            float dealt = CombatSystem.Apply(gameObject, col.gameObject, GmWeapons.DamageAgainst(firedWeapon, col.gameObject), hitDir);
+            // 爆炸給的狀態：只給真的被打到的單位（StatusSystem 自己略過地上物）；頭目照狀態規則免疫控制
+            if (blastStatus != null && dealt > 0f)
+                for (int k = 0; k < blastStatus.Count; k++)
+                    StatusSystem.Apply(col.gameObject, blastStatus[k].Id, blastStatus[k].Level, gameObject, dealt, flatDot: true);
         }
     }
 
     // 命中／落地時附加地面特效（配方 GroundEffectID > 0）。觸發時機固定是「命中」——
     // 原本的 GroundEffectTrigger 欄從沒實作過 OnSpawn/OnDeath，2026-08-26 隨表格大改移除。
-    private void TryTriggerGroundEffect(RecipeEntry recipe, Vector2 spawnPos, bool hitEnemy, bool hitEnv, bool hitGround)
+    /// <param name="overrideId">&gt; 0＝放這一列而不是配方的 GroundEffectID（拋物線隨機池抽到的那一列）。</param>
+    private void TryTriggerGroundEffect(RecipeEntry recipe, Vector2 spawnPos, bool hitEnemy, bool hitEnv, bool hitGround, int overrideId = 0)
     {
         if (recipe == null || _groundEffectManager == null) return;
-        if (recipe.GroundEffectID <= 0) return;
+        int geId = overrideId > 0 ? overrideId : recipe.GroundEffectID;
+        if (geId <= 0) return;
 
         // 命中目標 layer 必須符合 GroundEffectHitTarget 設定才觸發
         bool allowed = recipe.GroundEffectHitTarget switch
@@ -2964,7 +3097,7 @@ public class PlayerController : MonoBehaviour, IDamageable
         };
         if (!allowed) return;
 
-        _groundEffectManager.Spawn(recipe.GroundEffectID, spawnPos);
+        _groundEffectManager.Spawn(geId, spawnPos);
     }
 
     // ── 一次性特效（VFX）：發射特效生在玩家身上、擊中特效生在命中點，皆讀發射快照武器 ──

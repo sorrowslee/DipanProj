@@ -289,3 +289,15 @@ characters/yomiborn/izanami/idle,-0.5,68.8,63,auto,23,256,256,2026-12-08 AI 用 
 characters/yomiborn/izanami/walk,-8.2,68.9,88,auto,14,256,256,2026-12-08 AI 用 shadow_anchor.py 依正式序列圖離線算
 characters/yomiborn/izanami/attack,-1.0,44.0,90,auto,10,256,256,2026-12-08 AI 用 shadow_anchor.py 依正式序列圖離線算（attack 整組右移 11px 對齊 idle 後重算）
 characters/yomiborn/izanami/dead,0.0,73.4,96,auto,25,256,256,2026-12-08 AI 用 shadow_anchor.py 依正式序列圖離線算
+characters/succuborn/desirethrall/idle,-0.5,61.0,46,auto,19,256,256,2026-12-10 AI 用 shadow_anchor.py 依正式序列圖離線算
+characters/succuborn/desirethrall/walk,-0.5,63.5,54,auto,25,256,256,2026-12-10 AI 用 shadow_anchor.py 依正式序列圖離線算
+characters/succuborn/desirethrall/attack,-6.0,63.4,80,auto,4,256,256,2026-12-10 AI 用 shadow_anchor.py 依正式序列圖離線算（前衝弓步，兩腳張很開）
+characters/succuborn/desirethrall/dead,2.5,72.5,83,auto,25,256,256,2026-12-10 AI 用 shadow_anchor.py 依正式序列圖離線算
+characters/succuborn/succubus/idle,2,61,48,manual,17,256,256,2026-12-10 手填：auto 把尾巴尖算成腳、X 被拉到身後、寬度變大；量最底帶兩腳中點（[-19~-10][+6~+23]≈+2）
+characters/succuborn/succubus/walk,-8,61,48,manual,25,256,256,2026-12-10 手填：walk＝fly（作者要飄著走），影子留在地面＝idle 的腳底高度 61（腳懸在 63～68），X 對齊併攏的雙腳 −8；auto 會把影子貼到懸空的腳上（Y 73.5）
+characters/succuborn/succubus/attack,2,60,48,manual,15,256,256,2026-12-10 手填：auto 把尾巴尖算成腳、X 被拉到身後、寬度變大；量最底帶兩腳中點（[-11~+16]≈+2；腳底 59）
+characters/succuborn/succubus/dead,0.5,74.3,109,auto,25,256,256,2026-12-10 AI 用 shadow_anchor.py 依正式序列圖離線算
+characters/succuborn/lust/idle,0.2,61.0,46,auto,22,256,256,2026-12-10 AI 用 shadow_anchor.py 依正式序列圖離線算
+characters/succuborn/lust/walk,-2.5,62.2,69,auto,12,256,256,2026-12-10 AI 用 shadow_anchor.py 依正式序列圖離線算
+characters/succuborn/lust/attack,-0.8,60.5,50,auto,25,256,256,2026-12-10 晚 attack 換成 kiss 第三版後 AI 用 shadow_anchor.py 離線重算
+characters/succuborn/lust/dead,-3.5,71.0,87,auto,25,256,256,2026-12-10 AI 用 shadow_anchor.py 依正式序列圖離線算

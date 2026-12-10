@@ -60,8 +60,14 @@
 | | `OrbitalCount` | 整數 | 3 | 一輪幾顆（Familiar＝本體數量） |
 | **拋物線** | `FlightTime` | 小數 | 1 | **飛行秒數**——不論遠近都飛這麼久才落地（原本借用 `Speed`） |
 | | `ArcHeight` | 小數 | 2 | 弧頂視覺高度 |
-| | `LaunchSource` | 列舉 | Player | `Player`／`Offscreen`（從畫面外飛進來） |
+| | `LaunchSource` | 列舉 | Player | `Player`／`Offscreen`（從畫面外隨機一邊飛進來）／`OffscreenEachSide`（上下左右四邊各丟一份：每邊顆數＝一發幾顆，總共 ×4；2026-12-10） |
 | | `LandingScatterRadius` | 小數 | 0 | 落點隨機半徑 |
+| | `LandingArea` | 列舉 | Mouse | `Mouse`＝落在滑鼠附近（扇形＋並排）；`Screen`＝畫面內隨機各處（離畫面邊緣至少 1.2）；`MouseRect`＝以滑鼠為中心的矩形內隨機（2026-12-10）。Screen／MouseRect 不排扇形，而且**只落在怪物走得到的地方**（`MapNavGrid`；牆、水、家具都不算），整個範圍試 16 次都抽不到就**不丟那一顆** |
+| | `LandingRectSize` | 小數 | 0.25 | 只有 `MouseRect`：矩形寬＝螢幕寬×這個、高＝螢幕高×這個。**廣角效果每 +10° 矩形 +10%**（只能放大，沒有縮小的珠子） |
+| | `GroundBounces` | 整數 | 0 | 落地後順著飛進來的方向往前彈幾下才炸；**落點仍是最後停下來的點**（第一次觸地點由它往回推）；0＝一落地就炸（2026-12-10） |
+| | `GroundBounceDistance` | 小數 | 1 | 第一下彈多遠（世界單位），之後每下減半；高度＝距離×0.45；彈跳總長最多佔整段的 60% |
+| | `GroundEffectPool` | 整數清單 | 空 | 用 `\|` 分隔；每顆炸彈各自隨機抽一個地面特效（填了就不看 `GroundEffectID`）；抽到那一列的 `BulletTint` 染子彈、`LandBurstID` 落地時炸（見 [GROUND_EFFECT.md](GROUND_EFFECT.md)〈拋物線隨機池〉） |
+| | `FlightTimeJitter` | 小數 | 0 | 飛行秒數亂數幅度：0.2＝每顆在 ±20% 內隨機；0＝同一發全部同時落地 |
 | **雷射** | `DotInterval` | 小數 | 0.5 | 傷害節拍（秒） |
 | **連鎖** | `ChainCount` | 整數 | 0 | 跳躍次數（總命中＝1＋跳數；原本借用 `MaxBounces`） |
 | | `ChainRadius` | 小數 | 4 | 每跳搜尋半徑 |
@@ -127,7 +133,7 @@
 | TrailStep | ✓ | ✓ | ✓ | ✓(火焰柱) | | | | | | | |
 | SubWeaponOnHit／HitTarget | ✓ | ✓ | | | | | | | | | |
 | OrbitalRadius／OrbitalCount | | ✓ | | | | | | | | | |
-| FlightTime／ArcHeight／LaunchSource／LandingScatterRadius | | | ✓ | | | | | | | | |
+| FlightTime／ArcHeight／LaunchSource／LandingScatterRadius／LandingArea／LandingRectSize／GroundBounces／GroundBounceDistance／GroundEffectPool／FlightTimeJitter | | | ✓ | | | | | | | | |
 | DotInterval | | | | ✓ | | | | | | | |
 | ChainCount／ChainRadius／AimConeAngle | | | | | | ✓ | | | | | |
 | SnapRadius／SegmentedColumn | | | | | | | ✓ | | | | |
@@ -180,10 +186,19 @@ ID=9 Name=火焰環繞彈 Mode=Orbital FireInterval=0.3 Speed=4 Radius=0.1 LifeT
 - `SplitLv`／`SpreadSpacing`／`SpreadMaxAngle`：以「玩家→滑鼠」為軸，N 顆在扇形上、與滑鼠等距（**不需要 `SplitTiming`**）。`LandingScatterRadius` 再給每顆一個隨機落點誤差。
 - 落地：`AreaRadius>0` 以武器 `Damage` 炸一圈（吃怪物無敵時間）；`GroundEffectID` ＋ `GroundEffectHitTarget=Ground` 留一灘火。兩者獨立、可並存。
 - `RotationSpeed` 仍有效（翻滾炸彈）。穿透／反彈／追蹤對它無意義。
+- **四邊丟入、畫面內隨機、落地彈跳、三色隨機（2026-12-10，慾望地獄）**：
+  - `LaunchSource=OffscreenEachSide`：上下左右四邊各丟「一發幾顆」顆，起點在那一邊畫面外 1 單位、沿邊的中段 80% 隨機。
+  - `LandingArea=Screen`：落點改成鏡頭範圍內隨機一點（不排扇形、不看滑鼠；`LandingScatterRadius` 仍會再加）。
+  - `LandingArea=MouseRect`（慾望地獄用這個）：以滑鼠點為中心、寬高＝螢幕寬高×`LandingRectSize`（0.25）的矩形內隨機；全身廣角效果的角度存在 `RecipeEntry.ExtraSpreadAngle`（`PlayerAbilities.Resolve` 填），矩形 ×（1＋角度÷100）。
+  - Screen／MouseRect 的落點都要**怪物走得到**（`MapNavGrid.IsWalkableWorld`），抽 16 次都不行就不丟那一顆（作者：丟進牆裡一定打不到怪）。沒建尋徑格的單場景測試一律算可走。
+  - `GroundBounces`／`GroundBounceDistance`：第一次觸地**不炸**，順著飛進來的方向再彈 N 下（每下距離減半、越彈越低），停下來才炸。給的落點就是最後停下來的點。彈跳在彈道套件 `ParabolicBehavior` 裡做，彈跳中同樣不撞東西。
+  - `GroundEffectPool`：每顆各抽一列地面特效，那一列自己決定「炸彈換哪張圖（`BulletSprite`）／染什麼色（`BulletTint`）、落地炸哪一種爆炸（`LandBurstID`）、爆炸打到的單位給什麼狀態（`BlastStatus`）、要不要留地面特效（`Duration` 0＝不留）」。子彈圖要畫成**灰階**才染得出顏色。
+  - 程式：`PlayerController.ShootParabolic`（迴圈）→ `SpawnParabolicBomb`（抽色、染色、亂數秒數）→ `HandleParabolicLanded`（放抽到的那列＋它的 `LandBurstID`）；`RandomPointInView`、`OffscreenStartOnSide`。
 
 ```
 ID=12 Name=玩家丟出火焰拋物線彈 Mode=Parabolic FireInterval=0.5 FlightTime=1 ArcHeight=2.5 LandingScatterRadius=3 AreaRadius=1.5 GroundEffectID=8 GroundEffectHitTarget=Ground
 ID=13 Name=螢幕外丟出火焰拋物線彈 Mode=Parabolic FireInterval=0.5 SplitLv=9 SpreadSpacing=6.67 SpreadMaxAngle=60 FlightTime=1 ArcHeight=2.5 LaunchSource=Offscreen LandingScatterRadius=3 AreaRadius=1.5
+ID=103 Name=夢境-慾望地獄 Mode=Parabolic FireInterval=0.8 SplitLv=2 FlightTime=0.9 ArcHeight=2.5 LaunchSource=OffscreenEachSide LandingArea=MouseRect GroundBounces=2 GroundBounceDistance=1 GroundEffectPool=12|13|14 FlightTimeJitter=0.2 AreaRadius=1（武器 BulletScale 2 ⇒ 爆炸半徑 2）
 ```
 
 ### Laser 雷射（持續型）

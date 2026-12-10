@@ -89,5 +89,26 @@ public class GroundEffectData
     /// </summary>
     public float PullSpeed;
 
+    // ── 拋物線隨機池（2026-12-10，慾望地獄的三色愛心；見 readme/GROUND_EFFECT.md〈隨機池〉）──
+    // 只有「配方 GroundEffectPool 抽到這一列」時才讀；一般放這個地面特效的地方都不看。
+
+    /// <summary>拋物線子彈染色（CSV <c>BulletTint</c>，#RRGGBB 或 #RRGGBBAA）：抽到這一列的那顆炸彈，圖乘上這個顏色（子彈圖要畫成灰階）。留空＝不染。</summary>
+    public Color BulletTint = Color.white;
+    public bool HasBulletTint;
+
+    /// <summary>拋物線子彈換圖（CSV <c>BulletSprite</c>，相對 Resources、不含副檔名，2026-12-10）：抽到這一列的那顆炸彈改用這張圖（不看武器表的子彈圖）。
+    /// 比 <see cref="BulletTint"/> 好看：染色會連金屬框一起染，換圖可以只換核心顏色。兩欄都填＝換圖後再乘顏色。留空＝照武器表。</summary>
+    public string BulletSpritePath = "";
+    public Sprite BulletSprite;
+
+    /// <summary>落地爆炸（CSV <c>LandBurstID</c>，ExplosionTable ID）：抽到這一列的那顆炸彈落地時炸這個（半徑＝落地爆炸半徑 AreaRadius×BulletScale）。0／留空＝不炸。</summary>
+    public int LandBurstID;
+
+    /// <summary>
+    /// 爆炸給的狀態（CSV <c>BlastStatus</c>，狀態清單「名稱:等級;…」，2026-12-10）：抽到這一列的那顆炸彈**落地爆炸（AreaRadius）打到的單位**給這些狀態（DoT 用固定值、持續時間照狀態表）。留空＝無。
+    /// 這一列的 <see cref="Duration"/> 填 0＝**只當炸彈變體用、不放地面特效**（慾望地獄 12～14：作者 2026-12-10 拿掉地面圈，改成爆炸直接上 debuff）。
+    /// </summary>
+    public string BlastStatus = "";
+
     public Sprite[] AnimationSprites;
 }

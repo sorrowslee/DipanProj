@@ -147,6 +147,7 @@ public class PlayerAbilities
         if (r != null && r.Data != null && WeaponModeSpec.IsEffective(mode, "SpreadMaxAngle"))
             r.Data.SpreadAngle = RecipeEntry.ComputeSpreadAngle(r.Data.SplitCount, r.SpreadSpacing, r.SpreadMaxAngle, extraSpread);
 
+        if (r != null) r.ExtraSpreadAngle = extraSpread;   // 拋物線 MouseRect 落點矩形用（2026-12-10）
         if (r != null) w.Recipe = r;
         return w;
     }

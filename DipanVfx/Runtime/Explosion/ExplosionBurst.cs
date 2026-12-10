@@ -39,6 +39,7 @@ namespace Dipan.Vfx
         static readonly int IdDim = Shader.PropertyToID("_Dim");
         static readonly int IdColor = Shader.PropertyToID("_Color");
         static readonly int IdWidth = Shader.PropertyToID("_Width");
+        static readonly int IdBreakup = Shader.PropertyToID("_Breakup");
         static readonly int IdAlpha = Shader.PropertyToID("_Alpha");
 
         public static void ResetForPlayMode()
@@ -194,6 +195,7 @@ namespace Dipan.Vfx
                 _mpb.SetColor(IdColor, d.RingColor);
                 _mpb.SetFloat(IdIntensity, d.RingIntensity);
                 _mpb.SetFloat(IdWidth, d.RingWidth);
+                _mpb.SetFloat(IdBreakup, d.RingBreakup);
                 _mpb.SetFloat(IdSeed, Random.value * 20f);
                 _mpb.SetFloat(IdDim, d.Dim);
                 _mpb.SetTexture(VfxAssets.IdNoiseTex, VfxAssets.NoiseTexture);
@@ -246,7 +248,7 @@ namespace Dipan.Vfx
                 float grow = 1f - (1f - k) * (1f - k);
                 // 圈畫在 UV 半徑 0.92 ⇒ 方塊邊長＝2R/0.92 時圈剛好在 R
                 float s = 2f * _radius / 0.92f * Mathf.Lerp(0.15f, 1f, grow);
-                _ring.transform.localScale = new Vector3(s, s, 1f);
+                _ring.transform.localScale = new Vector3(s, s * d.RingSquash, 1f);   // RingSquash：壓成貼地橢圓
                 float fade = Mathf.Clamp01((_t - d.RingTime * 0.6f) / (d.RingTime));
                 _ring.GetPropertyBlock(_mpb);
                 _mpb.SetFloat(IdAlpha, 1f - fade);
