@@ -17,7 +17,7 @@
 | B | 地圖載入 (Map Loader) | B1~B18 |
 | C | 地圖編輯器 / 素材同步 | C1~C16（⚠ C6/C7 排在 C1 前面） |
 | D | 存檔 / 常駐單例 (Save & Persistent Singletons) | D1~D25 |
-| E | 效能 / 顯示 (Performance & Display) | E1~E51（⚠ E21 誤植在 J 段開頭、E31 誤植在 F 段開頭，都維持原位不搬；E36/E37 接在 E31 前面；E38、E39 在 E 段本體結尾；E40~E44 接在 E39 之後、E36 之前；E45 接在 E44 之後；E46 接在 E45 之後；E47 接在 E46 之後；E48 接在 E47 之後；E49 接在 E48 之後；E50 接在 E49 之後；E51 接在 E50 之後） |
+| E | 效能 / 顯示 (Performance & Display) | E1~E52（⚠ E21 誤植在 J 段開頭、E31 誤植在 F 段開頭，都維持原位不搬；E36/E37 接在 E31 前面；E38、E39 在 E 段本體結尾；E40~E44 接在 E39 之後、E36 之前；E45 接在 E44 之後；E46 接在 E45 之後；E47 接在 E46 之後；E48 接在 E47 之後；E49 接在 E48 之後；E50 接在 E49 之後；E51 接在 E50 之後；E52 接在 E51 之後） |
 | F | 戰鬥 / 傷害 (Combat) | F1~F48（⚠ G 章整段插在 F3 與 F4 之間；**F27 在 G 章之前、F26 之後**；F28 接在 F27 之後。**F28 其實是顯示問題偽裝成碰撞問題**；F29 接在 F28 之後、F30、F31 接在 F29 之後；F32 接在 F31 之後；F33~F37 接在 F32 之後；F38~F40 接在 F37 之後；F41 接在 F40 之後；F42 接在 F41 之後；F43 接在 F42 之後；F44 接在 F43 之後；F45 接在 F44 之後；F46 接在 F45 之後；F47 接在 F46 之後；F48 接在 F47 之後） |
 | G | 角色圖像 / 序列化 (Character Visuals & Serialization) | G1~G31（位置在 F3 之後）；**G13 在 F26 之後、H 段標題之前；G14~G18 誤接在 H 段標題之後、H1 之前**（維持原位不搬）；G19 接在 G18 之後；G20 接在 G19 之後；G21、G22 接在 G20 之後；G23 接在 G22 之後；G24 接在 G23 之後；G25 接在 G24 之後；G26 接在 G25 之後；G27 接在 G26 之後；G28 接在 G27 之後；G29 接在 G28 之後；G30 接在 G29 之後；G31 接在 G30 之後。**G6、G9、G20 已淘汰**（2026-12-07 攻擊改出手幀制），原文封存、存根在原位 |
 | H | 流程 / 存讀檔 (Game Flow & Save UI) | H1~H2 |
@@ -1029,6 +1029,19 @@
 - **2026-12-09 補（背景）**：進關卡還會順便解 Main 的背景（邪佛廣場一張就 25M 像素），那幾張只有 Main 的地圖才用 ⇒ 背景改成只預載「這個 module 的地圖實際引用到的」（`MapLoader.CollectBackgroundIds` 讀地圖檔拿清單；**不能用「背景屬於哪個 module」判斷，夢境教學的地圖借的是 Main 的背景**）。背景貼圖另外改成不留 CPU 副本（`MapSpriteLoader.GetBackgroundTexture`，快取鍵加 `bg|` 前綴跟可讀的分開）。
 - **通則**：**每個有自己 `MapSpriteLoader` 的系統，都要從 `MapLoader` 的預載裡排除**——之後再有新系統自己開 loader（或在 catalog 加新分類）時，回頭檢查 `IsUsedByMapLoader`。「分幀」用時間預算、不要用固定筆數。Console 現在會印預載與整段載入的秒數，覺得變慢時先看那兩行。
 
+### E52. 把瀏覽器 WebGL 原型的 shader 搬進 Unity：顏色變淡、分支裡的取樣（2026-12-11，血統變身血球）
+- **症狀**（預防性記錄，搬的時候先想到才沒踩）：作者在瀏覽器原型看過、定案的顏色，照抄常數進 Unity shader 後會整體變亮變淡、加色紅光在暗處變強；
+  另外原型為了省效能把整段上色包在 `if (d < 半徑 * 1.2)` 裡，Unity 版照搬的話，裡面的 `tex2D`／`fwidth` 在 Metal 等平台可能編不過或取樣錯亂。
+- **原因**：① WebGL canvas 是 gamma 空間，常數就是螢幕上看到的顏色；本專案是 **Linear 色彩空間**（E11），同一個常數在 Linear 裡算完再轉回螢幕會變亮。
+  `MaterialPropertyBlock.SetColor` 又會自動把顏色從 gamma 轉成 Linear，跟「原樣 gamma 常數」混在一起更亂。
+  ② `tex2D`（自動選 mip）與 `fwidth`／`ddx` 需要鄰近像素一起算，放進每個像素走向不同的分支裡就沒有保證。
+- **解法**：① shader 整段照原型在 gamma 空間算，**輸出前才轉 Linear**；顏色參數用 `SetVector` 傳原樣 gamma 值（不要 `SetColor`）；
+  取樣到的 sRGB 貼圖先 `LinearToGammaSpace` 再混。**加色項（光暈、閃光）要「先乘強度再轉」**——`lin(顏色 × 強度)`，在暗背景上的亮度才跟原型一樣；
+  `lin(顏色) × 強度` 會亮很多。② 拿掉分支，整塊照算、最後用遮罩乘掉（畫布只有特效附近一小塊時代價可接受）。
+  驗證：shader 語法用 `glslangValidator -V -D -S frag -e frag`（HLSL 前端，`UnityCG.cginc` 用幾個替身函式），外觀用 numpy 照抄 frag 渲染。
+- **通則**：**先做瀏覽器原型給作者定案，再搬進 Unity** 很有效（作者能即時調滑桿），但搬的時候要守住「原型＝gamma」這件事，
+  不然作者定案的顏色進遊戲就不是那個顏色。見 [DIPAN_VFX.md](DIPAN_VFX.md) §4f。
+
 ### E36. 大白天每隻怪身上都掛著一圈光，而且一直閃
 - **症狀**（2026-09-17，競技場的戰狼）：把怪放進 `Atmosphere=1`、沒壓暗的**亮**地圖，每隻怪身上都有一圈青白光暈；
   而且圖會**一閃一閃**，像貼圖在抖。
@@ -1880,6 +1893,7 @@
 - **2026-11-18 補（打包原始碼的坑）**：打包時用 `find … | grep -v Library` 排除 Unity 的 `Library/` 資料夾，會**連檔名含 Library 的原始碼一起排掉**（地圖編輯器 `EffectLibrary.cs`），編譯就報「找不到 EffectLibrary」。要寫 `grep -v "/Library/"`。
   **`device_commit_files` 對同一個 stagedPath 第二次上傳會送舊內容**（2026-11-18 晚：改過 `/mnt/user-data/outputs/X.cs` 再 commit，裝置上還是第一版、回報卻是 written）。改檔後要嘛換一個新檔名再 commit，要嘛直接在 device_bash 裡改；commit 完用 `md5sum` 兩邊對一次。
   地圖編輯器沒有自己的 `Library/ScriptAssemblies`：借主專案的套件 dll＋Newtonsoft，再加 `-r:DipanVfx.Runtime.dll`（它 `file:` 引用 DipanVfx 套件）就能編過。
+- **2026-12-11 補**：容器重開後 mono 沒了也不必裝——**.NET 8 SDK 自己的參考包 `packs/Microsoft.NETCore.App.Ref/*/ref/net8.0/*.dll`**（裡面有 `mscorlib`／`netstandard` 轉送組件）可以取代 mono 的 `4.7.1-api`，Unity dll 的型別一樣對得上，七個組件 0 錯誤。⚠ Managed 根目錄的 **`UnityEngine.dll` 也不能跟 `UnityEngine/UnityEngine.*Module.dll` 一起參考**（同 `UnityEditor.dll`，整包＋拆模組會撞成上百個 CS0433）。Newtonsoft 仍要從 `Library/PackageCache` 另外帶（不在 ScriptAssemblies）。編譯腳本留在 `TempImage/bloodsphere_work/build.sh`。
 
 ---
 

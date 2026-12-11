@@ -49,9 +49,10 @@
 | `Runtime/Teleport/TeleportFx.cs` | 傳送點外型（`TeleportFxData`／`TeleportFxDatabase`／`TeleportMarkerFx`，§4c） |
 | `Runtime/Beam/BeamFxData.cs`、`BeamVisual.cs` | 光束外觀（雷射／連鎖閃電／掃射，§4d） |
 | `Runtime/Spirit/SpiritFxData.cs`、`SpiritBeastMotion.cs`、`SpiritBeast.cs` | 靈獸（電龍等：游法＋外觀，§4e） |
+| `Runtime/BloodSphere/BloodSphereData.cs`、`BloodSphereFx.cs` | 血統變身的血球（＋殘紅，§4f） |
 | `Runtime/VfxEmbers.cs` | 火星粒子（一個元件管全部，上限 400 顆） |
-| `Runtime/Resources/Shaders/` | `GroundSpike`、`DipanFlame`、`DipanScorch`、`DipanGlowDot`、`DipanFireball`、`DipanShockRing`、`DipanPortalPool`、`DipanLightBeam`、`DipanBeam`、`DipanArc`、`DipanBeamOrb`、`DipanSpiritBody`、`DipanAddSprite`（放 Resources 底下 ⇒ 打包一定帶進去、`Shader.Find` 找得到） |
-| 主遊戲 `Assets/Data/FlameTable.csv`、`GroundFireTable.csv`、`GroundSpikeTable.csv`、`ExplosionTable.csv`、`TeleportFxTable.csv`、`BeamFxTable.csv`、`SpiritFxTable.csv` | 設定表（MainScene 的 VfxManager 七欄都已拖好） |
+| `Runtime/Resources/Shaders/` | `GroundSpike`、`DipanFlame`、`DipanScorch`、`DipanGlowDot`、`DipanFireball`、`DipanShockRing`、`DipanPortalPool`、`DipanLightBeam`、`DipanBeam`、`DipanArc`、`DipanBeamOrb`、`DipanSpiritBody`、`DipanAddSprite`、`DipanBloodSphere`、`DipanSilhouetteTint`（放 Resources 底下 ⇒ 打包一定帶進去、`Shader.Find` 找得到） |
+| 主遊戲 `Assets/Data/FlameTable.csv`、`GroundFireTable.csv`、`GroundSpikeTable.csv`、`ExplosionTable.csv`、`TeleportFxTable.csv`、`BeamFxTable.csv`、`SpiritFxTable.csv`、`BloodSphereTable.csv` | 設定表（MainScene 的 VfxManager 八欄都已拖好） |
 | 主遊戲 `Resources/VfxEffects/Explosion/fireball_1~6.png` | 爆炸火球雲（白色＋alpha＝密度，置中、Full Rect、不壓縮），火球與黑煙共用 |
 | 主遊戲 `Resources/VfxEffects/Flame/flame_1~6.png` | 火焰形狀（白色＋alpha＝熱度，pivot＝根部 `(0.5, 0.075)`、Full Rect、不壓縮） |
 | 主遊戲 `Resources/VfxEffects/GroundFire/scorch.png`、`scorch_glow.png` | 焦土本體（RGB＋alpha）／裂紋餘燼遮罩（只用 alpha），同尺寸 512 |
@@ -310,6 +311,60 @@
 
 ---
 
+## 4f. 血球（BloodSphereTable，2026-12-11）
+
+喝血統藥劑的變身演出用（取代原本的天雷＋煙塵＋電弧；演出流程見 [BLOODLINE.md](BLOODLINE.md) §5）：
+從趴著的身體中心冒出一顆血球 → 長大包住全身 → 洶湧翻騰 → 平復 → 急縮回身體中心消失，縮回時露出的已經是新外型，身上帶一層殘紅慢慢淡掉。
+**換外型就在血球完全蓋住的時候**（`SwapTime`）。
+**轉成第 3 階時用第 2 列「神化（金）」**：開始洶湧時 0.9 秒內由紅轉金、加上金屬高光，象徵朝神明的身分轉換。
+
+### 怎麼做出來的
+
+1. 作者描述動態 → AI 先做**瀏覽器 WebGL 原型**（artifact「血統變換・血球原型」：趴姿角色換外型、時間軸、八支滑桿）給作者看。
+   作者定案：洶湧 0.7、濕潤高光 0，其餘照原型。**表的預設值＝這一組**，所以第 1 列除了紋理全部留空。
+2. GPT（ChatGPT「燃燈劫」專案）產一張可平鋪的深紅流體紋理（prompt 寫成「深緋紅黏稠液體／酒＋漆」、不提血，沒被擋；
+   2×2 拼接邊界差只有 2.7/255，不用修），縮成 512 放 `Resources/VfxEffects/BloodSphere/blood_flow.png`（一般貼圖、Repeat、有 mipmap）。
+3. 原型的 GLSL 照公式移植成 `Custom/DipanBloodSphere`，座標改成以血球半徑為單位，再疊紋理（`TexMix`）。
+   紋理**只取明暗**（亮度 ÷ 平均亮度 0.12 當調變），顏色一律由色帶決定——直接混紋理的紅色，神化的金球會殘留紅紋。
+4. 同日加「神化」：作者要 2 階→3 階時洶湧轉金；原型加「一般／2 階→3 階」切換、金色高光與亮度滑桿，作者看過定案（轉金 0.9 秒、高光 0.6、亮度 1）。
+
+### 組成
+
+| 層 | 做法 |
+|---|---|
+| 輪廓 | 橢圓 SDF（`Aspect`，趴姿是寬的）＋依角度的噪聲起伏（洶湧時加大）＋血滴 smooth-min 融合（甩出去拉絲、再融回本體） |
+| 立體 | SDF 當高度場（球面），有限差分求法線 → 漫射、Fresnel 暗邊、背光透紅、（`Specular`>0 才有）濕潤高光 |
+| 表面 | domain warp 流動花紋＋漩渦（洶湧時更快更扭）× GPT 紋理、暗色紋絡、心臟般的中心紅光、（洶湧時）破掉的小泡 |
+| 外圈 | 加色紅光（`Glow`、`ColorGlow`）；縮回最後紅光一閃（`FlashAmt`） |
+| 心跳 | 「咚、咚」兩段脈衝，整顆球鼓脹；洶湧時心跳變快 |
+| 神化（轉金） | `_Gold` 0→1：色帶四色換成金色四色（`GoldDeep`／`GoldMid`／`GoldHi`／`GoldGlow`），中心光、背光、暗邊、縮回閃光、高光顏色在 shader 裡跟著換；高光＝`Specular`＋`_Gold`×`GoldSpecular`（熔金沒有反光會像黃色顏料）。`GoldTime`＝洶湧開始後幾秒轉完，0＝不轉金 |
+| 殘紅（預設關） | `Custom/DipanSilhouetteTint`：照抄目標角色每一幀的 sprite 疊一層**乘色**（`TintColor`／`TintStrength`／`TintFade`），不動角色自己的材質。第一版平塗、預設開，作者看是一層角色形狀的薄膜，改乘色並關掉 |
+
+時間軸（秒，0＝冒出）：`GrowTime` 1.4（前 35% 是一顆 0.22 倍大的小血珠，之後 ease-out-back 長大）→ `SurgeRise` 0.9 → `SurgeHold` 1.7（高峰，呼叫端震畫面 `ShakeAmp`×洶湧強度）→ `SettleTime` 0.7 → `ShrinkTime` 0.3 →（殘紅有開才有）`TintFade` 0.6。
+`SwapTime` 2.0，讀表時會被夾在「長完（`GrowTime`）」到「開始縮回前 0.05 秒」之間，填錯會警告。
+（同日實機回饋改過：冒出 0.9→1.4 並加小血珠段、`GrowOpacity` 0.5→0.85、高峰 0.7→1.7、`SwapTime` 1.6→2.0、殘紅預設關。）
+
+大小：`Spawn` 給的是「要包住的矩形」；R0＝`Size × 1.08 × √((寬/2 ÷ Aspect)² ＋ (高/2)²)`（橢圓包住矩形四個角）。
+`EnsureCovers(中心, 寬, 高)` 可以事後再要求多包一塊（只放大不縮小、平滑撐大）。變身演出傳的是新舊兩個趴姿的聯集，見 BLOODLINE §5〈尺寸與定位〉。
+
+### 接線
+
+- 程式：`DipanVfx/Runtime/BloodSphere/BloodSphereData.cs`（表）、`BloodSphereFx.cs`（一顆血球，播完自毀，不放池）。
+  `BloodSphereFx.Spawn(id, 中心, 要包住的寬, 高, 排序層, 排序, 殘紅目標)`；回呼 `Swap`（換外型）、`PeakStarted`（高峰秒數、建議震幅）；`SphereDone`＝球已縮回。
+- 主遊戲：`VfxManager.BloodSphereCSV`（MainScene 已拖好）、`PlayModeStaticReset` 清 `BloodSphereDatabase`；呼叫端只有 `BloodlineTransformFx`：一般轉換用 ID 1，新血統是系列第 3 階（`BloodlineSeriesTable.TryLocate` 的 stage）用 ID 2，表裡沒有 2 就退回 1。
+- ⚠ **顏色欄是 gamma 值**，程式用 `SetVector` 原樣傳給 shader，shader 照原型在 gamma 空間算、輸出前才轉 Linear（加色項先乘強度再轉，暗背景上的亮度才跟原型一樣）。
+  **不要改成 `SetColor`**（會多轉一次，顏色變淡）。殘紅那支 shader 是一般做法，用 `SetColor`。
+- ⚠ shader 刻意**沒有**用 `if` 跳過球外的像素：`tex2D`／`fwidth` 這類要算像素梯度的指令放在分支裡，Metal 等平台可能編不過。整塊照算、最後遮掉（畫布只有血球附近、又只播幾秒）。
+- 預覽器：參考人形改成趴姿（寬約 1.9、高 0.7），整段播完停 1 秒再播；**換外型那一刻人形變色**——要被血球蓋住才對。
+
+### 驗證（2026-12-11）
+
+C# 照 §7 編譯 0 錯誤（多了 Newtonsoft.Json：它是套件快取裡的預編譯 dll、不在 ScriptAssemblies，要另外帶上）；
+shader 用 glslang 的 HLSL 前端（`glslangValidator -V -D`，UnityCG 用替身）確認語法；外觀用 numpy 照抄 frag 渲染（`TempImage/bloodsphere_work/`），跟原型一致。
+**仍需作者實機看**：大小、節奏、殘紅、震動量。直接在預覽器調好存回即可。
+
+---
+
 ## 5. 做一個新的 shader 特效（以後的固定流程）
 
 1. **程式與 shader 放進 `DipanVfx/`**：純畫面、不引用主遊戲類別；取圖一律走 `VfxAssets.LoadSprite`，排序用 `VfxAssets.OrderForY`。
@@ -325,7 +380,7 @@
 
 工具列「特效預覽器」→ 上方分頁切到「自製特效（shader）」。
 
-- **左**：七張表的每一列（地刺／火焰／地上燃燒／爆炸／傳送點／光束／靈獸）。「重讀表格與圖」＝從磁碟重讀表和 png，會放棄未存的修改。
+- **左**：八張表的每一列（地刺／火焰／地上燃燒／爆炸／傳送點／光束／靈獸／血球）。「重讀表格與圖」＝從磁碟重讀表和 png，會放棄未存的修改。
 - **中**：舞台，用遊戲同一份程式與 shader 即時播。
   - 拍的是遠離地圖的角落 `(5000, 5000)`，有 1 單位格線。
   - 「參考人形」高約 1.95＝遊戲角色可見高度。
@@ -343,6 +398,7 @@
       - 連鎖：每 0.5 秒閃一次（0.16 秒，同遊戲）。
       - 重複發射：每 2.2 秒發一次、1.4 秒後放開，看伸長（GrowSpeed）與淡出（FadeTime）。
     - 靈獸：從參考人形身上放出去，在鏡頭範圍內一直游；「亂游」／「追人形」（看追蹤時的轉向），可調游速（＝配方 Speed）與大小（＝武器 BulletScale，改了會重放）。身長約 7.5＋頭，鏡頭切「遊戲」才看得到整條。
+    - 血球：參考人形改成趴姿，整段播完停 1 秒再播；換外型那一刻人形變色（要被血球蓋住才對）。殘紅會染在人形上。
 - **右**：選到那一列的每一欄都能直接改，**改了立刻重播**。
   - 「存回 CSV」寫回 `DipanProj_Main/Assets/Data/<表>.csv`：只改被動過的列，表頭、註解、其他列一字不動，BOM 有無照原檔。
   - 「放棄修改」重讀檔案。

@@ -24,6 +24,8 @@ public class VfxManager : MonoBehaviour
     public TextAsset BeamFxCSV;
     [Tooltip("靈獸外觀設定表 Assets/Data/SpiritFxTable.csv（武器表 SpiritFxID 指向它：電龍等，見 readme/DIPAN_VFX.md §4e）")]
     public TextAsset SpiritFxCSV;
+    [Tooltip("血球設定表 Assets/Data/BloodSphereTable.csv（喝血統藥劑的變身演出：從趴著的身體冒出血球包住、洶湧、縮回，見 readme/DIPAN_VFX.md §4f）")]
+    public TextAsset BloodSphereCSV;
 
     [Header("Sorting（所有 VFX 共用此排序設定）")]
     public string SortingLayerName = "Default";
@@ -53,6 +55,8 @@ public class VfxManager : MonoBehaviour
         if (beamFx != null) BeamFxDatabase.LoadFromText(beamFx);
         var spiritFx = LoadTable(SpiritFxCSV, "SpiritFxTable", "Spirit Fx CSV");
         if (spiritFx != null) SpiritFxDatabase.LoadFromText(spiritFx);
+        var bloodSphere = LoadTable(BloodSphereCSV, "BloodSphereTable", "Blood Sphere CSV");
+        if (bloodSphere != null) BloodSphereDatabase.LoadFromText(bloodSphere);
     }
 
     /// <summary>DipanVfx 的設定表（2026-11-17 地刺、2026-11-18 火焰／地上燃燒）。

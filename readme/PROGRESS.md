@@ -4,6 +4,27 @@
 > **本檔一律倒序（最新在最上）**，新條目直接加在這段註記下方。記錄格式與大小封存規則見 [DOCS_GUIDE.md](DOCS_GUIDE.md)。
 > 較舊條目（專案初期 ~ 2026-11-17，共 522 條；2026-08-21、2026-08-27、2026-10-01、2026-12-03 四次搬入）已**原文照錄**封存至 [archive/PROGRESS-archive.md](archive/PROGRESS-archive.md)，檔頭附逐條索引；查歷史脈絡去那裡，別當作已遺失。
 
+* [x] **血球神化：轉成第 3 階時洶湧轉金（⏳ C# 七組件 Roslyn 0 錯誤、shader 語法通過、numpy 渲染與原型一致、未實機；`develop`、未 commit）**（2026-12-11，見 [DIPAN_VFX.md](DIPAN_VFX.md) §4f、[BLOODLINE.md](BLOODLINE.md) §5）：作者要 2 階→3 階時「一開始還是紅色血球，開始洶湧時變成金色，象徵朝著神明的身份轉換」。先在原型加「一般／2 階→3 階」切換（順便同步成遊戲現在的節奏：小血珠、高峰 1.7s、無殘紅；嵌入 GPT 紋理），作者看過說 ok：轉金 0.9 秒漸變、金色高光 0.6（作者不確定要不要高光，看過接受）。
+  <br>**做法**：`BloodSphereTable` 加 `GoldTime`／`GoldSpecular`／金色四色（第 1 列留空＝不轉金），新增第 2 列「神化（金）」只填 `GoldTime` 0.9；shader 加 `_Gold`，色帶四色＋中心光、背光、暗邊、外圈光、縮回閃光、高光顏色全部跟著由紅轉金，高光＝`Specular`＋`_Gold`×`GoldSpecular`；`BloodlineTransformFx.SphereId()` 依 `BloodlineSeriesTable.TryLocate` 的 stage ≥ 3 選第 2 列。
+  <br>**紋理改成只取明暗**：第一版是把 GPT 紋理的顏色直接混進去（`TexMix`），轉金後金球會殘留紅紋——改成亮度 ÷ 平均亮度（0.12）當調變，顏色一律由色帶決定（紅色那一列的觀感幾乎不變，原型裡作者兩種都看過）。
+  <br>**原型的小修正**：流動時間原本是「時鐘 × 速度倍率」，洶湧強度一變紋理會跳一下（Unity 版一開始就是逐幀累加，沒有這個問題），原型同步改掉。
+  <br>**通則**：會「換色」的 shader 特效，貼圖只拿來提供明暗／細節，不要帶顏色；顏色由參數決定，換色才換得乾淨。
+
+* [x] **血球實機回饋第一輪：大小跟著新外型、倒下途中就冒、高峰加長、殘紅拿掉（⏳ C# 七組件 Roslyn 0 錯誤、殘紅 shader 語法通過、未實機；`develop`、未 commit）**（2026-12-11，見 [BLOODLINE.md](BLOODLINE.md) §5、[DIPAN_VFX.md](DIPAN_VFX.md) §4f）：作者實機看了第一版，回報四件事。
+  <br>**① 殭屍→毛殭蓋不住**：第一版用「現在的趴姿 × 體型比（1.5）」，但每個血統 dead 素材的趴姿比例、腳底位置都不一樣——殭屍趴著 1.48×0.99、毛殭 2.16×1.80，球頂只到 1.56、毛殭頭頂 1.80；中心也還停在殭屍的身體中心。改成**換過去之前就算出新外型的趴姿框**：`PlayerAnimator` 的幾何算法抽成 `ComputeGeometry`（`CacheGeometry` 與新的 `TryPredictLyingGeometry` 共用同一份），血球包住新舊兩框的聯集（含趴姿的水平偏移 `BodyCenterOffsetX`）；換過去後再用實測 `EnsureCovers` 保一次。半徑公式也從 `1.2×max(…)` 改成橢圓包住矩形四角的 `1.08×√(…)`（舊公式在接近方形的趴姿會露角）。
+  <br>**② 縮回時有一層角色形狀的淡紅薄膜**：血球本身沒變淡——是 AI 自己加的「殘紅」：縮回那一刻起在角色上平塗 65% 紅色剪影，把明暗抹平、跟血球連成一片，看起來就像血幕變薄透出人形。作者原描述沒有這層，**預設關**（`TintStrength` 0），shader 改乘色（要用時是「沾了血」而不是一片膜）。
+  <br>**③ 趴下後約 1 秒才有血球、看不到小顆血球**：量 5 個血統的 dead 序列圖，人在第 3～10 幀（25 幀）就趴定了，後面是靜止幀，而血球要等整段 2.08 秒播完才冒；小血珠又只有不到 0.1 秒、半透明。改成**倒下播到 40% 就冒**（換外型仍等倒下播完——倒到一半換會被 `RefreshLyingPose` 定格），冒出拆兩段（0.22 倍的小血珠跟著心跳 ~0.5 秒 → 長大），`GrowTime` 0.9→1.4、`GrowOpacity` 0.5→0.85。
+  <br>**④ 最激烈的時候加 1 秒**：`SurgeHold` 0.7→1.7、`SwapTime` 1.6→2.0。因為血球提早冒，整段世界演出仍約 8 秒。
+  <br>**通則**：要「包住角色」的特效，不能拿目前外型乘體型比去猜下一個外型——各血統素材的姿勢比例不同；能預先跑同一套幾何算法就預先跑。**序列圖的「動作完成」常常比「整段播完」早很多**，接在動作後面的演出要看實際幀內容（量可見框何時穩定），不要等播完。
+
+* [x] **血統變身演出：天雷換成血球（⏳ C# 七組件 Roslyn 0 錯誤、shader 語法檢查通過、未實機；`develop`、未 commit）**（2026-12-11，見 [BLOODLINE.md](BLOODLINE.md) §5、[DIPAN_VFX.md](DIPAN_VFX.md) §4f、[PROBLEMS.md](PROBLEMS.md) **E52**）：作者要喝藥時不要打雷，改成「身體中間冒出血球 → 變大把人整個蓋住 → 洶湧波動 → 平復 → 迅速縮回身體中間消失，縮小時露出新血統外貌」，重點是洶湧要漂亮。倒下（dead 正播）、爬起（dead 倒播）、立繪揭示面板都不動，只換中間那段。
+  <br>**先做瀏覽器原型給作者定案**：WebGL 原型（artifact「血統變換・血球原型」，原檔 `TempImage/bloodsphere_work/prototype.html`）用專案裡兩張真的趴姿圖示範換外型，八支滑桿＋可拖時間軸、「停在洶湧高峰」。作者定：洶湧 0.7、濕潤高光 0、其他照原型——**表的預設值就是這組**，`BloodSphereTable` 第 1 列只填紋理。原型階段修掉兩個問題：輪廓起伏是依角度取噪聲，連帶讓球心高度依角度變 → 中心一圈放射條紋（起伏改成只作用在外圈）；表面氣泡太規律像草莓籽（改少量、大小不一、只畫泡膜反光）。
+  <br>**GPT 紋理一次成功**：prompt 寫「深緋紅黏稠液體（紅酒＋漆）」不提血、不要光影，沒被擋；2×2 拼接邊界差 2.7/255，不用修。原型已被認可，概念圖省掉。
+  <br>**新東西**：DipanVfx `BloodSphereFx`（時間軸／血滴 smooth-min 拉絲／換外型與高峰回呼／殘紅，播完自毀）＋ `Custom/DipanBloodSphere`＋`Custom/DipanSilhouetteTint`（殘紅：照抄角色每一幀疊一層，不動角色材質、不掛子物件）＋表 `BloodSphereTable`；`PlayerAnimator.VisibleWidth`／`PlayerController.VisibleBodyWidth`（血球要用**趴姿的寬**算大小才包得住，原本只有高）；`BloodlineTransformFx` 拿掉雷柱／白閃／煙塵／電弧，換外型時機交給血球（`Swap`），finally 照樣 `DoSwap` 保底；地圖編輯器預覽器加「血球」（人形趴著、換外型那一刻變色）。整段世界演出約 5.8 → 8 秒（`TransformTimeout` 30 秒仍夠）。舊天雷段文件原文封存 `archive/BLOODLINE_TRANSFORM_LIGHTNING.md`，素材都沒刪。
+  <br>**搬 shader 的兩個坑（E52）**：原型是 gamma 空間、專案是 Linear——shader 整段照原型在 gamma 算、輸出前轉 Linear，顏色用 `SetVector` 傳原樣（`SetColor` 會多轉一次）、加色項先乘強度再轉；原型為省效能把上色包在 `if` 裡，`tex2D`／`fwidth` 進分支在 Metal 可能編不過 → 拿掉分支。
+  <br>**驗證**：Roslyn（.NET 8 參考包取代 mono，I12 補記）DipanVfx → 彈道 → 主遊戲（帶／不帶 `UNITY_EDITOR`）→ 主遊戲 Editor → 地圖編輯器 → 地圖編輯器 Editor 全 0 錯誤；shader `glslangValidator` HLSL 前端兩支都過；numpy 照抄 frag 渲染（`TempImage/bloodsphere_work/render.png`）與原型一致，紋理只多了細紋絡、不改整體觀感。
+  <br>**通則**：作者主觀判斷的特效（「要做得漂亮」）先給可調的瀏覽器原型、拿到定案數字再進 Unity，比進 Unity 後來回改省事；搬移時守住色彩空間。
+
 * [x] **改名：九尾天狐 → 妲己、七宗罪－色慾 → 色慾**（2026-12-10 晚，作者）：表B 102／172 `DisplayName`、表A 青丘／慾望說明、DramaTable 84／107、BaseBloodRoll 3100／3170 註解。英文 Key、資料夾、程式註解不動；妲己夢境台詞 lang 1014 作者改成「在夢中，我是讓帝王為之傾倒的絕世佳人\n也是有著九條尾巴的無敵大妖」（英文 AI 譯）；色慾 lang 1021 不改。作者要求**新手夢境的三階自述一律以「在夢中」開頭**，AI 巡過 17 句，補上妲己 1014 與克蘇魯 1018（中英文都補）。
 
 * [x] **色慾攻擊動作換成 kiss 第三版**（2026-12-10 晚）：第二版作者發現**眼罩不見**（AI 驗收只看動作與大小、漏看角色特徵）→ 提示詞最前面加「每一張都戴黑色蕾絲眼罩、不能拿掉、眼睛不可見、服裝配件同參考圖」重產。第三版（`~/Downloads/Lust-iso_custom_kiss_right (2).png`）：25 張頭部放大逐張看過，眼罩都在；動作同第二版結構、第 25 張≈第 1 張；**出手幀 12**（右緣 341/512 最遠）、大小 0.999×idle；`ShadowAnchorTable` lust/attack 重算（−0.8, 60.5, 寬 50）。第二版備份 `backup_attack_cast_20261210b/kiss_v2_no_blindfold/`。**換序列圖的驗收要加一條：角色特徵（眼罩、髮型、服裝配件）每一張都在——頭部放大檢查。**

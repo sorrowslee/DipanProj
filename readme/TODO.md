@@ -1402,3 +1402,10 @@
   - 長寬不是 4 的倍數：地上物 101 張（500×500 最多）、背景 26 張裡 18 張（1448×1086）。
   - 有幾張地圖引用了 catalog 裡沒有的素材 id（`Modules/Tutorial/Background/Stage_Cave`、`Modules/Tutorial/Environment/fireLight`、`Modules/BloodFang/Background/Stage_BloodFangInitialScene`），是既有狀況、可能是舊地圖檔殘留，未查。
 - [ ] 長期：地圖素材改走 Unity 匯入資產（壓縮貼圖、非同步載入）。
+
+## 血統變身：天雷換血球（2026-12-11；見 [BLOODLINE.md](BLOODLINE.md) §5、[DIPAN_VFX.md](DIPAN_VFX.md) §4f）
+
+- [ ] **作者**：Unity 回到前景讓它匯入新檔（`DipanVfx/Runtime/BloodSphere/`、兩支 shader、`Assets/Data/BloodSphereTable.csv`、`Resources/VfxEffects/BloodSphere/blood_flow.png`）；MainScene 的 VfxManager **Blood Sphere CSV** 欄 AI 已直接改場景拖好，確認一下有值。
+- [ ] **作者實機看**（作弊面板給一瓶血統藥劑喝）：①血球大小包不包得住趴姿（尤其換成大體型血統時）②洶湧的猛度與節奏 ③換外型那一刻有沒有被看到（預覽器裡人形變色那一刻要被蓋住）④（2026-12-11 第一輪回饋後殘紅預設關；想要的話表的 `TintStrength` 填 0.5 左右看乘色版）⑤高峰的畫面震動量 ⑥演出約 8 秒可不可以。⑧（神化）喝第 3 階藥劑：開始洶湧時有沒有轉金、金色與高光在遊戲背景上好不好看（第 2 列 `GoldSpecular`／金色四色可在預覽器調）⑦（第一輪回饋後）殭屍→毛殭等大體型換血統包不包得住、倒到 40% 冒出會不會太早（還在倒就冒）——太早就調 `BloodlineTransformFxRunner.SphereStartAtFall`。全部可在地圖編輯器「特效預覽器 → 自製特效 → 血球」調、存回表。
+- [ ] shader 只做過語法檢查與 numpy 模擬，**Unity 實際編譯／Metal 下的外觀還沒看過**；Console 若有 `Custom/DipanBloodSphere` 的錯誤，記 PROBLEMS。
+- [ ] 變身還是**沒有音效**（同 BLOODLINE §8 既有缺口）：血球冒出、洶湧、縮回是最該有聲音的瞬間。

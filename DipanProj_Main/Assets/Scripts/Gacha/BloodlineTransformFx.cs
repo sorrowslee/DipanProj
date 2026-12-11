@@ -3,39 +3,39 @@ using System.Collections;
 using UnityEngine;
 using Dipan.Flow;
 using Dipan.UI;
+using Dipan.Vfx;
 
 namespace Dipan.Gacha
 {
     /// <summary>
-    /// 血統變身演出：倒下 → 天雷擊中 → 煙霧與電弧籠罩 →（煙裡換外型）→ 爬起。
+    /// 血統變身演出：倒下 → 身體冒出血球包住全身 → 洶湧 →（球裡換外型）→ 平復、血球縮回消失 → 爬起。
+    /// （2026-12-11 起；之前中間那段是「天雷＋白閃＋煙塵＋電弧」，作者要求換成血球。）
     ///
-    /// 時間軸（常數在 <see cref="BloodlineTransformFxRunner"/> 檔頭，要調節奏改那裡）：
+    /// 時間軸（本檔常數在 <see cref="BloodlineTransformFxRunner"/> 檔頭；血球自己的節奏在 BloodSphereTable 第 1 列）：
     /// <code>
     /// 0.00s  關所有面板 → 鎖操作 ＋ 暫停遊戲（timeScale=0，之後全程 unscaled 計時）
-    /// 0.00s  玩家 dead 正向播放，倒下 ─────────── 約 2.1s
-    /// 2.08s  趴地定格；閃電柱從畫面外生成
-    /// 2.20s  【擊中】螢幕震動 + 白閃
-    /// 2.25s  煙塵爆開（放大蓋住玩家）+ 環繞電弧亮起
-    /// 2.58s  煙霧最濃 →【換成新血統，仍趴著】
-    /// 2.95s  煙塵播完消散 → 露出新外貌趴在地上
-    /// 2.95s  電弧殘留繼續繞 ──────────────── 0.6s
-    /// 3.55s  電弧淡出
-    /// 3.75s  倒播 dead，爬起來 ─────────────── 約 2.1s
-    /// 5.83s  演出結束 → 交棒給 BloodlineIntroPanel（立繪揭示）
+    /// 0.00s  玩家 dead 正向播放，倒下 ─────────────── 約 2.1s（人在前 40% 左右就趴定了，後面是靜止幀）
+    /// 0.83s  倒下播到 40%：血球從趴著的身體中心冒出——先是一顆小血珠（跟著心跳鼓動）0.5s，再長大包住全身 0.9s
+    ///        （大小＝包住「現在的趴姿」與「新外型的趴姿」兩個框的聯集，新外型是預先算出來的）
+    /// 2.23s  開始洶湧（漸強 0.9s）
+    /// 2.83s  【換成新血統，仍趴著】（血球完全不透明，看不到；倒下還沒播完的話等它播完才換）
+    /// 3.13s  洶湧高峰 1.7s（畫面輕微震動、血滴甩出拉絲）
+    ///        ※ 轉成第 3 階（神化）時：2.23s 一開始洶湧，血球在 0.9s 內由紅轉金、加上金屬高光，之後一直是金色
+    /// 4.83s  平復 0.7s
+    /// 5.53s  血球急縮回身體中心（0.3s），最後紅光一閃；露出新外型
+    /// 5.98s  倒播 dead，爬起來 ──── 約 2.1s
+    /// 8.06s  演出結束 → 交棒給 BloodlineIntroPanel（立繪揭示）
     /// </code>
     ///
     /// <b>整段演出在遊戲暫停下播放</b>（<c>timeScale = 0</c>）。這樣怪物不會在玩家被鎖住不能閃避的
-    /// 六秒裡把他打死，也和接在後面的 <c>BloodlineIntroPanel</c> 連成同一段凍結時間、中間沒有空窗。
+    /// 這幾秒裡把他打死，也和接在後面的 <c>BloodlineIntroPanel</c> 連成同一段凍結時間、中間沒有空窗。
     /// 真正橫跨兩段的鎖由 <c>BloodlineSystem</c> 持有，本檔只負責自己這一段。
     ///
-    /// ⚠ <b>三個踩過的坑</b>（改這個檔之前先讀）：
+    /// ⚠ <b>踩過的坑</b>（改這個檔之前先讀）：
     /// <list type="number">
     /// <item><b>暫停播放 ⇒ 每一個計時器都必須是 unscaled。</b>
-    ///   （2026-08-19 之前是反過來的：pause 傳 false、全部吃 <c>Time.deltaTime</c>，
-    ///   代價就是怪物照打。改成暫停之後，下面每一項都得跟著換，漏掉哪一項那一項就整段凍在第一格：
-    ///   玩家姿勢動畫 <c>PlayerAnimator.UnscaledPose</c>、煙塵與電弧 <c>VfxInstance.Unscaled</c>、
-    ///   雷柱 <c>SegmentedLightningColumn.Unscaled</c>、本檔的 <c>Wait()</c>。
-    ///   螢幕震動與白閃本來就是 unscaled，不用動。）
+    ///   玩家姿勢動畫 <c>PlayerAnimator.UnscaledPose</c>、血球 <c>BloodSphereFx.Unscaled</c>、本檔的 <c>Wait()</c>。
+    ///   漏掉哪一項那一項就整段凍在第一格。螢幕震動本來就是 unscaled，不用動。
     ///   開頭仍然要 <c>CloseAll()</c>——背包若開著會整片蓋在演出上面。</item>
     /// <item><b>換裝會把趴姿打回站姿。</b>SetBloodline 內部重跑 PlayerAnimator.Setup，
     ///   把 sprite 換成新血統的 idle 第 0 幀；但趴地定格旗標還在、Update 直接 return 不再更新
@@ -45,6 +45,13 @@ namespace Dipan.Gacha
     /// <item><b>開場的 <c>CloseAll()</c> 會把底部血球 HUD 一起關掉，還原不在本檔。</b>
     ///   還原由 <c>BloodlineSystem.RestoreHud</c> 在 <c>FinishPerformance</c> 做（世界演出＋立繪兩段的唯一共同出口）。
     ///   漏還的症狀是「變身完血條不見、之後也不再出現」，換一張圖又會自己好——見 readme/PROBLEMS.md D24。</item>
+    /// <item><b>換外型的時機由血球決定</b>（<c>BloodSphereFx.Swap</c>，表的 SwapTime），但**一定要等倒下播完**——
+    ///   倒下還在播時換外型，RefreshLyingPose 會把還沒趴定的人定格在趴姿。血球中途被銷毀就不會回呼，
+    ///   所以 finally 一定還要 <c>DoSwap</c> 保底（<c>_swapped</c> 擋重複）。</item>
+    /// <item><b>血球要包住新外型，而且是在換過去之前就要包住</b>（2026-12-11 作者回報：殭屍→毛殭蓋不住）。
+    ///   只把現在的趴姿乘上體型比不夠——每個血統 dead 素材的趴姿比例、腳底位置都不一樣（毛殭趴著是 2.16×1.80，殭屍 1.48×0.99），
+    ///   中心也會跑掉。所以用 <c>PlayerAnimator.TryPredictLyingGeometry</c>（跟 Setup 同一套算法）先算出新外型的趴姿框，
+    ///   血球包住新舊兩個框的聯集；換過去後再用實際量到的 <c>EnsureCovers</c> 保一次。</item>
     /// </list>
     /// </summary>
     public static class BloodlineTransformFx
@@ -76,7 +83,7 @@ namespace Dipan.Gacha
 
     /// <summary>
     /// 變身演出的協程宿主（照 <c>LevelExitManjiController</c> 的樣板：自建 GameObject、跑完自毀）。
-    /// 節奏與外觀常數全部集中在檔頭。
+    /// 節奏常數集中在檔頭；血球本身的外觀與節奏在 BloodSphereTable（地圖編輯器的特效預覽器可即時調）。
     /// </summary>
     public sealed class BloodlineTransformFxRunner : MonoBehaviour
     {
@@ -87,80 +94,24 @@ namespace Dipan.Gacha
         /// <summary>爬起動畫的速率倍率。</summary>
         const float WakeFpsMul = 1f;
 
-        /// <summary>倒地後、雷柱出現前的空拍（讓「躺定了」有一瞬停頓）。</summary>
-        const float PauseAfterFall = 0.00f;
-        /// <summary>雷柱生成到「算擊中」之間的時間（讓電光先竄下來一瞬）。</summary>
-        const float LightningLeadIn = 0.12f;
-        /// <summary>雷柱整體存在時間。</summary>
-        const float LightningDuration = 0.55f;
-        /// <summary>雷柱粗細倍率。</summary>
-        const float LightningScale = 1.5f;
-        /// <summary>雷柱動畫幀率。</summary>
-        const float LightningFps = 20f;
-
-        /// <summary>擊中震動：秒數與振幅（世界單位）。</summary>
-        const float ShakeDuration = 0.25f;
-        const float ShakeAmplitude = 0.16f;
-        /// <summary>擊中白閃：峰值不透明度、衝上去的時間、退回去的時間。</summary>
-        const float FlashPeakAlpha = 0.85f;
-        const float FlashInSeconds = 0.05f;
-        const float FlashOutSeconds = 0.20f;
-
-        /// <summary>擊中後到煙塵爆開的間隔。</summary>
-        const float SmokeDelayAfterHit = 0.05f;
-        /// <summary>煙塵爆開後到「換外型」的間隔（＝煙最濃的那一刻，煙塵 10 幀 @15fps 的第 6 幀）。</summary>
-        const float SwapDelayAfterSmoke = 0.33f;
-        /// <summary>煙塵整段的長度（10 幀 @15fps ≈ 0.67s）。</summary>
-        const float SmokeTotalSeconds = 0.70f;
-
-        /// <summary>煙霧散後，電弧還要繞多久（殘電）。</summary>
-        const float AuraLingerAfterSmoke = 0.60f;
-        /// <summary>電弧收掉後、開始爬起前的空拍。</summary>
-        const float PauseBeforeWake = 0.20f;
-
-        // ══════════ 外觀常數 ══════════
-
-        /// <summary>煙塵放大到玩家可見高度的幾倍（要蓋住整個趴著的身體，所以 >1）。</summary>
-        /// <remarks>
-        /// 素材只有 64×64 一張，放這麼大顆粒會變粗——這是像素圖放大的必然，與專案整體風格一致。
-        /// 若覺得太糊，改法是「沿身體撒 3~4 顆小的、錯開時間」：把 <see cref="SmokeBurstCount"/>
-        /// 調成 3、<see cref="SmokeHeightRatio"/> 調回 0.9 左右即可，不必改流程。
-        /// </remarks>
-        const float SmokeHeightRatio = 1.6f;
         /// <summary>
-        /// 煙塵顆數。1 = 單顆放大（目前採用）；>1 = 沿身體撒開、每顆延遲 SmokeBurstStagger。
-        ///
-        /// ⚠ **刻意用 <c>static readonly</c> 而不是 <c>const</c>。** 用 const 的話它是編譯期常數，
-        /// 編譯器會判定 <c>SpawnSmoke</c> 裡「多顆模式」那一整段永遠走不到 → CS0162 unreachable code 警告。
-        /// 那段是**留著隨時可切換的替代做法**（見 SmokeHeightRatio 的說明），不是死碼，不該為了消警告刪掉；
-        /// 改成 static readonly 就兩全：值一樣、行為一樣、那段照樣編譯（不會爛掉），也沒有警告。
+        /// 倒下播到幾成時血球開始冒（2026-12-11）。dead 25 幀裡人大多在第 3～10 幀就趴定了，後面是靜止幀；
+        /// 等整段播完（2.08 秒）才冒，看起來像「趴下後停了一秒才有血球」（作者回報）。量過的血統最慢第 10 幀＝0.4。
         /// </summary>
-        static readonly int SmokeBurstCount = 1;
-        const float SmokeBurstStagger = 0.08f;
-        /// <summary>多顆模式下，散佈的水平半徑（相對玩家可見高度的比例）。</summary>
-        const float SmokeSpreadRatio = 0.45f;
-
-        /// <summary>環繞電弧放大到玩家可見高度的幾倍。</summary>
-        const float AuraHeightRatio = 1.25f;
-
-        /// <summary>VfxTable 的 id。</summary>
-        const int SmokeVfxId = 30;
-        const int AuraVfxId = 31;
+        const float SphereStartAtFall = 0.4f;
+        /// <summary>血球縮回消失後、開始爬起前的空拍（新外型趴著、身上殘紅還在）。</summary>
+        const float PauseBeforeWake = 0.15f;
+        /// <summary>等血球縮回的保險絲：表再怎麼調，正常也不會超過這個秒數。</summary>
+        const float SphereTimeout = 10f;
 
         /// <summary>
-        /// 變身雷柱的素材（與九霄雷獄同一套拼接邏輯，只是換外觀）。
-        ///
-        /// ⚠ **刻意不接頂端雷首（`Start`），整根都用 loop。** 這組素材的雷首是「尚未成形的細電光」，
-        /// 邊緣只有 1~2px，而 loop 的邊緣是 5~17px——接在一起就是一根髮絲頂著一根粗電柱，接縫很明顯；
-        /// 而且雷首只有 2 張、0.15 秒就播完定格，底下 loop 還在跑 8 幀循環，變成靜止的髮絲蓋在閃爍的柱子上。
-        /// loop 本身上下貫穿可平鋪，純 loop 疊起來零接縫，柱頂又延伸到畫面外，不會看到斷頭。
-        /// （`end` 同理不用：實測它就是 `start` 倒過來的同兩張圖。素材都還留著，想試隨時填回來。）
+        /// BloodSphereTable 的 id（readme/DIPAN_VFX.md §4f）：一般轉換用 1；**轉成第 3 階**用 2「神化」（洶湧時由紅轉金，
+        /// 象徵朝神明的身分轉換，2026-12-11 作者）。進階藥劑必須逐階喝，所以「新血統是第 3 階」就等於「第 2 階轉第 3 階」。
         /// </summary>
-        static readonly SegmentedLightningColumn.Style LightningStyle =
-            new SegmentedLightningColumn.Style(
-                null,                                        // 不用雷首
-                "VfxEffects/TransformLightning/Loop/Loop",
-                0, 8, 22000);
+        const int BloodSphereId = 1;
+        const int GodSphereId = 2;
+        /// <summary>血球排序：一般特效層（VfxManager.SortingOrder，22000）＋這個。要蓋住玩家才藏得住換裝那一刻。⚠ 必須 ≤ 32767（PROBLEMS E4）。</summary>
+        const int BloodSphereOrderOffset = 100;
 
         // ══════════ 執行期 ══════════
 
@@ -193,10 +144,11 @@ namespace Dipan.Gacha
         bool _swapped;
         bool _held;
         bool _interrupted;          // 演出被中止（玩家死了 / 表演被打斷）→ 收尾時要把趴姿解掉
-        VfxInstance _aura;          // Loop=1/Duration=-1，生死完全由這裡控，漏刪會變成永久掛在玩家身上的電弧
+        BloodSphereFx _sphere;      // 播完會自毀；中止時要手動 Kill（連殘紅一起收）
         MapCameraController _camCtrl;
         float _fromBodyScale = 1f;
         float _toBodyScale = 1f;
+        BloodlineDef _to;
 
         public void Begin(PlayerController pc, BloodlineDef from, BloodlineDef to,
                           Action onSwap, Action onFinished)
@@ -207,6 +159,7 @@ namespace Dipan.Gacha
             _onFinished = onFinished;
             _fromBodyScale = from != null && from.BodyScale > 0.01f ? from.BodyScale : 1f;
             _toBodyScale = to != null && to.BodyScale > 0.01f ? to.BodyScale : 1f;
+            _to = to;
             IsPlaying = true;
             StartCoroutine(Run());
         }
@@ -215,7 +168,6 @@ namespace Dipan.Gacha
         {
             var anim = _anim;
             var vfx = FindObjectOfType<VfxManager>();
-            var cam = Camera.main;
             // MapCameraController 掛在 MapManager 上（不是相機上），所以用 FindObjectOfType。
             _camCtrl = FindObjectOfType<MapCameraController>();
 
@@ -223,12 +175,10 @@ namespace Dipan.Gacha
             {
                 // ── 關掉所有面板（背包還開著會整片蓋在演出上），然後鎖操作＋暫停遊戲 ──
                 // pause=true 是刻意的：演出期間玩家不能閃避，不凍住世界的話怪物會把他打死。
-                // 代價是「所有計時器都要 unscaled」——見檔頭坑 1，下面每一個 Unscaled 旗標都是為此而設。
+                // 代價是「所有計時器都要 unscaled」——見檔頭坑 1。
                 // ⚠ CloseAll() 是**遍歷全部面板、不分層**，所以 HUD 層的底部血球條也會被一起關掉，
-                //   而且沒有任何人會自動把它開回來（PlayerController.Start 只在初次生成跑、MapManager 只在換圖跑）。
-                //   還原的責任在 BloodlineSystem.RestoreHud——它在 FinishPerformance（兩段表演的唯一共同出口）
-                //   依表演前記下的 _hudWasOpen 開回去。**這裡別自己開回來**：立繪面板還要接著演，
-                //   在這一段就把血球放回畫面反而會從立繪底下透出來。
+                //   還原的責任在 BloodlineSystem.RestoreHud（見檔頭坑 4）。**這裡別自己開回來**：
+                //   立繪面板還要接著演，在這一段就把血球條放回畫面反而會從立繪底下透出來。
                 if (UIManager.Instance != null)
                 {
                     UIManager.Instance.CloseAll();
@@ -238,67 +188,85 @@ namespace Dipan.Gacha
                 // 玩家的倒下／趴地／爬起改吃 unscaled，否則 timeScale=0 時角色會倒到一半凍住。
                 if (anim != null) anim.UnscaledPose = true;
 
-                // 特效要「始終蓋得住玩家」→ 取**變身前後較大的那個體型**當基準。
-                // 只用變身前的話，換成更大的血統時煙霧散開前那一段會露出新外型的頭尾。
-                float charH = CoverHeight();
-
-                // ── ① 倒下 ──
-                if (anim != null)
+                // ── ① 倒下；倒到一半（人已經趴定）血球就開始冒 ──
+                bool fallDone = anim == null;
+                if (anim != null) anim.PlayFallDown(() => fallDone = true, FallFpsMul);
+                float fallSeconds = anim != null
+                    ? anim.FrameCount(PlayerAnimator.State.Dead) / Mathf.Max(0.01f, anim.BaseFps * FallFpsMul) : 0f;
+                float fallT = 0f;
+                while (!fallDone && fallT < fallSeconds * SphereStartAtFall)
                 {
-                    bool fallDone = false;
-                    anim.PlayFallDown(() => fallDone = true, FallFpsMul);
-                    yield return WaitPose(anim, () => fallDone);
-                    // 表演被打斷（例如演出中真的被怪打死 → SetState(Dead) 會 CancelWakeUp）→ 收工。
-                    if (!fallDone) { _interrupted = true; yield break; }
+                    // 表演被打斷（例如演出中真的被怪打死 → SetState(Dead) 會 CancelWakeUp，回呼不會來）→ 收工。
+                    if (!anim.IsWakeUpBusy || !Alive()) { _interrupted = true; yield break; }
+                    fallT += Time.unscaledDeltaTime;
+                    yield return null;
                 }
-                yield return Wait(PauseAfterFall);
                 if (!Alive()) { _interrupted = true; yield break; }
 
-                // ── ② 天雷從畫面外打下來 ──
-                // 擊中點取「可見圖的底部中心」＝角色腳下站的位置，不是 transform.position。
-                // transform 是 sprite 的中心，直接拿它當擊中點的話電柱會停在胸口/肩膀高度。
-                Vector2 impact = FootPoint();
-                if (cam != null)
+                // ── ② 血球：小血珠 → 長大包住 → 洶湧 →（換外型）→ 平復 → 縮回 ──
+                // 位置與大小一律走 PlayerController／PlayerAnimator 的可見幾何（倒地期間＝dead 最後一幀的趴姿），
+                // 不要用 transform.position（那是畫布中心）、也不要自己讀 SpriteRenderer.bounds——見 PROBLEMS E14。
+                CoverBox(out Vector2 coverCenter, out float coverW, out float coverH);
+                string layer = vfx != null ? vfx.SortingLayerName : "Default";
+                int order = (vfx != null ? vfx.SortingOrder : 22000) + BloodSphereOrderOffset;
+                _sphere = BloodSphereFx.Spawn(SphereId(), coverCenter, coverW, coverH, layer, order,
+                                              _pc.GetComponent<SpriteRenderer>());
+                bool swapRequested = false;
+                if (_sphere == null)
                 {
-                    var bolt = SegmentedLightningColumn.Spawn(impact, cam, LightningStyle,
-                        LightningScale * BodyScaleFactor, LightningFps, LightningDuration);
-                    if (bolt != null) bolt.Unscaled = true;   // 演出期間 timeScale=0，不設的話雷柱定格在第一幀
+                    // 表沒載到（VfxManager 沒拖 BloodSphereTable）：至少把血統換掉，演出照樣能走完。
+                    Debug.LogWarning("[BloodlineTransformFx] 血球生不出來（BloodSphereTable 第 1 列或 shader 缺），直接換外型。");
+                    swapRequested = true;
                 }
-                yield return Wait(LightningLeadIn);
-                if (!Alive()) { _interrupted = true; yield break; }
-
-                // ── ③ 擊中：震動 + 白閃 ──
-                if (_camCtrl != null) _camCtrl.AddShake(ShakeDuration, ShakeAmplitude);
-                ScreenFader.Flash(new Color(1f, 1f, 1f, FlashPeakAlpha), FlashInSeconds, FlashOutSeconds);
-                yield return Wait(SmokeDelayAfterHit);
-                if (!Alive()) { _interrupted = true; yield break; }
-
-                // ── ④ 煙塵 + 環繞電弧 ──
-                if (vfx != null)
+                else
                 {
-                    Vector2 p = BodyCenter();
-                    _aura = vfx.SpawnLoopSizedToHeight(AuraVfxId, p, charH * AuraHeightRatio, -1f);
-                    if (_aura != null)
+                    _sphere.Unscaled = true;                    // 演出期間 timeScale=0，不設的話血球定格在第一幀
+                    _sphere.Swap = () => swapRequested = true;   // 換外型的時間點由血球決定（球完全長好的時候），實際換在下面（要等倒下播完）
+                    _sphere.PeakStarted = (hold, amp) =>
                     {
-                        _aura.Unscaled = true;                          // 演出期間 timeScale=0，不設就定格
-                        _aura.transform.SetParent(_pc.transform, true); // 跟著玩家
-                    }
-                    StartCoroutine(SpawnSmoke(vfx, charH));
+                        if (_camCtrl != null && amp > 0f) _camCtrl.AddShake(hold + 0.2f, amp);
+                    };
                 }
 
-                // ── ⑤ 煙最濃的那一刻換外型 ──
-                yield return Wait(SwapDelayAfterSmoke);
-                DoSwap(anim);
+                float waited = 0f;
+                while (true)
+                {
+                    if (!Alive()) { _interrupted = true; yield break; }
+                    if (!fallDone)
+                    {
+                        if (anim == null || !anim.IsWakeUpBusy) { _interrupted = true; yield break; }
+                        fallT += Time.unscaledDeltaTime;
+                        if (fallT > fallSeconds + 6f)
+                        {
+                            Debug.LogWarning("[BloodlineTransformFx] 倒下表演逾時，強制往下走。");
+                            fallDone = true;
+                        }
+                    }
+                    if (swapRequested && fallDone && !_swapped)
+                    {
+                        DoSwap(anim);
+                        // 換過去之後用實際量到的新外型再保一次（預測正確的話血球不會動；量到更大就 0.25 秒內撐大）
+                        if (_sphere != null)
+                        {
+                            LyingBoxNow(out Vector2 c, out float w, out float h);
+                            _sphere.EnsureCovers(c, w, h);
+                        }
+                    }
+                    if (fallDone && (_sphere == null || _sphere.SphereDone)) break;
+                    if (waited >= SphereTimeout)
+                    {
+                        Debug.LogWarning("[BloodlineTransformFx] 等血球縮回逾時，強制往下走。");
+                        break;
+                    }
+                    waited += Time.unscaledDeltaTime;
+                    yield return null;
+                }
+                DoSwap(anim);   // 保底：血球中途消失也要確保外型換過（_swapped 擋重複）
                 if (!Alive()) { _interrupted = true; yield break; }
-
-                // ── ⑥ 等煙散完，電弧再留一小段殘電 ──
-                yield return Wait(Mathf.Max(0f, SmokeTotalSeconds - SwapDelayAfterSmoke));
-                yield return Wait(AuraLingerAfterSmoke);
-                if (_aura != null) { Destroy(_aura.gameObject); _aura = null; }
                 yield return Wait(PauseBeforeWake);
                 if (!Alive()) { _interrupted = true; yield break; }
 
-                // ── ⑦ 爬起來 ──
+                // ── ③ 爬起來（殘紅有開的話由血球元件照抄每一幀、自己淡掉）──
                 if (anim != null)
                 {
                     bool wakeDone = false;
@@ -309,10 +277,9 @@ namespace Dipan.Gacha
             finally
             {
                 // ⚠ 坑 3：不管是正常結束、玩家消失、還是中途 yield break，都要走到這裡。
-                if (_aura != null) { Destroy(_aura.gameObject); _aura = null; }
+                if (_sphere != null) { _sphere.Kill(); _sphere = null; }
                 DoSwap(anim);                       // 保底：中途中斷也要確保外型換過（_swapped 擋重複）
                 if (_camCtrl != null) _camCtrl.StopShake();
-                ScreenFader.ClearFlash();
                 // 被中止時要把趴姿解掉。不解的話 _lyingHold 一直是 true → IsWakeUpBusy 恆真 →
                 // SetState 全被忽略 → 角色永遠定格在趴姿，而且完全沒有錯誤訊息。
                 if (_interrupted && anim != null) anim.CancelPose();
@@ -348,34 +315,61 @@ namespace Dipan.Gacha
                 Debug.LogWarning("[BloodlineTransformFx] 倒下/爬起表演逾時，強制往下走。");
         }
 
-        /// <summary>煙塵：單顆放大，或多顆沿身體錯開時間撒。</summary>
-        IEnumerator SpawnSmoke(VfxManager vfx, float charH)
+        /// <summary>這次要用 BloodSphereTable 的哪一列：新血統是系列的第 3 階 ⇒ 神化（2）；表裡沒有第 2 列就退回一般（1）。</summary>
+        int SphereId()
         {
-            if (SmokeBurstCount <= 1)
-            {
-                if (_pc != null)
-                    MarkUnscaled(vfx.SpawnSizedToHeight(SmokeVfxId, BodyCenter(), charH * SmokeHeightRatio));
-                yield break;
-            }
-
-            float spread = charH * SmokeSpreadRatio;
-            for (int i = 0; i < SmokeBurstCount; i++)
-            {
-                if (_pc == null) yield break;
-                // 沿身體左右鋪開（-spread ~ +spread），高度隨機一點點避免排成一直線。
-                float t = SmokeBurstCount == 1 ? 0f : (i / (float)(SmokeBurstCount - 1)) * 2f - 1f;
-                Vector2 p = BodyCenter()
-                          + new Vector2(t * spread, UnityEngine.Random.Range(-0.15f, 0.15f) * charH);
-                MarkUnscaled(vfx.SpawnSizedToHeight(SmokeVfxId, p, charH * SmokeHeightRatio));
-                yield return Wait(SmokeBurstStagger);
-            }
+            if (_to != null && BloodlineSeriesTable.TryLocate(_to.Id, out _, out int stage) && stage >= 3
+                && BloodSphereDatabase.Get(GodSphereId) != null)
+                return GodSphereId;
+            return BloodSphereId;
         }
 
-        /// <summary>演出期間 timeScale=0，特效不切 unscaled 就會定格在第一幀。</summary>
-        static VfxInstance MarkUnscaled(VfxInstance v)
+        /// <summary>現在畫面上這個外型的趴姿可見框（世界單位）：中心、寬、高。</summary>
+        void LyingBoxNow(out Vector2 center, out float width, out float height)
         {
-            if (v != null) v.Unscaled = true;
-            return v;
+            var p = _pc.transform.position;
+            float sx = FlipSign();
+            float cx = p.x + sx * (_anim != null ? _anim.BodyCenterOffsetX : 0f);
+            width = _pc.VisibleBodyWidth;
+            height = _pc.VisibleBodyHeight;
+            center = new Vector2(cx, _pc.FeetWorldPos.y + height * 0.5f);
+        }
+
+        /// <summary>
+        /// 血球要包住的矩形＝「現在的趴姿」與「新外型的趴姿」的聯集。新外型用 <c>PlayerAnimator.TryPredictLyingGeometry</c> 預先算
+        /// （跟換過去之後 Setup 量到的是同一套算法）；算不出來（沒圖）就退回「現在的趴姿以腳底為準放大體型比」。
+        /// </summary>
+        void CoverBox(out Vector2 center, out float width, out float height)
+        {
+            LyingBoxNow(out Vector2 c0, out float w0, out float h0);
+            var a = new Rect(c0.x - w0 * 0.5f, c0.y - h0 * 0.5f, w0, h0);
+            Rect b;
+            var p = _pc.transform.position;
+            string folder = _to != null ? _to.SpriteFolder : null;
+            if (!string.IsNullOrEmpty(folder) &&
+                PlayerAnimator.TryPredictLyingGeometry(folder, _pc.CharacterWorldHeight * _toBodyScale, _toBodyScale,
+                                                       out float w1, out float h1, out float foot1, out float cx1))
+            {
+                float x1 = p.x + FlipSign() * cx1;
+                b = new Rect(x1 - w1 * 0.5f, p.y + foot1, w1, h1);
+            }
+            else
+            {
+                float g = Mathf.Max(1f, _toBodyScale / Mathf.Max(0.01f, _fromBodyScale));
+                b = new Rect(c0.x - w0 * g * 0.5f, a.yMin, w0 * g, h0 * g);
+            }
+            var u = Rect.MinMaxRect(Mathf.Min(a.xMin, b.xMin), Mathf.Min(a.yMin, b.yMin),
+                                    Mathf.Max(a.xMax, b.xMax), Mathf.Max(a.yMax, b.yMax));
+            center = u.center;
+            width = u.width;
+            height = u.height;
+        }
+
+        /// <summary>角色左右翻面時，可見框的水平位移要取負（pivot 在畫布水平中心）。</summary>
+        float FlipSign()
+        {
+            var sr = _pc != null ? _pc.GetComponent<SpriteRenderer>() : null;
+            return sr != null && sr.flipX ? -1f : 1f;
         }
 
         /// <summary>換外型（只會生效一次）。⚠ 坑 2：換完一定要把趴姿重新定回去。</summary>
@@ -401,7 +395,6 @@ namespace Dipan.Gacha
         /// <summary>
         /// 等待 seconds 秒。**一定要 unscaled**——整段演出跑在 <c>timeScale = 0</c> 底下，
         /// 用 <c>Time.deltaTime</c> 的話這個迴圈永遠不會前進，演出會停在第一個 Wait 上。
-        /// 動畫／特效那邊也各自切成 unscaled（見檔頭坑 1），四者共用同一條時間軸。
         /// </summary>
         static IEnumerator Wait(float seconds)
         {
@@ -410,50 +403,11 @@ namespace Dipan.Gacha
             while (t < seconds) { t += Time.unscaledDeltaTime; yield return null; }
         }
 
-        // ══════════ 幾何助手 ══════════
-
-        /// <summary>變身前後較大的那個體型倍率。特效尺寸與雷柱粗細都乘它。</summary>
-        float BodyScaleFactor => Mathf.Max(_fromBodyScale, _toBodyScale);
-
-        /// <summary>
-        /// 特效要蓋住的高度：取「目前實際畫出來的高度」與「變身後的站立高度」較大者。
-        /// 前者反映當下的姿勢（趴著時比較矮），後者保證換成更大的血統時煙霧仍然蓋得住。
-        /// </summary>
-        float CoverHeight()
-        {
-            float standing = _pc != null && _pc.CharacterWorldHeight > 0f
-                ? _pc.CharacterWorldHeight : 1.95f;
-            return Mathf.Max(CurrentRenderedHeight(), standing * BodyScaleFactor);
-        }
-
-        /// <summary>玩家目前實際畫出來的高度（跟著姿勢變，趴著時比較矮）。取不到時用設定值兜底。</summary>
-        float CurrentRenderedHeight()
-        {
-            float h = _pc != null ? _pc.VisibleBodyHeight : 0f;
-            if (h <= 0.01f) h = _pc != null && _pc.CharacterWorldHeight > 0f ? _pc.CharacterWorldHeight : 1.95f;
-            return h;
-        }
-
-        /// <summary>
-        /// 角色腳下站的位置。
-        /// ⚠ 不要用 <c>transform.position</c>（那是畫布中心，雷柱會停在胸口/肩膀高度），
-        /// 也不要自己讀 <c>SpriteRenderer.bounds</c>（含不含透明留白不保證）——
-        /// 一律走 PlayerController 那組從縮放參數解析算出來的幾何。
-        /// </summary>
-        Vector2 FootPoint()
-            => _pc != null ? _pc.FeetWorldPos : Vector2.zero;
-
-        /// <summary>角色身體的可見中心（煙霧與電弧對齊這裡，才會正好罩住身體而不是偏上）。</summary>
-        Vector2 BodyCenter()
-            => _pc != null ? _pc.BodyCenterWorldPos : Vector2.zero;
-
         void OnDestroy()
         {
             // 場景被切換 / 物件被外力銷毀時，協程的 finally 不保證跑完 → 這裡再保一次全部收乾淨。
-            // 特別是電弧：它 Duration=-1 且掛在玩家身上，漏刪會永遠繞著玩家轉。
-            if (_aura != null) { Destroy(_aura.gameObject); _aura = null; }
+            if (_sphere != null) { _sphere.Kill(); _sphere = null; }
             if (_camCtrl != null) _camCtrl.StopShake();
-            ScreenFader.ClearFlash();
             if (_anim != null)
             {
                 _anim.CancelPose();          // 沒收尾就被銷毀 → 角色會永遠定格在趴姿

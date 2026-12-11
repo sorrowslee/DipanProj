@@ -73,6 +73,7 @@ public static class PlayModeStaticReset
         TeleportFxDatabase.ResetForPlayMode();
         BeamFxDatabase.ResetForPlayMode();
         SpiritFxDatabase.ResetForPlayMode();      // 靈獸外觀表（SpiritBeast 不放池，沒有靜態狀態要清；VfxAssets.TextureLoader 只有地圖編輯器設）        // 光束外觀表（BeamVisual 本身不放池，沒有靜態狀態要清）
+        BloodSphereDatabase.ResetForPlayMode();   // 血球設定表（BloodSphereFx 不放池、播完自毀，沒有靜態狀態要清）
         VfxAssets.ResetForPlayMode();
         PlayerBind.ResetForPlayMode();
         Dipan.UI.UIManager.ResetMenuLocksForPlayMode();

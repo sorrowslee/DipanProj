@@ -3352,6 +3352,16 @@ public class PlayerController : MonoBehaviour, IDamageable
         }
     }
 
+    /// <summary>目前姿勢下「可見身體」的寬度（世界單位）。取不到時用可見高度兜底。趴著時比站著寬——要「包住整個趴著的人」的特效（血統變身的血球）用它。</summary>
+    public float VisibleBodyWidth
+    {
+        get
+        {
+            float w = _playerAnim != null ? _playerAnim.VisibleWidth : 0f;
+            return w > 0.01f ? w : VisibleBodyHeight;
+        }
+    }
+
     /// <summary>角色腳下站的位置（可見身體的底部中心）。雷擊、落點這類要「對準腳」的用它。</summary>
     public Vector2 FeetWorldPos
     {

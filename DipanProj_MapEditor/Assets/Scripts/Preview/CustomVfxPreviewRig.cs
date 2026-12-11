@@ -11,7 +11,8 @@ namespace DipanMapEditor.Preview
     /// （差別只在：遊戲的火舌會跟角色一起 Y 排序、這裡沒有角色）。
     ///
     /// 依選到的種類自動重播：地刺＝模擬一顆子彈往右飛、沿路刺出；火焰＝靜止／環繞／墜落三種；地上燃燒＝燒完停一下再燒；
-    /// 光束＝持續掃動／反彈折線／連鎖閃電／重複發射四種；靈獸＝在鏡頭範圍內亂游／追著參考人形。
+    /// 光束＝持續掃動／反彈折線／連鎖閃電／重複發射四種；靈獸＝在鏡頭範圍內亂游／追著參考人形；
+    /// 血球＝參考人形改成趴姿、整段（冒出→洶湧→縮回→殘紅）播完停一秒再播，換外型那一刻人形變色。
     /// 面板沒在畫（切到別的工具或素材庫分頁）時自己停下、清掉特效。
     /// </summary>
     public sealed class CustomVfxPreviewRig : MonoBehaviour
@@ -19,7 +20,7 @@ namespace DipanMapEditor.Preview
         public static readonly Vector3 Origin = new Vector3(5000f, 5000f, 0f);
         const string Layer = "Default";
 
-        public enum Kind { None, Spike, Flame, GroundFire, Explosion, Teleport, Beam, Spirit }
+        public enum Kind { None, Spike, Flame, GroundFire, Explosion, Teleport, Beam, Spirit, BloodSphere }
         public enum FlameMotion { Still, Orbit, Fall }
         public enum BeamMotion { Sweep, Bounce, Chain, Refire }
         public enum SpiritMotion { Wander, Chase }
@@ -179,6 +180,8 @@ namespace DipanMapEditor.Preview
             if (_tele != null) { Destroy(_tele.gameObject); _tele = null; }
             if (_beam != null) { _beam.Kill(); _beam = null; }
             if (_spirit != null) { _spirit.Kill(); _spirit = null; }
+            if (_sphere != null) { _sphere.Kill(); _sphere = null; }
+            if (_figBody != null) { _figBody.color = FigColor; _figHead.color = FigColor; }   // 血球換外型時變過色
         }
 
         public void EnsureTexture(int w, int h)
@@ -211,6 +214,8 @@ namespace DipanMapEditor.Preview
             Vector3 figFeet = Origin + new Vector3(-2.6f, -0.4f, 0f);
             _figBody.transform.position = figFeet + new Vector3(0f, 0.72f, 0f);
             _figHead.transform.position = figFeet + new Vector3(0f, 1.7f, 0f);
+            _figBody.transform.localScale = new Vector3(0.75f, 1.45f, 1f);   // 站姿（血球會在 Tick 裡改成趴姿）
+            _figHead.transform.localScale = new Vector3(0.5f, 0.5f, 1f);
 
             _t += Time.deltaTime;
             switch (CurrentKind)
@@ -222,6 +227,7 @@ namespace DipanMapEditor.Preview
                 case Kind.Teleport: TickTeleport(); break;
                 case Kind.Beam: TickBeam(); break;
                 case Kind.Spirit: TickSpirit(); break;
+                case Kind.BloodSphere: TickBloodSphere(); break;
             }
         }
 
@@ -429,6 +435,31 @@ namespace DipanMapEditor.Preview
             _spirit.Motion.Speed = Mathf.Max(0.1f, SpiritSpeed);
             Vector2 fig = _figBody.transform.position;
             _spirit.Target = SpiritMode == SpiritMotion.Chase ? (System.Func<Vector2, Vector2?>)(_ => fig) : null;
+        }
+
+        // ── 血球：參考人形改成趴在舞台中央（寬約 1.9、高約 0.7＝遊戲裡的趴姿），整段播完停 1 秒再播；
+        //    換外型那一刻人形變色（看得出換圖時血球有沒有蓋住），每輪開頭變回原色 ──
+        BloodSphereFx _sphere;
+        static readonly Color FigColor = new Color(0.45f, 0.48f, 0.55f, 0.55f);
+        static readonly Color FigSwapped = new Color(0.78f, 0.62f, 0.4f, 0.75f);
+        void TickBloodSphere()
+        {
+            _ring.enabled = false;
+            Vector3 c = Origin + new Vector3(0f, 0.35f, 0f);
+            _figBody.transform.position = c;
+            _figBody.transform.localScale = new Vector3(1.9f, 0.55f, 1f);
+            _figHead.transform.position = c + new Vector3(-1.05f, 0.08f, 0f);
+            _figHead.transform.localScale = new Vector3(0.42f, 0.42f, 1f);
+            if (_sphere == null && _t >= _nextCycle)
+            {
+                var d = BloodSphereDatabase.Get(CurrentId);
+                if (d == null) return;
+                _figBody.color = FigColor; _figHead.color = FigColor;
+                _sphere = BloodSphereFx.Spawn(d, c, 2.3f, 0.7f, Layer, 300, ShowFigure ? _figBody : null);
+                if (_sphere == null) return;
+                _sphere.Swap = () => { _figBody.color = FigSwapped; _figHead.color = FigSwapped; };
+                _nextCycle = _t + d.TotalTime + 1f;
+            }
         }
 
         void OnDestroy()

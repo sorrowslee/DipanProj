@@ -136,6 +136,8 @@ public class PlayerAnimator : MonoBehaviour, IShadowAnchorSource
     //   給「要蓋住玩家 / 要對準腳下」的特效用（佛光光環、血統變身的雷擊點…）。
     readonly Dictionary<State, float> _visH = new Dictionary<State, float>();      // 可見高（世界單位）
     readonly Dictionary<State, float> _footRel = new Dictionary<State, float>();   // 可見腳底相對 transform 的 Y 位移（負＝在下方）
+    readonly Dictionary<State, float> _visW = new Dictionary<State, float>();      // 可見寬（世界單位；2026-12-11 血球要包住趴姿用）
+    readonly Dictionary<State, float> _visCx = new Dictionary<State, float>();     // 可見框水平中心相對 transform 的 X 位移（未翻面；趴姿常偏一邊）
 
     // ── 影子錨點（每個動作一組，Setup 時從 ShadowAnchorTable／自動計算取好）──
     // BlobShadow 每幀問「目前動作」的錨點；換算成世界座標是它的事（要看當前 sprite 的 PPU/pivot、lossyScale、flipX）。
@@ -241,6 +243,12 @@ public class PlayerAnimator : MonoBehaviour, IShadowAnchorSource
     /// <summary>目前姿勢下「可見身體」的高度（世界單位）。取不到回 0。</summary>
     public float VisibleHeight => _visH.TryGetValue(GeomState, out var v) ? v : 0f;
 
+    /// <summary>目前姿勢下「可見身體」的寬度（世界單位）。取不到回 0。趴著時比站著寬（血統變身的血球靠它包住趴姿）。</summary>
+    public float VisibleWidth => _visW.TryGetValue(GeomState, out var v) ? v : 0f;
+
+    /// <summary>目前姿勢下「可見框水平中心」相對 transform 的 X 位移（**未翻面**；SpriteRenderer.flipX 時要取負）。趴姿常偏向頭或腳那一邊。</summary>
+    public float BodyCenterOffsetX => _visCx.TryGetValue(GeomState, out var v) ? v : 0f;
+
     /// <summary>目前姿勢下「可見腳底」相對 transform 的 Y 位移（負＝在 transform 下方）。</summary>
     public float FeetOffsetY => _footRel.TryGetValue(GeomState, out var v) ? v : 0f;
 
@@ -283,7 +291,7 @@ public class PlayerAnimator : MonoBehaviour, IShadowAnchorSource
         CharacterMipBias.Register(_attack, transform);
 
         // 各動作的可見幾何（給特效對位用）。與 GetFrames 用同一組 tileSize，算出來才對得上。
-        _visH.Clear(); _footRel.Clear();
+        _visH.Clear(); _footRel.Clear(); _visW.Clear(); _visCx.Clear();
         _shadow.Clear();
         _cageCached = false;   // 換血統外型後骨牢錨點要重算（見 TryGetCageAnchorLocal）
         _shadow[State.Idle]   = lib.GetShadowAnchor(bloodline, "idle");
@@ -320,20 +328,60 @@ public class PlayerAnimator : MonoBehaviour, IShadowAnchorSource
     void CacheGeometry(PlayerSpriteLibrary lib, string bloodline, string state, State key,
                        float stateTile, float bodyScale)
     {
-        if (!lib.TryGetVisibleBox(bloodline, state, out var size, out var offset, out var canvas)) return;
+        if (!ComputeGeometry(lib, bloodline, state, key == State.Dead, stateTile, bodyScale,
+                             out float visW, out float visH, out float footRel, out float centerX)) return;
+        _visH[key] = visH;
+        _visW[key] = visW;
+        _footRel[key] = footRel;
+        _visCx[key] = centerX;
+    }
+
+    /// <summary>
+    /// 一個動作的可見幾何（純計算，<see cref="CacheGeometry"/> 與 <see cref="TryPredictLyingGeometry"/> 共用，算法只有這一份）。
+    /// <paramref name="lastFrame"/>＝量最後一幀（Dead 用：最後一幀才是趴姿）。
+    /// 輸出：可見寬高、可見腳底相對 transform 的 Y 位移、可見框水平中心相對 transform 的 X 位移（**未翻面**）。
+    /// </summary>
+    static bool ComputeGeometry(PlayerSpriteLibrary lib, string bloodline, string state, bool lastFrame,
+                                float stateTile, float bodyScale,
+                                out float visW, out float visH, out float footRel, out float centerX)
+    {
+        visW = visH = footRel = centerX = 0f;
+        if (lib == null || !lib.TryGetVisibleBox(bloodline, state, out var size, out var offset, out var canvas)) return false;
         float fy = PlayerSpriteLibrary.VisibleBottomFraction(size, offset, canvas);
         float pivotY = PlayerSpriteLibrary.FootPivotY(fy, bodyScale);   // sprite 的 pivot 是用第一幀算的（GetFrames 同一套），這裡不能變
 
         // Dead（倒下／趴著／爬起期間的幾何）改量**最後一幀＝趴姿**（2026-11-09）：
         // dead 的第一幀還站著，用它算的「身體中心」是站姿的半身高——人已經趴在地上，
-        // 喝藥變身的煙塵／電弧（BodyCenterWorldPos）就會飄在趴著的身體上方（作者回報「爆炸比玩家高一些」）。
-        if (key == State.Dead && lib.TryGetVisibleBoxLastFrame(bloodline, state, out var lsize, out var loffset, out var lcanvas))
+        // 喝藥變身的特效（BodyCenterWorldPos）就會飄在趴著的身體上方（作者回報「爆炸比玩家高一些」）。
+        if (lastFrame && lib.TryGetVisibleBoxLastFrame(bloodline, state, out var lsize, out var loffset, out var lcanvas))
         {
             size = lsize;
+            offset = loffset;
             fy = PlayerSpriteLibrary.VisibleBottomFraction(lsize, loffset, lcanvas);
         }
-        _visH[key] = size.y * stateTile;
-        _footRel[key] = (fy - pivotY) * stateTile;
+        visH = size.y * stateTile;
+        visW = size.x * stateTile;
+        footRel = (fy - pivotY) * stateTile;
+        centerX = offset.x * stateTile;
+        return true;
+    }
+
+    /// <summary>
+    /// **還沒換過去之前**先算出某個血統趴在地上時的可見幾何（2026-12-11，血統變身的血球要同時包住新舊兩個外型）。
+    /// 跟 <see cref="Setup"/> 換過去之後量到的是**同一套算法、同一組縮放**，所以兩邊一定相等。
+    /// <paramref name="targetHeight"/>／<paramref name="bodyScale"/> 要跟 SetBloodline 給 Setup 的一樣
+    /// （＝CharacterWorldHeight × 新體型、新體型）。量不到（沒圖）回 false。
+    /// </summary>
+    public static bool TryPredictLyingGeometry(string bloodline, float targetHeight, float bodyScale,
+                                               out float width, out float height, out float feetOffsetY, out float centerOffsetX)
+    {
+        width = height = feetOffsetY = centerOffsetX = 0f;
+        var lib = PlayerSpriteLibrary.Instance;
+        if (lib == null || string.IsNullOrEmpty(bloodline)) return false;
+        if (bodyScale <= 0.01f) bodyScale = 1f;
+        ResolveTiles(lib, bloodline, targetHeight, out float tileSize, out _, out _);
+        return ComputeGeometry(lib, bloodline, "dead", true, tileSize, bodyScale,
+                               out width, out height, out feetOffsetY, out centerOffsetX);
     }
 
     // 逐動作尺度正規化助手：讓某動作的顯示縮放(tileSize)使其「體積尺度」= idle 的體積尺度。

@@ -8,7 +8,7 @@ using UnityEngine;
 /// 素材路徑可指定（見 <see cref="Spawn(Vector2, Camera, Style, float, float, float)"/>），
 /// 所以同一套「拼接雷柱」邏輯可以給不同外觀共用：
 ///   ・九霄雷獄（武器）：SkyLightningColumn（預設）
-///   ・血統變身：TransformLightning（見 Dipan.Gacha.BloodlineTransformFx）
+///   ・（2026-12-11 前）血統變身：TransformLightning——變身演出已改成血球（BloodSphereFx），目前沒有人用；素材與 Style 機制留著
 /// </summary>
 public sealed class SegmentedLightningColumn : MonoBehaviour
 {

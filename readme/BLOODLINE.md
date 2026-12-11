@@ -108,7 +108,7 @@ Id,Key,DisplayName,SpriteFolder,BodyScale,WalkSpeed,Strength,Agility,Magic,Vital
 | 腳下影子 | `BlobShadow.Refresh()` |
 | **佛光光環** | `GroundEffectManager.Spawn(..., radiusScale: BodyScale)`，**視覺與傷害一起**放大 |
 | 集氣光圈 / 喝藥特效 | 生成當下讀角色高度（本來就會跟），位置改對齊可見身體中心 |
-| 變身演出的煙霧／電弧／雷柱 | 取變身前後較大的倍率 |
+| 變身演出的血球 | 包住變身前後較大的那個體型（§5〈尺寸與定位〉） |
 | 提燈照明（`LightRadius`） | **刻意不跟**——照明範圍是「那盞燈」的屬性，不因拿燈的人變大就照得更遠 |
 | 子彈大小／雷射寬度／環繞彈半徑 | **不跟**——那些是武器的屬性 |
 | 擊退距離 | **刻意補償回去**（`HitReactionHandler.WidthScaleCompensation`）。它本來是「角色圖寬 × 百分比」，不補償的話 1.5 倍體型會被擊退 1.5 倍遠，BodyScale 就不再是純視覺 |
@@ -121,13 +121,14 @@ Id,Key,DisplayName,SpriteFolder,BodyScale,WalkSpeed,Strength,Agility,Magic,Vital
 
 `transform.position` 是**畫布中心**，不是身體中心、也不是腳。體型放大後（腳底錨點）身體整個往上長，
 釘在 transform 的東西會沉到小腿附近。也**不要自己讀 `SpriteRenderer.bounds`**——含不含透明留白
-在這條「執行期 `Sprite.Create`」的管線上沒有保證。一律用 `PlayerController` 這三個：
+在這條「執行期 `Sprite.Create`」的管線上沒有保證。一律用 `PlayerController` 這幾個：
 
 | 屬性 | 用途 |
 |---|---|
 | `VisibleBodyHeight` | 目前姿勢下可見身體的高度（趴著時比站著矮） |
 | `FeetWorldPos` | 腳下站的位置。雷擊、落點這類「要對準腳」的用它 |
 | `BodyCenterWorldPos` | 可見身體中心。光環、煙霧這類「要罩住身體」的用它 |
+| `VisibleBodyWidth` | 目前姿勢下可見身體的寬度（2026-12-11 加；趴著時比站著寬）。變身血球要包住整個趴著的人用它 |
 
 這三個是 `PlayerAnimator` 在 `Setup` 時從縮放參數**解析算出來**的（不是量貼圖），所以每幀取用零成本、也不受
 Unity 怎麼算 bounds 影響。
@@ -173,7 +174,7 @@ python3 tools/art/art_remake/tools/bloodline_lineup.py     # repo 根目錄跑�
 **作者要求調某隻角色的體型時，改完 `BodyScale` 就在同一次改動裡重跑，不用等作者提醒**（2026-12-08 作者定；AGENTS.md 路由表也有寫）。
 圖是腳本產的，**不要手改**；張數變少時多出來的舊 `lineup_NN.jpg` 要手動刪（橋接器刪不掉檔案時請作者刪）。
 
-變身演出的煙霧、環繞電弧與雷柱粗細都會自動跟著這個倍率放大（取變身前後**較大**的那一個），不必另外調。
+變身演出的血球會自動包住變身前後**較大**的那個體型（§5〈尺寸與定位〉），不必另外調。
 影子也會在換血統時重新量（`BlobShadow.Refresh()`）。
 
 **表B 刻意不存 SeriesId 與 Stage。** 兩張表都寫隸屬關係就會對不上，所以表B 只回答
@@ -498,8 +499,12 @@ ConfirmPopup.Show(plan.ConfirmText, () => {
 
 喝下藥劑之後是**兩段接力的表演**，中間沒有間隙：
 
-1. **世界演出**（`BloodlineTransformFx.Play()`）：倒下 → 天雷 → 煙霧裡換外型 → 爬起。約 6 秒。
+1. **世界演出**（`BloodlineTransformFx.Play()`）：倒下 → 身體冒出血球包住全身、洶湧 →（球裡換外型）→ 血球縮回消失 → 爬起。約 8 秒。
 2. **立繪揭示**（`BloodlineIntroPanel`）：舊立繪斑駁剝落 → 新立繪浮現 ＋ 血統名。約 4 秒。
+
+> 2026-12-11 前，中間那段是「天雷＋白閃＋煙塵＋環繞電弧」（作者要求換掉，倒下／爬起／立繪面板不動）。
+> 舊版的時間軸、素材與雷柱素材取捨的實測紀錄原文封存在 [archive/BLOODLINE_TRANSFORM_LIGHTNING.md](archive/BLOODLINE_TRANSFORM_LIGHTNING.md)；
+> 舊素材（`TransformLightning`、VfxTable 30／31）都還在、沒刪。
 
 `BloodlineTransformFx.Play()` → 自建一個協程宿主 `BloodlineTransformFxRunner`（照 `LevelExitManjiController` 的樣板，跑完自毀）。
 
@@ -514,13 +519,12 @@ ConfirmPopup.Show(plan.ConfirmText, () => {
 | 元件 | 開關 |
 |---|---|
 | 玩家倒下／趴地／爬起 | `PlayerAnimator.UnscaledPose`（只影響姿勢表演，走路待機仍吃 `Time.deltaTime`） |
-| 煙塵、環繞電弧 | `VfxInstance.Unscaled` |
-| 拼接雷柱 | `SegmentedLightningColumn.Unscaled` |
+| 血球（含殘紅） | `BloodSphereFx.Unscaled` |
 | 演出協程的等待 | `BloodlineTransformFxRunner.Wait()`（直接寫死 unscaled） |
 | 立繪面板 | 整支面板本來就全 unscaled（同 `BossIntroPanel` 慣例） |
-| 螢幕震動、白閃 | **本來就是 unscaled**，不用動 |
+| 螢幕震動 | **本來就是 unscaled**，不用動 |
 
-這幾個 `Unscaled` 旗標**預設都是 false**，所以一般戰鬥特效的行為完全沒變。
+這幾個 `Unscaled` 旗標**預設都是 false**，所以其他地方用到這些元件時行為完全沒變。
 
 > 2026-08-19 之前是反過來的：`SetExternalHold` 的 pause 傳 `false`、全部吃 `Time.deltaTime`。
 > 那時的註解會告訴你「pause 必須是 false」——那句話現在是錯的，見 [PROBLEMS.md](PROBLEMS.md) **D15**。
@@ -535,68 +539,57 @@ ConfirmPopup.Show(plan.ConfirmText, () => {
 （避免 `OnClose` 重入，見 PROBLEMS D8）。中間那一兩幀若沒人壓著，`timeScale` 會彈回 1、
 玩家可動、怪物動一下——會看得出來卡一格。
 
-### 時間軸：世界演出（約 6 秒）
+### 時間軸：世界演出（約 8 秒）
 
 | 時間 | 事件 |
 |---|---|
 | 0.00s | 關掉所有面板 → 掛輸入鎖 **＋ 暫停遊戲**（之後全程 unscaled 計時） |
-| 0.00s | 玩家 `dead` **正向**播放，倒下（25 幀 @12fps ≈ 2.08s） |
-| 2.08s | 趴地定格；雷柱從畫面外生成 |
-| 2.20s | **擊中**：螢幕震動 0.25s + 白閃（0.05 進 / 0.20 退） |
-| 2.25s | 煙塵爆開（放大到玩家身高 ×1.6）+ 環繞電弧亮起 |
-| 2.58s | 煙最濃 → **換成新血統，仍趴著**（新外型的序列圖與揭示面板立繪在 0.00s 起就由 `BloodlineSystem.PrewarmTransform` 分幀預熱，這一刻只剩建 Sprite，不再卡，見 PROBLEMS E47） |
-| 2.95s | 煙塵播完消散，露出新外貌 |
-| 2.95s | 電弧殘留繼續繞 0.60s |
-| 3.75s | 倒播 `dead`，爬起來（≈ 2.08s） |
-| 5.83s | 世界演出結束 → **交棒給立繪揭示面板**（暫停不解除） |
+| 0.00s | 玩家 `dead` **正向**播放，倒下（25 幀 @12fps ≈ 2.08s；人大多在第 3～10 幀就趴定，後面是靜止幀） |
+| 0.83s | **倒下播到 40%**（`SphereStartAtFall`）：血球從趴著的身體中心冒出——先是一顆小血珠（跟著心跳鼓動）約 0.5s，再長大包住全身約 0.9s（稍微超過再縮回來） |
+| 2.23s | 開始洶湧（漸強 0.9s） |
+| 2.83s | **換成新血統，仍趴著**（血球完全不透明，看不到；倒下還沒播完的話等播完才換。新外型的序列圖與揭示面板立繪在 0.00s 起就由 `BloodlineSystem.PrewarmTransform` 分幀預熱，見 PROBLEMS E47） |
+| 3.13s | 洶湧高峰 **1.7s**：輪廓沸騰鼓包、血滴甩出拉絲再融回去、心跳鼓脹、畫面輕微震動 |
+| 4.83s | 平復 0.7s |
+| 5.53s | 血球 0.3s 內急縮回身體中心，最後紅光一閃；露出新外型 |
+| 5.98s | 停 0.15s 後倒播 `dead`，爬起來 ≈ 2.08s |
+| 8.06s | 世界演出結束 → **交棒給立繪揭示面板**（暫停不解除） |
 
-**節奏與外觀常數全部集中在 `BloodlineTransformFxRunner` 檔頭**，要調快慢改那幾個數字就好。
+> 2026-12-11 同日實機回饋後改過一輪（第一版：倒下播完才冒、小血珠一閃而過、高峰 0.7s、身上帶殘紅）：
+> 作者回報「趴下後大約 1 秒才有血球，沒看到小顆血球」→ 量 dead 序列圖發現人在 40% 前就趴定，改成倒到 40% 就冒、冒出改兩段；
+> 「最激烈的時候加 1 秒」→ 高峰 0.7→1.7s；殘紅見下面〈血球〉。
 
-### 素材
+倒下／爬起的速率與前後空拍是 `BloodlineTransformFxRunner` 檔頭的常數；**血球自己的外觀與節奏（冒出、洶湧、平復、縮回的秒數、換外型的時間點、殘紅）在 `BloodSphereTable` 第 1 列**，
+地圖編輯器「特效預覽器 → 自製特效 → 血球」可即時看、調、存回，見 [DIPAN_VFX.md](DIPAN_VFX.md) §4f。
 
-| 用途 | 位置 | 幀數 | 來源包 |
-|---|---|---|---|
-| 雷柱（**整根都用這個**，tileable） | `Resources/VfxEffects/TransformLightning/Loop/Loop_01~08` | 8 | Super Pixel Fantasy FX Pack 2 |
-| ~~雷柱頂端雷首~~（**未使用**，留著備用） | `Resources/VfxEffects/TransformLightning/Start/Start_01~02` | 2 | 同上 |
-| 煙塵 | `Resources/VfxEffects/TransformSmoke/`（VfxTable **30**） | 10 | Smoke Bursts |
-| 環繞電弧 | `Resources/VfxEffects/TransformAura/`（VfxTable **31**） | 22 | Super Pixel Effects Pack 3 |
+### 血球
 
-原始素材包保留在 `DipanProj_Main/血統特效/`（**在 Assets 外面**，不會被 Unity 匯入）。
-
-**雷柱三段素材一個都沒用到頂端，整根都是 `loop`**（2026-08-18 實測後改的）：
-
-- `end` 不用：實測它與 `start` 是**同兩張圖反過來**，而且是「快消散的細電光」。既有的九霄雷獄早就註記過
-  「end 會突然收細」。
-- `start`（雷首）**也不用**——這是實機看過才發現的。量出來的數字說明一切：
-
-  | | 不透明像素 | **接縫處的邊緣寬度** |
-  |---|---|---|
-  | `Start` | 193 / 428 | **1~2 px** |
-  | `Loop` | 1262~2039 | **5~17 px** |
-
-  一根 1~2px 的髮絲接在 5~17px 的粗電柱上頭，接縫非常明顯。**還有第二個原因**：`capFrame` 的算式是
-  `floor(elapsed × fps × 0.35)`，雷首只有 2 張、約 0.15 秒就播到底然後**整段凍住**，
-  底下的 loop 卻在跑 8 幀循環——變成一根靜止的髮絲蓋在閃爍的柱子上。
-
-  純 loop 沒有這兩個問題：loop 本身**上下貫穿、可平鋪**，疊起來零接縫；而柱頂本來就延伸到畫面外
-  （`topY` 取視窗上緣再往上 12%），所以也不會看到「斷頭」。
-
-  素材都還留在 `Resources/VfxEffects/TransformLightning/Start/`，想試回來只要把 `LightningStyle`
-  的第一個參數填回路徑、第三個參數填 2 即可。**九霄雷獄維持原樣**（它節奏短、雷首多半落在畫面外）。
-
-排序層：雷柱 22000 < 電弧 22050 < 煙塵 22100（煙要蓋在最上面，才藏得住換裝那一刻）。⚠ 都必須 ≤ 32767，見 PROBLEMS E4。
+- **轉成第 3 階＝神化（金）**（2026-12-11 作者：「象徵朝著神明的身份轉換」）：用 `BloodSphereTable` 第 2 列——前半跟一般一樣是紅色血球，**一開始洶湧就在 0.9 秒內由紅轉金**、加上金屬高光，之後平復、縮回、最後的閃光都是金色。判斷＝`BloodlineSeriesTable.TryLocate(新血統 Id)` 的 stage ≥ 3（進階藥劑必須逐階喝，所以就是第 2 階→第 3 階）；表裡沒有第 2 列就退回紅色。
+- 外觀：DipanVfx 的 `Custom/DipanBloodSphere`。作者 2026-12-11 先在瀏覽器原型看過動態、定了參數（洶湧 0.7、濕潤高光 0，其餘照原型），
+  Unity 版照原型的公式移植、再疊一張 GPT 產的可平鋪血液紋理 `Resources/VfxEffects/BloodSphere/blood_flow.png`。
+- **換外型的時間點由血球決定**：`BloodSphereFx.Swap`（表的 `SwapTime`，預設冒出後 2.0 秒，讀表時會夾在「長完（`GrowTime`）」到「開始縮回」之間），
+  但 Runner **一定等倒下播完才真的換**（倒下途中換外型，`RefreshLyingPose` 會把還沒趴定的人定格）。
+  血球中途被銷毀就不會回呼，所以 Runner 的 `finally` 一定還要 `DoSwap` 保底（`_swapped` 擋重複）。
+- 洶湧高峰震畫面：`BloodSphereFx.PeakStarted` → `MapCameraController.AddShake(高峰秒數＋0.2, ShakeAmp × 洶湧強度)`。
+- **殘紅（預設關）**：表的 `TintStrength`＞0 時，血球縮回後角色身上染一層紅慢慢淡掉（`Custom/DipanSilhouetteTint`，每幀照抄角色當下那一幀的 sprite
+  疊在上面一層**乘色**——不動角色自己的材質與顏色，也**刻意不掛成角色的子物件**，會被掃子物件的系統當成角色的一部分）。
+  ⚠ 第一版是**平塗** 65% 紅色剪影、預設開：作者實機看是「血球變淡、後面透出一層角色形狀的紅色薄膜」——血球本身其實沒變淡，是平塗把角色明暗抹平、
+  跟血球連成一片。作者原本的描述是「縮小時身體露出來就是新外貌」，殘紅是 AI 自己加的，所以預設關掉、改成乘色（要用再打開，就會是「沾了血」而不是一片膜）。
+- 排序：`VfxManager.SortingOrder`（22000）＋100＝22100（要蓋住玩家才藏得住換裝那一刻）。⚠ 必須 ≤ 32767（PROBLEMS E4）。
+- 表沒載到（VfxManager 沒拖 `BloodSphereTable`）時血球生不出來：Runner 會警告一次、直接換外型，演出照樣走完。
 
 ### 尺寸與定位
 
-- **一切尺寸都乘上 `max(變身前 BodyScale, 變身後 BodyScale)`**。只用變身前的話，換成更大的血統時，
-  煙霧散開前那一段會露出新外型的頭尾。
-- 煙霧與電弧的覆蓋高度 = `max(目前實際畫出來的高度, 站立高度 × 體型倍率)`；
-  前者反映當下姿勢（趴著時比較矮），後者保證換成更大的血統仍蓋得住。
-- **位置一律走 §2「位置要用哪個座標」那三個屬性**：雷擊點用 `PlayerController.FeetWorldPos`
-  （對準腳），煙霧與電弧用 `BodyCenterWorldPos`（罩住身體），覆蓋高度用 `VisibleBodyHeight`。
-  ⚠ **不要用 `transform.position`**（那是畫布中心，拿它當擊中點電柱會停在胸口／肩膀高度，實測症狀），
-  也**不要自己讀 `SpriteRenderer.bounds`**（含不含透明留白沒有保證）。詳見 [PROBLEMS.md](PROBLEMS.md) **E14**。
-- ⚠ 倒地期間這三個屬性查的是 **Dead 的幾何**，而 dead 的**第一幀還站著**——2026-11-09 前 Dead 幾何量的是第一幀，身體中心＝站姿半身高，煙塵與電弧就飄在趴著的身體上方（作者回報「爆炸比玩家高一些」；之前換外型會卡一下，這個偏差被卡頓蓋過去沒人注意）。現在 `PlayerAnimator.CacheGeometry` 的 Dead 改量**最後一幀（趴姿）**（`PlayerSpriteLibrary.TryGetVisibleBoxLastFrame` → `MapSpriteLoader.GetFrameAlphaBox`）；sprite 的 pivot 仍用第一幀算，不受影響。
+- **位置**：`PlayerController.BodyCenterWorldPos`（倒地期間＝趴姿的身體中心）。
+- **大小**：包住「**現在的趴姿**」與「**新外型的趴姿**」兩個框的**聯集**（2026-12-11 作者回報殭屍→毛殭蓋不住後改）。
+  - 現在的趴姿：`PlayerController.VisibleBodyWidth`／`VisibleBodyHeight`／`FeetWorldPos`＋`PlayerAnimator.BodyCenterOffsetX`（趴姿常偏一邊，翻面取負）。
+  - 新外型的趴姿：**換過去之前**用 `PlayerAnimator.TryPredictLyingGeometry(新血統資料夾, CharacterWorldHeight × 新體型, 新體型)` 預先算——
+    跟換過去之後 `Setup` 量的是**同一套算法**（`ComputeGeometry`），所以一定相等；算不出來才退回「現在的趴姿以腳底為準乘體型比」。
+  - 換過去之後再用實際量到的框 `BloodSphereFx.EnsureCovers` 保一次（只放大不縮小，0.25 秒內撐大；預測正確就不會動）。
+  - 為什麼不能只乘體型比：每個血統 dead 素材的趴姿比例、腳底位置都不同。殭屍趴著 1.48×0.99、毛殭 2.16×1.80（同腳底）——
+    第一版以殭屍的身體中心為中心、寬高 ×1.5，球頂只到 1.56，毛殭頭頂在 1.80，露出來。
+  - 血球基準半徑 R0＝`Size × 1.08 × √((寬/2 ÷ Aspect)² ＋ (高/2)²)`（橢圓包住矩形四個角；第一版的 `1.2 × max(…)` 沒保證四個角）。
+- ⚠ **不要用 `transform.position`**（那是畫布中心），也**不要自己讀 `SpriteRenderer.bounds`**（含不含透明留白沒有保證）。詳見 [PROBLEMS.md](PROBLEMS.md) **E14**。
+- ⚠ 倒地期間這三個屬性查的是 **Dead 的幾何**，而 dead 的**第一幀還站著**——2026-11-09 起 `PlayerAnimator.CacheGeometry` 的 Dead 改量**最後一幀（趴姿）**（`PlayerSpriteLibrary.TryGetVisibleBoxLastFrame`），寬度同一套。
 
 ### 重用的既有機制（都是這次順便補上的通用能力）
 
@@ -716,7 +709,7 @@ ConfirmPopup.Show(plan.ConfirmText, () => {
 ### 保險絲
 
 - `WaitPose` 等表演結束的三個出口：完成 / `IsWakeUpBusy` 變 false（表演被打斷）/ 逾時 6 秒。逾時計時用 **unscaled**，否則 timeScale=0 時連保險絲都凍住。
-- `BloodlineSystem.TransformTimeout = 30f`：任一段漏叫回呼時強制解除收斂鎖**與 external hold**（後者更要緊：沒放的話玩家整場不能動而且沒有任何錯誤訊息）。正常世界演出約 6 秒 ＋ 立繪面板約 4 秒，最壞（倒下/爬起各逾時 6 秒）約 22 秒，所以 30 秒。**之後若把整段加長到 25 秒以上，這裡要一起調大。**
+- `BloodlineSystem.TransformTimeout = 30f`：任一段漏叫回呼時強制解除收斂鎖**與 external hold**（後者更要緊：沒放的話玩家整場不能動而且沒有任何錯誤訊息）。正常世界演出約 8 秒 ＋ 立繪面板約 4 秒，最壞（倒下/爬起各逾時 6 秒、等血球逾時 10 秒）約 27 秒，所以 30 秒。**之後若把整段加長到 25 秒以上，這裡要一起調大。**
 - `BloodlineTransformFxRunner.IsPlaying` 與 `BloodlineIntroPanel.IsShowing` 都是 static，**兩個都已註冊 `PlayModeStaticReset`**——殘留會讓下一次 Play 的背包熱鍵全部按不出來。
 - `BloodlineSystem.FinishPerformance()` 是 **idempotent** 的（正常路徑一次、保險絲可能再一次）。
 - 立繪面板的 `OnDestroy` 也會保底放行回呼（退出 Play／被外力銷毀時走不到 `OnClose`）。
