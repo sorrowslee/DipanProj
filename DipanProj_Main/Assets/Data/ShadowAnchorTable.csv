@@ -301,3 +301,15 @@ characters/succuborn/lust/idle,0.2,61.0,46,auto,22,256,256,2026-12-10 AI 用 sha
 characters/succuborn/lust/walk,-2.5,62.2,69,auto,12,256,256,2026-12-10 AI 用 shadow_anchor.py 依正式序列圖離線算
 characters/succuborn/lust/attack,-0.8,60.5,50,auto,25,256,256,2026-12-10 晚 attack 換成 kiss 第三版後 AI 用 shadow_anchor.py 離線重算
 characters/succuborn/lust/dead,-3.5,71.0,87,auto,25,256,256,2026-12-10 AI 用 shadow_anchor.py 依正式序列圖離線算
+characters/bansheeborn/wraith/idle,-4.8,67.9,55,auto,22,256,256,2026-12-11 AI 用 shadow_anchor.py 依正式序列圖離線算
+characters/bansheeborn/wraith/walk,-3.5,68.7,61,auto,25,256,256,2026-12-11 AI 用 shadow_anchor.py 依正式序列圖離線算
+characters/bansheeborn/wraith/attack,-2.5,68.4,72,auto,10,256,256,2026-12-11 AI 用 shadow_anchor.py 依正式序列圖離線算
+characters/bansheeborn/wraith/dead,-2.5,72.0,87,auto,25,256,256,2026-12-11 AI 用 shadow_anchor.py 依正式序列圖離線算
+characters/bansheeborn/banshee/idle,-5,61,48,manual,16,256,256,2026-12-11 手填：浮空裙襬與鬼爪讓 auto 寬度變 109～119；量最底 10px 兩腳尖範圍（−27～+16）中點 −5、寬 48，Y＝腳尖高度（AutoSprite 把腳尖放在地面線上）
+characters/bansheeborn/banshee/walk,-5,61,48,manual,16,256,256,2026-12-11 手填：浮空裙襬與鬼爪讓 auto 寬度變 109～119；量最底 10px 兩腳尖範圍（−27～+16）中點 −5、寬 48，Y＝腳尖高度（AutoSprite 把腳尖放在地面線上）（walk 與 idle 同一組圖）
+characters/bansheeborn/banshee/attack,-5,59,48,manual,15,256,256,2026-12-11 手填：浮空裙襬與鬼爪讓 auto 寬度變 109～119；量最底 10px 兩腳尖範圍（−27～+16）中點 −5、寬 48，Y＝腳尖高度 59（AutoSprite 把腳尖放在地面線上）
+characters/bansheeborn/banshee/dead,-12.0,82.1,134,auto,25,256,256,2026-12-11 AI 用 shadow_anchor.py 依正式序列圖離線算
+characters/bansheeborn/morrigan/idle,1.0,66.0,66,auto,17,256,256,2026-12-11 AI 用 shadow_anchor.py 依正式序列圖離線算（idle 以腳底縮 0.57 後）
+characters/bansheeborn/morrigan/walk,-4.5,63.5,81,auto,22,256,256,2026-12-11 AI 用 shadow_anchor.py 依正式序列圖離線算
+characters/bansheeborn/morrigan/attack,0.5,61.5,71,auto,13,256,256,2026-12-11 AI 用 shadow_anchor.py 依正式序列圖離線算
+characters/bansheeborn/morrigan/dead,-1.5,73.8,99,auto,25,256,256,2026-12-11 AI 用 shadow_anchor.py 依正式序列圖離線算

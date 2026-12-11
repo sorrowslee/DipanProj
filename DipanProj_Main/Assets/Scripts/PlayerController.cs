@@ -170,6 +170,19 @@ public class PlayerController : MonoBehaviour, IDamageable
     /// </summary>
     public bool IsContinuousFireActive => _activeBeams.Count > 0 || _activeAura != null;
 
+    // ── 給替身（BloodlineStand，2026-12-11 女妖三階）同步出手用的唯讀狀態 ──
+    /// <summary>每次「擺出手姿勢」（<see cref="TriggerAttackPose"/>：真的射出一發、持續型剛開始放、集氣開始／放開）就 +1。
+    /// 畫面在播走路時也照加（本體不動、替身照樣出手）。替身看到數字變了就從自己的出手幀出拳一次。</summary>
+    public int AttackPoseSerial { get; private set; }
+    /// <summary>站著舉手中（出手幀制的 0.12 秒舉手；畫面在播走路時不算）。</summary>
+    public bool IsAttackWindingUp => _windupActive && !WalkShown();
+    /// <summary>舉手進度 0～1（不在舉手時回 0）。</summary>
+    public float AttackWindupProgress => _windupActive && _windupTotal > 0.0001f ? Mathf.Clamp01(1f - _windupLeft / _windupTotal) : 0f;
+    /// <summary>按著開火中（手停在出手幀；連發、持續型、集氣都是 true）。</summary>
+    public bool IsAttackPoseHeld => _attackPoseHeld;
+    /// <summary>集氣武器正在集氣（還沒放開）。</summary>
+    public bool IsChargingShot => _isCharging;
+
     /// <summary>玩家現在能不能開火。兩個條件：**有裝備（主動）武器** ＋ **這張地圖沒禁用武器**（MapsTable 的 NoWeapon 欄）。
     /// 發射 guard 與「按攻擊鍵轉身面向滑鼠」都讀它，確保兩處判斷永遠一致。
     /// <para>當前武器是**被動型**（Familiar 浮游，只會來自工坊模擬／劇情覆寫；武器欄擋在 <see cref="OnInventoryChanged"/>）時視為空手：
@@ -642,6 +655,7 @@ public class PlayerController : MonoBehaviour, IDamageable
         // 作弊面板「動作」預覽中，真的攻擊出去 → 自動結束預覽。
         if (_playerAnim != null) _playerAnim.EndPreview();
         _attackPoseHeld = _fireHeld;
+        AttackPoseSerial++;   // 替身（BloodlineStand）看這個數字出拳；走路中也要加，所以放在 WalkShown 判斷之前
         if (_playerAnim == null || WalkShown()) return;
         if (!_playerAnim.IsAtRelease) _playerAnim.EnterRelease();
     }

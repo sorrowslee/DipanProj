@@ -226,6 +226,13 @@ namespace Dipan.Gacha
         /// 見 readme/BLOODLINE.md §5b〈`PetStyle`：寵物〉。
         /// </summary>
         public string PetStyle;
+
+        /// <summary>
+        /// **替身**（第 42 欄 `StandStyle`，2026-12-11，<see cref="BloodlineStand"/>）：浮在宿主身後、代替宿主出手的半透明第二主體
+        /// （JoJo 式替身；子彈仍從宿主出去，替身純演出、不碰撞、沒有影子）。填 StandTable.csv 的 Key（目前只有莫莉卡 182 的 <c>Banshee</c>）。
+        /// 有替身的血統，替身本身就是它的神格特效，表B 其他神格欄留空。留空 = 無。見 readme/BLOODLINE.md §5b〈`StandStyle`：替身〉。
+        /// </summary>
+        public string StandStyle;
     }
 
     /// <summary>
@@ -431,6 +438,7 @@ namespace Dipan.Gacha
                 d.TailStyle = CsvUtil.Field(v, 38);  // 九尾開屏（38 欄，2026-12-08）。留空 = 無。
                 d.WingStyle = CsvUtil.Field(v, 39);  // 六翼虛影（39 欄，2026-12-08）。留空 = 無。
                 d.PetStyle = CsvUtil.Field(v, 40);   // 寵物（40 欄，2026-12-08）。留空 = 無。
+                d.StandStyle = CsvUtil.Field(v, 41); // 替身（41 欄，2026-12-11，女妖三階莫莉卡）。留空 = 無。
 
                 _byId[id] = d;
             }

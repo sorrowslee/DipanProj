@@ -112,9 +112,9 @@ public class GroundEffectInstance : MonoBehaviour
         BuildTiles();
         BuildSigil();   // 背景旋轉符號：獨立於 RenderMode，由「背景符號圖」欄位決定有沒有
         BuildLight();   // 真的照亮暗場景：由「發光半徑」欄位決定有沒有
-        if (_data.GlowFlicker)
+        if (_data.GlowFlicker || _data.SoundWave)
         {
-            // 佛光（Glow 模式）＝跟著玩家的光環：依中心 Y 和玩家一起排序（每幀更新，見 Update），
+            // 佛光（Glow 模式）／聲波（SoundWave）＝跟著玩家的光環：依中心 Y 和玩家一起排序（每幀更新，見 Update），
             // 所以玩家在祭壇前面時光環也在前、在祭壇後面時被擋——不像地板火固定壓在低層。單張圖、無大範圍 tile 問題。
             ApplyAuraYSort();
         }
@@ -223,7 +223,7 @@ public class GroundEffectInstance : MonoBehaviour
         BuildSigil();
         // ⚠ 刻意不重建 BuildLight：它是 AddComponent<LightSource>() 加在**自己身上**（不是子物件），
         //   再叫一次會多掛一顆變成兩盞燈。而且發光半徑走 _data.LightRadius、不吃倍率，本來就不用重建。
-        if (_data.GlowFlicker) ApplyAuraYSort();
+        if (_data.GlowFlicker || _data.SoundWave) ApplyAuraYSort();
         else SetTilesSortingOrder(GroundEffectSortingOrder);
     }
 
@@ -240,6 +240,7 @@ public class GroundEffectInstance : MonoBehaviour
     {
         if (_data == null) return;
         if (_data.FireStyleID > 0) return;   // 地上燃燒：畫面由 GroundFireBurst 負責（見 TickGroundFire）
+        if (_data.SoundWave) { BuildSoundWave(); return; }   // 聲波：空氣擾動（女妖之嚎，SoundWaveDistortion）
         if (_data.AnimationSprites == null || _data.AnimationSprites.Length == 0) return;
         if (Radius <= 0f) return;
 
@@ -295,6 +296,20 @@ public class GroundEffectInstance : MonoBehaviour
     /// 縮放依 sprite 實際世界尺寸（bounds）動態算出，與 PPU 無關。
     /// 沿用同一條動畫路徑（把這唯一的 renderer 放進 _tileRenderers），所以多幀圖也能播。
     /// </summary>
+    // 聲波（RenderMode=SoundWave）的畫面元件；RebuildVisuals 會連子物件一起砍掉重建
+    private SoundWaveDistortion _soundWave;
+
+    /// <summary>聲波：子物件掛 <see cref="SoundWaveDistortion"/>（空氣擾動，GrabPass），半徑＝傷害半徑（本地座標）。</summary>
+    private void BuildSoundWave()
+    {
+        if (Radius <= 0f) return;
+        var go = new GameObject("SoundWave");
+        go.transform.SetParent(transform, false);
+        go.transform.localPosition = Vector3.zero;
+        _soundWave = go.AddComponent<SoundWaveDistortion>();
+        _soundWave.Init(Radius, _templateRenderer != null ? _templateRenderer.sortingLayerID : 0);
+    }
+
     private void BuildSingleSprite()
     {
         Sprite firstFrame = _data.AnimationSprites[0];
@@ -431,14 +446,16 @@ public class GroundEffectInstance : MonoBehaviour
     /// <summary>佛光：依中心 Y（跟著玩家）進 Y 排序帶，和玩家/地上物一起交錯遮蔽。</summary>
     private void ApplyAuraYSort()
     {
-        SetTilesSortingOrder(MapDepthSort.Order(transform.position.y + AuraYSortBias, 0));
+        int order = MapDepthSort.Order(transform.position.y + AuraYSortBias, 0);
+        SetTilesSortingOrder(order);
+        if (_soundWave != null) _soundWave.SetSortingOrder(order);
     }
 
     private void Update()
     {
         if (!_initialized) return;
 
-        if (_data.GlowFlicker) ApplyAuraYSort();   // 佛光跟著玩家移動 → 每幀重算排序（單張圖，成本極低）
+        if (_data.GlowFlicker || _data.SoundWave) ApplyAuraYSort();   // 佛光／聲波跟著玩家移動 → 每幀重算排序（成本極低）
 
         TickGroundFire();
         TickAnimation();

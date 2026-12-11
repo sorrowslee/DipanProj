@@ -1359,6 +1359,24 @@
 - [ ] 順便可考慮：A 類四個的間隔與第一次等待集中到一個共用設定點（現在要改四處）——作者若要「統一調整節奏」再一起做。
 
 
+## 女妖之嚎（莫莉甘專武＋玩家武器，2026-12-11）
+
+- [ ] **作者**：Reimport `GroundEffectTable`／`RecipeTable`／`WeaponTable`／`ItemTable`／`BloodlineTable`；作弊面板（L）給道具 **911 測試・女妖之嚎**（夢境版：半徑 4、緩速）與 **89 女妖之嚎**（玩家版：半徑 1.5、無緩速）到競技場看：空氣擾動的強度／波數／速度（shader `SoundWaveDistort` 的 Properties）、看不看得出範圍、緩速有沒有上、傷害節拍；shader 先看 Console 有沒有編譯錯。
+- [ ] **數值**：傷害（玩家 12／夢境 50〔2～3 下打死新手夢境的怪〕，每 0.3 秒）、半徑（1.5／4，再乘體型）、緩速 Lv5、玩家版耗魔 10／秒都是起手值；外觀參數在 `Resources/Shaders/SoundWaveDistort.shader` 的 Properties。
+- [ ] 正式道具 89 目前沒有任何取得途徑（同死氣波 85、慾望地獄 87）。
+- [x] 新手夢境鎖定莫莉甘測完，`DreamTutorialFlow.DebugForceBloodlineId` 已改回 0（2026-12-11）。要再測就填 182。
+
+## 女妖血統（Bansheeborn，第 18 系列）— 2026-12-11
+
+- [ ] **作者**：Reimport CSV（BloodlineSeriesTable／BloodlineTable／ItemTable／BaseBloodRoll／DramaTable／DramaTalkTable／LanguageTable／ShadowAnchorTable）＋ **MainScene 的 GameManagers → `FamiliarTableProvider` 把 `Assets/Data/StandTable.csv` 拖進 Stand CSV** ＋ Sync Map Assets；作弊面板給 3180～3182 實喝一輪。
+- [ ] **作者實機看替身**（莫莉甘 182）：①大小與位置（`StandTable` 的 `Size` 1／`Lift` 0.2／`OffsetX` 0.3 是 AI 估值；目標「頭比本體高一個頭、在身後」）②半透明 0.55 ③站著開火／走路開火／按著連發／雷射／集氣五種出手同步 ④翻面滑動 `FlipTime` ⑤死亡與變身倒地的消散、站起來的凝聚 ⑥受擊白閃、無敵閃爍、狀態染色有沒有一起變。
+- [ ] **作者實機看出手幀**：7／7／13（一階出拳最遠、二階嘶吼爆發、三階「舉手指向前方」手伸到最遠；按著開火時本體指著不動、替身停在嘶吼）；二階 attack 只留 1～15（第 7 張後是持續嘶吼）；替身按著時定格在出手幀（`ComboEnd` 改成 7，作者 2026-12-11 晚）。
+- [ ] **`BodyScale`**：1／1.2／1.3 佔位（體型表 lineup_06 有畫），⏳ 實機再調。
+- [x] **三階專屬夢境武器**（2026-12-11）：182 `DreamWeaponId`＝90 女妖之嚎(夢境)，見〈女妖之嚎〉。
+- [ ] **成品瓶紋章底板**：提示詞要骨白底＋深色浮雕，GPT 畫成金銅色；縮到 40px 仍讀得出來，作者看要不要重畫。
+- [ ] **轉換面板**：三階立繪已改回只有莫莉甘（窄版）；報喪女妖用轉換面板專用 `intro.png`（往右上移 40／70 px）——實機看 1→2、2→3 的位置，要再移就改那張圖的平移量。
+- [ ] **雜項**：`ArtSource/封存 3` 與 `TempImage/bansheestand_work/compile.tgz`（打包失敗的半成品）AI 刪不掉，作者自行刪除。
+
 ## 慾望血統（Succuborn，第 17 系列）— 2026-12-09
 
 - [ ] **作者**：Reimport CSV（BloodlineSeriesTable／BloodlineTable／ItemTable／BaseBloodRoll／DramaTable／DramaTalkTable／LanguageTable／ShadowAnchorTable）＋ `Project Tools → Sync Map Assets`（新的序列圖與立繪資料夾都走 catalog）；作弊面板給 3170～3172 實喝一輪，看背包瓶子、血統轉換面板（三階）、「測試說話npc」六種表情。

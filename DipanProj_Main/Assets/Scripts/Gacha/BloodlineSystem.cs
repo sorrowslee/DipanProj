@@ -603,9 +603,9 @@ namespace Dipan.Gacha
             if (db == null) yield break;
             string toBlood = toDef != null && !string.IsNullOrEmpty(toDef.SpriteFolder) ? toDef.SpriteFolder.Trim() : "Base";
             string fromBlood = fromDef != null && !string.IsNullOrEmpty(fromDef.SpriteFolder) ? fromDef.SpriteFolder.Trim() : "Base";
-            db.ResolvePortrait("Actor_normal", toBlood);
+            db.ResolveIntroPortrait(toBlood);   // 跟 BloodlineIntroPanel 同一支（有 intro.png 用 intro）
             yield return null;
-            db.ResolvePortrait("Actor_normal", fromBlood);
+            db.ResolveIntroPortrait(fromBlood);
         }
 
         /// <summary>世界演出結束 → 開立繪揭示面板。面板收掉才真正還玩家自由。</summary>
@@ -867,6 +867,15 @@ namespace Dipan.Gacha
                 pet.SetStyle(def.PetStyle);
             }
             else if (pet != null) pet.SetStyle(null);
+
+            // ⑯ 替身（浮在身後、代替宿主出手的半透明第二主體；莫莉卡的報喪女妖，2026-12-11）。替身本身就是那一階的神格特效。
+            var stand = go.GetComponent<BloodlineStand>();
+            if (!string.IsNullOrEmpty(def.StandStyle))
+            {
+                if (stand == null) stand = go.AddComponent<BloodlineStand>();
+                stand.SetStyle(def.StandStyle);
+            }
+            else if (stand != null) stand.SetStyle(null);
         }
     }
 }

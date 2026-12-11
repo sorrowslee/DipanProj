@@ -57,6 +57,7 @@ public static class PlayModeStaticReset
         ShadowAnchorTable.ResetForPlayMode();          // 影子錨點表（ShadowAnchorTable.csv）
         FamiliarTable.ResetForPlayMode();              // 隨從表（FamiliarTable.csv／FamiliarAnchorTable.csv）
         PetTable.ResetForPlayMode();                   // 寵物表（PetTable.csv，伊邪那美的白貓）
+        StandTable.ResetForPlayMode();                 // 替身表（StandTable.csv，莫莉卡的報喪女妖）
         DropTable.ResetForPlayMode();                  // 掉落表（DropTable.csv）
         EquipAttributes.ResetForPlayMode();            // 裝備體系：「讀不到 GemTable 改用備援曲線」只警告一次的旗標
         Dipan.Inventory.ItemQuality.ResetForPlayMode();  // 品質系統：快取的 WeaponManager 參照（停 Play 後會變成已銷毀物件）與警告旗標

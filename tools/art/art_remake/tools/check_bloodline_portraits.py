@@ -248,11 +248,14 @@ def run(char):
     print(f'== {char}')
     check_spec(ims, who)
     check_talk(ims, who)
-    if 'normal' in ims and ims['normal'].size in ((1024, 1536), (1536, 1024)):
-        check_intro(ims['normal'], f'{who}/normal')
+    # 轉換面板：有 intro.png（雙主體血統只放本體，2026-12-11）就檢查它，否則 normal（同 DramaTalkDatabase.ResolveIntroPortrait）
+    ip = os.path.join(folder, 'intro.png')
+    intro_im, intro_name = (Image.open(ip).convert('RGBA'), 'intro') if os.path.exists(ip) else (ims.get('normal'), 'normal')
+    if intro_im is not None and intro_im.size in ((1024, 1536), (1536, 1024)):
+        check_intro(intro_im, f'{who}/{intro_name}')
     # 總表：左 3×2 對話框（每格左右各放一次），右 轉換面板（normal）
     talks = [talk_sheet(ims[e], f'{char} / {e}') for e in EMOTIONS if e in ims]
-    intro = intro_tile(ims['normal'], char)[0] if 'normal' in ims else Image.new('RGB', (760, 1000))
+    intro = intro_tile(intro_im, f'{char} [{intro_name}]')[0] if intro_im is not None else Image.new('RGB', (760, 1000))
     intro = intro.resize((round(intro.width * 1080 / intro.height), 1080))
     S = Image.new('RGB', (640 * 2 + intro.width, 1080), (25, 25, 25))
     for i, t in enumerate(talks):

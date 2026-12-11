@@ -34,6 +34,12 @@ public class GroundEffectData
     public bool GlowFlicker = false;
 
     /// <summary>
+    /// 聲波（RenderMode=SoundWave，2026-12-11 女妖之嚎）：不畫序列圖，改由 <see cref="SoundWaveDistortion"/> 做空氣擾動（GrabPass 扭曲圈內畫面、往外推的同心波，外緣淡到 0、沒有邊線）。
+    /// 排序同佛光（跟著中心 Y 進 Y 排序帶）。純視覺，傷害判定照舊按 Radius。
+    /// </summary>
+    public bool SoundWave = false;
+
+    /// <summary>
     /// 背景旋轉符號圖路徑（相對 Resources、不含副檔名，例：InitialStory/Manji）；留空 = 沒有這一層。
     /// 在圓的「後面」加一張緩緩自轉的半透明符號（墮落佛光的卍字就是這樣做的）。
     /// 與 RenderMode 無關——Tile / Single / Glow 都能掛，想要明滅發光卻不想要符號就把這欄留空。

@@ -179,6 +179,27 @@ namespace Dipan.Drama
         }
 
         /// <summary>
+        /// 血統轉換面板用的立繪（2026-12-11，雙主體血統）：該血統資料夾有 <c>intro.png</c> 就用它，
+        /// 沒有就用 <c>normal.png</c>。用途：雙主體角色（女妖三階莫莉卡＋替身報喪女妖）的對話立繪是兩人合成的寬版，
+        /// 轉換面板只要本體的臉，所以另外放一張只有本體的 <c>intro.png</c>。一般血統不用放，行為不變。
+        /// 查 intro 不存在時**不印警告**（絕大多數血統都沒有），結果一樣進快取。
+        /// </summary>
+        public Sprite ResolveIntroPortrait(string bloodline)
+        {
+            const string intro = ActorPrefix + "intro";
+            string id = ResolveCatalogId(intro, bloodline);
+            if (!string.IsNullOrEmpty(id))
+            {
+                if (_spriteCache.TryGetValue(id, out var cached))
+                    return cached != null ? cached : ResolvePortrait(ActorPrefix + "normal", bloodline);
+                EnsureLoader();
+                if (_catalog?.Find(id) != null) return ResolvePortrait(intro, bloodline);
+                _spriteCache[id] = null;
+            }
+            return ResolvePortrait(ActorPrefix + "normal", bloodline);
+        }
+
+        /// <summary>
         /// 立繪路徑字串 → catalog id：<c>Actor_&lt;情緒&gt;</c> 依「目前血統」組成
         /// <c>Main/Characters/Talk/&lt;SpriteFolder&gt;/&lt;情緒小寫&gt;</c>（SpriteFolder 可能自帶系列層，如
         /// <c>Bloodborn/Bloodseeker</c>）；其餘原樣當 catalog id。留空 / 沒寫情緒回 null。

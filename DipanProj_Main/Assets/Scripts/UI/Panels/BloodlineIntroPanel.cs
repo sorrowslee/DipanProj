@@ -22,7 +22,7 @@ namespace Dipan.UI
     /// **不可跳過**：刻意沒有任何按鍵/點擊捷徑，玩家必須看完自己變成了什麼。
     ///
     /// 資料來源：立繪走 Talk 立繪同一條 catalog 管線
-    /// （<c>DramaTalkDatabase.ResolvePortrait("Actor_normal", 血統資料夾)</c>），零新載圖程式；
+    /// （<c>DramaTalkDatabase.ResolveIntroPortrait(血統資料夾)</c>：有 <c>intro.png</c> 用它〔雙主體血統只放本體〕，否則 <c>normal.png</c>），零新載圖程式；
     /// 血統名由呼叫端傳入（<c>BloodlineTable.NameOf</c>）。
     /// 兩張純美術底圖在 <c>Resources/UI/BloodlinePanel/</c>：破碎框 <c>BloodlinePanel_Bg</c>（1024×1536）、
     /// 姓名石碑 <c>BloodlinePanel_NameBg</c>（866×288）。
@@ -187,7 +187,6 @@ namespace Dipan.UI
         public string NameFontPath = "Fonts/NotoSerifTC/NotoSerifTC-Bold";
 
         const string ShaderPath = "Shaders/BloodlineDissolve";
-        const string PortraitEmotion = "Actor_normal";   // 揭示用的是 normal.png
 
         Image _dim, _frame, _oldPortrait, _newPortrait, _plate, _title;
         RectTransform _portraitClip;    // 立繪的左右裁切容器（RectMask2D；BloodlineDissolve shader 有支援 UNITY_UI_CLIP_RECT）
@@ -326,8 +325,9 @@ namespace Dipan.UI
 
             // ── 立繪（Talk 立繪同一條 catalog 管線）──
             var db = DramaTalkDatabase.Instance;
-            Sprite oldSp = db != null ? db.ResolvePortrait(PortraitEmotion, Blood(fromFolder)) : null;
-            Sprite newSp = db != null ? db.ResolvePortrait(PortraitEmotion, Blood(toFolder)) : null;
+            // 有 intro.png 用 intro（雙主體血統：只放本體），否則 normal.png（DramaTalkDatabase.ResolveIntroPortrait）
+            Sprite oldSp = db != null ? db.ResolveIntroPortrait(Blood(fromFolder)) : null;
+            Sprite newSp = db != null ? db.ResolveIntroPortrait(Blood(toFolder)) : null;
             if (db == null)
                 Debug.LogWarning("[BloodlineIntroPanel] 無 DramaTalkDatabase，立繪缺席（表演照跑）。");
 

@@ -97,6 +97,7 @@ public class GroundEffectManager : MonoBehaviour
             // 渲染模式：留空 / Tile = tile 鋪滿（預設）；
             // Single = 單張縮放到直徑的圓暈（靜態）；
             // Glow = 單張 + Custom/AuraGlow 加色發光 + 燈火忽強忽弱明滅 + 微幅呼吸縮放（佛光用）。
+            // SoundWave = 空氣擾動（女妖之嚎，見 SoundWaveDistortion）。
             data.SingleSprite = false;
             data.GlowFlicker = false;
             string mode = row.Get("RenderMode");
@@ -106,6 +107,8 @@ public class GroundEffectManager : MonoBehaviour
                 data.GlowFlicker = isGlow;
                 // Glow 蘊含單圖模式
                 data.SingleSprite = isGlow || mode.Equals("Single", System.StringComparison.OrdinalIgnoreCase);
+                // SoundWave（2026-12-11 女妖之嚎）＝空氣擾動（SoundWaveDistortion），不用 AniPath
+                data.SoundWave = mode.Equals("SoundWave", System.StringComparison.OrdinalIgnoreCase);
             }
 
             // 背景旋轉符號：留空 = 沒有這一層。與 RenderMode 完全無關，三種模式都能掛。

@@ -1,0 +1,9 @@
+Key,Folder,IdleAnim,AttackAnim,Size,Lift,OffsetX,FloatAmp,FloatPeriod,ReleaseFrame,ComboEnd,Alpha,Fps,FlipTime,FadeOut,FadeIn,FadeRise,Note
+# 替身表（2026-12-11，BloodlineStand 用；表B 的 StandStyle 填這裡的 Key）。替身＝浮在宿主身後、代替宿主出手的半透明第二主體；子彈仍從宿主出去，替身純演出、不碰撞、沒有影子。
+# Folder＝SequenceImage 底下的資料夾（替身就是某個血統角色，直接用它的序列圖）；IdleAnim／AttackAnim＝待機與攻擊用哪個動作資料夾（留空＝idle／attack）。
+# Size＝替身 idle 第一幀的可見高 ÷ 宿主角色高（已含宿主 BodyScale）；Lift＝替身腳底比宿主腳底高多少（× 宿主角色高；作者定：替身頭頂比宿主高一個頭）；OffsetX＝替身中心離宿主多遠（× 宿主角色高，永遠在身後那側）。
+# FloatAmp／FloatPeriod＝程式上下漂浮（× 宿主角色高／一個來回幾秒；idle 圖本身會浮就填 0）。
+# ReleaseFrame＝替身的出手幀（1 起算；留空＝照表B 該資料夾的 AttackReleaseFrame）；ComboEnd＝按著連發時每發從出手幀播到第幾張（1 起算；留空＝出手幀後 4 張），持續型武器在這段循環。
+# Alpha＝半透明（作者 2026-12-11：替身是虛影靈體），再乘宿主自己的 alpha（受擊無敵閃爍等）。Fps＝待機播放速度，攻擊再乘宿主的攻擊速度倍率。
+# FlipTime＝宿主翻面時替身從背後一側滑到另一側的秒數；FadeOut／FadeIn＝宿主倒下時消散、站起來後凝聚的秒數；FadeRise＝消散時往上飄多少（× 宿主角色高）。
+Banshee,Bansheeborn/Banshee,idle,attack,1,0.2,0.3,0,2.4,7,7,0.55,12,0.35,0.6,0.5,0.25,莫莉卡（182）的替身報喪女妖：用二階報喪女妖的序列圖（idle 本身會浮、attack＝嘶吼）；Size／Lift／OffsetX 是 AI 估值，實機看過再調

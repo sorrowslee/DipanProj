@@ -60,6 +60,17 @@
 * **範例**：武器 10「佛光」`Damage=1, RecipeID=21`；配方 21「佛光」`Mode=Aura, GroundEffectID=2`（其餘彈道欄位填 0 / None，不發射子彈）；GroundEffect 2「佛光」`Radius=1.2, Duration=-1, DamageInterval=0.3, RenderMode=Glow, AniPath=GroundEffect/buddhaLight/buddhaLight`。
 * **調整方向**：圈變大（讓快怪更難貼到玩家）→ GroundEffect 2 的 `Radius`（初始 1.2，約籠罩玩家全身）；傷害變高 → 武器 10 的 `Damage`；傷害更密 → GroundEffect 2 的 `DamageInterval` 調小；圈更亮/更淡 → 換 `buddhaLight_01.png`、調底亮度 `AuraIntensity`、或明滅範圍 `FlickerMinAlpha`/`FlickerMaxAlpha`；明滅快慢/呼吸幅度 → `GroundEffectInstance.cs` 上方常數（`ScalePulse` 等）。
 
+## 聲波（`RenderMode = SoundWave`，2026-12-11，女妖之嚎）
+
+佛光型（Mode=Aura）的另一種外觀：**空氣擾動**——不用序列圖（`AniPath` 留空），由 `Combat/SoundWaveDistortion.cs` 掛一張直徑 2×Radius 的方形 sprite，shader `Resources/Shaders/SoundWaveDistort.shader` 用 **GrabPass** 抓已經畫好的畫面，依「從中心往外推的同心波＋角度方向的亂流」把取樣點推開，像熱浪但更明顯（波峰微亮、RGB 輕微錯位）。擾動強度在中心附近淡入、外緣淡到 0，**沒有畫任何環或邊線**，範圍外的空氣就是不動（作者 2026-12-11：第一版畫發光音波環被退件，要的是空氣的擾動、不要明顯邊界）。排序同佛光（`ApplyAuraYSort`，跟著中心 Y）——GrabPass 只扭得到排序在它之前已畫好的東西（地面、背景、站在後面的角色），玩家自己不會被扭。參數（強度、波數、速度、亂流、提亮、色散、淡入淡出半徑）是 shader 的 Properties，`SoundWaveDistortion` 用預設值。⚠ GrabPass 只有內建渲染管線有（本專案是）。純視覺，傷害照舊按 `Radius`。
+
+| 地面特效 | 半徑 | 節拍 | 狀態 | 用在 |
+|---|---|---|---|---|
+| 15 女妖之嚎(夢境) | 4 | 0.3 秒 | `StatusFx`=Slow:5（每次傷害順便緩速 −40%，頭目免疫） | 武器 90（莫莉甘夢境）、911（測試） |
+| 16 女妖之嚎(玩家版) | 1.5 | 0.3 秒 | 無 | 武器 89 |
+
+半徑會再乘玩家體型 × `BulletScale`（同佛光，見〈半徑倍率〉）。
+
 ## 發光半徑（LightRadius）—— 讓地面特效真的照亮暗場景
 
 `GroundEffectTable` 第 13 欄。留空 / `<= 0` ＝不發光；`> 0` 時特效生成的當下會在自己身上掛一顆 `LightSource`，成為場上的一盞燈。
