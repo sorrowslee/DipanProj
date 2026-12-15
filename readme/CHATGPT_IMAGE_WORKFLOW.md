@@ -441,6 +441,26 @@ Mac：圖落到 ~/Downloads → grab.sh 收進 work/ → post.py 裁切／縮回
 - **立繪送出後沒反應**：莫莉甘 cry 那則送出後完全沒回覆（重新整理也沒有），補一句「Please generate that CRYING version image now」就出圖。
 - **下載鈕跳選單**：A/B 二選一之後同一則回覆有兩張，下載鈕變選單（見上表），要點「下載圖像」，不然 `grab_raw.sh` 會報 STALE。
 
+### 7.14 夜鴉血統開工前：ChatGPT 與 Gemini 雙平台測試（2026-12-14）
+
+同一張主角 idle 參考圖＋同一句鴉妖（第一階）角色圖 prompt，兩邊各跑一次，結果（測試圖在 `TempImage/imggen_test/out/`）：
+
+| 項目 | ChatGPT（燃燈劫專案） | Gemini（Nano Banana，「建立圖像」） |
+|---|---|---|
+| 上傳／打字／下載 | 全通（Auto 模式下 `file_upload` 正常；上傳後仍要先打 `x` 暖身） | 全通（打字暖身同樣需要） |
+| 輸出 | 1254×1254 **PNG**，洋紅底有輕微漸層（不影響去背） | 2048×2048 **JPEG**，洋紅底非常乾淨，看不到浮水印（下載時會先「處理浮水印」數秒＝隱形 SynthID） |
+| 照規範程度 | 主角臉、畫風、朝右 3/4、**雙腳分開同一條線**都一次到位；只是構圖略大，`fit_sprite.py` 修好 | 畫風偏平滑動漫、臉不太像主角；**兩次都畫成跨步**（一腳前一腳後、腳底不同高），第二次明講「雙腳並排、同一條水平線」也改不掉 ⇒ `fit_sprite.py` 只找到一隻腳，人會偏到一邊、影子找不到腳 |
+| 規範來源 | 專案「來源」裡有美術規範 md | 沒有專案來源，規範全靠 prompt |
+
+Gemini 操作要點（之後要用時照做）：
+- 開 `gemini.google.com/app` 可能先跳「連結 Google 應用程式」彈窗 → 點「不使用個人化應用程式」。
+- 輸入框左邊「＋」→「建立圖像」進入 `/image` 頁；下方「顯示比例」選 1:1（或 2:3、3:4…）。
+- 上傳：`find` 找 `更多上傳選項` 附近的 hidden file-input（2026-12-14 是第一個 `file-input in "上傳與工具…"` 那顆）。
+- 下載：滑鼠移到圖上，右上角第四顆「下載原尺寸」；約 5～10 秒後落到 `~/Downloads/Gemini_Generated_Image_*.jpeg`。
+- ⚠ `grab_raw.sh` **只抓 png**，收 Gemini 的圖要自己 `cp` 那個 jpeg（或改工具）。
+
+結論：角色圖這種要對齊腳、照主角臉的工作，ChatGPT 仍是主力；Gemini 可當備援或做不需嚴格構圖的圖。
+
 ## 8. 立繪統一重繪流程（2026-11-13，全血統依 CHARACTER_ART_SPEC §2.0 重繪，作者不在場全自動）
 
 **工具在 `tools/art/art_remake/`（進 git，總表見 [../tools/art/README.md](../tools/art/README.md)）**；中間檔放工作夾 `TempImage/<任務>/`（`work/`、`portrait/`、`backup/`，不進 git，用完可刪）——開工作夾的指令見工具總表 §1。下文的 `tools/xxx` 都是指工作夾裡複製過去的那份。

@@ -7,15 +7,15 @@ using Sorrows.Ballistics;
 /// **靈獸（<see cref="WeaponMode.Spirit"/>）的遊戲端**（2026-11-19；說明見 readme/RECIPE_DESCRIBE.md〈Spirit 靈獸〉、外觀見 readme/DIPAN_VFX.md §4e）。
 /// 一次施放放出 1＋SplitLv 隻靈獸（扇形散開出發，朝瞄準方向），每隻在畫面裡亂游 LifeTime 秒、不碰牆。
 ///
-/// <para>游法與外觀在 DipanVfx 的 <see cref="SpiritBeast"/>；這裡掛在同一個物件上，只管：
+/// <para>游法與外觀在 DipanVfx（長條生物 <see cref="SpiritBeast"/>、龍捲風 <see cref="SpiritTornado"/>，2026-12-14 夜鴉風暴起，
+/// 依 SpiritFxTable 的 <c>Kind</c> 由 <see cref="SpiritBodies.Spawn"/> 決定；兩種都實作 <see cref="ISpiritBody"/>）；這裡掛在同一個物件上，只管：
 /// ① 有追蹤（HomingLv&gt;0）時每 0.25 秒挑一次畫面裡最近的活怪當目標；
-/// ② **整條身體的傷害判定**：每 0.1 秒沿身體每隔約 0.5 取一個點、以該處身體半寬做圓形判定，
+/// ② **整條身體的傷害判定**（龍捲風＝貼地中心一點）：每 0.1 秒沿身體每隔約 0.5 取一個點、以該處身體半寬做圓形判定，
 ///    碰到的怪「同一隻每 DotInterval 秒最多被咬一次」，每次吃武器 Damage（＋HitEffectID 特效）。
 /// 施放者消失（死亡／換場景）⇒ 靈獸淡出、不再傷人。</para>
 ///
 /// <para>目前只有玩家放（PlayerController.Shoot）；要給怪物用再把目標層與畫面範圍改成參數即可。</para>
 /// </summary>
-[RequireComponent(typeof(SpiritBeast))]
 public class SpiritStrike : MonoBehaviour
 {
     const float HitTick = 0.1f;          // 多久判定一次
@@ -36,7 +36,7 @@ public class SpiritStrike : MonoBehaviour
 
     WeaponData _weapon;
     Context _ctx;
-    SpiritBeast _beast;
+    ISpiritBody _beast;
     float _tick, _retarget;
     Transform _target;
     readonly Dictionary<int, float> _lastHit = new Dictionary<int, float>();
@@ -68,7 +68,7 @@ public class SpiritStrike : MonoBehaviour
         {
             float ang = baseAng;
             if (count > 1) ang += -spread * 0.5f + spread * i / (count - 1);
-            var beast = SpiritBeast.Spawn(weapon.SpiritFxID, ctx.Origin, ang * Mathf.Deg2Rad, scale, speed, life, Mathf.Max(1f, turn));
+            var beast = SpiritBodies.Spawn(weapon.SpiritFxID, ctx.Origin, ang * Mathf.Deg2Rad, scale, speed, life, Mathf.Max(1f, turn));
             if (beast == null) continue;
             var s = beast.gameObject.AddComponent<SpiritStrike>();
             s._weapon = weapon;
@@ -76,9 +76,21 @@ public class SpiritStrike : MonoBehaviour
             s._beast = beast;
             s._retarget = Random.value * RetargetInterval;   // 多隻別擠在同一幀找目標
             if (turn > 0f) beast.Target = s.TargetPos;
+            if (beast is SpiritTornado tornado)   // 龍捲風貼地走：照地圖通行（只有牆擋，水/坑/家具捲得過去，同飛行怪；2026-12-14 作者要求）。電龍等仍穿牆亂游
+            {
+                tornado.Motion.Passable = TornadoPassable;
+                var fx = SpiritFxDatabase.Get(weapon.SpiritFxID);
+                tornado.Motion.Clearance = fx != null ? fx.TornadoBaseRadius * scale : 0.25f * scale;
+            }
             made++;
         }
         return made;
+    }
+
+    static bool TornadoPassable(Vector2 p)
+    {
+        var grid = MapNavGrid.Instance;
+        return grid == null || grid.IsFlyableWorld(p);
     }
 
     Vector2? TargetPos(Vector2 head)
@@ -91,7 +103,7 @@ public class SpiritStrike : MonoBehaviour
 
     void Update()
     {
-        if (_beast == null) { Destroy(this); return; }
+        if (_beast == null || (_beast as Object) == null) { Destroy(this); return; }
         if (_ctx.Owner == null) { _beast.Stop(); return; }   // 施放者沒了：淡出、不再傷人
         if (!_beast.IsActive) return;
 
@@ -139,7 +151,7 @@ public class SpiritStrike : MonoBehaviour
     {
         var pts = _beast.BodyPoints;
         var half = _beast.HalfWidths;
-        if (pts.Count < 2 || half.Count != pts.Count) return;
+        if (pts.Count < 1 || half.Count != pts.Count) return;   // 龍捲風只有貼地中心 1 點（2026-12-14 修：原本 <2 ⇒ 夜鴉風暴完全不扣血）
         float now = Time.time;
         float interval = _weapon.Recipe != null && _weapon.Recipe.Data != null ? Mathf.Max(0.05f, _weapon.Recipe.Data.DotInterval) : 0.5f;
         float spacing = SampleSpacing * _beast.Scale;
@@ -151,7 +163,7 @@ public class SpiritStrike : MonoBehaviour
             if (i > 0) acc += (pts[i] - pts[i - 1]).magnitude;
             if (acc < spacing && i != pts.Count - 1) continue;
             acc = 0f;
-            float r = Mathf.Max(0.05f, half[i] * (i == 0 ? 1.3f : 1f));   // 頭部判定稍大（頭圖比脖子寬）
+            float r = Mathf.Max(0.05f, half[i] * (i == 0 ? _beast.HeadHitScale : 1f));   // 長條生物頭部判定稍大（頭圖比脖子寬）；龍捲風＝1
             int n = Physics2D.OverlapCircleNonAlloc(pts[i], r, _buf, _ctx.TargetLayers);
             for (int k = 0; k < n; k++)
             {

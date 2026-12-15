@@ -233,6 +233,13 @@ namespace Dipan.Gacha
         /// 有替身的血統，替身本身就是它的神格特效，表B 其他神格欄留空。留空 = 無。見 readme/BLOODLINE.md §5b〈`StandStyle`：替身〉。
         /// </summary>
         public string StandStyle;
+
+        /// <summary>
+        /// **黑日**（第 43 欄 `SunStyle`，2026-12-14，<see cref="BloodlineBlackSun"/>）：每 20～30 秒背後升起一顆黑色太陽（金色日冕）到頭頂上方，
+        /// 金線逐筆描出漢代拓片式的三足金烏，停一秒後淡出。目前只有夜鴉三階三足金烏 192 填 <c>BlackSun</c>。留空 = 無。
+        /// 見 readme/BLOODLINE.md §5b〈`SunStyle`：黑日〉。
+        /// </summary>
+        public string SunStyle;
     }
 
     /// <summary>
@@ -439,6 +446,7 @@ namespace Dipan.Gacha
                 d.WingStyle = CsvUtil.Field(v, 39);  // 六翼虛影（39 欄，2026-12-08）。留空 = 無。
                 d.PetStyle = CsvUtil.Field(v, 40);   // 寵物（40 欄，2026-12-08）。留空 = 無。
                 d.StandStyle = CsvUtil.Field(v, 41); // 替身（41 欄，2026-12-11，女妖三階莫莉卡）。留空 = 無。
+                d.SunStyle = CsvUtil.Field(v, 42);   // 黑日（42 欄，2026-12-14，夜鴉三階三足金烏）。留空 = 無。
 
                 _byId[id] = d;
             }

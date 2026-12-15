@@ -399,6 +399,7 @@ ID=94 Name=饕餮印 Mode=Overhead FireInterval=1 SplitLv=2 Range=18 AreaRadius=
 - **冷卻**＝`FireInterval`，從施放算起；上一隻還在游也能再放，好幾隻會同時在場。
 - **大小**：武器 `BulletScale`（須彌珠）＝身長、粗細、頭爪、判定一起放大。能力珠：速度珠→游速、射程珠→`LifeTime`、攻速珠→`FireInterval` 與 `DotInterval`、追蹤珠→`HomingLv`、分裂珠→隻數。
 - **外觀（WeaponTable）**：`SpiritFxID` **必填**，指向 DipanVfx 的 SpiritFxTable（頭圖、無縫身體貼圖、爪、纏身與尾巴電弧、擺動與亂游手感；見 [DIPAN_VFX.md](DIPAN_VFX.md) §4e）。沒填或表裡沒有 ⇒ 按了沒反應（不扣魔、不進冷卻）。
+- **龍捲風（2026-12-14 夜鴉風暴）**：外觀表那一列 `Kind=Tornado` 時放出來的是龍捲風（漏斗＋盤旋烏鴉，見 [DIPAN_VFX.md](DIPAN_VFX.md) §4e〈龍捲風〉），游法、追蹤、傷害節拍完全同上；判定改成**貼地中心一點、半徑＝外觀表 `HitRadius`×`BulletScale`**。配方 106（正式：1 道、速度 3、5 秒、每 0.4 秒）、107（夢境：一次 3 道 `SplitLv 2`＋`SpreadSpacing 60`、冷卻 0.8 秒〔2026-12-14 作者：原 2 秒太久，專武要打爽〕、**內建追蹤 `HomingLv` 3**〔同日作者要求，不必裝追蹤珠就會追怪〕、速度 3.5、6 秒、每 0.3 秒）；武器 91 夜鴉風暴（傷害 10、耗魔 12）／92 夜鴉風暴(夢境)（傷害 30、耗魔 0），`SpiritFxID`＝3。
 - **目前只有玩家放**：`Scripts/Weapon/SpiritStrike.cs`（遊戲端：施放、追蹤目標、身體判定）＋ DipanVfx `SpiritBeast`（游法與外觀）。怪物拿到這種武器會跳「模式還沒搬進 WeaponCastService」警告。
 - 刻意不吃：集氣、連擊（一隻游 10 秒，疊連擊沒意義）、穿透／反彈（不碰牆、本來就整條穿過去）、`Range`、`Radius`（判定粗細看外觀表 `BodyWidth`）。
 

@@ -179,7 +179,7 @@ namespace DipanMapEditor.Preview
             _fire = default;
             if (_tele != null) { Destroy(_tele.gameObject); _tele = null; }
             if (_beam != null) { _beam.Kill(); _beam = null; }
-            if (_spirit != null) { _spirit.Kill(); _spirit = null; }
+            if (_spirit != null && (_spirit as Object) != null) _spirit.Kill(); _spirit = null;
             if (_sphere != null) { _sphere.Kill(); _sphere = null; }
             if (_figBody != null) { _figBody.color = FigColor; _figHead.color = FigColor; }   // 血球換外型時變過色
         }
@@ -413,7 +413,7 @@ namespace DipanMapEditor.Preview
         }
 
         // ── 靈獸：在鏡頭範圍內一直游（亂游，或追著參考人形）；游速、大小可調；表格改了 Restart 重放 ──
-        SpiritBeast _spirit;
+        ISpiritBody _spirit;   // 長條生物或龍捲風（2026-12-14，看表的 Kind）
         Rect StageRect()
         {
             float h = _cam.orthographicSize * 2f, w = h * _cam.aspect;
@@ -427,7 +427,7 @@ namespace DipanMapEditor.Preview
             {
                 if (SpiritFxDatabase.Get(CurrentId) == null) return;
                 Vector2 start = (Vector2)Origin + new Vector2(-2.3f, 0.6f);   // 從參考人形身上放出去
-                _spirit = SpiritBeast.Spawn(CurrentId, start, 0f, Mathf.Max(0.05f, SpiritScale), Mathf.Max(0.1f, SpiritSpeed),
+                _spirit = SpiritBodies.Spawn(CurrentId, start, 0f, Mathf.Max(0.05f, SpiritScale), Mathf.Max(0.1f, SpiritSpeed),
                                             1e6f, 120f, Layer, transform);
                 if (_spirit == null) return;
                 _spirit.Bounds = StageRect;

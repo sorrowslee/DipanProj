@@ -311,6 +311,25 @@
 
 ---
 
+### 龍捲風（`Kind=Tornado`，2026-12-14 夜鴉風暴）
+
+作者要三足金烏的專武「夜鴉風暴」：**用盤旋的烏鴉做成龍捲風在場地上迴旋**（之前沒有龍捲風類武器）。作者拍板：平常**亂游**、裝了追蹤珠才去追怪；**只造成傷害、不吸怪**；專武一次放 **3 個**；烏鴉用**程式畫的黑色剪影**（不花 GPT 額度）。
+
+- **不是新模式**：龍捲風就是另一種外觀的靈獸。SpiritFxTable 加 `Kind` 欄（空＝`Dragon` 長條生物；`Tornado`＝龍捲風）＋一組 `Tornado*`／`HitRadius`／`Dust*`／`Crow*`／`FeatherRate` 欄（Dragon 不讀；頭、身體、爪、電弧欄 Tornado 不讀）。游法（`Wander`／`EdgeMargin`）、淡入淡出、`SortingOrder`、`Dim` 兩種共用。
+- **共用介面**：`ISpiritBody`（DipanVfx）＝遊戲端 `SpiritStrike` 與預覽器唯一認的東西；`SpiritBodies.Spawn` 看 `Kind` 生 `SpiritBeast` 或 `SpiritTornado`。武器表、`WeaponModeSpec`、`PlayerController` 都沒動（`SpiritFxID` 照填）。
+- **游法**：直接用 `SpiritBeastMotion` 的「頭」當龍捲風貼地的中心點（亂游、碰畫面邊轉回、有目標就轉向）；畫面上緣多扣一個漏斗高的 0.8 倍，免得頂端出畫面。傷害判定＝貼地中心一點、半徑 `HitRadius`（×BulletScale）。
+- **照地圖通行（2026-12-14 作者要求）**：龍捲風貼地走，**牆 `'1'` 過不去、水/坑 `'2'` 與家具捲得過去**（＝飛行怪的 `MapNavGrid.IsFlyableWorld`）。`SpiritBeastMotion` 新增可選的 `Passable`（世界座標→能不能進；`null`＝不限制）＋`Clearance`（中心外圍再查四點的半徑），遊戲端 `SpiritStrike` 只對 `SpiritTornado` 設（淨空＝`TornadoBaseRadius`×大小）；**電龍等長條靈獸維持穿牆亂游**、預覽器沒地圖也不設。做法：前方 `max(0.5, 速度×0.35)`＋淨空處被擋 ⇒ 以 15° 為一格往兩側找空方向、固定往同一邊轉 0.6 秒（免得左右抖）；真的要撞進去 ⇒ 只動 x 或只動 y 沿牆滑，都不行就原地轉 90°。出生時若中心點旁淨空不足（玩家貼牆放），只擋中心點讓它走得出來。Python 模擬（L 型牆＋水塘，40 隻各 20 秒）0 幀進牆、水塘照捲。
+- **⚠ 修正（2026-12-14 晚）：畫面上半部打不到**——作者實測：怪站在畫面最上緣，龍捲風（含追蹤）怎樣都打不到。原因：傷害只在貼地中心一點，而游動範圍上緣先扣掉 0.8 個漏斗高（≈2.6）再加 `EdgeMargin` 2.2 的轉回緩衝 ⇒ 貼地中心到不了畫面上面將近一半；追蹤又被「邊緣往中間推」抵消。改：上緣只扣 0.25 個漏斗高（漏斗頂可以超出畫面）、表 3 `EdgeMargin` 0.8、`SpiritBeastMotion.TargetIgnoresEdge`（只有龍捲風設 true：有目標時不做邊緣轉回；目標本來就只挑畫面內的怪）。電龍等長條靈獸行為不變。
+- **⚠ 修正（2026-12-14）**：`SpiritStrike.HitAlongBody` 原本 `BodyPoints < 2` 就跳過——龍捲風只有 1 點 ⇒ **完全不扣血**（作者實測發現）。改成 `< 1`。
+- **畫面**（`SpiritTornado`＋`Custom/DipanTornado`）：
+  - 底部揚塵（`_Mode`=1）：單位圓網格壓成扁橢圓，極座標噪聲繞著轉。
+  - 漏斗（`_Mode`=0）：由下往上 28 段橫條，半徑 `TornadoBaseRadius`→`TornadoTopRadius`（`TornadoCurve` 控制張開）、上段左右搖擺（`TornadoSway`）＋跟著移動方向往後倒。橫向當圓柱正面投影（x＝sin φ），**斜向螺旋風帶**＋兩層噪聲沿 φ 捲（`TornadoSpin`）、往上捲（`TornadoRise`），兩側邊緣偏亮（`TornadoColor2`）當輪廓。同一個網格畫兩次：背面（暗、反向捲）在後、正面（較透）在前。
+  - 烏鴉：程序剪影 4 格拍翅（近黑＋淡紫邊＋金色小眼；`SpiritTornado.CrowFrames`），沿漏斗螺旋盤升（`CrowClimb`）、越下面轉越快（`CrowSpin`），到頂淡出、底部再冒出；繞到後面（畫面上方）變小變淡、排在正面漏斗之後；永遠面向飛行方向、跟著上升斜一點。
+  - 黑羽：從烏鴉身上沿切線往外甩、邊轉邊落、淡掉（`FeatherRate`）。
+  - 排序（O＝`SortingOrder`）：揚塵 O−3、背面漏斗 O−2、後面烏鴉 O−1、正面漏斗 O、前面烏鴉 O+1、黑羽 O+2。
+- **外觀怎麼定的**：Unity 外跑不了 shader，用 numpy 照抄 frag 與烏鴉幾何模擬（`TempImage/dipanvfx_work/tornado/tornado_sim.py`）。第一版只有噪聲風帶 ⇒ 像一根暗色柱子、看不出在轉；加了斜向螺旋帶（`band`）才像龍捲風；烏鴉 16 隻 0.42 寬偏小 ⇒ 預設改 20 隻、0.5 寬。
+- 表列：SpiritFxTable 3「夜鴉風暴」（`Kind=Tornado`、`Wander` 1.3、其餘預設）。⏳ **已編譯（DipanVfx／主遊戲／地圖編輯器 0 錯誤）、未實機**：大小、顏色、烏鴉數都是估的，請在預覽器「靈獸」分頁選第 3 列直接調。
+
 ## 4f. 血球（BloodSphereTable，2026-12-11）
 
 喝血統藥劑的變身演出用（取代原本的天雷＋煙塵＋電弧；演出流程見 [BLOODLINE.md](BLOODLINE.md) §5）：
@@ -380,7 +399,7 @@ shader 用 glslang 的 HLSL 前端（`glslangValidator -V -D`，UnityCG 用替�
 
 工具列「特效預覽器」→ 上方分頁切到「自製特效（shader）」。
 
-- **左**：八張表的每一列（地刺／火焰／地上燃燒／爆炸／傳送點／光束／靈獸／血球）。「重讀表格與圖」＝從磁碟重讀表和 png，會放棄未存的修改。
+- **左**：八張表的每一列（地刺／火焰／地上燃燒／爆炸／傳送點／光束／靈獸〔含龍捲風〕／血球）。「重讀表格與圖」＝從磁碟重讀表和 png，會放棄未存的修改。
 - **中**：舞台，用遊戲同一份程式與 shader 即時播。
   - 拍的是遠離地圖的角落 `(5000, 5000)`，有 1 單位格線。
   - 「參考人形」高約 1.95＝遊戲角色可見高度。

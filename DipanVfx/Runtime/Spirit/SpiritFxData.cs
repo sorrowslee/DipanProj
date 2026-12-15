@@ -14,6 +14,15 @@ namespace Dipan.Vfx
         Alpha = 1,
     }
 
+    /// <summary>靈獸的種類（2026-12-14）：長條生物（電龍、黑龍）或龍捲風（夜鴉風暴）。</summary>
+    public enum SpiritKind
+    {
+        /// <summary>長條生物：頭＋身體＋爪＋電弧（<see cref="SpiritBeast"/>）。</summary>
+        Dragon = 0,
+        /// <summary>龍捲風：漏斗＋繞著盤旋的剪影烏鴉＋甩出的黑羽（<see cref="SpiritTornado"/>）；頭、身體、爪、電弧欄都不讀。</summary>
+        Tornado = 1,
+    }
+
     /// <summary>
     /// SpiritFxTable 的一列：一種「靈獸」長什麼樣、怎麼游（2026-11-19，DipanVfx；說明見 readme/DIPAN_VFX.md §4e）。
     /// 武器表 <c>SpiritFxID</c> 指向這裡。靈獸＝釋放後在畫面裡亂游的長條生物（電龍、之後的火虎、冰鳳…），
@@ -27,6 +36,7 @@ namespace Dipan.Vfx
         public int ID;
         public string Name;
         public SpiritBlend Blend = SpiritBlend.Additive;
+        public SpiritKind Kind = SpiritKind.Dragon;
 
         // ── 頭 ──
         public Sprite Head; public string HeadPath = "";
@@ -91,13 +101,36 @@ namespace Dipan.Vfx
         public float TailArcLength = 0.9f;
         public float TailArcIntensity = 0.9f;
 
+        // ── 龍捲風（Kind=Tornado 才讀，2026-12-14 夜鴉風暴；長度都再乘武器 BulletScale）──
+        public float TornadoHeight = 3.2f;      // 漏斗高（世界單位；角色可見高約 1.95）
+        public float TornadoTopRadius = 1.15f;  // 漏斗頂端半徑
+        public float TornadoBaseRadius = 0.28f; // 漏斗底端（貼地）半徑
+        public float TornadoCurve = 1.7f;       // 漏斗張開的曲線（越大＝越晚張開、下段越細）
+        public float TornadoSway = 0.35f;       // 頂端左右搖擺幅度
+        public float TornadoSpin = 1.4f;        // 風帶旋轉速度（貼圖捲動，圈/秒）
+        public float TornadoRise = 0.55f;       // 風帶往上捲的速度
+        public Color TornadoColor = new Color(0.07f, 0.055f, 0.10f, 1f);    // 風的底色（暗）
+        public Color TornadoColor2 = new Color(0.42f, 0.36f, 0.55f, 1f);    // 風帶亮處／外緣
+        public float TornadoAlpha = 0.8f;       // 漏斗不透明度
+        public float HitRadius = 1.0f;          // 傷害判定半徑（以地面中心點量）
+        public Color DustColor = new Color(0.16f, 0.13f, 0.2f, 1f);         // 底部揚塵色
+        public float DustRadius = 1.35f;        // 底部揚塵半徑（0＝沒有）
+        public int CrowCount = 20;              // 盤旋的烏鴉數
+        public float CrowSize = 0.5f;          // 一隻烏鴉的寬（世界單位）
+        public Color CrowColor = Color.white;   // 烏鴉色（乘在程序剪影上；剪影本身是近黑＋一點紫邊、金色眼）
+        public float CrowSpin = 3.0f;           // 烏鴉繞圈角速度（弧度/秒；越下面越快）
+        public float CrowClimb = 0.16f;         // 烏鴉往上盤升的速度（漏斗高的比例/秒；到頂淡出、底部再冒出）
+        public float CrowOrbit = 1.15f;         // 烏鴉繞的半徑＝該高度漏斗半徑 × 這個
+        public float CrowFlapRate = 9f;         // 拍翅速度（格/秒，一輪 4 格）
+        public float FeatherRate = 6f;          // 每秒甩出幾根黑羽（0＝沒有）
+
         public float FadeIn = 0.3f;
         public float FadeOut = 0.5f;
         public int SortingOrder = 21900;      // 畫在地上物與角色之上（光束 22000 再上面）
         public float Dim = 1f;
         public string Note = "";
 
-        public bool IsUsable => Head != null || Body != null;
+        public bool IsUsable => Kind == SpiritKind.Tornado || Head != null || Body != null;
     }
 
     /// <summary>SpiritFxTable 載入與查詢。主遊戲由 VfxManager 載入；地圖編輯器的特效預覽器直接讀 DipanProj_Main 的 CSV。</summary>
@@ -150,6 +183,14 @@ namespace Dipan.Vfx
                     if (blend.Equals("Alpha", System.StringComparison.OrdinalIgnoreCase) || blend == "1" || blend == "遮擋") d.Blend = SpiritBlend.Alpha;
                     else if (blend.Equals("Additive", System.StringComparison.OrdinalIgnoreCase) || blend.Equals("Add", System.StringComparison.OrdinalIgnoreCase) || blend == "0" || blend == "發光") d.Blend = SpiritBlend.Additive;
                     else Debug.LogWarning($"[SpiritFx] {d.Name}：Blend「{blend}」看不懂（Additive／Alpha），用 Additive。");
+                }
+
+                string kind = row.Get("Kind", "").Trim();
+                if (kind.Length > 0)
+                {
+                    if (kind.Equals("Tornado", System.StringComparison.OrdinalIgnoreCase) || kind == "1" || kind == "龍捲風") d.Kind = SpiritKind.Tornado;
+                    else if (kind.Equals("Dragon", System.StringComparison.OrdinalIgnoreCase) || kind == "0" || kind == "長條") d.Kind = SpiritKind.Dragon;
+                    else Debug.LogWarning($"[SpiritFx] {d.Name}：Kind「{kind}」看不懂（Dragon／Tornado），用 Dragon。");
                 }
 
                 d.HeadPath = row.Get("Head", "").Trim();
@@ -222,6 +263,28 @@ namespace Dipan.Vfx
                 d.TailArcs = Mathf.Clamp(row.GetInt("TailArcs", d.TailArcs), 0, 8);
                 d.TailArcLength = Mathf.Max(0.05f, row.GetFloat("TailArcLength", d.TailArcLength));
                 d.TailArcIntensity = Mathf.Max(0f, row.GetFloat("TailArcIntensity", d.TailArcIntensity));
+
+                d.TornadoHeight = Mathf.Max(0.2f, row.GetFloat("TornadoHeight", d.TornadoHeight));
+                d.TornadoTopRadius = Mathf.Max(0.05f, row.GetFloat("TornadoTopRadius", d.TornadoTopRadius));
+                d.TornadoBaseRadius = Mathf.Max(0.02f, row.GetFloat("TornadoBaseRadius", d.TornadoBaseRadius));
+                d.TornadoCurve = Mathf.Clamp(row.GetFloat("TornadoCurve", d.TornadoCurve), 0.3f, 5f);
+                d.TornadoSway = Mathf.Max(0f, row.GetFloat("TornadoSway", d.TornadoSway));
+                d.TornadoSpin = row.GetFloat("TornadoSpin", d.TornadoSpin);
+                d.TornadoRise = row.GetFloat("TornadoRise", d.TornadoRise);
+                d.TornadoColor = VfxAssets.ParseColor(row.Get("TornadoColor", ""), d.TornadoColor);
+                d.TornadoColor2 = VfxAssets.ParseColor(row.Get("TornadoColor2", ""), d.TornadoColor2);
+                d.TornadoAlpha = Mathf.Clamp01(row.GetFloat("TornadoAlpha", d.TornadoAlpha));
+                d.HitRadius = Mathf.Max(0.05f, row.GetFloat("HitRadius", d.HitRadius));
+                d.DustColor = VfxAssets.ParseColor(row.Get("DustColor", ""), d.DustColor);
+                d.DustRadius = Mathf.Max(0f, row.GetFloat("DustRadius", d.DustRadius));
+                d.CrowCount = Mathf.Clamp(row.GetInt("CrowCount", d.CrowCount), 0, SpiritTornado.MaxCrows);
+                d.CrowSize = Mathf.Max(0.02f, row.GetFloat("CrowSize", d.CrowSize));
+                d.CrowColor = VfxAssets.ParseColor(row.Get("CrowColor", ""), d.CrowColor);
+                d.CrowSpin = row.GetFloat("CrowSpin", d.CrowSpin);
+                d.CrowClimb = Mathf.Max(0f, row.GetFloat("CrowClimb", d.CrowClimb));
+                d.CrowOrbit = Mathf.Max(0.1f, row.GetFloat("CrowOrbit", d.CrowOrbit));
+                d.CrowFlapRate = Mathf.Max(0f, row.GetFloat("CrowFlapRate", d.CrowFlapRate));
+                d.FeatherRate = Mathf.Clamp(row.GetFloat("FeatherRate", d.FeatherRate), 0f, 60f);
 
                 d.FadeIn = Mathf.Max(0.01f, row.GetFloat("FadeIn", d.FadeIn));
                 d.FadeOut = Mathf.Max(0.01f, row.GetFloat("FadeOut", d.FadeOut));

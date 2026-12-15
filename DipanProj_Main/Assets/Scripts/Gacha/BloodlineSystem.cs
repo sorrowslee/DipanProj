@@ -876,6 +876,15 @@ namespace Dipan.Gacha
                 stand.SetStyle(def.StandStyle);
             }
             else if (stand != null) stand.SetStyle(null);
+
+            // ⑰ 黑日（每 20～30 秒背後升起黑色太陽到頭頂、金線逐筆描出三足金烏、停一秒淡出；畫在角色之下；三足金烏，2026-12-14）
+            var blackSun = go.GetComponent<BloodlineBlackSun>();
+            if (!string.IsNullOrEmpty(def.SunStyle))
+            {
+                if (blackSun == null) blackSun = go.AddComponent<BloodlineBlackSun>();
+                blackSun.SetStyle(def.SunStyle);
+            }
+            else if (blackSun != null) blackSun.SetStyle(null);
         }
     }
 }

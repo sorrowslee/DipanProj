@@ -4,6 +4,41 @@
 > **本檔一律倒序（最新在最上）**，新條目直接加在這段註記下方。記錄格式與大小封存規則見 [DOCS_GUIDE.md](DOCS_GUIDE.md)。
 > 較舊條目（專案初期 ~ 2026-11-17，共 522 條；2026-08-21、2026-08-27、2026-10-01、2026-12-03 四次搬入）已**原文照錄**封存至 [archive/PROGRESS-archive.md](archive/PROGRESS-archive.md)，檔頭附逐條索引；查歷史脈絡去那裡，別當作已遺失。
 
+* [x] **三足金烏換 walk**（2026-12-15，作者給 `Downloads/ThreeLeggedGoldenCrow2-iso_walk_right-trimmed (1).png`，複本 `TempImage/bloodline_Nightcrowborn/seq3/src/`）：切割 0% 跨線、512 縮 256 → 23 張（原 12）；首尾差 1.2 倍平常幀差；大小 0.987 倍 idle；影子 walk 手填 X −1／Y 66（auto −7 被後飄袍子拉偏）。舊 12 張連 .meta 搬到 `backup_seq_s3_walk12_20261215/`。
+* [x] **三足金烏換新臉序列圖（⏳ 未實機）**（2026-12-14 晚，作者用新一般圖重跑 AutoSprite；合圖 `Downloads/ThreeLeggedGoldenCrow2-*`，複本 `TempImage/bloodline_Nightcrowborn/seq2/src/`）
+  ① 切割 0% 跨線、512 縮 256（`seq_down_sheet.py`）：idle 23、walk 12（trimmed）、attack 25→20、dead 25。這版 idle／walk／attack 是**側身向右**（舊版 3/4 正面），dead 正面倒下。沒有畫進圖的特效；idle 首尾差 1.4 倍平常幀差、walk 0.9。
+  ② **攻擊**：9～14 手臂往前伸到水平 → 15～17 抬手掌心朝前推出 → 停在高處；砍 21～25 定格（`seq2/backup_attack_cut_20261214/`），表B 192 `AttackReleaseFrame` 10 → **17**。attack 這組 AutoSprite 畫大 1.19 倍、腳底較低，`seq_measure` 體積比 1.000（遊戲自動正規化）⇒ 不填 `AttackScale`。
+  ③ **影子** 4 列重算；idle X 手填 −1（auto 11.2 被後飄長髮拉偏，踩地 −2.5），其餘 auto。
+  ④ 舊序列圖（含 .meta）整批搬到 `TempImage/bloodline_Nightcrowborn/backup_seq_s3_v1_20261214/`（連接資料夾不能刪檔，用搬的）。
+* [x] **三足金烏換新臉：一般圖＋六張立繪重畫**（2026-12-14 晚，作者：「三足金烏的臉真的不吸引人」；作者給兩張黑底圖：新一般圖（全身）、新臉特寫）
+  ① **一般圖**：`cutout_black.py` 門檻 4 → `holes_black.py`（Mac 沒 scipy，在雲端跑）→ `fit_sprite.py --top 100`（最高 101、腳底 864、腳中點 512）→ 覆蓋 `ArtSource/Bloodlines/Nightcrowborn/ThreeLeggedGoldenCrow.png`；舊檔 `TempImage/bloodline_Nightcrowborn/backup_sprite_s3_20261214/`、作者原圖 `ref/S3_author_v2_*`。⚠ 序列圖還是舊臉的 AutoSprite（要換再請作者重做）。
+  ② **立繪**：新 ChatGPT 對話附三張（舊 normal＝只取構圖／大小／畫風、新臉特寫＝臉與神冠、新一般圖＝站姿）先畫新 normal，再用 §8.2 那句一次出五張表情（共 2 次額度）。中途作者澄清：**手可以畫**（上次只是 angry 畫錯）⇒ prompt 改成「有手勢就要畫對：掌心方向、五指、解剖」。`grab_emo.sh` → `fit_talk_portrait.py --tall --top 100`（六張頂端 100～102，不必另外縮放）→ `check_bloodline_portraits.py` FAIL 0（WARN 同前：神冠尖）。六張舊圖（含稍早重產的 angry／hurt）備份 `backup_talk_s3_v1face_20261214/`。
+* [x] **夜鴉風暴：畫面上半部打不到怪（DipanVfx／主遊戲／地圖編輯器 Roslyn 0 錯誤）**（2026-12-14 晚，作者截圖：上緣的怪一直打我、龍捲風加追蹤也打不到）：貼地中心被游動範圍限制在畫面下半（上緣扣 0.8 漏斗高＋EdgeMargin 2.2），追蹤又被邊緣轉回抵消 ⇒ 上緣只扣 0.25 漏斗高、SpiritFxTable 3 `EdgeMargin` 0.8、新增 `SpiritBeastMotion.TargetIgnoresEdge`（龍捲風專用）。見 DIPAN_VFX §4e〈龍捲風〉。
+* [x] **夜鴉風暴（夢境）冷卻 2 → 0.8 秒**（2026-12-14 晚，作者：冷卻太久、專武就是讓玩家打爽的）：RecipeTable 107 `FireInterval`；測試武器 912 共用同一個配方一起變快；正式版 106（2.5 秒）沒動。同日再加**內建追蹤**：107 `HomingLv` 3（每秒轉 120°，同測試追蹤電龍），不用追蹤珠也會追畫面內最近的怪（碰牆仍照地圖通行繞）；正式版 106 仍是亂竄、靠追蹤珠才追。存活 6 秒不變 ⇒ 連按時場上最多約 7 輪×3＝21 道龍捲風。
+* [x] **三足金烏：出手幀 7 → 10、立繪 angry／hurt 重產（不畫手掌）**（2026-12-14 晚，作者回饋）
+  ① **出手幀**：作者「還不是正確的攻擊幀、要往後一點」⇒ 放大看第 5～14 張：7～8 手往前伸、9 開始上抬、**10 手掌立起往前推**＝施法那一下、11～14 停住 ⇒ 表B 192 `AttackReleaseFrame` 10。
+  ② **立繪**：作者「憤怒的手掌畫顛倒了」⇒（同晚作者澄清：不是不准畫手，只是那張畫錯） 新 ChatGPT 對話附 normal（洋紅底）各產一張 angry、hurt（2 次額度），prompt 明寫雙臂垂下、雙手完全藏在羽袖裡、情緒只在臉上；`grab_emo.sh` 去背 → `fit_talk_portrait.py --tall --top 100`；GPT 這兩張人畫小了約 4.5%（頂端 163／169 vs 其他 100）⇒ 以腳底為不動點放大 1.045／1.049 對齊。`check_bloodline_portraits.py` FAIL 0（WARN 同前：神冠尖）。舊圖備份 `TempImage/bloodline_Nightcrowborn/backup_talk_s3_20261214/`。
+* [x] **三足金烏神格特效：黑日（⏳ C# 七組件 Roslyn 0 錯誤、shader 未實機；`develop`、未 commit）**（2026-12-14，作者委託；見 [BLOODLINE.md](BLOODLINE.md) §5b〈`SunStyle`：黑日〉）
+  ① **規格**（作者選）：同其他背後異象的觸發（20～30 秒）、背後升起直徑約一身高的黑日到**整顆在頭頂上方**、日全蝕式金色日冕、金線**逐筆描出**三足金烏、描完停 1 秒淡出。全程式產生、不花 GPT 額度。
+  ② **金烏造型三版**：簡筆側身鳥 → 作者「太像小孩塗鴉、要古代遺跡符號的感覺」→ 青銅器雲紋版（沒採用）→ 作者給漢畫像石日中鳥拓片「直接做」＝定稿（S 頸細喙、圓身羽紋、揚起的平行長尾、三隻細長腳、胸前斑點）。
+  ③ **程式**：新增 `Scripts/Gacha/BloodlineBlackSun.cs`＋`Resources/Shaders/BloodlineBlackSun.shader`（日冕／黑盤／金環／距離貼圖金線）；表B 表頭加第 43 欄 `SunStyle`（只有 192 填 `BlackSun`，其他列沒補逗號）；`BloodlineTable`、`BloodlineSystem.ApplyGodhoodFx` 第 ⑰ 層、`PlayModeStaticReset`。逐筆描出＝每幀把新描到的線段補進距離貼圖（第一版靜態「描線順序」貼圖會讓還沒描的筆吃掉已描筆的光暈，作廢）。模擬與逐行移植比對在 `tools/art/bloodline_Nightcrowborn/fx/`。
+  <br>**作者要做的**：Unity 回前景匯入新檔、Reimport `BloodlineTable`；作弊面板給 3192 喝下（變身後 2～4 秒先演第一次）看大小、高度、亮度、描線速度；Console 若有 `Custom/BloodlineBlackSun` 錯誤記 PROBLEMS。
+* [x] **新血統：夜鴉 Nightcrowborn（夜鴉門徒 → 姑獲鳥 → 三足金烏）接進遊戲（⏳ 未實機；`develop`、未 commit；程式沒改）**（2026-12-14，作者委託「加入血統表、完善流程讓我可以測試」；見 [BLOODLINE.md](BLOODLINE.md) §8〈夜鴉系列〉）
+  ① **資料表（只新增列）**：表A 19（`DreamDramaId` 109）、表B 190～192（`BodyScale` 1／1.35／1.25、五屬性佔位、`AttackReleaseFrame` 9／7／7、192 `DreamWeaponId` 92）、ItemTable 3190～3192、BaseBloodRoll 3190、DramaTable 109／DramaTalkTable 301（TalkGroup 106）／LanguageTable 1023。九張改過的 CSV 欄數與鄰列一致、無重複 ID。
+  ② **美術安裝**：立繪 `GameAssets/Main/Characters/Talk/Nightcrowborn/{CrowDisciple,GuhuoBird,ThreeLeggedGoldenCrow}`（6 表情；GuhuoBird 加 `intro.png`），`check_bloodline_portraits.py` 三階 FAIL 0、檢查圖看過；成品瓶 `Resources/UI/Icons/Items/positions/bloodline/bloodline_Nightcrowborn.png`（`.meta` 照女妖瓶、換 guid）。體型對照表重跑（`lineup_06`：姑獲鳥最大、三足金烏與莫莉卡相當）。
+  <br>**作者要做的**：Unity Reimport 上述 CSV＋`ShadowAnchorTable`；`Project Tools → Sync Map Assets`（新 Talk／SequenceImage 資料夾）；作弊面板（L）給 3190～3192 實喝看轉換演出、立繪、體型、影子、出手幀；夢境要測就把 `DreamTutorialFlow.DebugForceBloodlineId` 填 192（測完改回 0）。
+* [x] **夜鴉血統正式序列圖接上：切割、砍第二拳、出手幀、影子（⏳ 未實機；`develop`、未 commit）**（2026-12-14，作者委託；合圖 12 張在作者的「下載」資料夾，複本 `TempImage/bloodline_Nightcrowborn/seq/src/`）
+  ① **切割**：`split_sheet.py`（`Editor/SpriteSheetSplitter.cs` 的 Python 移植）跨線率全 0%；這批格子是 **512**，照既有血統統一縮成 256（預乘 alpha LANCZOS，新工具 `TempImage/bloodline_Nightcrowborn/tools/seq_down_sheet.py` 順便出編號總覽 `seq/sheets/`）→ `SequenceImage/Nightcrowborn/<CrowDisciple｜GuhuoBird｜ThreeLeggedGoldenCrow>/{idle,walk,attack,dead}`（attack＝cast）。idle 13／22／17、walk 21／25／25、dead 各 25。六組循環首尾差 0.8～1.0 倍平常幀差（接得起來）；沒有畫進圖的特效；特徵逐張看過都在。
+  ② **攻擊**（作者：一、二階揮了兩次，只留第一次）：一階留 1～14（7～12 第一拳、13～14 收回；15～25 第二拳）、二階留 1～13（第 13 張跟第 1 張只差 1.25，14 起第二記）、三階只有一個抬手動作 ⇒ 照出手幀制砍掉 15～25 的定格尾巴。砍掉的在 `seq/backup_attack_cut_20261214/`。**出手幀（上半身右緣最遠的第一張）一階 9、二階 7、三階 7**——表B 190～192 還沒建，加血統時填 `AttackReleaseFrame`。
+  ③ **大小**：`seq_measure.py` 各動作顯示 0.99～1.04 倍 idle、dead 第一幀與 idle 等高 ⇒ 不縮圖、`AttackScale` 不填。
+  ④ **影子**：`ShadowAnchorTable` 12 列 `shadow_anchor.py` 算；一階 walk（被往後飄的披風拉到 −9.8／69.5，實際踩地 X 2.5／Y 61）與三階 walk X（長袍拉到 −11）改手填。三階長袍是「一段式」⇒ Y 比腳跟高約 8px，三動作一致、同莫莉卡，保留。
+* [x] **夜鴉風暴：三足金烏專武＝烏鴉龍捲風（⏳ DipanVfx／主遊戲／地圖編輯器 Roslyn 0 錯誤、未實機；`develop`、未 commit）**（2026-12-14，作者委託；見 [DIPAN_VFX.md](DIPAN_VFX.md) §4e〈龍捲風〉、[RECIPE_DESCRIBE.md](RECIPE_DESCRIBE.md)〈Spirit 靈獸〉）
+  ① **可行性與做法**：之前沒有龍捲風類武器。靈獸模式（電龍）已經有「放出去在畫面亂游、碰到的怪每隔一段時間受傷、有追蹤就追怪、淡出」，龍捲風＝換一種外觀、判定從「整條身體」變成「貼地中心一點」⇒ **不開新模式**：SpiritFxTable 加 `Kind`（`Tornado`）＋龍捲風欄，DipanVfx 新增 `ISpiritBody`／`SpiritBodies`／`SpiritTornado`／shader `Custom/DipanTornado`，`SpiritStrike` 與預覽器改認介面。武器表、WeaponModeSpec、PlayerController 都沒動。
+  ② **作者拍板**：亂移動、裝追蹤珠才追；只傷害不吸怪；專武一次 3 個；烏鴉用程式畫的黑色剪影（不花額度）。
+  ③ **外觀調法**：Unity 外跑不了 shader，numpy 照抄 frag 模擬（`TempImage/dipanvfx_work/tornado/`）：第一版只有噪聲風帶像一根暗柱子、看不出在轉 ⇒ 加斜向螺旋帶；烏鴉 16 隻 0.42 寬太小 ⇒ 20 隻 0.5 寬。
+  ④ **資料**：SpiritFxTable 3「夜鴉風暴」；配方 106（正式 1 道）／107（夢境 3 道）；武器 91 夜鴉風暴（傷害 10、耗魔 12）／92 夜鴉風暴(夢境)（傷害 30、耗魔 0）；道具 91（icon `icon_crowstorm`：GPT 金銅日芒護符框裡黑紫漩渦＋烏鴉、一次過，耗 2 次〔第一次「圖像生成失敗」重試〕）。三足金烏（192）還沒加進血統表 ⇒ `DreamWeaponId`＝92 等加血統時填。
+  ⑤ **測試武器**（同日作者要求，武器 92 沒有道具拿不到）：武器 912＋道具 912「測試・夜鴉風暴」＝夢境版（配方 107、一次 3 道），GM 區間自動不進抽選。
+  ⑥ **作者實測回饋兩點（同日修，Roslyn 7 組件 0 錯誤）**：(a) 打到怪不扣血 ⇒ `SpiritStrike` 判定要求身體 ≥2 點、龍捲風只有 1 點，改 ≥1；(b) 移動要照地圖通行：牆過不去、水/坑/家具捲得過去 ⇒ `SpiritBeastMotion` 加可選 `Passable`／`Clearance`（前方被擋提早轉開、撞上沿牆滑），只對龍捲風設 `MapNavGrid.IsFlyableWorld`，電龍不變。見 DIPAN_VFX §4e〈龍捲風〉。
 * [x] **女妖第三階改名：莫莉甘 → 莫莉卡**（2026-12-11 晚，作者；英文 `Morrigan` 不變）：表B 182 `DisplayName`、表A 說明、DramaTable 108、BaseBloodRoll／GroundEffectTable 15／RecipeTable 105／StandTable 備註、6 支程式的註解。文件較早段落仍用舊名（見 BLOODLINE §8〈改名〉）。
 * [x] **女妖之嚎：莫莉甘專武＋玩家武器＋測試武器（⏳ C# 主遊戲三組件 Roslyn 0 錯誤、未實機；`develop`、未 commit）**（2026-12-11，作者委託；見 [GROUND_EFFECT.md](GROUND_EFFECT.md)〈聲波〉、[BLOODLINE.md](BLOODLINE.md) §5d）
   ① **做法**：照佛光（Mode=Aura，按住開火、跟著身體的圓形範圍）。地面特效新增畫法 `RenderMode=SoundWave`＝**空氣擾動**：新檔 `Combat/SoundWaveDistortion.cs`＋shader `Resources/Shaders/SoundWaveDistort.shader`（GrabPass 扭曲圈內畫面、往外推的同心波＋亂流、波峰微亮＋輕微色散、外緣淡到 0 沒有邊線；shader 未經 Unity 編譯）。第一版是程式畫的發光音波環（`SoundWaveRings`），作者退件（要熱浪式的空氣擾動），舊檔移到 `TempImage/bansheestand_work/retired_soundwave_rings_20261211/`。預覽 `TempImage/bloodline_Bansheeborn/work/bansheewail_distort.gif`（AI 用 numpy＋cv2.remap 照抄 shader 公式模擬）。

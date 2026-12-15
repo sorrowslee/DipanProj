@@ -74,6 +74,7 @@ public static class PlayModeStaticReset
         TeleportFxDatabase.ResetForPlayMode();
         BeamFxDatabase.ResetForPlayMode();
         SpiritFxDatabase.ResetForPlayMode();      // 靈獸外觀表（SpiritBeast 不放池，沒有靜態狀態要清；VfxAssets.TextureLoader 只有地圖編輯器設）        // 光束外觀表（BeamVisual 本身不放池，沒有靜態狀態要清）
+        SpiritTornado.ResetForPlayMode();         // 龍捲風型靈獸的程序剪影（烏鴉、黑羽；DontSave 貼圖，2026-12-14 夜鴉風暴）
         BloodSphereDatabase.ResetForPlayMode();   // 血球設定表（BloodSphereFx 不放池、播完自毀，沒有靜態狀態要清）
         VfxAssets.ResetForPlayMode();
         PlayerBind.ResetForPlayMode();
@@ -124,6 +125,7 @@ public static class PlayModeStaticReset
         Dipan.Progress.ProofTable.ResetForPlayMode();            // 劇本證明表（ProofTable.csv）
         Dipan.Progress.ScriptRecords.ResetForPlayMode();         // 劇本紀錄：無存檔後備、這一趟新拿到的、OnProofClaimed 訂閱者
         Dipan.Gacha.BloodlineSystem.ResetForPlayMode();
+        BloodlineBlackSun.ResetForPlayMode();   // 黑日的線稿幾何快取（2026-12-14）
         Dipan.Flow.DreamTutorialFlow.ResetForPlayMode();   // 新手夢境教學開場：單例參考＋IsPlaying 旗標
         Dipan.Gacha.BloodlineTransformFxRunner.ResetForPlayMode();   // 變身演出的 IsPlaying（殘留會鎖死背包熱鍵）
         Dipan.UI.BloodlineIntroPanel.ResetForPlayMode();             // 立繪揭示面板的 IsShowing（同上，殘留一樣鎖死熱鍵）

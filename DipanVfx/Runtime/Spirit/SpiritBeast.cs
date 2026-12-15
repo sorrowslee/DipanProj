@@ -19,7 +19,7 @@ namespace Dipan.Vfx
     /// <item>纏身電弧（繞著身體、前半畫在上面後半畫在下面）＋尾端散開的電弧（<c>Custom/DipanArc</c>）。</item>
     /// </list>
     /// </summary>
-    public sealed class SpiritBeast : MonoBehaviour
+    public sealed class SpiritBeast : MonoBehaviour, ISpiritBody
     {
         const string BodyShader = "Custom/DipanSpiritBody";
         const string SpriteShader = "Custom/DipanAddSprite";
@@ -65,6 +65,12 @@ namespace Dipan.Vfx
         public IReadOnlyList<Vector2> BodyPoints => _pts;
         /// <summary>每個身體點的可見半寬（世界單位，＝傷害判定半徑）。</summary>
         public IReadOnlyList<float> HalfWidths => _half;
+
+        // ── ISpiritBody（2026-12-14：遊戲端／預覽器跟龍捲風共用一套）──
+        SpiritBeastMotion ISpiritBody.Motion => Motion;
+        float ISpiritBody.HeadHitScale => 1.3f;   // 頭圖比脖子寬
+        Func<Rect> ISpiritBody.Bounds { get => Bounds; set => Bounds = value; }
+        Func<Vector2, Vector2?> ISpiritBody.Target { get => Target; set => Target = value; }
 
         bool _stopping;
         float _stopT;

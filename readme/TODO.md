@@ -1427,3 +1427,20 @@
 - [ ] **作者實機看**（作弊面板給一瓶血統藥劑喝）：①血球大小包不包得住趴姿（尤其換成大體型血統時）②洶湧的猛度與節奏 ③換外型那一刻有沒有被看到（預覽器裡人形變色那一刻要被蓋住）④（2026-12-11 第一輪回饋後殘紅預設關；想要的話表的 `TintStrength` 填 0.5 左右看乘色版）⑤高峰的畫面震動量 ⑥演出約 8 秒可不可以。⑧（神化）喝第 3 階藥劑：開始洶湧時有沒有轉金、金色與高光在遊戲背景上好不好看（第 2 列 `GoldSpecular`／金色四色可在預覽器調）⑦（第一輪回饋後）殭屍→毛殭等大體型換血統包不包得住、倒到 40% 冒出會不會太早（還在倒就冒）——太早就調 `BloodlineTransformFxRunner.SphereStartAtFall`。全部可在地圖編輯器「特效預覽器 → 自製特效 → 血球」調、存回表。
 - [ ] shader 只做過語法檢查與 numpy 模擬，**Unity 實際編譯／Metal 下的外觀還沒看過**；Console 若有 `Custom/DipanBloodSphere` 的錯誤，記 PROBLEMS。
 - [ ] 變身還是**沒有音效**（同 BLOODLINE §8 既有缺口）：血球冒出、洶湧、縮回是最該有聲音的瞬間。
+
+## 夜鴉風暴（三足金烏專武，2026-12-14；見 [DIPAN_VFX.md](DIPAN_VFX.md) §4e〈龍捲風〉）
+
+- [ ] **作者**：Unity 回到前景讓它匯入新檔（`DipanVfx/Runtime/Spirit/ISpiritBody.cs`、`SpiritTornado.cs`、shader `DipanTornado.shader`、`icon_crowstorm.png`）；Reimport `SpiritFxTable`／`RecipeTable`／`WeaponTable`／`ItemTable`。
+- [ ] **作者實機看**：作弊面板給道具 **912 測試・夜鴉風暴**（夢境版 3 道；GM 區間傷害＝每下目標最大血量 10%，2026-12-14 作者要求加）或 **91 夜鴉風暴**（正式，1 道）到競技場。看：①漏斗大小、顏色在各種地板上讀不讀得出來 ②烏鴉大小／數量／轉速 ③黑羽量 ④游速與亂竄程度、裝追蹤珠會不會去追怪 ⑤傷害節拍（2026-12-14 修好不扣血）⑥碰到牆會不會提早轉開／沿牆滑、會不會卡在牆角，水／坑與家具是否照樣捲過去；追的怪在牆後時會貼著牆滑，不會繞路（沒有尋路）。外觀都在地圖編輯器「特效預覽器 → 自製特效 → 靈獸」第 3 列調、存回表。
+- [ ] shader 只做過 numpy 模擬，**Unity 實際編譯／Metal 下的外觀還沒看過**；Console 若有 `Custom/DipanTornado` 的錯誤，記 PROBLEMS。
+- [ ] 加夜鴉血統時：表B 192 `DreamWeaponId` 填 **92**。
+- [ ] 正式道具 91 目前沒有取得途徑（之後放兌換所或劇本）。
+
+## 夜鴉血統（2026-12-14 起；角色圖、立繪、成品瓶、專武、序列圖已做，血統表還沒加）
+
+- [x] ~~加進血統表~~ → 2026-12-14 已加（表A 19、表B 190～192、藥劑 3190～3192、血統池、夢境台詞 109、立繪、成品瓶），見 PROGRESS。
+- [ ] **作者**：Reimport `BloodlineSeriesTable`／`BloodlineTable`／`ItemTable`／`BaseBloodRoll`／`DramaTable`／`DramaTalkTable`／`LanguageTable`／`ShadowAnchorTable`；`Project Tools → Sync Map Assets`。
+- [ ] **作者實機看**（作弊面板 L 給 3190／3191／3192）：①轉換演出與揭示面板立繪（姑獲鳥用 intro.png）②體型 1／1.35／1.25 ③四個動作（「動作」分頁）：一階 walk 有幾張身體轉向鏡頭（AutoSprite 原圖）會不會晃、出手幀 9／7／17 的時機（三階 2026-12-14 換新臉側身序列圖後改 17） ④影子（三階長袍）⑤對話立繪。⑥夢境：**2026-12-14 已依作者要求把 `DreamTutorialFlow.DebugForceBloodlineId` 設成 192**（新手夢境固定三足金烏）→ 看三足金烏＋夜鴉風暴＋台詞，**測完要改回 0**（恢復隨機）。
+- [ ] 五屬性是佔位值。
+- [ ] **黑日（三階神格特效，2026-12-14）實機看**：Reimport `BloodlineTable`、喝 3192（變身後 2～4 秒先演一次，之後每 20～30 秒）：①太陽大小與高度（角色在畫面上半時頂端會不會被切，必要時降 `EndY`／縮 `SunDiameter`）②日冕亮度在各種地板上（Linear 色彩下可能比模擬亮，調 shader `_CoronaGain`）③金線粗細與描線速度（`LineWidth`／`DrawTime`）④面向左時金烏鏡射 ⑤倒地時收掉。shader 只做過 numpy 模擬，**Unity 編譯／Metal 外觀還沒看過**。
+- [ ] 下載資料夾的 12 張合圖 AI 刪不掉（複本在 `TempImage/bloodline_Nightcrowborn/seq/src/`），作者自行處理。
