@@ -58,7 +58,23 @@ public class PlayerSpriteLibrary
     static string Key(string bloodline, string state)
         => $"{(bloodline ?? "").Trim().ToLowerInvariant()}/{(state ?? "").Trim().ToLowerInvariant()}";
 
-    static readonly string[] PrewarmStates = { "idle", "walk", "attack", "dead" };
+    static readonly string[] PrewarmStates = { "idle", "walk", "attack", "dead", DormantIn, DormantLoop, DormantBurst };
+
+    // ── 「蟄伏」（idle 一陣子後播的特殊動作，2026-12-16 太歲第一個用）──
+    // 資料夾有這三個就自動啟用（不用填表）：dormant_in（進入，播一次）→ dormant_loop（循環）；dormant_burst＝解除時疊在原位的爆開特效。
+    // ⚠ 這三組圖是**離線對齊在 idle 的畫布上**烘出來的（腳底、中心都對 idle 第 1 幀），所以顯示縮放用 idle 的、
+    //   pivot 也用 **idle 的**（<see cref="PivotStateOf"/>）——不能各自用自己第一幀量：肉球的底緣比腳高，
+    //   體型≠1（太歲 1.56）時各算各的 pivot 會讓肉球整顆上下錯位。
+    public const string DormantIn = "dormant_in";
+    public const string DormantLoop = "dormant_loop";
+    public const string DormantBurst = "dormant_burst";
+
+    /// <summary>某動作的腳底 pivot 要拿哪個動作的可見框來算。蟄伏三組一律跟 idle 走（見上方註解），其餘用自己。</summary>
+    public static string PivotStateOf(string state)
+    {
+        string s = (state ?? "").Trim().ToLowerInvariant();
+        return (s == DormantIn || s == DormantLoop || s == DormantBurst) ? "idle" : state;
+    }
 
     /// <summary>
     /// **分幀預熱**某血統的外型（2026-11-09，PROBLEMS E47）：把 <see cref="PlayerAnimator.Setup"/> 會用到的重活先做掉——
@@ -204,7 +220,7 @@ public class PlayerSpriteLibrary
     float FootPivotFor(string bloodline, string state, float bodyScale)
     {
         if (bodyScale <= 0.01f || Mathf.Approximately(bodyScale, 1f)) return 0.5f;
-        if (!TryGetVisibleBox(bloodline, state, out var size, out var offset, out var canvas)) return 0.5f;
+        if (!TryGetVisibleBox(bloodline, PivotStateOf(state), out var size, out var offset, out var canvas)) return 0.5f;
         return FootPivotY(VisibleBottomFraction(size, offset, canvas), bodyScale);
     }
 
@@ -224,7 +240,7 @@ public class PlayerSpriteLibrary
     {
         if (frames == null || frames.Length == 0) return frames;
         if (Mathf.Approximately(bodyScale, 1f)) return frames;
-        if (!TryGetVisibleBox(bloodline, state, out var size, out var offset, out var canvas)) return frames;
+        if (!TryGetVisibleBox(bloodline, PivotStateOf(state), out var size, out var offset, out var canvas)) return frames;
 
         float fy = VisibleBottomFraction(size, offset, canvas);
         float pivotY = FootPivotY(fy, bodyScale);

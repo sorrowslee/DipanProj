@@ -325,3 +325,16 @@ characters/nightcrowborn/threeleggedgoldencrow/idle,-1,66.0,75,manual,23,256,256
 characters/nightcrowborn/threeleggedgoldencrow/walk,-1,66,85,manual,23,256,256,2026-12-15 換 walk（23 張）：手填——auto X −7 被後飄的袍子拉偏（踩地帶中心 +4），X／Y 跟 idle 一致（−1／66）免得起步影子跳；寬照 auto
 characters/nightcrowborn/threeleggedgoldencrow/attack,-3.8,49.4,109,auto,20,256,256,2026-12-14 晚換新臉序列圖：AI 用 shadow_anchor.py 離線算（attack 這組畫大 1.19 倍、腳底較低，數值是 attack 畫布的 px）
 characters/nightcrowborn/threeleggedgoldencrow/dead,-2.5,76.2,135,auto,25,256,256,2026-12-14 晚換新臉序列圖：AI 用 shadow_anchor.py 離線算
+characters/fleshborn/shirou/attack,2.0,76,88,manual,10,256,256,2026-12-16 正式序列圖；手填 Y：auto 81.4 比後腳底（75）高，弓步前後腳分很開
+characters/fleshborn/shirou/dead,6.5,73.0,87,auto,25,256,256,2026-12-16 正式序列圖（AutoSprite），AI 用 shadow_anchor.py 離線算
+characters/fleshborn/shirou/idle,-0.5,60.5,59,auto,21,256,256,2026-12-16 正式序列圖（AutoSprite），AI 用 shadow_anchor.py 離線算
+characters/fleshborn/shirou/walk,3.0,62.5,62,auto,25,256,256,2026-12-16 正式序列圖（AutoSprite），AI 用 shadow_anchor.py 離線算
+characters/fleshborn/taisui/idle,0.5,60.5,95,auto,25,256,256,2026-12-16 正式序列圖（AutoSprite），AI 用 shadow_anchor.py 離線算
+characters/fleshborn/taisui/dead,5.0,78.5,130,auto,25,256,256,2026-12-16 正式序列圖（AutoSprite），AI 用 shadow_anchor.py 離線算（dead 先用 fix_dead_scale 縮 0.90 對齊 idle）
+characters/fleshborn/taisui/attack,0.0,61.5,108,auto,14,256,256,2026-12-16 正式序列圖（AutoSprite），AI 用 shadow_anchor.py 離線算
+characters/fleshborn/taisui/walk,-0.2,63.0,81,auto,25,256,256,2026-12-16 正式序列圖（AutoSprite），AI 用 shadow_anchor.py 離線算
+characters/fleshborn/taisui/dormant_loop,6.5,65.2,87,auto,25,256,256,2026-12-16 蟄伏肉球循環（AI 烘的、對齊 idle 畫布），shadow_anchor.py 離線算；dormant_in 期間程式在 idle↔此列之間漸變，不查表
+characters/fleshborn/fleshling/idle,1.5,61,75,manual,22,256,256,2026-12-16 正式序列圖；手填：auto（-1.0／68.7）被垂到靴邊的長袍拉高，量最底 6px 踩地帶中心 X 1.5、最低點 Y 61
+characters/fleshborn/fleshling/walk,2,60,76,manual,21,256,256,2026-12-16 正式序列圖；手填：auto（-19.2／66.9）被往後飄的長袍拉偏，量最底 6px 踩地帶 X 2、Y 59～61
+characters/fleshborn/fleshling/attack,-2.8,66.5,98,auto,10,256,256,2026-12-16 正式序列圖（AutoSprite），AI 用 shadow_anchor.py 離線算
+characters/fleshborn/fleshling/dead,-8.5,76.0,107,auto,25,256,256,2026-12-16 正式序列圖（AutoSprite），AI 用 shadow_anchor.py 離線算

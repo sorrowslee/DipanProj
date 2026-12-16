@@ -55,6 +55,9 @@
 | `TrailSpikeID` | 軌跡地刺 ID（引用 `GroundSpikeTable`，2026-11-17）：沿子彈飛行路徑每隔 `TrailStep` 從地底刺出一組尖刺（**地刺類武器**用這個）；留空 / 0 = 不觸發。見 [GROUND_SPIKE.md](GROUND_SPIKE.md) |
 | `SpiritFxID` | 靈獸外觀 ID（引用 `SpiritFxTable`，2026-11-19，DipanVfx）：`Mode=Spirit` 必填（1＝電龍）。頭、身體、爪、電弧與游法手感都在那張表。見 [DIPAN_VFX.md](DIPAN_VFX.md) §4e、[RECIPE_DESCRIBE.md](RECIPE_DESCRIBE.md)〈Spirit 靈獸〉 |
 | `FlameStyleID` | 子彈火焰 ID（引用 `FlameTable`，2026-11-18，DipanVfx）：子彈身上燒一團 shader 火（不跟子彈旋轉、依速度往後拖，分裂的子彈也有）；通常搭配把子彈圖留空。見 [DIPAN_VFX.md](DIPAN_VFX.md) §3 |
+| `BlastEffectID` | 結束爆炸特效 ID（引用 `VfxTable`，2026-12-16 太歲彈）：只有 Normal；配方 `AreaRadius` > 0 的子彈結束（撞停或時間到）時在原地播，大小＝那一列 Scale × 爆炸半徑（Scale 調成「半徑 1 剛好蓋滿」） |
+| `TrailBurstID` | 軌跡爆炸 ID（引用 `ExplosionTable`，2026-12-16 太歲彈）：配合配方 `TrailStep` 沿路每隔一段噴一次 shader 爆炸；只開煙層（火球 0 團、`FlashSize`／`RingWidth`／`SparkCount` 0）的列＝揚起的塵土（ExplosionTable 5）。`BulletStyle=FleshBall` 時從球的後下方冒、大小跟球、依 Y 排序（`VfxManager.SpawnExplosion` 帶排序的多載） |
+| `BulletStyle` | 子彈外觀樣式（2026-12-16 太歲彈）：只有 Normal；空＝一般子彈；`FleshBall`＝貼地滾動的肉球（`Weapon/FleshBallVisual.cs`：從腳邊出發、依速度滾動、殘影、撞擊壓扁＋命中定格、影子、依球底 Y 排序、血漬落在球底） |
 | `HitBurstID` | 擊中爆炸 ID（引用 `ExplosionTable`，2026-11-18，DipanVfx）：命中／落地時炸一次 shader 爆炸；拋物線落地的大小跟傷害半徑（`AreaRadius×BulletScale`）連動。見 [DIPAN_VFX.md](DIPAN_VFX.md) §4b |
 | `SummonEffectID` | 召喚特效 ID（引用 `VfxTable`）：**召喚型武器**（`Mode=Summon`）施放時在**每個生怪點**播一次，怪物**同一幀一起出現**（邊播特效邊出現）；留空 / 0 = 不播、無特效直接生怪。見 [VFX.md](VFX.md)、[BOSS_MODULE.md](BOSS_MODULE.md) |
 

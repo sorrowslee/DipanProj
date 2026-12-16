@@ -1444,3 +1444,18 @@
 - [ ] 五屬性是佔位值。
 - [ ] **黑日（三階神格特效，2026-12-14）實機看**：Reimport `BloodlineTable`、喝 3192（變身後 2～4 秒先演一次，之後每 20～30 秒）：①太陽大小與高度（角色在畫面上半時頂端會不會被切，必要時降 `EndY`／縮 `SunDiameter`）②日冕亮度在各種地板上（Linear 色彩下可能比模擬亮，調 shader `_CoronaGain`）③金線粗細與描線速度（`LineWidth`／`DrawTime`）④面向左時金烏鏡射 ⑤倒地時收掉。shader 只做過 numpy 模擬，**Unity 編譯／Metal 外觀還沒看過**。
 - [ ] 下載資料夾的 12 張合圖 AI 刪不掉（複本在 `TempImage/bloodline_Nightcrowborn/seq/src/`），作者自行處理。
+
+## 肉芝血統（Fleshborn，第 20 系列）— 2026-12-15
+
+- [ ] **作者**：Reimport `BloodlineSeriesTable`／`BloodlineTable`／`ItemTable`／`BaseBloodRoll`／`DramaTable`／`DramaTalkTable`／`LanguageTable`／`ShadowAnchorTable`；`Project Tools → Sync Map Assets`（新 Talk／SequenceImage 資料夾）。
+- [ ] **作者實機看**（作弊面板 L 給 3200／3201／3202）：轉換演出與揭示面板立繪、對話立繪（太歲寬版）、成品瓶在背包的大小。
+- [x] ~~肉芝人、視肉正式序列圖、太歲 walk~~ → 2026-12-16 已接上（出手幀 5／6、影子重算），見 PROGRESS。
+- [x] ~~太歲 idle／attack／dead 正式序列圖~~ → 2026-12-16 已接上（出手幀 11、dead 縮 0.90），見 PROGRESS。
+- [ ] 實機調 `BodyScale`（目前 1／1.2／1.56；太歲 2026-12-16 作者已調）。太歲 AutoSprite 攻擊是出拳、肉鞭沒動（概述原想肉鞭抽擊），作者決定要不要重做或靠專武／特效補。視肉 idle 首尾差 1.8 倍，實機看會不會跳。
+- [ ] ~~**正式序列圖**：目前是暫代（夜鴉門徒／饕餮／克蘇魯），作者用 `ArtSource/Bloodlines/Fleshborn/` 三張做 AutoSprite 後替換；同時重填表B `AttackReleaseFrame`、重算 `ShadowAnchorTable` 12 列（肉芝人袍尾低於 780，影子大概要手填）、實機調 `BodyScale`、重跑 `bloodline_lineup.py`。太歲六條肉鞭若序列圖畫不穩，作者說改用無觸手版。~~
+- [ ] 太歲 `DreamWeaponId` 暫借 79 饕餮印；三階專屬武器與神格特效之後再做。
+- [ ] **太歲彈（2026-12-16，Roslyn 0 錯誤、未實機）**：作者 Unity 編譯 → Reimport `RecipeTable`／`WeaponTable`／`ItemTable`／`VfxTable`／`BloodlineTable` → 作弊面板（L）拿 **913 測試・太歲彈**（夢境版）與 **93 太歲彈** 試射。要看：沉重感（速度 6／7）、塵土（ExplosionTable 5，可在地圖編輯器預覽器調；`TrailStep` 0.7／0.45）、爆炸範圍＝球半徑 ×1.1（1.31／0.79）與爆裂特效大小、滾動方向與轉速、殘影會不會太密、撞怪定格會不會卡、爆裂大小是不是剛好蓋滿傷害範圍（VfxTable 64 Scale 0.43）、5 秒是否太長、追蹤 2（每秒 90°，同日從 7 放緩）轉彎半徑合不合適。數值都是起手值，武器工坊可即時調。玩家版有沒有要進抽選池、道具文案（AI 擬）作者再定。
+- [ ] **新手夢境暫時固定太歲**：`DreamTutorialFlow.DebugForceBloodlineId` = 202（2026-12-16 作者要求，原本 192 三足金烏）——測完改回 0（隨機）。
+- [ ] **太歲蟄伏（2026-12-16，Roslyn 0 錯誤〔同日補編〕、未實機）**：作者 Unity 編譯（改了 `PlayerAnimator`／`PlayerController`／`PlayerSpriteLibrary`，新增 `PlayerDormantBurst.cs`）→ Reimport `ShadowAnchorTable` → `Sync Map Assets`（新資料夾 `dormant_in／dormant_loop／dormant_burst`）→ 變太歲站 5 秒看：idle→變身接縫、漩渦換圖、肉球是否貼地、影子漸變、走一步／開火時爆開位置與翻面（朝左時）、爆開在暗場景的亮度。可調：`PlayerController` **Dormant Idle Seconds**（預設 5）。已知：預約後要等 idle 回第 1 張（太歲 25 張≈2 秒）才開始；被擊退也會解除；作弊面板沒有蟄伏預覽鍵。
+- [ ] 五屬性是佔位值。
+

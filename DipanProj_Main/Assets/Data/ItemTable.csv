@@ -170,10 +170,15 @@ ID,Name,Category,EquipSlot,IconPath,MaxStack,Description,TipStats,TipLore,Weapon
 3190,1階夜鴉血統藥劑,Bloodline,None,UI/Icons/Items/positions/bloodline/bloodline_BaseBottle,1,一次性的血統藥劑,黑羽蔽身，束髮冷眸,墨黑色的液體中沉浮著細小羽毛，即使倒置瓶身，羽毛仍緩緩向下飄落。,,,,,,,190,,,,,,,
 3191,2階夜鴉血統藥劑,Bloodline,None,UI/Icons/Items/positions/bloodline/bloodline_BaseBottle,1,一次性的血統藥劑,烏首弓背，長肢利爪,青黑色的液體不斷翻湧，每逢深夜，瓶中便傳出如同女子哭泣的鳥鳴。,,,,,,,191,,,,,,,
 3192,3階夜鴉血統藥劑,Bloodline,None,UI/Icons/Items/positions/bloodline/bloodline_BaseBottle,1,一次性的血統藥劑,玄衣金冠，異瞳藏日,漆黑的液體中央懸著一輪金邊黑日，周圍的光芒皆被其緩緩吞噬。,,,,,,,192,,,,,,,
+3200,1階肉芝血統藥劑,Bloodline,None,UI/Icons/Items/positions/bloodline/bloodline_BaseBottle,1,一次性的血統藥劑,赤芝附體，異肉初生,赤褐色液體中漂浮著細小肉芝，每當瓶身晃動，碎裂的菌肉便會重新聚合。,,,,,,,200,,,,,,,
+3201,2階肉芝血統藥劑,Bloodline,None,UI/Icons/Items/positions/bloodline/bloodline_BaseBottle,1,一次性的血統藥劑,玄冠蔽目，菌肉不滅,漆黑液體中浮動著銀白菌絲，兩枚蒼白的眼狀物始終凝視著瓶外。,,,,,,,201,,,,,,,
+3202,3階肉芝血統藥劑,Bloodline,None,UI/Icons/Items/positions/bloodline/bloodline_BaseBottle,1,一次性的血統藥劑,赤筋鑄體，六鞭鎮厄,暗紅色液體中盤踞著六束活肉，如心臟般搏動，彷彿隨時都會撐破瓶身。,,,,,,,202,,,,,,,
 907,測試・古神黑洞,Weapon,Weapon,UI/Icons/Equipment/icon_voidmaw,1,黑洞測試武器,在滑鼠位置放出黑洞：圈內小怪原地束縛 2 秒（原地走路、不能攻擊），第 1 秒受到一次傷害 150，被打死的怪捲入黑洞消失；頭目不受束縛,（測試武器，不會出現在抽選）,907,,,,,,,,,
 908,測試・誅魔之刃,Weapon,Weapon,UI/Icons/Equipment/icon_zhumo,1,誅魔之刃測試武器,夢境版：一次擲出 3 把黑劍（扇形 60°），每把如黑色閃電般在敵人之間連鎖貫穿 5 次（各打 6 隻），先鎖各自前方 25° 內最近的怪,（測試武器，不會出現在抽選；GM 區間傷害＝每下目標最大血量 10%）,908,,,,,,,,,
 909,測試・死氣波,Weapon,Weapon,UI/Icons/Equipment/icon_deathwave,1,死氣波測試武器,夢境版：同時放出 3 道死氣光束（扇形 60°），光束會彎向敵人追蹤,（測試武器，不會出現在抽選；GM 區間傷害＝每下目標最大血量 10%）,909,,,,,,,,,,,,,
 910,測試・慾望地獄,Weapon,Weapon,UI/Icons/Equipment/icon_lustbomb,1,慾望地獄測試武器,夢境版：上下左右四邊各拋進 3 顆炸彈落在滑鼠附近（共 12 顆、顏色各自隨機）,（測試武器，不會出現在抽選）,910,,,,,,,,,,,,,
 911,測試・女妖之嚎,Weapon,Weapon,UI/Icons/Equipment/icon_bansheewail,1,女妖之嚎測試武器,夢境版：按住放出大範圍哀嚎聲波（半徑 4），持續傷害並緩速圈內敵人,（測試武器，不會出現在抽選；GM 區間傷害＝每下目標最大血量 10%）,911,,,,,,,,,,,,,
 91,夜鴉風暴,Weapon,Weapon,UI/Icons/Equipment/icon_crowstorm,1,法術,喚出一道烏鴉盤旋的黑色龍捲風在畫面裡亂竄，捲到的敵人持續受傷,夜鴉聚成的風不吹向任何地方，只是一路吞掉擋在前面的光。,91
+93,太歲彈,Weapon,Weapon,UI/Icons/Equipment/icon_taisuibomb,1,法術,滾出一顆太歲肉球直線前進，撞到敵人或牆就炸開，波及周圍的敵人,太歲以血肉為土；滾過之處，地上便多一道擦不掉的紅。,93
 912,測試・夜鴉風暴,Weapon,Weapon,UI/Icons/Equipment/icon_crowstorm,1,夜鴉風暴測試武器,夢境版：一次放出 3 道烏鴉盤旋的黑色龍捲風（扇形散開）在畫面裡亂竄 6 秒，捲到的敵人每 0.3 秒受傷；裝追蹤珠會追怪,（測試武器，不會出現在抽選；GM 區間傷害＝每下目標最大血量 10%）,912
+913,測試・太歲彈,Weapon,Weapon,UI/Icons/Equipment/icon_taisuibomb,1,太歲彈測試武器,夢境版：每秒滾出一顆太歲肉球追著敵人跑，撞到牆或敵人會彈開、越撞越快，5 秒後炸開,（測試武器，不會出現在抽選；GM 區間傷害＝每下目標最大血量 10%）,913

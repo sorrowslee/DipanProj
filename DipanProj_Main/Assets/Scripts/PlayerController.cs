@@ -114,6 +114,14 @@ public class PlayerController : MonoBehaviour, IDamageable
              "作者 2026-12-07 先定 0.12；12fps 一格約 0.083 秒，低於 0.08 大概看不到舉手、高於 0.2 會覺得武器反應慢。")]
     public float AttackWindupSeconds = 0.12f;
 
+    [Header("蟄伏（idle 一陣子後的特殊動作）")]
+    [Tooltip("蟄伏等待秒數（Dormant Idle Seconds）：站著不動、沒在攻擊多少秒後播「蟄伏」。\n" +
+             "只有序列圖資料夾有 dormant_in／dormant_loop 的血統才有（2026-12-16 目前只有太歲：縮成肉球）。\n" +
+             "一移動或攻擊就立刻解除、原位噴血肉爆開（dormant_burst）。作者 2026-12-16 定 5 秒；≤0＝關閉。")]
+    public float DormantIdleSeconds = 5f;
+    private float _dormantIdleTimer;
+    private bool _dormantAllowedThisFrame;   // 本幀走的是「一般操作」路徑（介面擋輸入／被控制／教學鎖移動都不算站著發呆）
+
     // 舉手中的這一發（出手幀制）。三種：離散武器的一發、持續型（雷射／佛光）的開啟、集氣武器的按下。
     private enum WindupKind { Discrete, Continuous, Charge }
     private bool _windupActive;
@@ -479,6 +487,7 @@ public class PlayerController : MonoBehaviour, IDamageable
     {
         // 左鍵開火閘門要每幀都更新（含下面「介面擋輸入」提早 return 的幀），按下那一刻的判斷才不會漏。
         UpdateMouseFireGate();
+        _dormantAllowedThisFrame = false;
 
         // 死亡後鎖住一切操作（移動/攻擊/切武器）；死亡動畫已在 Die() 觸發、Death 狀態定住。
         if (_isDead) { _moveInput = Vector2.zero; return; }
@@ -593,6 +602,7 @@ public class PlayerController : MonoBehaviour, IDamageable
 
         TickOrbitalExpiry();
 
+        _dormantAllowedThisFrame = true;
         HandleVisuals();
     }
 
@@ -643,6 +653,31 @@ public class PlayerController : MonoBehaviour, IDamageable
             _playerAnim.SetState(PlayerAnimator.State.Attack, currentSpeed);
         else
             _playerAnim.SetState(currentSpeed > 0.1f ? PlayerAnimator.State.Walk : PlayerAnimator.State.Idle, currentSpeed);
+
+        TickDormant(!wantAttack && !moving);
+    }
+
+    /// <summary>
+    /// 蟄伏計時（2026-12-16）：一般操作路徑下、畫面在播 idle、沒按開火、沒舉手／集氣 ⇒ 累積秒數，滿 <see cref="DormantIdleSeconds"/> 就預約
+    /// （<see cref="PlayerAnimator.RequestDormant"/>，等 idle 回到第 1 張才開始）。解除不在這裡：玩家一走／一攻擊，
+    /// SetState／BeginWindup／EnterRelease 會自己解除並噴爆開。過場與主角被藏起來時靜默解除、不計時。
+    /// </summary>
+    private void TickDormant(bool idleShown)
+    {
+        if (_playerAnim == null) return;
+        if (Dipan.Cutscene.CutsceneDirector.IsPlaying || Dipan.Cutscene.PlayerVisibility.IsHidden)
+        {
+            _dormantIdleTimer = 0f;
+            _playerAnim.CancelDormant(burst: false);
+            return;
+        }
+        if (_playerAnim.IsDormant) return;
+        bool counting = _dormantAllowedThisFrame && idleShown && DormantIdleSeconds > 0f && _playerAnim.HasDormant
+                        && !_fireHeld && !_windupActive && !_isCharging
+                        && !_playerAnim.IsWakeUpBusy && !PlayerAnimator.PreviewState.HasValue;
+        if (!counting) { _dormantIdleTimer = 0f; return; }
+        _dormantIdleTimer += Time.deltaTime;
+        if (_dormantIdleTimer >= DormantIdleSeconds) _playerAnim.RequestDormant();
     }
 
     /// <summary>
@@ -1263,6 +1298,7 @@ public class PlayerController : MonoBehaviour, IDamageable
             FamiliarVfxId = source.FamiliarVfxId, FamiliarSize = source.FamiliarSize, FamiliarSpin = source.FamiliarSpin,
             DropperStyle = source.DropperStyle, DropperVfxId = source.DropperVfxId, DropperSize = source.DropperSize,
             ChainBladeStyle = source.ChainBladeStyle, LaserStyle = source.LaserStyle,
+            BlastEffectID = source.BlastEffectID, BulletStyle = source.BulletStyle, TrailBurstID = source.TrailBurstID,
             Recipe = source.Recipe, BulletPrefab = source.BulletPrefab, WeaponSprite = source.WeaponSprite,
             WeaponSprites = source.WeaponSprites
         };
@@ -1871,10 +1907,13 @@ public class PlayerController : MonoBehaviour, IDamageable
         // 所以分裂／反彈／追蹤／平行／穿透的行為只有一份實作，改一次兩邊同時生效。
         // 留在這裡的都是玩家專屬的東西：滑鼠瞄準、血統體型的出手點與縮放、以及命中之後的效果鏈
         //（HandleBulletHit 裡的地面特效／子武器迸發／擊中特效）——那些不該跟著搬進服務。
+        // 貼地滾動的肉球（武器表 BulletStyle=FleshBall，2026-12-16 太歲彈）從腳邊出發：腳底往上一個碰撞半徑＝球剛好踩在地上。
+        bool groundRoll = FleshBallVisual.IsKnownStyle(weapon.BulletStyle);
+        Vector2 origin = groundRoll ? FeetWorldPos + Vector2.up * (recipe != null ? recipe.Radius : 0f) : MuzzleWorldPos;
         var ctx = new WeaponCastService.CastContext
         {
             Owner        = gameObject,
-            Origin       = MuzzleWorldPos,          // 出手點（高大血統不會從腹部飛出）
+            Origin       = origin,                  // 出手點（高大血統不會從腹部飛出）
             Direction    = AimDirectionToMouse(),   // 連擊中鎖方向
             OwnerScale   = PlayerScale,
             TargetLayers = EnemyLayer,
@@ -1882,6 +1921,7 @@ public class PlayerController : MonoBehaviour, IDamageable
             OnHit        = (b, t, h) => HandleBulletHit(firedWeapon, b, t, h),
             OnTrailPoint = (b, pos) => TrySpawnTrailEffect(firedWeapon, pos, b),
             ReturnPoint  = () => BodyCenterWorldPos,   // 迴旋回程飛回身體中心（只有 Mode=Boomerang 會用到）
+            OnEnd        = (b, pos, reason) => HandleBulletEnded(firedWeapon, pos),   // 結束爆炸（配方 AreaRadius>0 才炸）
         };
         WeaponCastService.FireNormal(weapon, recipe, in ctx);
     }
@@ -1928,6 +1968,7 @@ public class PlayerController : MonoBehaviour, IDamageable
             EnvLayer     = EnvLayer,
             OnHit        = (b, t, h) => HandleBulletHit(firedWeapon, b, t, h),
             OnTrailPoint = (b, pos) => TrySpawnTrailEffect(firedWeapon, pos, b),
+            OnEnd        = (b, pos, reason) => HandleBulletEnded(firedWeapon, pos),
         };
         return WeaponCastService.FireNormal(weapon, weapon.Recipe.Data, in ctx);
         // 不擺攻擊動作：本體在射，角色沒有出招（否則角色會一直卡在攻擊姿勢）。
@@ -3066,6 +3107,33 @@ public class PlayerController : MonoBehaviour, IDamageable
         TrySpawnHitEffect(firedWeapon, landPos, burstRadius: blastRadius);
     }
 
+    /// <summary>
+    /// 一般子彈結束（撞停或時間到）時的爆炸（2026-12-16 太歲彈）：配方 <c>AreaRadius</c> &gt; 0 才炸。
+    /// 範圍＝AreaRadius × BulletScale（同拋物線，須彌珠一起放大）；傷害＝武器 Damage × <c>BlastDamageMul</c>（碰撞那一下照常是 Damage），
+    /// 打到範圍內的怪與可破壞地上物各一次；外觀＝武器表 <c>BlastEffectID</c>（VfxTable，大小＝表的 Scale × 半徑）。
+    /// 怪物射的一般子彈不接這條（MonsterWeaponUser 沒給 OnEnd）。
+    /// </summary>
+    private void HandleBulletEnded(WeaponData firedWeapon, Vector2 pos)
+    {
+        if (firedWeapon == null || firedWeapon.Recipe == null || firedWeapon.Recipe.Mode != WeaponMode.Normal) return;
+        float radius = firedWeapon.Recipe.AreaRadius * firedWeapon.BulletScale;
+        if (radius <= 0f) return;
+        float mul = firedWeapon.Recipe.BlastDamageMul;
+        if (firedWeapon.Damage > 0f && mul > 0f)
+        {
+            Collider2D[] hits = Physics2D.OverlapCircleAll(pos, radius, EnemyLayer | EnvLayer);
+            for (int i = 0; i < hits.Length; i++)
+            {
+                Collider2D col = hits[i];
+                if (col == null) continue;
+                Vector2 dir = ((Vector2)col.transform.position - pos).normalized;
+                CombatSystem.Apply(gameObject, col.gameObject, GmWeapons.DamageAgainst(firedWeapon, col.gameObject) * mul, dir);
+            }
+        }
+        if (firedWeapon.BlastEffectID > 0 && _vfxManager != null)
+            _vfxManager.Spawn(firedWeapon.BlastEffectID, pos, 0f, radius);
+    }
+
     // 拋物線落地殺傷：AreaRadius > 0 時，對落點半徑內怪物以武器 Damage 炸一次。
     // 與地面火堆（GroundEffect）獨立——可同時「炸傷一次 ＋ 留一灘火延燒」。傷害只結算在怪物上、吃怪物無敵時間、擊退方向由爆心朝外。
     /// <param name="variant">拋物線隨機池抽到的那一列；它的 <c>BlastStatus</c> 給這次爆炸打到的單位（2026-12-10，慾望地獄的三色 debuff）。</param>
@@ -3200,11 +3268,34 @@ public class PlayerController : MonoBehaviour, IDamageable
     {
         if (_vfxManager == null || firedWeapon == null) return;
         if (firedWeapon.TrailEffectID > 0)
-            _vfxManager.Spawn(firedWeapon.TrailEffectID, pos, 0f, firedWeapon.CastVisualScale);
+        {
+            // 貼地滾動的肉球（BulletStyle=FleshBall，2026-12-16 太歲彈）：血漬留在球底下的地上（不是球心），每塊隨機轉個角度，沿路才不會一模一樣地重複。
+            if (FleshBallVisual.IsKnownStyle(firedWeapon.BulletStyle))
+            {
+                float r = bullet != null ? bullet.Radius : 0f;
+                _vfxManager.Spawn(firedWeapon.TrailEffectID, pos + Vector2.down * (r * 0.8f), Random.Range(0f, 360f), firedWeapon.CastVisualScale);
+            }
+            else
+                _vfxManager.Spawn(firedWeapon.TrailEffectID, pos, 0f, firedWeapon.CastVisualScale);
+        }
         if (firedWeapon.TrailSpikeID > 0)
         {
             Vector2 dir = bullet != null ? bullet.Velocity : Vector2.right;
             _vfxManager.SpawnGroundSpikes(firedWeapon.TrailSpikeID, pos, dir, firedWeapon.CastVisualScale);
+        }
+        if (firedWeapon.TrailBurstID > 0)
+        {
+            if (FleshBallVisual.IsKnownStyle(firedWeapon.BulletStyle) && bullet != null)
+            {
+                // 滾動揚起的塵土（2026-12-16 太歲彈）：從球的後下方冒（貼地、在滾過來的那一側），大小跟球走；
+                // 依 Y 排序（MapDepthSort），會被前面的怪擋住、也不會蓋在球上（排在球底那一格的後面一點）。
+                float r = bullet.Radius;
+                Vector2 back = bullet.Velocity.sqrMagnitude > 0.0001f ? -bullet.Velocity.normalized : Vector2.zero;
+                Vector2 at = pos + Vector2.down * (r * 0.75f) + back * (r * 0.55f);
+                _vfxManager.SpawnExplosion(firedWeapon.TrailBurstID, at, r * 0.8f, MapDepthSort.Order(at.y, 0) - 2);
+            }
+            else
+                _vfxManager.SpawnExplosion(firedWeapon.TrailBurstID, pos, -firedWeapon.CastVisualScale);
         }
     }
 

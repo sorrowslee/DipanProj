@@ -91,6 +91,18 @@ public class VfxManager : MonoBehaviour
         ExplosionBurst.Spawn(d, pos, r, SortingLayerName, SortingOrder, GroundEffectOrder);
     }
 
+    /// <summary>
+    /// 同 <see cref="SpawnExplosion(int, Vector2, float)"/>，但指定排序（2026-12-16 太歲彈的塵土：要跟角色、地上物一起依 Y 排前後，
+    /// 不能用全域 22000 畫在所有人頭上）。<paramref name="sortingOrder"/> 一般給 <c>MapDepthSort.Order(y)</c>。
+    /// </summary>
+    public void SpawnExplosion(int id, Vector2 pos, float radius, int sortingOrder)
+    {
+        var d = ExplosionDatabase.Get(id);
+        if (d == null) return;
+        float r = radius > 0f ? radius : d.Radius * (radius < 0f ? -radius : 1f);
+        ExplosionBurst.Spawn(d, pos, r, SortingLayerName, sortingOrder, GroundEffectOrder);
+    }
+
     const int GroundEffectOrder = 8;   // = GroundEffectInstance.GroundEffectSortingOrder（地面特效層）
 
     public VfxData GetEffect(int id)

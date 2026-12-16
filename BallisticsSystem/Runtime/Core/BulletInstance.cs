@@ -4,6 +4,9 @@ using UnityEngine;
 
 namespace Sorrows.Ballistics
 {
+    /// <summary>子彈為什麼結束（<see cref="BulletInstance.OnBulletEnded"/>）。</summary>
+    public enum BulletEndReason { Hit, Expired }
+
     public class BulletInstance : MonoBehaviour
     {
     [HideInInspector] public Vector2 Velocity;
@@ -16,6 +19,12 @@ namespace Sorrows.Ballistics
     /// ⚠ 為什麼要分開：配方勾了穿牆（BlockedByEnvironment=0）時 PierceableLayers 會含牆，追蹤就會去追牆——萬魂鬼手的鬼頭往上飄走繞一圈才回來打怪就是這個。</summary>
     [HideInInspector] public LayerMask HomingLayers;
     [HideInInspector] public int PierceCount = 0;
+    /// <summary>
+    /// 同一個目標隔多久可以再被這顆子彈打一次（秒，2026-12-16 太歲彈）。0＝舊行為：一輩子只打一次。
+    /// 反彈＋追蹤的子彈會一直回頭撞同一隻，不給間隔就只有第一下有傷害；間隔太短又會一瞬間連撞好幾下。
+    /// 冷卻中撞到照樣反彈，只是沒有傷害。
+    /// </summary>
+    [HideInInspector] public float RehitInterval = 0f;
     [HideInInspector] public float SpriteAngleOffset = 0f;
     // 往左飛（Velocity.x < 0）時把圖上下翻轉：有「上下之分」的子彈圖（骷髏鬼頭…）跟著飛行角度轉 180° 會變倒立。
     // 只在 SpriteAngleOffset != 0（有跟著飛行方向轉）時才有意義。分裂子彈由 Instantiate 複製母彈而繼承。
@@ -30,6 +39,14 @@ namespace Sorrows.Ballistics
         public Action<BulletInstance, Vector2> OnGroundLanded;
         // 沿飛行路徑每隔 TrailStep 距離回報一次「經過此點」。彈道系統不知道種的是什麼（尖刺/火痕…），由主遊戲決定。
         public Action<BulletInstance, Vector2> OnTrailPoint;
+        /// <summary>反彈的那一刻（<see cref="BounceBehavior"/> 呼叫；帶撞到的東西與法線）。外觀用（撞擊壓扁、命中定格），2026-12-16。</summary>
+        public Action<BulletInstance, RaycastHit2D> OnBounced;
+        /// <summary>
+        /// 子彈結束的那一刻（2026-12-16 太歲彈：結束時爆炸）。<see cref="BulletEndReason.Hit"/>＝撞到東西停下來（位置＝撞上時的圓心）；
+        /// <see cref="BulletEndReason.Expired"/>＝時間到。被外部直接 Destroy（換地圖、環繞彈整組到期…）不會通知。
+        /// </summary>
+        public Action<BulletInstance, Vector2, BulletEndReason> OnBulletEnded;
+        public void RaiseBounced(RaycastHit2D hit) => OnBounced?.Invoke(this, hit);
 
         /// <summary>FlipYWhenMovingLeft 用：水平速度往左就上下翻轉圖（x ≈ 0 時維持上一次的狀態，避免垂直飛行時抖動）。</summary>
         public void ApplyFacingFlip(float velocityX)
@@ -58,6 +75,7 @@ namespace Sorrows.Ballistics
 
         private List<IBulletBehavior> _behaviors = new List<IBulletBehavior>();
         private HashSet<int> _hitObjects = new HashSet<int>();
+        private Dictionary<int, float> _hitTime;   // 只有 RehitInterval > 0 才用：每個目標上次被打的時間
         private bool _isDestroyed = false;
         private SpriteRenderer _sr;
         private float _animTimer;
@@ -72,14 +90,39 @@ namespace Sorrows.Ballistics
 
         public void AddBehavior(IBulletBehavior behavior) => _behaviors.Add(behavior);
         public List<IBulletBehavior> GetBehaviors() => _behaviors;
-        public bool HasHit(int instanceId) => _hitObjects.Contains(instanceId);
+        /// <summary>這個目標現在「打過、還不能再打」（追蹤據此跳過剛撞過的怪）。<see cref="RehitInterval"/> &gt; 0 時過了間隔就回 false。</summary>
+        public bool HasHit(int instanceId) => !CanHit(instanceId);
+
+        bool CanHit(int id)
+        {
+            if (!_hitObjects.Contains(id)) return true;
+            return RehitInterval > 0f && _hitTime != null && _hitTime.TryGetValue(id, out float t) && Time.time - t >= RehitInterval;
+        }
+
+        void MarkHit(int id)
+        {
+            _hitObjects.Add(id);
+            if (RehitInterval > 0f)
+            {
+                if (_hitTime == null) _hitTime = new Dictionary<int, float>();
+                _hitTime[id] = Time.time;
+            }
+        }
+
+        // 結束：先通知（結束爆炸），再銷毀。
+        void End(Vector2 pos, BulletEndReason reason)
+        {
+            _isDestroyed = true;
+            OnBulletEnded?.Invoke(this, pos, reason);
+            Destroy(gameObject);
+        }
 
         /// <summary>
         /// 清空「已命中過」名單：之後同一個目標可以再被這顆子彈打一次。
         /// 一般子彈一輩子對同一個目標只打一次；迴旋（<see cref="BoomerangBehavior"/>）每次轉向都呼叫它，
         /// 所以去程打過的怪回程還打得到。
         /// </summary>
-        public void ClearHitHistory() => _hitObjects.Clear();
+        public void ClearHitHistory() { _hitObjects.Clear(); _hitTime?.Clear(); }
 
         /// <summary>
         /// 場上所有還在飛的子彈（2026-10-27 加）。給「會預判子彈而閃避」的怪用（聖子艾爾文，見主專案 HolyPrinceElvinBrain）：
@@ -121,11 +164,11 @@ namespace Sorrows.Ballistics
             if (col == null) return;
 
             int id = col.gameObject.GetInstanceID();
-            if (_hitObjects.Contains(id)) return;
+            if (!CanHit(id)) return;
 
             _passThrough = false;
             OnBulletHitObject?.Invoke(this, col.gameObject, new RaycastHit2D());
-            _hitObjects.Add(id);
+            MarkHit(id);
             if (_passThrough) { _passThrough = false; return; }   // 目標閃開了：這一下不算，繼續飛（見 PassThroughCurrentHit）
 
             // 穿透邏輯：PierceCount > 0 可穿透並遞減；PierceCount < 0 為無限穿透（不遞減）
@@ -138,8 +181,7 @@ namespace Sorrows.Ballistics
             }
 
             // 近距離重疊不適合做反彈（無法線方向），直接銷毀
-            _isDestroyed = true;
-            Destroy(gameObject);
+            End(pos, BulletEndReason.Hit);
         }
 
         private void Update()
@@ -172,11 +214,11 @@ namespace Sorrows.Ballistics
 
                     // 🟢 如果還沒撞過這個東西，才觸發回報
                     bool passed = false;
-                    if (!_hitObjects.Contains(id))
+                    if (CanHit(id))
                     {
                         _passThrough = false;
                         OnBulletHitObject?.Invoke(this, hit.collider.gameObject, hit);
-                        _hitObjects.Add(id);
+                        MarkHit(id);
                         passed = _passThrough;   // 目標閃開了：這一下不算，照原路繼續飛（見 PassThroughCurrentHit）
                         _passThrough = false;
                     }
@@ -203,8 +245,7 @@ namespace Sorrows.Ballistics
 
                     if (shouldDestroy) 
                     {
-                        _isDestroyed = true;
-                        Destroy(gameObject);
+                        End(hit.centroid, BulletEndReason.Hit);   // 撞上那一刻的圓心（不是牆面上的接觸點）
                         return;
                     }
                 }
@@ -263,7 +304,7 @@ namespace Sorrows.Ballistics
             if (LifeTime >= 0f)
             {
                 LifeTime -= Time.deltaTime;
-                if (LifeTime <= 0f) { _isDestroyed = true; Destroy(gameObject); }
+                if (LifeTime <= 0f) End(transform.position, BulletEndReason.Expired);
             }
         }
     }

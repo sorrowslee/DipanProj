@@ -44,13 +44,16 @@
 | | `SpreadMaxAngle` | 小數 | 90 | 扇形總角度上限（度），超過就壓縮間距；廣角珠加在總角度上。**到 360° 時自動平均分一整圈、首尾不重疊**（不用再填 315 繞路） |
 | | `SplitTiming` | 列舉 | OnSpawn | `OnSpawn` 發射時分／`OnHit` 打中才分／`OnDeath` 飛到底才分。**留空＝OnSpawn**（只填 `SplitLv` 就會分裂）。Laser 只認 `OnHit` |
 | | `SubRecipeID` | 整數 | — | 分裂子彈用的配方；留空＝繼承自身（不再分裂）；SkyStrike＝落點接連鎖的 Chain 配方 |
-| **反彈** | `BounceTarget` | 列舉 | None | `None`／`Environment`（牆）／`Enemy`（怪） |
+| **反彈** | `BounceTarget` | 列舉 | None | `None`／`Environment`（牆）／`Enemy`（怪）／`All`（牆與怪都彈，2026-12-16） |
 | | `BounceLv` | 整數 | 0 | 反彈**等級**（lv n＝反彈 n 次）；有填但 `BounceTarget` 留空＝對牆 |
+| | `BounceAccel` | 小數 | 1 | 只有 Normal（2026-12-16）：每反彈一次速度乘這個（1.08＝越撞越快），最快到出生速度 2 倍；1＝不變 |
+| | `RehitInterval` | 小數 | 0 | 只有 Normal（2026-12-16）：同一隻怪隔幾秒可以再被**同一顆**子彈打一次；0＝一輩子只打一次（舊行為）。冷卻中撞到照樣反彈、只是沒傷害。反彈＋追蹤的子彈會一直回頭撞同一隻，填 0.3 左右 |
 | **追蹤** | `HomingLv` | 整數 | 0 | 追蹤**等級**；0＝不追蹤；lv1＝每秒轉 60°、每級 +30°（lv2＝90 慢、lv5＝180 中、lv11＝360 快）；Laser＝光束彎曲 |
 | | `HomingRadius` | 小數 | 50 | 追蹤索敵半徑（2026-11-09）：50＝全場鎖最近（舊行為，一群子彈會一起撲同一隻）；**小於 50 時只追這個半徑內的、在最近 3 隻裡隨機挑**——一群子彈分散咬不同的怪。只對 Normal |
 | | `WanderAngle` | 小數 | 0 | 飄移幅度（度，2026-11-09）：每顆子彈左右蛇行（各自隨機相位與頻率），長期平均方向不變、追蹤照樣拉得回來；0＝直飛。冤魂、螢火這類「飄」的子彈用。只對 Normal |
 | **射程／範圍** | `Range` | 小數 | 20（法陣 8、迴旋 5、掃射 12） | Laser 光束長度（-1＝無限）／Chain 首段射程／GroundCast 施放距離／Boomerang 每趟往外飛多遠（≤0 也當 5）／Familiar 索敵半徑（空＝8，從玩家身上量） |
-| | `AreaRadius` | 小數 | 0 | Parabolic 落地爆炸／SkyStrike 落雷 AOE／Melee 扇形半徑 |
+| | `AreaRadius` | 小數 | 0 | Parabolic 落地爆炸／SkyStrike 落雷 AOE／Melee 扇形半徑／**Normal 結束爆炸**（2026-12-16：子彈撞停或時間到時在原地炸；實際半徑＝這個 × `BulletScale`，同拋物線） |
+| | `BlastDamageMul` | 小數 | 1 | 只有 Normal：結束爆炸的傷害＝武器 `Damage` × 這個（碰撞那一下照常是 `Damage`）。外觀＝武器表 `BlastEffectID`（VfxTable，大小＝那一列 Scale × 爆炸半徑） |
 | **命中附加** | `GroundEffectID` | 整數 | 0 | 命中／落地時放一個 `GroundEffectTable` 的特效；**Aura／GroundCast 是本體、必填** |
 | | `GroundEffectHitTarget` | 列舉 | Enemy | `Enemy`／`Environment`／`Any`／`Ground`（Parabolic 落地專用） |
 | | `TrailStep` | 小數 | 0 | >0 時每飛這麼遠沿路種一個武器表 `TrailEffectID` 的特效（地刺、火焰噴射器） |
@@ -127,7 +130,8 @@
 | HomingLv | ✓ | ✓ | | ✓(彎曲) | | | | | | | |
 | HomingRadius／WanderAngle | ✓ | | | | | | | | | | |
 | Range | | | | ✓(長度) | | ✓(首段) | | | ✓(施放距離) | | |
-| AreaRadius | | | ✓(爆炸) | | | | ✓(AOE) | | | ✓(半徑) | |
+| AreaRadius | ✓(結束爆炸) | | ✓(爆炸) | | | | ✓(AOE) | | | ✓(半徑) | |
+| BlastDamageMul／BounceAccel／RehitInterval | ✓ | | | | | | | | | | |
 | GroundEffectID | ✓ | ✓ | ✓ | ✓ | ★(本體) | | ✓(留痕) | | ★(本體) | | |
 | GroundEffectHitTarget | ✓ | ✓ | ✓(Ground) | ✓ | | | | | | | |
 | TrailStep | ✓ | ✓ | ✓ | ✓(火焰柱) | | | | | | | |
@@ -166,11 +170,14 @@
 - 追蹤：`HomingLv=5`（每秒轉 180°）。
 - 軌跡（地刺）：`TrailStep=1.5` ＋ 武器表 `TrailEffectID`，子彈本身可以是隱形的（武器表不填圖）。反彈／分裂／追蹤的軌跡都會跟著折。
 - 命中迸發：`SubWeaponOnHit=12`（武器表 ID）＋ `SubWeaponHitTarget=All`——打到東西時在命中點射出那把武器（蜂巢→蜜蜂）。與 `SubRecipeID` 的差別見 §3.12。
+- **結束爆炸**（2026-12-16 太歲彈）：`AreaRadius` > 0 ⇒ 子彈**結束**（撞到東西停下來、或 `LifeTime` 到）時在原地炸一次範圍傷害（`Damage × BlastDamageMul`，打到範圍內的怪與可破壞地上物各一次），武器表 `BlastEffectID` 播爆炸。會反彈的子彈要彈完或時間到才算結束。只接玩家射的子彈（怪物的一般子彈不炸）；出生就貼著目標的子彈也會炸（結束通知是在 `BallisticsEngine.Spawn` 裡就掛好的）。
+- **貼地滾動的肉球**：武器表 `BulletStyle=FleshBall`（`FleshBallVisual`）——從腳邊出發、依速度滾動、殘影、撞擊壓扁＋撞怪命中定格、影子、依球底 Y 排序；有填 `TrailEffectID`＋`TrailStep` 時血漬落在球底、隨機轉角度；武器表 `TrailBurstID`（ExplosionTable）＋`TrailStep`＝沿路噴 shader 爆炸，只開煙層的列＝揚起的塵土（FleshBall 時從球的後下方冒、大小跟球、依 Y 排序）。純外觀，拿掉照樣一樣打。
 
 ```
 ID=8 Name=3分裂追蹤彈 FireInterval=0.2 Speed=20 Radius=0.1 LifeTime=3 PierceLv=3 SplitLv=2 SpreadSpacing=30 SpreadMaxAngle=60 HomingLv=5 ChargeMode=1 ChargeTimeReduction=90%
 ID=19 Name=地刺 FireInterval=1 Speed=20 Radius=0.3 LifeTime=10 PierceLv=50 SplitLv=2 SpreadSpacing=25 SpreadMaxAngle=50 BounceTarget=Environment BounceLv=3 TrailStep=1.5
 ID=24 Name=蜂巢彈      FireInterval=0.6 Speed=12 Radius=0.2 LifeTime=3 RotationSpeed=50 SubWeaponOnHit=12 SubWeaponHitTarget=All
+ID=109 Name=夢境-太歲彈 FireInterval=0.5 Speed=6 Radius=1.2 LifeTime=5 BounceTarget=All BounceLv=50 BounceAccel=1.08 RehitInterval=0.3 HomingLv=2 AreaRadius=0.218 BlastDamageMul=3 TrailStep=0.7
 ```
 
 ### Orbital 環繞

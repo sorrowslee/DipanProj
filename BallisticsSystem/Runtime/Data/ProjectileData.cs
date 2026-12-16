@@ -15,6 +15,12 @@ namespace Sorrows.Ballistics
 
         public bool HasBounce;
         public int MaxBounces = 3;
+        /// <summary>每反彈一次速度乘多少（2026-12-16 太歲彈：越撞越快）。1＝不變（舊行為）。</summary>
+        public float BounceSpeedMul = 1f;
+        /// <summary>反彈加速的上限：最快到「出生速度 × 這個」。</summary>
+        public float BounceSpeedCap = 2f;
+        /// <summary>同一個目標隔多久可以再被打一次（秒）；0＝一輩子只打一次（舊行為）。見 <see cref="BulletInstance.RehitInterval"/>。</summary>
+        public float RehitInterval = 0f;
 
         public bool HasHoming;
         public float HomingTurnSpeed = 180f;
@@ -59,7 +65,7 @@ namespace Sorrows.Ballistics
         public List<IBulletBehavior> CreateBehaviors()
         {
             var list = new List<IBulletBehavior>();
-            if (HasBounce) list.Add(new BounceBehavior(MaxBounces));
+            if (HasBounce) list.Add(new BounceBehavior(MaxBounces, BounceSpeedMul, BounceSpeedCap));
             if (HasSplit) list.Add(new SplitBehavior(SubProjectileData, SplitCount, SpreadAngle, Timing));
             if (RotationSpeed != 0) list.Add(new RotationBehavior(RotationSpeed));
             if (HasHoming) list.Add(new HomingBehavior(HomingTurnSpeed, HomingRadius));

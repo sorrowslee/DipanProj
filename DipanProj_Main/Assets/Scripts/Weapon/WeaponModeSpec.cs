@@ -238,8 +238,10 @@ public static class WeaponModeSpec
             F(R, "SubRecipeID", FieldKind.Int,   "多發", "分裂子彈配方 ID", "", 0, 99999, "留空＝繼承自身；SkyStrike＝落點接連鎖的配方"),
 
             // ── 反彈 ──
-            F(R, "BounceTarget", FieldKind.Enum, "反彈", "反彈對象", "None", help: "None／Environment（牆）／Enemy（怪）", options: new[] { "None", "Environment", "Enemy" }),
+            F(R, "BounceTarget", FieldKind.Enum, "反彈", "反彈對象", "None", help: "None／Environment（牆）／Enemy（怪）／All（牆與怪都彈，2026-12-16）", options: new[] { "None", "Environment", "Enemy", "All" }),
             F(R, "BounceLv",     FieldKind.Int,  "反彈", "反彈等級", "0", 0, 50, "lv n＝反彈 n 次；有填但反彈對象留空＝對牆（換算看 GemTable 反彈）"),
+            F(R, "BounceAccel",  FieldKind.Float, "反彈", "反彈加速倍率", "1", 0.5f, 2f, "只有 Normal：每反彈一次速度乘這個（1.08＝越撞越快），最快到出生速度的 2 倍；1＝不變（2026-12-16 太歲彈）"),
+            F(R, "RehitInterval", FieldKind.Float, "反彈", "同目標再次受傷間隔（秒）", "0", 0f, 10f, "只有 Normal：同一隻怪隔多久可以再被這顆子彈打一次；0＝一輩子只打一次（舊行為）。反彈＋追蹤的子彈會一直回頭撞同一隻，填 0.3 左右（2026-12-16 太歲彈）"),
 
             // ── 追蹤 ──
             F(R, "HomingLv",        FieldKind.Int,   "追蹤", "追蹤等級", "0", 0, 50, "0＝不追蹤；lv1＝每秒轉 60°，每級 +30°（lv5≈180；換算看 GemTable 追蹤）"),
@@ -248,12 +250,13 @@ public static class WeaponModeSpec
 
             // ── 射程／範圍（語意一致的共用欄）──
             F(R, "Range",      FieldKind.Float, "射程範圍", "射程", "", -1f, 200f, "Laser 光束長度（-1＝無限）／Chain 首段射程／GroundCast 施放距離／Boomerang 每趟往外飛多遠（空=5）／Familiar 索敵半徑（空=8）／Sweep 掃描長度（空=12、-1＝只到滑鼠）／Overhead 索敵半徑（空=6）／Summon 滑鼠召喚最遠距離（空=8）"),
-            F(R, "AreaRadius", FieldKind.Float, "射程範圍", "範圍半徑", "", 0f, 50f, "Parabolic 落地爆炸／SkyStrike 落雷 AOE／Melee 扇形半徑"),
+            F(R, "AreaRadius", FieldKind.Float, "射程範圍", "範圍半徑", "", 0f, 50f, "Parabolic 落地爆炸／SkyStrike 落雷 AOE／Melee 扇形半徑／Normal 結束爆炸（撞停或時間到在原地炸；0＝不炸）"),
+            F(R, "BlastDamageMul", FieldKind.Float, "射程範圍", "結束爆炸傷害倍率", "1", 0f, 50f, "只有 Normal：結束爆炸的傷害＝武器 Damage × 這個（碰撞那一下照常是 Damage）。要先填 AreaRadius 才會炸（2026-12-16 太歲彈）"),
 
             // ── 命中附加 ──
             F(R, "GroundEffectID",        FieldKind.Int,  "命中附加", "地面特效 ID", "0", 0, 99999, "命中／落地時放一個 GroundEffect；Aura／GroundCast 則是本體必填"),
             F(R, "GroundEffectHitTarget", FieldKind.Enum, "命中附加", "地面特效觸發對象", "Enemy", help: "Enemy／Environment／Any／Ground（Parabolic 落地）", options: new[] { "Enemy", "Environment", "Any", "Ground" }),
-            F(R, "TrailStep",             FieldKind.Float,"命中附加", "軌跡點間距", "0", 0f, 20f, ">0 時每飛這麼遠沿路種一次：武器表 TrailEffectID 的特效、TrailSpikeID 的地刺（從地底刺出）"),
+            F(R, "TrailStep",             FieldKind.Float,"命中附加", "軌跡點間距", "0", 0f, 20f, ">0 時每飛這麼遠沿路種一次：武器表 TrailEffectID 的特效、TrailSpikeID 的地刺（從地底刺出）、TrailBurstID 的 shader 爆炸／塵土"),
             F(R, "SubWeaponOnHit",        FieldKind.Int,  "命中附加", "命中迸發子武器 ID", "0", 0, 99999, "武器表 ID；打中時在命中點射出那把武器"),
             F(R, "SubWeaponHitTarget",    FieldKind.Enum, "命中附加", "迸發觸發對象", "Enemy", help: "Enemy／Environment／All", options: new[] { "Enemy", "Environment", "All" }),
 
@@ -388,9 +391,13 @@ public static class WeaponModeSpec
               "只有近戰：0＝不畫（舊行為：揮擊時在前方播 HitEffectID）；1＝血月三爪（程序化刀光，範圍＝判定扇形，HitEffectID 改成打中時在目標身上播）"),
             F(W, "TrailEffectID",  FieldKind.Int, "特效", "軌跡特效 ID", "0", 0, 99999, "VfxTable；配合配方 TrailStep 沿路種"),
             F(W, "TrailSpikeID",   FieldKind.Int, "特效", "軌跡地刺 ID", "0", 0, 99999, "GroundSpikeTable；配合配方 TrailStep 沿路從地底刺出尖刺（2026-11-17 取代舊地刺序列圖）"),
+            F(W, "TrailBurstID",   FieldKind.Int, "特效", "軌跡爆炸 ID", "0", 0, 99999, "ExplosionTable；配合配方 TrailStep 沿路每隔一段噴一次（shader）。只開煙層的列＝揚起的塵土（2026-12-16 太歲彈）；BulletStyle=FleshBall 時從球的後下方冒、大小跟球、依 Y 排序"),
             F(W, "SpiritFxID",     FieldKind.Int, "特效", "靈獸外觀 ID", "0", 0, 99999, "SpiritFxTable；Mode=Spirit 必填（1＝電龍）：頭、身體、爪、電弧、游法手感都在那張表（2026-11-19）"),
             F(W, "FlameStyleID",   FieldKind.Int, "特效", "子彈火焰 ID", "0", 0, 99999, "FlameTable；子彈身上燒一團 shader 火（不跟子彈旋轉、依速度往後拖，分裂出來的也有）。通常搭配把子彈圖留空（2026-11-18）"),
             F(W, "SummonEffectID", FieldKind.Int, "特效", "召喚特效 ID", "0", 0, 99999, "VfxTable；每個生怪點播一次"),
+            F(W, "BlastEffectID",  FieldKind.Int, "特效", "結束爆炸特效 ID", "0", 0, 99999, "只有 Normal：VfxTable；配方 AreaRadius>0 的子彈結束爆炸時播。大小＝那一列 Scale × 爆炸半徑（表的 Scale 調成「半徑 1 時剛好蓋滿」）（2026-12-16 太歲彈）"),
+            F(W, "BulletStyle",    FieldKind.Text, "特效", "子彈外觀樣式", "",
+              help: "只有 Normal：空＝一般子彈；FleshBall＝貼地滾動的肉球（依速度滾、殘影、撞擊壓扁＋命中定格、越撞越快的視覺、影子、依腳底 Y 排序、從腳邊出發）（2026-12-16 太歲彈）"),
 
             // ── 浮游本體（只有 Mode=Familiar）──
             F(W, "FamiliarVfxId", FieldKind.Int,   "浮游本體", "本體外觀（VfxTable ID）", "0", 0, 99999,
@@ -443,7 +450,9 @@ public static class WeaponModeSpec
             .Eff(Multi).Eff("SplitTiming", "SubRecipeID", "BounceTarget", "BounceLv", "HomingLv", "HomingRadius", "WanderAngle")
             .Eff("GroundEffectID", "GroundEffectHitTarget", "TrailStep", "SubWeaponOnHit", "SubWeaponHitTarget")
             .Eff(Charge).Eff(Burst).Eff(Parallel)
-            .Eff("Damage", "HitEffectID", "HitEffectEnemyOnly", "TrailEffectID", "TrailSpikeID").Eff(BulletVisual);
+            .Eff("Damage", "HitEffectID", "HitEffectEnemyOnly", "TrailEffectID", "TrailSpikeID").Eff(BulletVisual)
+            .Eff("AreaRadius", "BlastDamageMul", "BounceAccel", "RehitInterval", "BlastEffectID", "BulletStyle", "TrailBurstID")   // 2026-12-16 太歲彈
+            .Lbl("AreaRadius", "結束爆炸半徑（撞停或時間到在原地炸；0＝不炸）");
 
         // 環繞：一般子彈 + 軌道
         M(d, WeaponMode.Orbital, "環繞", "一組子彈繞著玩家轉；碰到怪可穿透／反彈脫軌／分裂", bullets: true)

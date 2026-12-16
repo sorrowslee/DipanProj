@@ -161,6 +161,8 @@
 
 火焰拋擲彈（武器 4）填 1，原本的 `HitEffectID` 1 清空（VfxTable 1 全專案只有它用）。
 
+**只開煙層＝塵土**（2026-12-16 太歲彈）：ExplosionTable 5「太歲彈滾動塵土」＝火球 0 團、`FlashSize`／`RingWidth`／`SparkCount` 0、煙 2 團塵土棕 `#7B6A55A0`、低飄（`SmokeRise` 0.18）。由武器表 `TrailBurstID`＋配方 `TrailStep` 沿路噴。塵土要跟角色一起依 Y 排前後，所以 `VfxManager.SpawnExplosion` 加了一個帶 `sortingOrder` 的多載（煙本身再 −10，畫在球後面）；預設的 22000 會蓋在所有人頭上。可以在預覽器「自製特效」分頁直接調這一列。
+
 ⚠ **這把的傷害半徑其實是 5**（AreaRadius 2.5 × BulletScale 2）：舊爆炸圖只畫到半徑 2.5，看起來比實際打到的小一半。數值沒動。
 
 - 新爆炸的衝擊波圈畫在 5。

@@ -229,12 +229,21 @@ public class WeaponManager : MonoBehaviour
         weapon.HitBurstID = CsvFieldParse.Int(S("HitBurstID"), 0);
         weapon.TrailEffectID = CsvFieldParse.Int(S("TrailEffectID"), 0);
         weapon.TrailSpikeID = CsvFieldParse.Int(S("TrailSpikeID"), 0);
+        weapon.TrailBurstID = CsvFieldParse.Int(S("TrailBurstID"), 0);
         weapon.FlameStyleID = CsvFieldParse.Int(S("FlameStyleID"), 0);
         weapon.SpiritFxID = CsvFieldParse.Int(S("SpiritFxID"), 0);
         weapon.SummonEffectID = CsvFieldParse.Int(S("SummonEffectID"), 0);
 
-        // 浮游本體：只有 Familiar 讀（其他模式填了也不讀，載入時 Warning——同「無效欄不讀」原則）
         WeaponMode wmode = recipe != null ? recipe.Mode : WeaponMode.Normal;
+        // 結束爆炸特效／子彈外觀樣式：只有 Normal 讀（2026-12-16 太歲彈）。不認得的樣式照樣讀進來，發射時當一般子彈。
+        if (WeaponModeSpec.IsEffective(wmode, "BulletStyle"))
+        {
+            weapon.BlastEffectID = Mathf.Max(0, CsvFieldParse.Int(S("BlastEffectID"), 0));
+            weapon.BulletStyle = S("BulletStyle");
+            if (weapon.BulletStyle.Length > 0 && !FleshBallVisual.IsKnownStyle(weapon.BulletStyle))
+                problems?.Add($"BulletStyle「{weapon.BulletStyle}」不認得（目前只有 {FleshBallVisual.StyleName}），會當一般子彈。");
+        }
+        // 浮游本體：只有 Familiar 讀（其他模式填了也不讀，載入時 Warning——同「無效欄不讀」原則）
         if (WeaponModeSpec.IsEffective(wmode, "FamiliarVfxId"))
         {
             weapon.FamiliarVfxId = Mathf.Max(0, CsvFieldParse.Int(S("FamiliarVfxId"), 0));

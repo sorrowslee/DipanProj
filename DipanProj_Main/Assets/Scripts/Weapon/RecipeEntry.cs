@@ -3,7 +3,8 @@ using System.Collections.Generic;
 using Sorrows.Ballistics;
 using Dipan.Data;
 
-public enum BounceTarget { None, Environment, Enemy }
+/// <summary>反彈對象。<c>All</c>＝牆與怪都彈（2026-12-16 太歲彈）。</summary>
+public enum BounceTarget { None, Environment, Enemy, All }
 public enum GroundEffectHitTarget { Enemy, Environment, Any, Ground }
 /// <summary>拋物線的發射來源。OffscreenEachSide（2026-12-10，慾望地獄）＝上下左右四邊各丟一份（每邊顆數＝一發幾顆，總共 ×4）。</summary>
 public enum LaunchSource { Player, Offscreen, OffscreenEachSide }
@@ -74,6 +75,11 @@ public class RecipeEntry
 
     /// <summary>範圍半徑：Parabolic 落地爆炸／SkyStrike 落雷 AOE／Melee 扇形半徑（原 BlastRadius）。0 = 無。</summary>
     public float AreaRadius = 0f;
+    /// <summary>
+    /// 只有 Normal（2026-12-16 太歲彈）：<see cref="AreaRadius"/> &gt; 0 時子彈**結束**（撞停或時間到）會在原地爆炸，
+    /// 爆炸傷害＝武器 Damage × 這個倍率（碰撞那一下照常是 Damage）。
+    /// </summary>
+    public float BlastDamageMul = 1f;
 
     // ── 連鎖閃電 ──
     public int ChainCount = 0;        // 跳躍次數（總命中數 = 1 + ChainCount）
@@ -283,6 +289,11 @@ public class RecipeEntry
                                  : mode == WeaponMode.Overhead ? OverheadDefaultRange
                                  : mode == WeaponMode.Summon ? 8f : 20f);   // Summon：SummonAtCursor 的最遠施放距離（同 GroundCast）
         e.AreaRadius = Fl("AreaRadius", 0f);
+        e.BlastDamageMul = Math.Max(0f, Fl("BlastDamageMul", 1f));   // 只有 Normal 有效（結束爆炸）
+
+        // ── 反彈加速／重複命中（2026-12-16 太歲彈；只有 Normal 有效）──
+        d.BounceSpeedMul = Math.Max(0.5f, Math.Min(2f, Fl("BounceAccel", 1f)));
+        d.RehitInterval = Math.Max(0f, Fl("RehitInterval", 0f));
 
         // ── 命中附加 ──
         e.GroundEffectID = In("GroundEffectID", 0);
@@ -458,6 +469,9 @@ public class RecipeEntry
             DotInterval = src.DotInterval,
             BeamRange = src.BeamRange,
             TrailStep = src.TrailStep,
+            BounceSpeedMul = src.BounceSpeedMul,
+            BounceSpeedCap = src.BounceSpeedCap,
+            RehitInterval = src.RehitInterval,
         };
     }
 
@@ -489,6 +503,7 @@ public class RecipeEntry
         if (string.IsNullOrEmpty(value)) return BounceTarget.None;
         if (value.Equals("Environment", StringComparison.OrdinalIgnoreCase)) return BounceTarget.Environment;
         if (value.Equals("Enemy", StringComparison.OrdinalIgnoreCase)) return BounceTarget.Enemy;
+        if (value.Equals("All", StringComparison.OrdinalIgnoreCase) || value.Equals("Both", StringComparison.OrdinalIgnoreCase)) return BounceTarget.All;
         return BounceTarget.None;
     }
 

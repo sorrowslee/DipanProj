@@ -158,6 +158,14 @@ namespace Dipan.Gacha
         public float AttackScale = 1f;
 
         /// <summary>
+        /// **走路動作的大小補正**（第 44 欄 <c>WalkScale</c>，2026-12-16，太歲）：跟 <see cref="AttackScale"/> 同一回事、換成 walk——
+        /// 自動正規化（walk 的體積尺度對齊 idle）**之後**再乘的倍率。留空／0 ＝ 1（不補正）。
+        /// 太歲 idle 正面、背後六條肉鞭張開；walk 側身、肉鞭收在背後 ⇒ 剪影窄、面積少約 15%，程式以為 walk 比較小而放大 1.075 倍，
+        /// 走路時比站著高 9%（作者 2026-12-16 回報）。原圖身高其實一樣，**縮圖檔沒用**（正規化是比例），只能在這裡乘。見 PROBLEMS G29。
+        /// </summary>
+        public float WalkScale = 1f;
+
+        /// <summary>
         /// **腳步特效的踏地幀**（第 31 欄 `StepFrames`，2026-11-10）：走路序列圖裡「腳著地」的那幾幀，**1 起算**、以 <c>;</c> 分隔
         /// （數字＝檔名編號，例 <c>4;8;12;16;20;24</c>）。動畫走到這幾幀時 <see cref="BloodlineTrail"/> 各放一個腳印、左右交替。
         /// 留空 ＝ 舊行為（一個走路循環固定在 25%／75% 放兩個）。
@@ -315,6 +323,19 @@ namespace Dipan.Gacha
             return 1f;
         }
 
+        /// <summary>依「外型資料夾」取走路大小補正（同 <see cref="AttackScaleOf"/>）；找不到回 1。</summary>
+        public static float WalkScaleOf(string spriteFolder)
+        {
+            if (string.IsNullOrWhiteSpace(spriteFolder)) return 1f;
+            EnsureLoaded();
+            if (_byId == null) return 1f;
+            string key = spriteFolder.Trim();
+            foreach (var d in _byId.Values)
+                if (!string.IsNullOrEmpty(d.SpriteFolder) && string.Equals(d.SpriteFolder.Trim(), key, System.StringComparison.OrdinalIgnoreCase))
+                    return d.WalkScale;
+            return 1f;
+        }
+
         /// <summary>
         /// 依「外型資料夾」取出手幀（0 起算）；找不到（表還沒載、沒有這個資料夾）回 0＝第 1 張。
         /// 給 <see cref="PlayerAnimator.Setup"/> 用——它只拿得到資料夾名，而且人類 Base 不經過 BloodlineSystem.ApplyTo。
@@ -447,6 +468,9 @@ namespace Dipan.Gacha
                 d.PetStyle = CsvUtil.Field(v, 40);   // 寵物（40 欄，2026-12-08）。留空 = 無。
                 d.StandStyle = CsvUtil.Field(v, 41); // 替身（41 欄，2026-12-11，女妖三階莫莉卡）。留空 = 無。
                 d.SunStyle = CsvUtil.Field(v, 42);   // 黑日（42 欄，2026-12-14，夜鴉三階三足金烏）。留空 = 無。
+                // 走路動作大小補正（43 欄，2026-12-16，太歲）。留空／0 = 1；夾在 0.3～3（同 AttackScale）。
+                float walkScale = CsvUtil.FieldFloat(v, 43, 1f);
+                d.WalkScale = walkScale <= 0.01f ? 1f : Mathf.Clamp(walkScale, 0.3f, 3f);
 
                 _byId[id] = d;
             }

@@ -77,6 +77,11 @@ public static class WeaponCastService
         /// 只在 <see cref="Owner"/> 還活著時才會被呼叫。其他模式不讀。
         /// </summary>
         public Func<Vector2> ReturnPoint;
+        /// <summary>
+        /// 子彈結束（撞停或時間到）時呼叫（2026-12-16 太歲彈的結束爆炸）。沒有就傳 null。
+        /// 直接傳進 <c>BallisticsEngine.Spawn</c>——出生就貼著目標的子彈在 Spawn 裡面就結束了，回來才掛會漏掉。
+        /// </summary>
+        public Action<BulletInstance, Vector2, BulletEndReason> OnEnd;
     }
 
     /// <summary>
@@ -149,8 +154,9 @@ public static class WeaponCastService
                 ctx.OnHit,
                 weapon.WeaponSprite, weapon.SpriteAngleOffset, bulletScale, weapon.WeaponSprites, weapon.AnimFPS,
                 ctx.OnTrailPoint, boomerang ?? lane, weapon.FlipYWhenLeft,
-                homingLayers: ctx.TargetLayers);   // 追蹤只找目標層，不追牆（穿牆配方的 PierceableLayers 含牆）
-            if (b != null) { spawned++; AttachFlame(weapon, b, ownerScale); }
+                homingLayers: ctx.TargetLayers,   // 追蹤只找目標層，不追牆（穿牆配方的 PierceableLayers 含牆）
+                onEnd: ctx.OnEnd);
+            if (b != null) { spawned++; AttachFlame(weapon, b, ownerScale); FleshBallVisual.Attach(weapon, b); }
         }
         return spawned > 0;
     }
@@ -174,6 +180,7 @@ public static class WeaponCastService
         {
             BounceTarget.Environment => targetLayers,
             BounceTarget.Enemy => envLayer,
+            BounceTarget.All => 0,   // 牆與怪都彈（2026-12-16 太歲彈）
             _ => envLayer | targetLayers
         };
     }
