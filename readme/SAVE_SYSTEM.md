@@ -59,6 +59,7 @@
 ├─ saves/
 │  ├─ profiles.json            ← 角色名冊（roster）＋ activeCharacterId（小檔、常讀）
 │  ├─ profiles.sig             ← profiles.json 的校驗碼
+│  ├─ memory.json              ← 燃燈記憶的帳號層紀錄（曾喝藥變身過的血統；2026-12-17，不屬於任何角色，見 §15.7）
 │  └─ char_<guid>/             ← 每個角色一個資料夾
 │     ├─ character.json        ← 該角色的「統一存檔」（物品/屬性/進度/地圖狀態）
 │     ├─ character.sig         ← character.json 的校驗碼
@@ -548,3 +549,11 @@ static int CarryCountForCycle(int cycle);// = min(cycle, MaxCarryOnReincarnate)
 | `StateOf(module)` | 新劇本／迴響／畢業（給之後的發牌） |
 | `Grant(module, tier)` | 發證明：連帶低階、跳過已領、入帳、寫紀錄、**立刻存檔**、發 `OnProofClaimed`；回傳這次新拿到的等級 |
 | `GrantedThisRun` | 這一趟關卡新拿到的（結算畫面播動畫用）；`RunProgress.BeginRun` 時清空 |
+
+### 15.7 燃燈記憶的帳號層紀錄（`saves/memory.json`，2026-12-17）
+
+作者定：燃燈記憶的收集**跟帳號走**（像成就；綁角色全開太難）。所以它不在 `character.json`，而是跟 `profiles.json` 並列的獨立檔，刪角色、輪迴都不清。
+- 內容是**事實紀錄**（某血統第一次被喝藥變身成功的時間、角色、第幾世），不是成就——符合 §15.2 第 1 條，之後成就系統直接讀它或訂閱 `BloodlineMemoryRecords.OnBloodlineRecorded`。
+- 讀寫入口 `Scripts/Progress/BloodlineMemoryRecords.cs`（懶載入；沿用 `SaveSystem.WriteObject`／`TryReadObject`，salt＝`memory`）；路徑 `SavePaths.MemoryPath`。
+- 唯一寫入點：`BloodlineSystem.TryDrink` 成功。檔案不存在時從所有角色的本世血統補一次（`seededFromCharacters`）。
+- 細節見 [BURNING_LAMP_MEMORY.md](BURNING_LAMP_MEMORY.md) §3。

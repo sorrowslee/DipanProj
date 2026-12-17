@@ -209,7 +209,7 @@ Popup 層的面板（兌換詳情、確認彈窗…）開啟時，`UIManager.Ope
 
 ### 打字中不吃熱鍵（`UIManager.TextInputFocused`，2026-11-15）
 
-游標在任何 `InputField` 裡打字時為真。單鍵熱鍵（背包 B、倉庫 K、鍛造 Y、兌換所 N、設定 O、作弊 L、UI Demo U、效能面板 P 與它的 V/T/F/C/G/M）
+游標在任何 `InputField` 裡打字時為真。單鍵熱鍵（背包 B、倉庫 K、鍛造 Y、兌換所 N、燃燈記憶 J〔2026-12-17，`BurningLampMemoryLauncher`〕、設定 O、作弊 L、UI Demo U、效能面板 P 與它的 V/T/F/C/G/M）
 都已經查它——兌換所的搜尋框是第一個玩家會在遊戲中打字的地方，沒擋的話搜尋「b」會順便打開背包（[PROBLEMS.md](PROBLEMS.md) **K4**）。
 **新寫任何單鍵熱鍵都要加 `!UIManager.TextInputFocused`。**
   - ⚠ `pause` 要不要開，取決於**演出本身吃哪種時間**：用 `Time.deltaTime` 的（玩家動畫、`VfxInstance`、

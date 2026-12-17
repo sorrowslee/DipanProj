@@ -32,6 +32,12 @@ namespace Dipan.Gacha
         [Tooltip("把 Assets/Data/ProofTable.csv 拖進來（劇本證明 B／A／S 達成後在結算畫面顯示的條件文字；見 readme/CORE_LOOP_DESIGN.md §8）")]
         public TextAsset proofTableCSV;
 
+        [Tooltip("把 Assets/Data/MemoryLayoutTable.csv 拖進來（燃燈記憶：血統頁的版型；見 readme/BURNING_LAMP_MEMORY.md）")]
+        public TextAsset memoryLayoutTableCSV;
+
+        [Tooltip("把 Assets/Data/MemoryBloodlineTable.csv 拖進來（燃燈記憶：各系列用哪個版型、背景、剪影色；見 readme/BURNING_LAMP_MEMORY.md）")]
+        public TextAsset memoryBloodlineTableCSV;
+
         // ── 靜態表的取用入口（找不到 provider 時回 null，各表會自己印指引警告）──
 
         static GachaTableProvider Find() => FindObjectOfType<GachaTableProvider>();
@@ -64,6 +70,16 @@ namespace Dipan.Gacha
         public static TextAsset ProofTableCsv
         {
             get { var p = Find(); return p != null ? p.proofTableCSV : null; }
+        }
+
+        public static TextAsset MemoryLayoutTableCsv
+        {
+            get { var p = Find(); return p != null ? p.memoryLayoutTableCSV : null; }
+        }
+
+        public static TextAsset MemoryBloodlineTableCsv
+        {
+            get { var p = Find(); return p != null ? p.memoryBloodlineTableCSV : null; }
         }
     }
 }

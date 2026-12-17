@@ -454,10 +454,9 @@ namespace Dipan.Gacha
             }
             if (targetStage > currentStage + 1)
             {
-                // 逐階規則：第 1 階不能直接喝高階藥劑。訊息要指出「還缺哪一階」，不要只說不行。
-                int needStage = currentStage + 1;
-                string needName = BloodlineTable.NameOf(series.IdOfStage(needStage), $"第 {needStage} 階");
-                plan.Reason = string.Format(Txt(TxtNotMature, "血脈尚未成熟，需先進階為「{0}」"), needName);
+                // 逐階規則：第 1 階不能直接喝高階藥劑。
+                // ⚠ 不准說出下一階的名字（2026-12-17 作者：下一階要喝下去變身才揭露，燃燈記憶也照這條）。
+                plan.Reason = Txt(TxtNotMature, "血脈尚未成熟，需先進階到下一階");
                 return plan;
             }
 
@@ -473,9 +472,10 @@ namespace Dipan.Gacha
 
             plan.Ok = true;
             plan.TargetBloodlineId = nextId;
+            // ⚠ 確認視窗只說「進階到下一階」，不准說出下一階的名字（2026-12-17 作者：喝下去變身才揭露）。
             plan.ConfirmText = string.Format(
-                Txt(TxtConfirmUpgrade, "喝下「{0}」？\n你的血脈將從「{1}」進為「{2}」，無法還原。"),
-                data.Name, BloodlineTable.NameOf(currentId), nextDef.DisplayName);
+                Txt(TxtConfirmUpgrade, "喝下「{0}」？\n你的血脈「{1}」將進階到下一階，無法還原。"),
+                data.Name, BloodlineTable.NameOf(currentId));
             plan.DoneText = string.Format(Txt(TxtDoneUpgrade, "血脈進化：{0}"), nextDef.DisplayName);
             return plan;
         }
@@ -518,6 +518,9 @@ namespace Dipan.Gacha
 
             sm.SetFlag(GachaConstants.BloodlineFlagKey, toId.ToString());
             inv.RemoveItem(itemId, 1);
+
+            // 燃燈記憶（帳號層）：喝藥變身成功＝這一階正式「見過」了。只有這裡會寫，作弊變身／夢境覆寫不算。
+            Dipan.Progress.BloodlineMemoryRecords.RecordBloodline(toId);
 
             // 作弊變身中真的喝了藥：解除作弊，否則下一幀收斂又會把外型打回作弊血統。
             // fromId 刻意在解除前取（＝畫面上正頂著的外型），變身演出才會從看得到的那個外型開始。
