@@ -119,6 +119,9 @@ public static class WeaponCastService
 
         float ownerScale = ctx.OwnerScale > 0.0001f ? ctx.OwnerScale : 1f;
         Vector3 bulletScale = weapon.BulletPrefab.transform.localScale * ownerScale * weapon.BulletScale;
+        // 沿路冒地刺／岩漿柱的武器（TrailSpikeID）：判定半徑跟柱子一起吃 BulletScale（須彌珠；2026-12-18 作者：旱魃印＝基礎版＋須彌等級）。
+        // 其他一般子彈維持只看配方 Radius（BulletScale 只縮放子彈物件，判定不變）。
+        float radiusScale = weapon.TrailSpikeID > 0 && weapon.BulletScale > 0f ? weapon.BulletScale : 1f;
 
         // 平行彈：每一道都從同一個出生點出生（不會生在牆裡），掛 LaneBehavior 讓它飛出去
         // ParallelFanOutSeconds 秒內散開到自己的車道再拉直。
@@ -155,7 +158,7 @@ public static class WeaponCastService
                 weapon.WeaponSprite, weapon.SpriteAngleOffset, bulletScale, weapon.WeaponSprites, weapon.AnimFPS,
                 ctx.OnTrailPoint, boomerang ?? lane, weapon.FlipYWhenLeft,
                 homingLayers: ctx.TargetLayers,   // 追蹤只找目標層，不追牆（穿牆配方的 PierceableLayers 含牆）
-                onEnd: ctx.OnEnd);
+                onEnd: ctx.OnEnd, radiusScale: radiusScale);
             if (b != null) { spawned++; AttachFlame(weapon, b, ownerScale); FleshBallVisual.Attach(weapon, b); }
         }
         return spawned > 0;

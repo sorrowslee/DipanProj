@@ -180,5 +180,7 @@ ID,Name,Category,EquipSlot,IconPath,MaxStack,Description,TipStats,TipLore,Weapon
 911,測試・女妖之嚎,Weapon,Weapon,UI/Icons/Equipment/icon_bansheewail,1,女妖之嚎測試武器,夢境版：按住放出大範圍哀嚎聲波（半徑 4），持續傷害並緩速圈內敵人,（測試武器，不會出現在抽選；GM 區間傷害＝每下目標最大血量 10%）,911,,,,,,,,,,,,,
 91,夜鴉風暴,Weapon,Weapon,UI/Icons/Equipment/icon_crowstorm,1,法術,喚出一道烏鴉盤旋的黑色龍捲風在畫面裡亂竄，捲到的敵人持續受傷,夜鴉聚成的風不吹向任何地方，只是一路吞掉擋在前面的光。,91
 93,太歲彈,Weapon,Weapon,UI/Icons/Equipment/icon_taisuibomb,1,法術,滾出一顆太歲肉球直線前進，撞到敵人或牆就炸開，波及周圍的敵人,太歲以血肉為土；滾過之處，地上便多一道擦不掉的紅。,93
+96,旱魃印,Weapon,Weapon,UI/Icons/Equipment/icon_hanbaseal,1,法術,把旱魃印按進地裡，岩漿柱沿出手方向一根根從地底衝出，柱頂炸開岩漿，崩塌後留下慢慢冷卻的岩漿池,旱魃走過的地方寸草不生；他一怒，連地底的火都坐不住。,96
 912,測試・夜鴉風暴,Weapon,Weapon,UI/Icons/Equipment/icon_crowstorm,1,夜鴉風暴測試武器,夢境版：一次放出 3 道烏鴉盤旋的黑色龍捲風（扇形散開）在畫面裡亂竄 6 秒，捲到的敵人每 0.3 秒受傷；裝追蹤珠會追怪,（測試武器，不會出現在抽選；GM 區間傷害＝每下目標最大血量 10%）,912
 913,測試・太歲彈,Weapon,Weapon,UI/Icons/Equipment/icon_taisuibomb,1,太歲彈測試武器,夢境版：每秒滾出一顆太歲肉球追著敵人跑，撞到牆或敵人會彈開、越撞越快，5 秒後炸開,（測試武器，不會出現在抽選；GM 區間傷害＝每下目標最大血量 10%）,913
+914,測試・旱魃印,Weapon,Weapon,UI/Icons/Equipment/icon_hanbaseal,1,岩漿柱測試武器,夢境版：把旱魃印按進地裡，三道扇形的岩漿柱一根根從地底衝出，柱頂炸開岩漿，崩塌後留下慢慢冷卻的岩漿池,（測試武器，不會出現在抽選；GM 區間傷害＝每下目標最大血量 10%）,914

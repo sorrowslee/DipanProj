@@ -213,6 +213,8 @@ Mac：圖落到 ~/Downloads → grab.sh 收進 work/ → post.py 裁切／縮回
 | 立繪去背 | 立繪是 RGB 灰底；人物碰到畫布底邊，腿間、腋下有封閉灰區 | `tools/cutout.py <in> <out>`：從四邊（含底邊）flood fill，加上與底色幾乎相同的封閉灰區 |
 | 扛在肩上／穿過頭後的長柄武器擺錯（鍾馗立繪，2026-11-09 作者連退兩次） | GPT 不保證被遮住的物件前後連續；表情差分以母版為準，母版錯就六張全錯 | ⚠ **只驗「刀刃在柄的延長線上」不夠**——第二次就是柄斜著穿過臉、數學上共線卻根本沒扛在肩上。要用文字寫死物理擺法（例：pole lies almost horizontally across his shoulders, rests on top of his right shoulder, passes BEHIND his neck, blade sticks out behind his head on the left），收圖時用**人眼看「柄有沒有靠在肩上、從後頸過去」**。母版最好請作者過目（這次最後是作者自己產母版），差分寫 LOCKED 武器與握武器的手，每張與母版並排比對 |
 | 下載檔名是中文 | ChatGPT 依內容自動命名 | 不用管，grab.sh 只看「最新那一張」 |
+| 專案頁開的新對話右邊多一欄「摘要／輸出內容／來源」，輸入框寫「與 ChatGPT 一起工作」（2026-12-18 旱魃印 icon） | 預設模式變了（像 §3 說的「工作」模式） | 照樣能出圖（約 1 分 20 秒）；點圖開檢視器後下載鈕在右上 (1240,22)（「符合視窗」右邊），先 `zoom` 右上角確認再點 |
+| `sheet.py` 報 `work/...` 找不到 | `tools/art/ui_restyle/work/` 沒進版控、新機器上不存在；而且 sheet.py 一定要讀 `<key>.json` | 單張新圖示直接照 sheet.py 的去背算法在 `TempImage/<任務>/` 跑（旱魃印做法），不要在 repo 的 tools 底下開 work |
 
 ### Mac 端
 

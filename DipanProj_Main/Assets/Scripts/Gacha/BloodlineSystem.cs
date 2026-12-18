@@ -888,6 +888,15 @@ namespace Dipan.Gacha
                 blackSun.SetStyle(def.SunStyle);
             }
             else if (blackSun != null) blackSun.SetStyle(null);
+
+            // ⑱ 旱災（一直都在：腳下龜裂焦土〔站定才熱出金光〕＋走過留下會冷卻的焦土、身上裂縫心跳發光、火星；旱魃，2026-12-18）
+            var drought = go.GetComponent<BloodlineDrought>();
+            if (!string.IsNullOrEmpty(def.DroughtStyle))
+            {
+                if (drought == null) drought = go.AddComponent<BloodlineDrought>();
+                drought.SetStyle(def.DroughtStyle);
+            }
+            else if (drought != null) drought.SetStyle(null);
         }
     }
 }

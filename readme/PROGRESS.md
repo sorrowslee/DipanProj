@@ -4,6 +4,29 @@
 > **本檔一律倒序（最新在最上）**，新條目直接加在這段註記下方。記錄格式與大小封存規則見 [DOCS_GUIDE.md](DOCS_GUIDE.md)。
 > 較舊條目（專案初期 ~ 2026-11-17，共 522 條；2026-08-21、2026-08-27、2026-10-01、2026-12-03 四次搬入）已**原文照錄**封存至 [archive/PROGRESS-archive.md](archive/PROGRESS-archive.md)，檔頭附逐條索引；查歷史脈絡去那裡，別當作已遺失。
 
+* [x] **旱魃重製②：專武改成「岩漿柱」（C# Roslyn 0 錯誤〔DipanVfx／主遊戲兩種／地圖編輯器兩個〕、shader 未編譯、未實機）**（2026-12-18 作者）
+  ① **設計**：作者要「從地底衝上地面的岩漿柱」，排法跟地刺一樣沿出拳方向一路冒。先在模擬上調了七輪（`tools/art/bloodline_Jiangshi/fx/lava_pillar_sim.py`）：一版像一排蠟燭 → 柱頂像香菇帽 → 圓頭細頸 → 參差噴口＋暗殼紋；作者要求加強「衝高瞬間頂端炸開」→ 爆光＋岩漿舌（爆光淡出原本留褐色髒雲，改純加色）；再加粗加高、間隔拉大、冒出與前進放慢 → **兩倍角色高、兩倍角色寬**。放大後作者覺得很粗糙——一半是 **GIF 只有 256 色**把大面積漸層抖成顆粒（改看 MP4／PNG），一半是紋路全跟柱寬放大、細節不夠 → 疊兩層固定像素尺度的細紋。
+  ② **做法**：做成**地刺表的新樣式 `Style=Lava`**（不動武器表、預覽器自動支援）：`LavaPillarBurst`（DipanVfx）＋四支 shader（柱身／岩漿池／爆光／噴濺）＋共用 cginc；`GroundSpikeBurst.Spawn` 分流；子彈在胸口高度飛，多傳 `groundDrop`（出手點離地高）讓柱底貼地，**只有岩漿柱用**、地刺不變。柱身 frag 翻 numpy（`pillar_port.py`）對過模擬，順手把柱外光暈收小。
+  ③ **資料**：地刺表加 7 欄（舊兩列留空）＋第 3 列；配方 110；武器 95「岩漿柱(夢境)」、測試 914＋道具 914（icon 暫借焚獄炎杖）；表B 旱魃 `DreamWeaponId` 61 → 95。見 GROUND_SPIKE §5b、BLOODLINE §5d。
+  ⑭ **旱魃重製結束**（同日作者）：`DreamTutorialFlow.DebugForceBloodlineId` 12 → 0，夢境教學恢復隨機。
+  ⑬ **夢境版拿掉追蹤**（同日作者）：配方 110 `HomingLv`、`HomingRadius` 清空，三道直線扇形（`SplitLv` 2／`SpreadSpacing` 40 保留）。914 名稱同步。
+  ⑫ **須彌也放大地刺武器的判定半徑**（同日作者選「只限沿路冒地刺的子彈」）：彈道套件 `BallisticsEngine.Spawn` 加選填參數 `radiusScale`、`BulletInstance.RadiusScale`（判定半徑＝配方 `Radius` × 倍率，分裂子彈 Instantiate 自母彈所以三道都繼承）；`WeaponCastService.FireNormal` 對 `TrailSpikeID>0` 的武器傳 `BulletScale`，其他一般子彈＝1 不變。配方 110 `Radius` 0.81 → **0.405**（×武器 `BulletScale` 2＝0.81，跟之前一樣）。夢境版至此完全是「玩家版＋須彌 lv25」。Roslyn 6 組件 0 錯誤。
+  ⑪ **夢境版改成「玩家版＋須彌」**（同日作者：這是反覆提的原則，不留債）：武器 95／914 `TrailSpikeID` 3 → **4**、`BulletScale` **2**（＝須彌 lv25）；地刺表第 3 列刪除，第 4 列改名「岩漿柱(旱魃印)」成唯一定義。查程式發現**一般子彈判定半徑不吃 `BulletScale`**（配方 `Radius` 直接 CircleCast），所以配方 110 `Radius` 維持 0.81；玩家版裝須彌時柱子會大、判定不會大——待作者決定要不要讓判定也吃須彌。
+  ⑩ **須彌珠接上地刺／岩漿柱**（同日作者：先有基礎版、再靠須彌 LV 變粗變大才正確）：`PlayerController.TrySpawnTrailEffect` 的 `SpawnGroundSpikes` 倍率 `CastVisualScale` → `BulletScale`（含須彌；集氣快照已 ×2，集氣效果不變）。原本裝須彌畫面不變。六把地刺武器 `BulletScale` 都是 1 ⇒ 沒裝須彌時零影響。地刺表／`GroundSpikeData` 欄位說明同步。Roslyn 6 組件 0 錯誤。
+  ⑨ **定名「旱魃印」＋印章 icon**（同日作者）：武器 95「旱魃印(夢境)」、96「旱魃印」、914 測試同步改名（地刺表的樣式名仍叫岩漿柱）；ChatGPT 燃燈劫專案附四張已定稿武器 icon 當風格錨點，一次過：黑火山石方印、頂上蹲著乾瘦旱魃當印鈕、裂縫與印面刻槽透岩漿橘。去背照 `sheet.py` 同算法 → 500×500 `Resources/UI/Icons/Equipment/icon_hanbaseal.png`（.meta 照 `icon_taisuibomb` 換 guid）；道具 96／914 `IconPath` 改接。原圖 `TempImage/remake_Hanba/icon/hanbaseal_gpt.png`。
+  ⑧ **玩家版＋夢境鎖旱魃**（同日作者：單道、沒那麼大＝沒裝須彌的狀態）：武器／道具 96「岩漿柱」（傷害 40、耗魔 10，比照太歲彈 93／夢境 94 約 1/3；icon 暫借焚獄炎杖）、配方 111（照 110 拿掉分裂／追蹤，判定半徑 0.405）、地刺表第 4 列（柱高 1.56、半寬 0.405＝專武一半，其他同第 3 列）。914 名稱與說明改成三道追蹤版。`DreamTutorialFlow.DebugForceBloodlineId` 202 → 12（測完改回 0）。
+  ⑦ **內建分裂＋追蹤**（同日作者選）：配方 110 `SplitLv` 2（三道）、`SpreadSpacing` 40、`HomingLv` 2、`HomingRadius` 10（分散追蹤）。分裂／追蹤後的彎折路徑本來就會沿路種柱子（`BulletInstance.OnTrailPoint`），不用改程式。傷害沒動（一發最多三倍），待作者實機。
+  ⑥ **畫法 v2**（同日作者：放進遊戲跟其他特效差很多 → 選方案一，保留程序化改畫法）：拿掉黑硬殼鋸齒邊 → 柔邊發光；柱身圓柱明暗＋往上流的塊狀熔岩；新增地面光暈照亮石板；岩漿池改透視橢圓＋暗紅浮板亮縫，冷卻成半透明焦土後淡掉（不留黑污漬）；崩塌改縮回地底。改 `DipanLavaPillar`／`DipanLavaPool`／`LavaPillarBurst`，預覽 `lava_preview_v2.py`。Roslyn 0 錯誤；shader 未離線編譯，待作者實機。
+  ⑤ **實機第一輪**（同日作者截圖）：太大 → 柱高 4.68→3.12、半寬 1.21→0.81（縮 1/3），間隔、判定半徑跟著縮；第一根冒出要將近 0.9 秒（子彈速度 4、要先飛滿 3.06 的間隔）→ 速度與節奏恢復成最早版（子彈 6.9、鼓起 0.08／衝高 0.14／維持 0.30／崩塌 0.32），第一根約 0.38 秒。順手修兩個瑕疵：柱底水平直線 → 參差底緣；岩漿舌像平塗紙條 → 橫向明暗＋尾巴淡出。
+  ④ **還沒做**：玩家弱化版（作者：專武感覺調好再做，只縮粗細高度）、須彌珠讓岩漿柱變粗、岩漿池要不要有傷害（未定）。
+
+* [x] **旱魃重製①：基礎圖改 1024 規格＋三階特效「旱災」取代金色頭光（C# Roslyn 0 錯誤、shader 未編譯；第二版待實機）**（2026-12-18 作者：早期血統重製，第一個做旱魃；喜歡原設計、不重新設計）
+  ① **基礎圖**：`ArtSource/Bloodlines/Jiangshi/Hanba.png` 原本是 500×500、腳貼畫布底、身高大規範三成 → `fit_sprite.py` 對齊成 1024（頭頂 175／腳底 863／腳中點 512），設計不動；原檔備份 `TempImage/remake_Hanba/backup/`。⚠ 像素比殭屍、毛殭粗一倍（從 500 放大），要不要請 GPT 照原設計重繪原生 1024 版，作者未定。
+  ② **三階特效**：AI 提「腳下龜裂＋熱浪」「身上裂縫脈動＋火星」兩個方向，作者選**兩個合成一層、一直都在**；先做模擬 GIF（`tools/art/bloodline_Jiangshi/fx/drought_sim.py`，第一版焦土是硬圓盤＋胸口過曝，改成雜訊邊緣＋亮處少加），作者看過定案，走路留焦土。
+  ③ **進遊戲**：新元件 `BloodlineDrought`＋三支 shader（焦土 `BloodlineDroughtGround`、熱浪 `BloodlineDroughtHaze`〔GrabPass，借女妖之嚎的寫法；⑤ 已拿掉〕、身上裂縫 `BloodlineCrackGlow`〔子物件抄宿主 sprite，「暗紅＋旁邊有灰白皮膚」才算裂縫，長袍紅邊不會亮〕）＋火星共用 `VfxEmbers`。表B 加第 45 欄 `DroughtStyle`（只有旱魃填 `Drought`），旱魃的 `HaloStyle`／`HaloColor` 清空。焦土 shader 用 `port_check.py` 逐行翻 numpy 對過模擬。見 BLOODLINE §5b〈`DroughtStyle`：旱災〉。
+  ⑤ **實機後第二版**（同日作者看截圖）：整圈太下面 → 改問 `BlobShadow.TryGetGroundSpot`（兩腳中點；第一版用 `FeetWorldPos`＝前腳腳尖）＋`CenterLift` 0.05；**走路只有裂痕、站定 0.8 秒後才熱出金光**（金光只看目前腳下、足跡不發光；第一版金光跟著足跡反應慢）；**熱浪整個拿掉**（不明顯又吃效能，shader 已刪）；**焦土的火星也只在站定時冒**（身上的照常）；**裂痕調鬆**（作者嫌太密，四種比較後選 B：龜裂塊 0.0625 → 0.09、細裂紋強度 0.45 → 0.2、大小 0.45 → 0.5，細裂紋兩個數字改成 shader 屬性）。模擬加 `walkstop` 模式。仍是 C# 0 錯誤、shader 未編譯。
+  ④ **專武**（焚天火雨 61）：查過現況（只有夢境版、沒有弱化版與測試號；素材庫隕石爆炸跟 shader 火畫風不一），作者說先等——同日改做岩漿柱，見上方旱魃重製②。
+
 * [x] **燃燈記憶：非 16:9 畫面角色跟背景對不上 → 加一張跟 _stage 同座標的對位背景（⏳ 未編譯未實機）**（2026-12-17 作者：遊戲裡九尾的手離月亮很遠）
   原因：背景用 `AspectRatioFitter.EnvelopeParent` 鋪滿全螢幕（取長邊縮放），角色所在的 `_stage` 是短邊貼齊（`FitStage`）；畫面比 16:9 寬時兩者縮放不同（例：1855×924 背景 ×0.966、角色 ×0.855），背景上的月亮、狼牙、雪堆就跟角色錯開，所有靠背景對位的頁都受影響，預覽工具只出 1920×1080 所以看不出來。
   修法：鋪滿那張保留當補邊；新增 `BgStage`（跟 `_stage` 同尺寸、`FitStage` 同步縮放）放同一張背景，疊在鋪滿那張之上、壓暗層之下；交界用 `RectMask2D.softness` 柔邊（只淡多出來那一軸，16:9 時完全重疊不淡）。備份 `/tmp/BLMP5.bak`（裝置上）。

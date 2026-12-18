@@ -21,7 +21,7 @@ public sealed class GroundSpikeData
     public float TallestSpriteHeight = 1f;
 
     public int CountMin = 2, CountMax = 3;   // 每個點長幾根（填 1/1 ＝ 單根）
-    public float Height = 1.4f;              // 最高那根的高度（世界單位，還會乘武器的 CastVisualScale）
+    public float Height = 1.4f;              // 最高那根的高度（世界單位，還會乘武器的 BulletScale：須彌珠／集氣，2026-12-18 起）
     public float HeightJitter = 0.2f;        // 每根高度隨機 ±比例
     public float Spread = 0.35f;             // 一叢裡各根離中心的散開距離（世界單位）
     public float LeanAngle = 12f;            // 往前進方向傾斜幾度（左右飛時最明顯；上下飛時自動變小）
@@ -41,8 +41,21 @@ public sealed class GroundSpikeData
     public bool HasSortingOrder; public int SortingOrder;   // 留空＝用 VfxManager 的全域排序
     public float Dim = 1f;                                  // 整體壓暗（1＝原樣）
 
+    // ── 岩漿柱（Style=Lava，2026-12-18 旱魃專武）：不用圖，柱身／岩漿池／頂端爆發全程序畫（LavaPillarBurst）──
+    // 共用上面的欄位：Height＝柱高、HeightJitter、CountMin/CountMax、Spread、RiseTime＝衝高、HoldTime＝維持、
+    // RetractTime＝崩塌、SortingOrder＝岩漿池（貼地）、Dim。下面是岩漿柱才有的欄。
+    public bool Lava;                        // 表格 Style：空＝尖刺圖；Lava＝岩漿柱
+    public float Width = 1.2f;               // 柱子半寬（世界單位，再乘武器 BulletScale：須彌珠／集氣）
+    public float BulgeTime = 0.14f;          // 地面先鼓起破口的時間（秒）
+    public float PoolSize = 1.45f;           // 岩漿池橫半徑＝柱子半寬 × 這個（崩塌後再外擴）
+    public float PoolCoolTime = 1.6f;        // 岩漿池冷卻成龜裂黑殼的時間常數（秒）
+    public int JetCount = 20;                // 衝到頂時炸開的岩漿舌數量（±20%）
+    public float PixelSize = 0.0133f;        // 一格「像素」的世界大小：細紋、邊緣起伏用這個尺度，柱子再大近看都不糊
+
     /// <summary>一組從頭到尾要多久（給物件池判斷何時回收）。</summary>
-    public float TotalTime => StaggerTime + RiseTime + HoldTime + RetractTime + 0.05f;
+    public float TotalTime => Lava
+        ? StaggerTime + BulgeTime + RiseTime + HoldTime + RetractTime + PoolCoolTime * 2.5f + 0.1f
+        : StaggerTime + RiseTime + HoldTime + RetractTime + 0.05f;
 }
 
 /// <summary>GroundSpikeTable 載入與查詢。主遊戲由 VfxManager 在 Awake 時載入；地圖編輯器的特效預覽器直接讀 DipanProj_Main 的 CSV 載入。</summary>
@@ -77,6 +90,8 @@ public static class GroundSpikeDatabase
             int id = row.GetInt("ID", 0);
             if (id <= 0) continue;
             var d = new GroundSpikeData { ID = id, Name = row.Get("Name", $"#{id}") };
+            string style = row.Get("Style", "").Trim();
+            d.Lava = style.Equals("Lava", System.StringComparison.OrdinalIgnoreCase) || style == "岩漿";
 
             // 尖刺圖：用 | 分隔的 Resources 路徑
             var list = new List<Sprite>();
@@ -89,7 +104,7 @@ public static class GroundSpikeDatabase
                 list.Add(sp);
             }
             d.Spikes = list.ToArray();
-            if (d.Spikes.Length == 0) { Debug.LogWarning($"[GroundSpike] {d.Name}（ID {id}）沒有任何可用的尖刺圖，略過。"); continue; }
+            if (d.Spikes.Length == 0 && !d.Lava) { Debug.LogWarning($"[GroundSpike] {d.Name}（ID {id}）沒有任何可用的尖刺圖，略過。"); continue; }
             float tallest = 0f;
             foreach (var sp in d.Spikes) tallest = Mathf.Max(tallest, sp.bounds.size.y);
             d.TallestSpriteHeight = Mathf.Max(0.0001f, tallest);
@@ -117,6 +132,16 @@ public static class GroundSpikeDatabase
 
             if (row.Has("SortingOrder")) { d.HasSortingOrder = true; d.SortingOrder = row.GetInt("SortingOrder", 0); }
             d.Dim = row.GetFloat("Dim", d.Dim);
+
+            if (d.Lava)
+            {
+                d.Width = Mathf.Max(0.05f, row.GetFloat("Width", d.Width));
+                d.BulgeTime = Mathf.Max(0.01f, row.GetFloat("BulgeTime", d.BulgeTime));
+                d.PoolSize = Mathf.Max(0f, row.GetFloat("PoolSize", d.PoolSize));
+                d.PoolCoolTime = Mathf.Max(0.1f, row.GetFloat("PoolCoolTime", d.PoolCoolTime));
+                d.JetCount = Mathf.Max(0, row.GetInt("JetCount", d.JetCount));
+                d.PixelSize = Mathf.Max(0.001f, row.GetFloat("PixelSize", d.PixelSize));
+            }
 
             _rows[id] = d;
         }

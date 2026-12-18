@@ -64,6 +64,7 @@ public static class PlayModeStaticReset
         EquipAttributes.ResetForPlayMode();            // 裝備體系：「讀不到 GemTable 改用備援曲線」只警告一次的旗標
         Dipan.Inventory.ItemQuality.ResetForPlayMode();  // 品質系統：快取的 WeaponManager 參照（停 Play 後會變成已銷毀物件）與警告旗標
         GroundSpikeBurst.ResetForPlayMode();       // 地刺：物件池（停 Play 後池裡是已銷毀物件）、執行期材質
+        LavaPillarBurst.ResetForPlayMode();        // 岩漿柱（地刺表 Style=Lava，2026-12-18）：物件池
         GroundSpikeDatabase.ResetForPlayMode();    // 地刺設定表：進 Play 由 VfxManager.Awake 重新載入
         // DipanVfx 套件（2026-11-18，readme/DIPAN_VFX.md）：火焰／地上燃燒／火星的物件池與設定表、共用材質
         FlameVisual.ResetForPlayMode();

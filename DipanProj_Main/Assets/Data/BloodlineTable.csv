@@ -1,4 +1,4 @@
-Id,Key,DisplayName,SpriteFolder,BodyScale,WalkSpeed,Strength,Agility,Magic,Vitality,SkillId,Note,AuraVfxId,HaloStyle,HaloColor,TrailStyle,TrailColor,TrailVfxId,OrbitVfxId,OrbitCount,OrbitSize,AttackVfxId,AttackFxGap,HitVfxId,HitFxGap,DreamWeaponId,PassiveWeaponIds,MistStyle,AttackAnimSpeed,AttackReleaseFrame,StepFrames,GhostStyle,Effects,FamiliarStyle,TentacleStyle,AttackScale,ArcStyle,RiftStyle,TailStyle,WingStyle,PetStyle,StandStyle,SunStyle,WalkScale(走路大小補正/walk 自動對齊 idle 體積之後再乘；剪影寬窄跟 idle 差很多〔肉鞭、翅膀收起來〕時用；空=1)
+Id,Key,DisplayName,SpriteFolder,BodyScale,WalkSpeed,Strength,Agility,Magic,Vitality,SkillId,Note,AuraVfxId,HaloStyle,HaloColor,TrailStyle,TrailColor,TrailVfxId,OrbitVfxId,OrbitCount,OrbitSize,AttackVfxId,AttackFxGap,HitVfxId,HitFxGap,DreamWeaponId,PassiveWeaponIds,MistStyle,AttackAnimSpeed,AttackReleaseFrame,StepFrames,GhostStyle,Effects,FamiliarStyle,TentacleStyle,AttackScale,ArcStyle,RiftStyle,TailStyle,WingStyle,PetStyle,StandStyle,SunStyle,WalkScale(走路大小補正/walk 自動對齊 idle 體積之後再乘；剪影寬窄跟 idle 差很多〔肉鞭、翅膀收起來〕時用；空=1),DroughtStyle
 # ─────────────────────────────────────────────────────────────────────────────,,,,,,,,,,,,,,,,,,,,,,,,,
 # 血統表（表B）。一列 = 一種血統（= 某個系列的某一階，或「人類」）。,,,,,,,,,,,,,,,,,,,,,,,,,
 #,,,,,,,,,,,,,,,,,,,,,,,,,
@@ -70,7 +70,7 @@ Id,Key,DisplayName,SpriteFolder,BodyScale,WalkSpeed,Strength,Agility,Magic,Vital
 1,Human,人類,Base,1,5,5,5,1,1,,初始外型（最基礎數值）。輪迴後回到這個狀態,,,,,,,,,,,,,,,,,,1
 10,Jiangshi,殭屍,Jiangshi/Jiangshi,1,5,20,10,5,20,,殭屍系列 第一階,,,,,,,,,,,,,,,,,,3
 11,Maojiang,毛殭,Jiangshi/Maojiang,1.5,5,40,15,15,40,,殭屍系列 第二階,,,,,,,,,,,,,,,,,,11,,,,,,0.89
-12,Hanba,旱魃,Jiangshi/Hanba,1.2,5,60,25,30,60,,殭屍系列 第三階,,Disk,C08A1E,,,,,,,,,,,61,,,,8,,,,,,1.04
+12,Hanba,旱魃,Jiangshi/Hanba,1.2,5,60,25,30,60,,殭屍系列 第三階,,,,,,,,,,,,,,95,,,,8,,,,,,1.04,,,,,,,,,Drought
 20,Bloodseeker,覓血者,Bloodborn/Bloodseeker,1,5,15,25,20,15,,血族系列 第一階（數值為佔位，待屬性系統再校）,,,,,,,,,,,,,,,,,,6
 21,CrimsonCount,血伯爵,Bloodborn/Crimson Count,1.5,5,35,40,40,35,,血族系列 第二階（數值為佔位，待屬性系統再校）,,,,,,,,,,,,,,,,,,13
 22,Cain,該隱,Bloodborn/Cain,1.5,5,60,55,60,55,,血族系列 第三階（數值為佔位，待屬性系統再校）,,Disc,A01018,,,,,,,,,,,70,,,,8

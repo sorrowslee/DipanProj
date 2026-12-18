@@ -75,8 +75,8 @@ public class VfxManager : MonoBehaviour
     }
 
     /// <summary>在地上長一組地刺（GroundSpikeTable 第 spikeId 列）。排序層／預設排序跟一般特效相同。</summary>
-    public void SpawnGroundSpikes(int spikeId, Vector2 groundPos, Vector2 travelDir, float extraScale = 1f)
-        => GroundSpikeBurst.Spawn(spikeId, groundPos, travelDir, extraScale, SortingLayerName, SortingOrder);
+    public void SpawnGroundSpikes(int spikeId, Vector2 groundPos, Vector2 travelDir, float extraScale = 1f, float groundDrop = 0f)
+        => GroundSpikeBurst.Spawn(spikeId, groundPos, travelDir, extraScale, SortingLayerName, SortingOrder, groundDrop);
 
     /// <summary>
     /// 炸一次 ExplosionTable 第 <paramref name="id"/> 列（DipanVfx，2026-11-18）。

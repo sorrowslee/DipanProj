@@ -248,6 +248,13 @@ namespace Dipan.Gacha
         /// 見 readme/BLOODLINE.md §5b〈`SunStyle`：黑日〉。
         /// </summary>
         public string SunStyle;
+
+        /// <summary>
+        /// **旱災**（第 45 欄 `DroughtStyle`，2026-12-18，<see cref="BloodlineDrought"/>）：一直都在的腳下龜裂焦土（站定才熱出岩漿光、心跳明暗；走路只有裂痕、走過留下會冷卻的焦土）
+        /// ＋身上裂縫跟著心跳發光＋火星。目前只有殭屍三階旱魃 12 填 <c>Drought</c>（取代原本的 Disk 金色頭光）。留空 = 無。
+        /// 見 readme/BLOODLINE.md §5b〈`DroughtStyle`：旱災〉。
+        /// </summary>
+        public string DroughtStyle;
     }
 
     /// <summary>
@@ -471,6 +478,7 @@ namespace Dipan.Gacha
                 // 走路動作大小補正（43 欄，2026-12-16，太歲）。留空／0 = 1；夾在 0.3～3（同 AttackScale）。
                 float walkScale = CsvUtil.FieldFloat(v, 43, 1f);
                 d.WalkScale = walkScale <= 0.01f ? 1f : Mathf.Clamp(walkScale, 0.3f, 3f);
+                d.DroughtStyle = CsvUtil.Field(v, 44);   // 旱災（44 欄，2026-12-18，殭屍三階旱魃）。留空 = 無。
 
                 _byId[id] = d;
             }

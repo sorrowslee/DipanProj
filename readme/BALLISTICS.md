@@ -14,7 +14,7 @@
 | 欄位 | 說明 |
 |------|------|
 | `Speed` | 飛行速度 |
-| `Radius` | 子彈判定半徑（用於 CircleCast） |
+| `Radius` | 子彈判定半徑（用於 CircleCast）。實際＝`Radius` × `BulletInstance.RadiusScale`（2026-12-18：`BallisticsEngine.Spawn` 選填參數 `radiusScale`，預設 1；分裂子彈 Instantiate 自母彈、沿用母彈的值。目前只有沿路冒地刺的武器傳武器 `BulletScale`，見 GROUND_SPIKE.md〈大小規則〉）。⚠ 子彈物件的 `localScale`（`BulletScale`）**不影響**判定 |
 | `LifeTime` | 存活時間（秒）；**-1** = 不因時間銷毀 |
 | `FireInterval` | 發射間隔（秒） |
 | `RotationSpeed` | 飛行時自轉速度（度/秒） |

@@ -12,6 +12,8 @@ namespace Sorrows.Ballistics
     [HideInInspector] public Vector2 Velocity;
     [HideInInspector] public float LifeTime = 3f;
     [HideInInspector] public float Radius = 0.1f;
+    /// <summary>判定半徑倍率（2026-12-18）：Radius＝配方 Radius × 這個；發射端給（沿路冒地刺的武器＝武器 BulletScale／須彌珠），分裂子彈經 Instantiate 繼承。</summary>
+    [HideInInspector] public float RadiusScale = 1f;
     [HideInInspector] public LayerMask CollisionMask;
     [HideInInspector] public LayerMask PierceableLayers;
     [HideInInspector] public LayerMask NonBounceLayers;

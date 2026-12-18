@@ -44,12 +44,20 @@ public class GroundSpikeBurst : MonoBehaviour
     /// 在 <paramref name="groundPos"/> 長一組 GroundSpikeTable 第 <paramref name="spikeId"/> 列的尖刺。
     /// <paramref name="travelDir"/>＝子彈前進方向（決定往哪邊傾斜、圖要不要左右翻）；
     /// <paramref name="extraScale"/>＝武器的 CastVisualScale；排序層與預設排序值由 VfxManager 傳入。
+    /// <paramref name="groundDrop"/>＝這個點離地多高（子彈在出手點的高度飛）：**只有岩漿柱用**——柱底與岩漿池要貼在地上，
+    /// 尖刺維持原本的位置（不改既有武器的手感）。
     /// </summary>
     public static void Spawn(int spikeId, Vector2 groundPos, Vector2 travelDir, float extraScale,
-                             string sortingLayerName, int defaultSortingOrder)
+                             string sortingLayerName, int defaultSortingOrder, float groundDrop = 0f)
     {
         var data = GroundSpikeDatabase.Get(spikeId);
         if (data == null) return;
+        if (data.Lava)   // Style=Lava：岩漿柱（2026-12-18 旱魃專武），柱身 Y 排序、岩漿池貼地
+        {
+            LavaPillarBurst.Spawn(data, groundPos - new Vector2(0f, Mathf.Max(0f, groundDrop)), travelDir, extraScale,
+                                  sortingLayerName, data.HasSortingOrder ? data.SortingOrder : defaultSortingOrder, defaultSortingOrder);
+            return;
+        }
         var burst = Take();
         burst.Play(data, groundPos, travelDir, extraScale > 0f ? extraScale : 1f,
                    sortingLayerName, data.HasSortingOrder ? data.SortingOrder : defaultSortingOrder);

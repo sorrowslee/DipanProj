@@ -3281,7 +3281,11 @@ public class PlayerController : MonoBehaviour, IDamageable
         if (firedWeapon.TrailSpikeID > 0)
         {
             Vector2 dir = bullet != null ? bullet.Velocity : Vector2.right;
-            _vfxManager.SpawnGroundSpikes(firedWeapon.TrailSpikeID, pos, dir, firedWeapon.CastVisualScale);
+            // 子彈在出手點的高度飛：岩漿柱（Style=Lava）要往下貼回地面，尖刺不受影響（GroundSpikeBurst 只對岩漿柱用這個值）
+            float groundDrop = MuzzleWorldPos.y - FeetWorldPos.y;
+            // 大小吃 BulletScale（須彌珠＝施放大小；集氣快照的 BulletScale 已 ×2，所以不再另乘 CastVisualScale）。
+            // 2026-12-18 作者：地刺／岩漿柱先有基礎版，再靠須彌珠變粗變大（旱魃印 96 裝須彌 lv25＝專武大小）；原本只吃集氣、裝須彌畫面不變。判定半徑也跟著吃 BulletScale：WeaponCastService.FireNormal 對 TrailSpikeID>0 的武器傳 radiusScale。
+            _vfxManager.SpawnGroundSpikes(firedWeapon.TrailSpikeID, pos, dir, firedWeapon.BulletScale > 0f ? firedWeapon.BulletScale : 1f, groundDrop);
         }
         if (firedWeapon.TrailBurstID > 0)
         {

@@ -39,12 +39,13 @@ namespace Sorrows.Ballistics
             return beam;
         }
 
-        public static BulletInstance Spawn(ProjectileData def, GameObject prefab, Vector2 position, Vector2 direction, LayerMask collisionMask, LayerMask pierceableLayers = default, LayerMask nonBounceLayers = default, Action<BulletInstance, GameObject, RaycastHit2D> onHit = null, Sprite bulletSprite = null, float spriteAngleOffset = 0f, Vector3 scale = default, Sprite[] animationSprites = null, float animFPS = 0f, Action<BulletInstance, Vector2> onTrailPoint = null, Func<IBulletBehavior> extraBehavior = null, bool flipYWhenMovingLeft = false, LayerMask homingLayers = default, Action<BulletInstance, Vector2, BulletEndReason> onEnd = null)
+        public static BulletInstance Spawn(ProjectileData def, GameObject prefab, Vector2 position, Vector2 direction, LayerMask collisionMask, LayerMask pierceableLayers = default, LayerMask nonBounceLayers = default, Action<BulletInstance, GameObject, RaycastHit2D> onHit = null, Sprite bulletSprite = null, float spriteAngleOffset = 0f, Vector3 scale = default, Sprite[] animationSprites = null, float animFPS = 0f, Action<BulletInstance, Vector2> onTrailPoint = null, Func<IBulletBehavior> extraBehavior = null, bool flipYWhenMovingLeft = false, LayerMask homingLayers = default, Action<BulletInstance, Vector2, BulletEndReason> onEnd = null, float radiusScale = 1f)
         {
             // hideIfNoSprite=true：初始發射時若沒給圖 = 隱形子彈（地刺/火焰噴射器的隱形載體）。
             // 分裂子彈走 Internal_SpawnSplit（hideIfNoSprite=false），保留從母彈複製來的圖、不被清空。
             // onEnd（2026-12-16）一定要在這裡傳進來、不能 Spawn 回來才掛：出生就貼著目標時，CheckSpawnOverlap 在 Spawn 裡面就撞到、結束了。
-            return Internal_Create(def, prefab, position, direction, collisionMask, pierceableLayers, nonBounceLayers, onHit, bulletSprite, spriteAngleOffset, scale, animationSprites, animFPS, onTrailPoint, true, extraBehavior, flipYWhenMovingLeft, homingLayers, onEnd);
+            // radiusScale（2026-12-18）：判定半徑＝配方 Radius × 這個。分裂子彈從母彈 Instantiate，會繼承母彈的 RadiusScale（Internal_SpawnSplit 不覆寫）。
+            return Internal_Create(def, prefab, position, direction, collisionMask, pierceableLayers, nonBounceLayers, onHit, bulletSprite, spriteAngleOffset, scale, animationSprites, animFPS, onTrailPoint, true, extraBehavior, flipYWhenMovingLeft, homingLayers, onEnd, radiusScale);
         }
 
         internal static BulletInstance Internal_SpawnSplit(ProjectileData def, GameObject prefab, Vector2 position, Vector2 direction, LayerMask collisionMask, LayerMask pierceableLayers = default, LayerMask nonBounceLayers = default, Action<BulletInstance, GameObject, RaycastHit2D> onHit = null, Vector3 scale = default, Action<BulletInstance, Vector2> onTrailPoint = null, LayerMask homingLayers = default)
@@ -56,7 +57,7 @@ namespace Sorrows.Ballistics
             return Internal_Create(def, prefab, position, direction, collisionMask, pierceableLayers, nonBounceLayers, onHit, null, 0f, scale, null, 0f, onTrailPoint, false, inherit, false, homingLayers);
         }
 
-        private static BulletInstance Internal_Create(ProjectileData def, GameObject prefab, Vector2 position, Vector2 direction, LayerMask collisionMask, LayerMask pierceableLayers, LayerMask nonBounceLayers, Action<BulletInstance, GameObject, RaycastHit2D> onHit, Sprite bulletSprite, float spriteAngleOffset, Vector3 scale = default, Sprite[] animationSprites = null, float animFPS = 0f, Action<BulletInstance, Vector2> onTrailPoint = null, bool hideIfNoSprite = false, Func<IBulletBehavior> extraBehavior = null, bool flipYWhenMovingLeft = false, LayerMask homingLayers = default, Action<BulletInstance, Vector2, BulletEndReason> onEnd = null)
+        private static BulletInstance Internal_Create(ProjectileData def, GameObject prefab, Vector2 position, Vector2 direction, LayerMask collisionMask, LayerMask pierceableLayers, LayerMask nonBounceLayers, Action<BulletInstance, GameObject, RaycastHit2D> onHit, Sprite bulletSprite, float spriteAngleOffset, Vector3 scale = default, Sprite[] animationSprites = null, float animFPS = 0f, Action<BulletInstance, Vector2> onTrailPoint = null, bool hideIfNoSprite = false, Func<IBulletBehavior> extraBehavior = null, bool flipYWhenMovingLeft = false, LayerMask homingLayers = default, Action<BulletInstance, Vector2, BulletEndReason> onEnd = null, float radiusScale = -1f)
         {
             GameObject go = UnityEngine.Object.Instantiate(prefab, position, Quaternion.identity);
             BulletInstance instance = go.GetComponent<BulletInstance>();
@@ -96,7 +97,8 @@ namespace Sorrows.Ballistics
                     go.transform.localScale = scale;
 
                 instance.Velocity = direction.normalized * def.Speed;
-                instance.Radius = def.Radius;
+                if (radiusScale > 0f) instance.RadiusScale = radiusScale;   // -1＝分裂子彈：沿用從母彈複製來的值
+                instance.Radius = def.Radius * (instance.RadiusScale > 0f ? instance.RadiusScale : 1f);
                 instance.LifeTime = def.LifeTime;
                 instance.CollisionMask = collisionMask;
                 instance.PierceableLayers = pierceableLayers;

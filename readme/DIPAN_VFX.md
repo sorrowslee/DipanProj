@@ -42,7 +42,7 @@
 | `DipanVfx/package.json`、`Runtime/DipanVfx.Runtime.asmdef` | 套件本體（rootNamespace `Dipan.Vfx`，autoReferenced） |
 | `Runtime/VfxAssets.cs` | 接口（上表）、共用材質、程序貼圖（可平鋪噪聲、柔邊圓點）、`ParseColor` |
 | `Runtime/Data/CsvTable.cs`、`CsvUtil.cs` | **從主遊戲搬來**（純 C#、namespace `Dipan.Data` 不變、.meta 一起搬 GUID 不變）——套件讀表要用；主遊戲照用不必改 |
-| `Runtime/GroundSpike/` | 地刺（2026-11-17 做、11-18 搬進來，namespace 改 `Dipan.Vfx`），見 [GROUND_SPIKE.md](GROUND_SPIKE.md) |
+| `Runtime/GroundSpike/` | 地刺（2026-11-17 做、11-18 搬進來，namespace 改 `Dipan.Vfx`）＋**岩漿柱 `LavaPillarBurst`**（地刺表 `Style=Lava`，2026-12-18 旱魃專武），見 [GROUND_SPIKE.md](GROUND_SPIKE.md) §5b |
 | `Runtime/Flame/FlameData.cs`、`FlameVisual.cs`、`FlameHost.cs` | 火焰（§3） |
 | `Runtime/GroundFire/GroundFireData.cs`、`GroundFireBurst.cs` | 地上燃燒（§4） |
 | `Runtime/Explosion/ExplosionData.cs`、`ExplosionBurst.cs` | 爆炸（§4b） |
@@ -51,7 +51,7 @@
 | `Runtime/Spirit/SpiritFxData.cs`、`SpiritBeastMotion.cs`、`SpiritBeast.cs` | 靈獸（電龍等：游法＋外觀，§4e） |
 | `Runtime/BloodSphere/BloodSphereData.cs`、`BloodSphereFx.cs` | 血統變身的血球（＋殘紅，§4f） |
 | `Runtime/VfxEmbers.cs` | 火星粒子（一個元件管全部，上限 400 顆） |
-| `Runtime/Resources/Shaders/` | `GroundSpike`、`DipanFlame`、`DipanScorch`、`DipanGlowDot`、`DipanFireball`、`DipanShockRing`、`DipanPortalPool`、`DipanLightBeam`、`DipanBeam`、`DipanArc`、`DipanBeamOrb`、`DipanSpiritBody`、`DipanAddSprite`、`DipanBloodSphere`、`DipanSilhouetteTint`（放 Resources 底下 ⇒ 打包一定帶進去、`Shader.Find` 找得到） |
+| `Runtime/Resources/Shaders/` | `GroundSpike`、`DipanFlame`、`DipanScorch`、`DipanGlowDot`、`DipanFireball`、`DipanShockRing`、`DipanPortalPool`、`DipanLightBeam`、`DipanBeam`、`DipanArc`、`DipanBeamOrb`、`DipanSpiritBody`、`DipanAddSprite`、`DipanBloodSphere`、`DipanSilhouetteTint`、`DipanLavaPillar`／`DipanLavaPool`／`DipanLavaFlash`／`DipanLavaSpray`（＋共用 `DipanLavaCommon.cginc`）（放 Resources 底下 ⇒ 打包一定帶進去、`Shader.Find` 找得到） |
 | 主遊戲 `Assets/Data/FlameTable.csv`、`GroundFireTable.csv`、`GroundSpikeTable.csv`、`ExplosionTable.csv`、`TeleportFxTable.csv`、`BeamFxTable.csv`、`SpiritFxTable.csv`、`BloodSphereTable.csv` | 設定表（MainScene 的 VfxManager 八欄都已拖好） |
 | 主遊戲 `Resources/VfxEffects/Explosion/fireball_1~6.png` | 爆炸火球雲（白色＋alpha＝密度，置中、Full Rect、不壓縮），火球與黑煙共用 |
 | 主遊戲 `Resources/VfxEffects/Flame/flame_1~6.png` | 火焰形狀（白色＋alpha＝熱度，pivot＝根部 `(0.5, 0.075)`、Full Rect、不壓縮） |
