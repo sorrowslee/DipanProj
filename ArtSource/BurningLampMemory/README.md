@@ -7,4 +7,6 @@
   - 圖：`DipanProj_Main/Assets/Resources/UI/BurningLampMemory/`
   - 位置與備註：`DipanProj_Main/Assets/Data/MemoryLayoutTable.csv`、`MemoryBloodlineTable.csv`
   - 設計說明：`readme/BURNING_LAMP_MEMORY.md` 版型表
+- `Promo/`：網站宣傳圖（2026-12-18 起），每個系列一張 `<兩位數Id>_<Key>.png`（1920×720，只有背景＋三階＋名牌＋系列名）。由 `python3 tools/memory/preview_layout.py <Id> --promo -o …` 產生，說明見 `readme/BURNING_LAMP_MEMORY.md`〈7.5〉。
+- `Promo_EN/`：英文版宣傳圖（系列名橫排、名牌橫式），`--promo --lang en` 產生；英文名稱與位置在 `tools/memory/promo_en.csv`。
 - 這裡是「定稿存檔」，Unity 不讀；GPT 原始下載圖（去背前）不放這裡，留在 `TempImage/burning_lamp_memory/ui_art/<系列>/`（不進 git）。

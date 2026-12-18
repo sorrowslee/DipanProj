@@ -1,0 +1,15 @@
+SeriesId,Title,Name1,Name2,Name3,Label1X,Label1Y,Label2X,Label2Y,Label3X,Label3Y,TitleX,TitleY,TitleSize,Note
+1,Jiangshi,Jiangshi,Maojiang,Hanba,645,330,,,,,,,,"英文版宣傳圖（preview_layout.py --promo --lang en）；Label 座標＝橫式名牌中心，空白＝由直式名牌位置自動換算；名稱裡的 | ＝換行；Title 座標＝左上角，空白＝(72,44)，TitleSize 空白＝84（太寬自動縮）"
+4,Gaiaborn,Gargoyle,Mountain Giant,Titan,640,250,,,,,,,,
+7,Blazeborn,Dragon Thrall,Fafnir,Nidhogg,1255,405,,,,,72,600,,
+8,Swarmborn,Parasite,Ravager,Swarm Emperor,,,600,215,960,250,,,,
+9,Soulborn,Ghost Warden,Zhong Kui,Emperor of Fengdu,985,150,,,1370,202,,,,
+10,Qingqiuborn,Spirit Fox,Mystic Fox,Daji,,,,,1255,300,,,,
+11,Angelborn,Oracle,Angel,Lucifer,,,,,,,72,600,,
+12,Gluttonborn,Preta,Nian,Taotie,,,,,,,,,,
+14,Eldritchborn,Fanatic,Abyssal Ravager,Cthulhu,,,,,,,,,,
+15,Hunterborn,Demon Hunter,Van Helsing,Vidar,615,292,,,,,,,,
+16,Yomiborn,Oni Vessel,Onibaba,Izanami,,,,,,,,,,
+17,Succuborn,Thrall of Desire,Succubus,Lust,1085,330,,,,,,,,
+19,Nightcrowborn,Crow Disciple,Guhuo Bird,Three-Legged|Golden Crow,215,262,,,630,255,,,,
+20,Fleshborn,Fleshling,Shirou,Taisui,,,,,,,,,,

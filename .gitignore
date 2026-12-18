@@ -58,3 +58,7 @@ TempImage/
 
 # Claude/Cowork 本機設定
 .claude/
+
+# Python 快取（執行工具時自動產生，不進版控）
+__pycache__/
+*.pyc

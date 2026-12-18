@@ -15,6 +15,7 @@
   python3 tools/memory/preview_layout.py 10                 # 青丘，預設＝取得 1、2 階、選第 2 階
   python3 tools/memory/preview_layout.py 10 --owned 1 --select 1
   python3 tools/memory/preview_layout.py 10 --layout Default -o /tmp/x.png
+  python3 tools/memory/preview_layout.py 10 --promo -o ArtSource/BurningLampMemory/Promo/10_Qingqiuborn.png   # 網站宣傳圖（1920×720）
 見 readme/BURNING_LAMP_MEMORY.md〈預覽工具〉。
 """
 import argparse
@@ -190,6 +191,72 @@ def label_plate(img, cx, top, n, size, sel):
     img.alpha_composite(layer)
 
 
+def label_plate_h(img, cx, cy, text, size):
+    """橫式名牌（英文版宣傳圖用）：同直式的深色籤牌＋內縮金線框，菱形吊飾改在左右兩端。X、Y＝中心。"""
+    d = ImageDraw.Draw(img)
+    f = font(size)
+    lines = text.split("|")
+    tw = max(d.textlength(t, font=f) for t in lines)
+    lh = size * 1.3
+    pw, ph = round(tw + 18 * 2), round(size * 0.25 + lh * len(lines) + size * 0.25)
+    x0, y0 = round(cx - pw / 2), round(cy - ph / 2)
+    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    dl = ImageDraw.Draw(layer)
+    dl.rectangle([x0, y0, x0 + pw - 1, y0 + ph - 1], fill=PLATE_FILL)
+    g = GOLD + (PLATE_GOLD,)
+    i = PLATE_INSET
+    dl.rectangle([x0 + i, y0 + i, x0 + pw - 1 - i, y0 + ph - 1 - i], outline=g, width=1)
+    r = PLATE_DIAMOND
+    for xx, sgn in ((x0, -1), (x0 + pw - 1, 1)):
+        dl.line([(xx, cy), (xx + sgn * PLATE_CORD, cy)], fill=GOLD + (PLATE_GOLD * 2 // 3,), width=1)
+        dl.polygon([(xx - r, cy), (xx, cy - r), (xx + r, cy), (xx, cy + r)], fill=GOLD + (min(255, PLATE_GOLD + 40),))
+    img.alpha_composite(layer)
+    bb = d.textbbox((0, 0), "Hg", font=f)
+    y = cy - lh * len(lines) / 2 + (lh - (bb[1] + bb[3])) / 2
+    for t in lines:
+        tx = cx - d.textlength(t, font=f) / 2
+        d.text((tx + 2, y + 2), t, font=f, fill=(10, 6, 14, 200))
+        d.text((tx, y), t, font=f, fill=PAPER + (230,))
+        y += lh
+
+
+PROMO_EN = os.path.join(ROOT, "tools", "memory", "promo_en.csv")
+EN_TITLE_MAX_W, EN_TITLE_SIZE = 560, 84
+
+
+def load_promo_en(sid):
+    for r in csv.DictReader(open(PROMO_EN, encoding="utf-8")):
+        if r["SeriesId"].strip() == str(sid):
+            return r
+    sys.exit(f"tools/memory/promo_en.csv 沒有系列 {sid} 的英文名")
+
+
+def draw_promo_en(canvas, sid, lay, stage_count, zh_names):
+    """英文版宣傳圖：系列名改橫排放左上、名牌改橫式。名稱與名牌位置讀 promo_en.csv。"""
+    en = load_promo_en(sid)
+    d = ImageDraw.Draw(canvas)
+    size = int(en.get("TitleSize") or EN_TITLE_SIZE)
+    while size > 56 and d.textlength(en["Title"], font=font(size, True)) > EN_TITLE_MAX_W:
+        size -= 2
+    f = font(size, True)
+    tx, ty = float(en.get("TitleX") or 72), float(en.get("TitleY") or 44)
+    d.text((tx + 3, ty + 3), en["Title"], font=f, fill=(10, 6, 14, 170))
+    d.text((tx, ty), en["Title"], font=f, fill=PAPER)
+    for k in range(1, stage_count + 1):
+        el = lay.get(f"Label{k}")
+        name = en.get(f"Name{k}", "").strip()
+        if not el or not name:
+            continue
+        x, y = en.get(f"Label{k}X", "").strip(), en.get(f"Label{k}Y", "").strip()
+        if x and y:
+            cx, cy = float(x), float(y)
+        else:   # 沒填：直式名牌的中心
+            fs = el["FontSize"] or 24
+            n = max(1, len(zh_names[k - 1]))
+            cx, cy = el["X"], el["Y"] + (fs * 1.3 * n + fs * 0.3) / 2
+        label_plate_h(canvas, cx, cy, name, 22)
+
+
 def ramp(w, h, fn, horizontal=False):
     """alpha 漸層遮罩。fn(t)：t 由上(0)往下(1)、或由左(0)往右(1)。"""
     n = w if horizontal else h
@@ -273,7 +340,7 @@ def place_portrait(canvas, path, el, state, sil_rgba, measure=None):
     canvas.alpha_composite(im, (int(left), int(top)))
 
 
-def render(sid, owned, select, layout_id=None):
+def render(sid, owned, select, layout_id=None, promo=False, ui_lang="zh"):
     series = load_series()
     bl = load_bloodlines()
     lang = load_lang()
@@ -326,6 +393,10 @@ def render(sid, owned, select, layout_id=None):
         bid = s["ids"][k - 1]
         return bl.get(bid, {}).get("name", "？？？") if (k == 1 or k in owned) else lang.get(14004, "？？？")
 
+    if promo and ui_lang == "en":
+        draw_promo_en(canvas, sid, lay, stage_count, [name_of(k) for k in range(1, stage_count + 1)])
+        return canvas
+
     # 立繪旁的名字
     for k in range(1, stage_count + 1):
         el = lay.get(f"Label{k}")
@@ -338,6 +409,13 @@ def render(sid, owned, select, layout_id=None):
         if el["Vertical"]:
             label_plate(canvas, el["X"], el["Y"], max(1, len(nm)), fs, sel)
         text_top_center(canvas, el["X"], el["Y"], nm, fs, col, vertical=el["Vertical"], shadow=True)
+
+    if promo:   # 宣傳圖：只留背景＋三階＋名牌＋系列名，其餘 UI 全關
+        el = lay.get("Title")
+        if el:
+            text_top_center(canvas, el["X"], el["Y"], s["name"], el["FontSize"] or 160, PAPER, bold=True,
+                            vertical=el["Vertical"], spacing=0.92)
+        return canvas
 
     # 說明底框
     el = lay.get("Panel")
@@ -448,6 +526,9 @@ def draw_shell(canvas, series, sid, owned, mem):
                 d.ellipse([px - 3, py - 3, px + 3, py + 3], outline=GOLD + (153 if any_ else 64,))
 
 
+PROMO_H = 720   # 宣傳圖只取上方 2/3（下方原本被說明框蓋住，背景那塊沒細修）
+
+
 def main():
     ap = argparse.ArgumentParser(description="燃燈記憶血統頁版型預覽")
     ap.add_argument("series", type=int, help="系列 Id（BloodlineSeriesTable.csv）")
@@ -457,6 +538,10 @@ def main():
     ap.add_argument("--bg", default=None, help="（試做用）改用這張背景圖檔，不讀表")
     ap.add_argument("--art", default=None, help="（試做用）三階專用圖檔，逗號分隔；空的位置照表")
     ap.add_argument("--sil", default=None, help="（試做用）三階剪影圖檔，逗號分隔；空的位置照表")
+    ap.add_argument("--promo", action="store_true",
+                    help="宣傳圖：三階全彩不選取、拿掉頁籤／說明框／屬性框／標題列／已覺醒小字，裁上方 1920×720")
+    ap.add_argument("--lang", default="zh", choices=["zh", "en"],
+                    help="（只配 --promo）en＝英文版宣傳圖：系列名橫排、名牌橫式，名稱與位置讀 tools/memory/promo_en.csv")
     ap.add_argument("-o", "--out", default=None, help="輸出 PNG 路徑（預設 TempImage/burning_lamp_memory/preview/<系列Id>.png）")
     a = ap.parse_args()
     owned = {int(x) for x in a.owned.split(",") if x.strip()}
@@ -464,7 +549,11 @@ def main():
     OVERRIDE["bg"] = a.bg
     OVERRIDE["art"] = (a.art or ",,").split(",")
     OVERRIDE["sil"] = (a.sil or ",,").split(",")
-    img = render(a.series, owned, select, a.layout)
+    if a.promo:
+        owned, select = {1, 2, 3}, 0
+    img = render(a.series, owned, select, a.layout, promo=a.promo, ui_lang=a.lang)
+    if a.promo:
+        img = img.crop((0, 0, W, PROMO_H))
     out = a.out or os.path.join(ROOT, "TempImage", "burning_lamp_memory", "preview", f"{a.series}.png")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     img.convert("RGB").save(out)

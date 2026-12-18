@@ -78,7 +78,7 @@ Built-in Render Pipeline、Unity 2022.3）。核心迴圈與底層架構已完�
 | **處理美術圖**（去背、立繪／角色圖對齊、表情差分、模擬轉換面板與對話框、量序列圖大小、修 dead、算影子、UI 圖示換風格） | **先查 [tools/art/README.md](tools/art/README.md)「要做什麼→用哪支」，用現成工具，不要重寫**；**主角血統立繪（新血統或換圖）完成前必跑 `check_bloodline_portraits.py` 並打開總表看**（對話框＋轉換面板兩種排法，見 readme/BLOODLINE.md〈主角立繪驗證〉）；工作夾開在 `TempImage/<任務>/`（不進 git）；美術原始檔（角色基礎圖等）放 `ArtSource/`（進 git、Unity 不讀） |
 | 素材風格／場景調色／畫面觀感（「組起來不漂亮」） | [readme/ART_DIRECTION.md](readme/ART_DIRECTION.md)（畫面經營六紀律＋繪圖 AI 檢核表；產圖操作仍看 AI_IMAGE_GEN_GUIDE） |
 | 加／改「直接進關卡」測試選單、想換某關卡從哪張圖開始 | [readme/TITLE_AND_SAVE_UI.md](readme/TITLE_AND_SAVE_UI.md)〈測試快捷〉——**關卡入口一律用 module 型 `Set("<module>")`，進哪張由 MapsTable `IsLevelStart` 決定（改 CSV 即可、不用動程式）**；`map:<id>` 只給非模組首圖。踩過見 PROBLEMS **B15** |
-| **燃燈記憶**（血統／劇本圖鑑，熱鍵 J）：調某血統頁的擺法、換背景、寫說明文字 | [readme/BURNING_LAMP_MEMORY.md](readme/BURNING_LAMP_MEMORY.md)——**版型讀表、不改程式**（`MemoryLayoutTable.csv`，1920×1080 左上原點；立繪 X／Y／H＝看得見的身體中心／腳底／身高）；**改專屬系列要開新版型、別動 `Default`**；改完跑 `python3 tools/memory/preview_layout.py <系列Id>` 出圖給作者看；面板擺法改了預覽工具要同步改 |
+| **燃燈記憶**（血統／劇本圖鑑，熱鍵 J）：調某血統頁的擺法、換背景、寫說明文字 | [readme/BURNING_LAMP_MEMORY.md](readme/BURNING_LAMP_MEMORY.md)——**版型讀表、不改程式**（`MemoryLayoutTable.csv`，1920×1080 左上原點；立繪 X／Y／H＝看得見的身體中心／腳底／身高）；**改專屬系列要開新版型、別動 `Default`**；改完跑 `python3 tools/memory/preview_layout.py <系列Id>` 出圖給作者看；面板擺法改了預覽工具要同步改；**做新的血統頁先讀〈7. 接手指南〉**（故事性版面、三階可重繪、踩過的坑、做完出中英文宣傳圖 `--promo`／`--promo --lang en`、名牌擺放要點〈7.6〉） |
 | 第一次接觸專案／遇到怪問題 | [readme/PROBLEMS.md](readme/PROBLEMS.md)（檔頭有分類索引；踩過的坑幾乎都在裡面） |
 
 ---
