@@ -170,6 +170,9 @@ Unity 怎麼算 bounds 影響。
 python3 tools/art/art_remake/tools/bloodline_lineup.py     # repo 根目錄跑；讀 BloodlineTable／BloodlineSeriesTable，自動排版、覆寫 lineup_NN.jpg 與 README.md
 ```
 
+⚠ **什麼時候要重跑（作者規定，2026-12-21 重申）**：**完成任何一種血統時都要更新這張表**——新增系列、**重製舊血統**（換角色圖、換序列圖，例如血族重製換了血獸／該隱）、換 idle 圖、改 `BodyScale`、改寵物 `Size`。
+同一次改動裡就跑，交付前打開對應那張確認已是新圖，不要等作者提醒（2026-12-20 血族重製換完序列圖漏跑，作者 12-21 發現 `lineup_01` 還是舊的血伯爵／舊該隱）。
+
 ⚠ **以下任一件事做完都要重跑、讓對照表跟著表B 走**：新增系列／血統、改任何一列的 `BodyScale`、換某血統的 idle 序列圖。
 **作者要求調某隻角色的體型時，改完 `BodyScale` 就在同一次改動裡重跑，不用等作者提醒**（2026-12-08 作者定；AGENTS.md 路由表也有寫）。
 圖是腳本產的，**不要手改**；張數變少時多出來的舊 `lineup_NN.jpg` 要手動刪（橋接器刪不掉檔案時請作者刪）。

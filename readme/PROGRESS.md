@@ -4,6 +4,9 @@
 > **本檔一律倒序（最新在最上）**，新條目直接加在這段註記下方。記錄格式與大小封存規則見 [DOCS_GUIDE.md](DOCS_GUIDE.md)。
 > 較舊條目（專案初期 ~ 2026-11-17，共 522 條；2026-08-21、2026-08-27、2026-10-01、2026-12-03 四次搬入）已**原文照錄**封存至 [archive/PROGRESS-archive.md](archive/PROGRESS-archive.md)，檔頭附逐條索引；查歷史脈絡去那裡，別當作已遺失。
 
+* [x] **血族重製⑦：角色高度對照表補跑＋規則寫清楚**（2026-12-21 作者：`ArtSource/BloodlineLineup` 沒有更新這次重製的血族）
+  重跑 `bloodline_lineup.py`：`lineup_01` 的血族換成新血獸（蝠翼怪物）、新該隱（血衣尊主），7 張全部重產（20 系列）。AGENTS 路由表與 BLOODLINE〈角色高度對照表〉補上：**完成任何一種血統（新增或重製、換角色圖／序列圖／idle、改 BodyScale）都要重跑、交付前確認是新圖**。
+
 * [x] **血族重製⑥：該隱血泊改成「只有化血時才有」（C# Roslyn 0 錯誤、未實機）**（2026-12-21 作者）
   走路不要血泊也不要血痕；只有 idle 5 秒化血時，血泊跟著身體消失的程度從 0 擴張到 1.3 倍（`PoolMaxScale`），湧出時慢慢縮回 0；一走路／攻擊／被打（蟄伏被打斷）0.1 秒內收掉（`CancelHideTime`）。
   `BloodlineBloodPool`：大小＝`PlayerAnimator.DormantAmount`（抹平速度 `DormantEase` 6），`DormantGrow` 改成 `PoolMaxScale`；走路血痕改成開關 `WalkTrail`（預設關，程式保留）。BLOODLINE §5b 血泊段同步。
