@@ -4,6 +4,9 @@
 > **本檔一律倒序（最新在最上）**，新條目直接加在這段註記下方。記錄格式與大小封存規則見 [DOCS_GUIDE.md](DOCS_GUIDE.md)。
 > 較舊條目（專案初期 ~ 2026-11-17，共 522 條；2026-08-21、2026-08-27、2026-10-01、2026-12-03 四次搬入）已**原文照錄**封存至 [archive/PROGRESS-archive.md](archive/PROGRESS-archive.md)，檔頭附逐條索引；查歷史脈絡去那裡，別當作已遺失。
 
+* [x] **燃燈記憶：血族頁完成＋中英文宣傳圖（只動表、Resources、預覽工具設定與文件，未實機）**（2026-12-21）
+  血蓮聖座：血池中央血蓮聖座＋天頂聖光＋右側大血晶柱（不畫日蝕，避免撞三足金烏）；該隱在聖座上斜坐、調侃壞笑、伸臂握拳擠血滴進覓血者口中（拳頭後來局部重畫成拳心朝自己）；覓血者半身浸血池、扣住花瓣仰頭接血；血獸攀在血晶柱右側如護法、朝左盯著覓血者。新版型 `Bloodborn`（`MemoryLayoutTable.csv`）、`MemoryBloodlineTable.csv` 第 2 列改接背景與三階專用圖／剪影（天空 `#261814`→`#0B0405`、剪影 `--dark #1A0A10 --light #50202E`）、`make_bg_fill.py Bloodborn`、新 meta 7＋1 資料夾（guid 檢查不重複）；表驅動渲染四種狀態與英文宣傳圖跟核可預覽逐像素相同（maxdiff 0）；`export_artsource.py 2` 已匯出，`Promo/02_Bloodborn.png`、`Promo_EN/02_Bloodborn.png` 已出（`promo_en.csv` 加第 2 列，Blood Beast 斷兩行、Cain 放頭右上；中文／遊戲內的該隱直式名牌作者要求往左貼近頭髮 1420→1372）。素材與過程在 `TempImage/burning_lamp_memory/ui_art/bloodborn/`；這輪的坑見 BURNING_LAMP_MEMORY〈7.7〉、CHATGPT_IMAGE_WORKFLOW〈7.16〉。
+
 * [x] **血族重製⑦：角色高度對照表補跑＋規則寫清楚**（2026-12-21 作者：`ArtSource/BloodlineLineup` 沒有更新這次重製的血族）
   重跑 `bloodline_lineup.py`：`lineup_01` 的血族換成新血獸（蝠翼怪物）、新該隱（血衣尊主），7 張全部重產（20 系列）。AGENTS 路由表與 BLOODLINE〈角色高度對照表〉補上：**完成任何一種血統（新增或重製、換角色圖／序列圖／idle、改 BodyScale）都要重跑、交付前確認是新圖**。
 

@@ -1,5 +1,6 @@
 SeriesId,Title,Name1,Name2,Name3,Label1X,Label1Y,Label2X,Label2Y,Label3X,Label3Y,TitleX,TitleY,TitleSize,Note
 1,Jiangshi,Jiangshi,Maojiang,Hanba,645,330,,,,,,,,"英文版宣傳圖（preview_layout.py --promo --lang en）；Label 座標＝橫式名牌中心，空白＝由直式名牌位置自動換算；名稱裡的 | ＝換行；Title 座標＝左上角，空白＝(72,44)，TitleSize 空白＝84（太寬自動縮）"
+2,Bloodborn,Bloodseeker,Blood|Beast,Cain,452,452,1805,498,1112,100,,,,
 4,Gaiaborn,Gargoyle,Mountain Giant,Titan,640,250,,,,,,,,
 7,Blazeborn,Dragon Thrall,Fafnir,Nidhogg,1255,405,,,,,72,600,,
 8,Swarmborn,Parasite,Ravager,Swarm Emperor,,,600,215,960,250,,,,
