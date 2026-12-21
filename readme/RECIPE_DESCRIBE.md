@@ -267,6 +267,13 @@ ID=27 Name=御靈水晶-召喚雜魚 Mode=Summon FireInterval=1.5 SummonIds=1 Su
 ID=35 Name=虛空吞口 Mode=GroundCast FireInterval=1.2 Range=9 GroundEffectID=3
 ```
 
+**血蓮花 `LotusStyleID`**（2026-12-21，該隱專武「血花落」配方 112）：&gt; 0＝不放地面特效，改在滑鼠處開一朵 DipanVfx 的血蓮花（BloodLotusTable 那一列，[DIPAN_VFX.md](DIPAN_VFX.md) §4g）：
+花苞＋三段綻放各打一次俯視橢圓範圍（武器 `Damage`），開完外圈順轉、中圈逆轉，16 片花瓣一起射成直線子彈（不穿透、不追蹤、撞牆停，命中走一般子彈的命中鏈）。
+花的大小、每段範圍、花瓣大小與飛速都 × 武器 `BulletScale`（須彌珠）；有填時 `GroundEffectID` 不用（工坊仍標必填，空著即可）。
+```
+ID=112 Name=血花落 Mode=GroundCast FireInterval=1.5 Range=9 LotusStyleID=1
+```
+
 ### Melee 近身扇形
 以自己的**身體中段**（`MuzzleWorldPos`）為圓心、朝滑鼠方向掃一個扇形：`AreaRadius` 半徑（留空 2）、`MeleeAngle` 總角度（留空 100），範圍內的 `IDamageable` 各結算一次武器 `Damage`。
 - **判定**：碰撞體與圓重疊，且「怪的可見身體中心」或「碰撞體上離圓心最近的點」任一在扇形角度內就算打到（2026-09-30 起；以前用 `transform.position` 當圓心、用怪的 pivot 判角度，對不準，見 PROBLEMS **F32**）。

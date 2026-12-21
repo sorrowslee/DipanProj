@@ -50,6 +50,7 @@
 | `Runtime/Beam/BeamFxData.cs`、`BeamVisual.cs` | 光束外觀（雷射／連鎖閃電／掃射，§4d） |
 | `Runtime/Spirit/SpiritFxData.cs`、`SpiritBeastMotion.cs`、`SpiritBeast.cs` | 靈獸（電龍等：游法＋外觀，§4e） |
 | `Runtime/BloodSphere/BloodSphereData.cs`、`BloodSphereFx.cs` | 血統變身的血球（＋殘紅，§4f） |
+| `Runtime/BloodLotus/BloodLotusData.cs`、`BloodLotusFx.cs` | 血蓮花（該隱專武「血花落」，§4g） |
 | `Runtime/VfxEmbers.cs` | 火星粒子（一個元件管全部，上限 400 顆） |
 | `Runtime/Resources/Shaders/` | `GroundSpike`、`DipanFlame`、`DipanScorch`、`DipanGlowDot`、`DipanFireball`、`DipanShockRing`、`DipanPortalPool`、`DipanLightBeam`、`DipanBeam`、`DipanArc`、`DipanBeamOrb`、`DipanSpiritBody`、`DipanAddSprite`、`DipanBloodSphere`、`DipanSilhouetteTint`、`DipanLavaPillar`／`DipanLavaPool`／`DipanLavaFlash`／`DipanLavaSpray`（＋共用 `DipanLavaCommon.cginc`）（放 Resources 底下 ⇒ 打包一定帶進去、`Shader.Find` 找得到） |
 | 主遊戲 `Assets/Data/FlameTable.csv`、`GroundFireTable.csv`、`GroundSpikeTable.csv`、`ExplosionTable.csv`、`TeleportFxTable.csv`、`BeamFxTable.csv`、`SpiritFxTable.csv`、`BloodSphereTable.csv` | 設定表（MainScene 的 VfxManager 八欄都已拖好） |
@@ -386,6 +387,37 @@ shader 用 glslang 的 HLSL 前端（`glslangValidator -V -D`，UnityCG 用替�
 
 ---
 
+## 4g. 血蓮花（BloodLotusTable，2026-12-21）
+
+該隱專武「血花落」（武器 97 玩家版／98 夢境版／915 測試，配方 112 `Mode=GroundCast`＋`LotusStyleID 1`，見 RECIPE_DESCRIBE〈GroundCast〉、BLOODLINE §5d）。
+作者描述：滑鼠處冒出半透明血紅蓮花花苞 → 綻放（花苞與花瓣放下的三個階段各打一次）→ 開完上下兩層花瓣**反向旋轉**、**一起射出**變成遠距離散射；射出去的要是**同一片花瓣、大小不變**。
+
+### 怎麼做出來的
+
+1. 模擬先行（`tools/art/bloodline_Bloodborn/fx/blood_lotus_sim.py`，影片 `TempImage/remake_Cain/lotus/blood_lotus_sim_v1～v5.mp4`）：
+   v1 中圈轉 → v2 修疊放順序（外瓣蓋住中瓣、像在底下另外轉）→ v3 改轉外圈 → v4 外圈順轉＋中圈逆轉、一起射（放出時兩圈錯開半格，否則兩兩疊在一起看起來只剩 8 片）
+   → v5 射出改成「同一片接力」（脫落 0.12 秒：一邊躺平一邊往外加速滑出，位置、速度連續）。作者看 v5 後只要求「多轉一秒再射」。
+2. 零件圖：GPT（ChatGPT 燃燈劫專案，附遊戲地板截圖）畫三種「正面直立、根部朝下」的花瓣＋斜上俯視的蓮蓬，`build_lotus_atlas.py` 拼成 `Resources/VfxEffects/BloodLotus/lotus_atlas.png`（1024×512；.meta 照靈獸 body：Default 貼圖、Bilinear、有 mipmap、Clamp——不放 VfxEffects 的預設 Point，因為花瓣一直在斜切縮放）。
+
+### 組成（`BloodLotusFx`，一朵花一個物件，播完自毀）
+
+| 部分 | 做法 |
+|---|---|
+| 花瓣 | 外 8／中 8（錯開 22.5°）／內 6 片，每片以根部為軸照俯視投影翻開：根 B＝花心＋r0·(cosφ, −K·sinφ)、根→尖 d＝L·(sinθ·cosφ, −K·sinθ·sinφ＋CZ·cosθ)、寬 w＝W·(−sinφ, −K·cosφ)（K＝`Squash` 0.45、CZ＝√(1−K²)）。d 與 w 不垂直＝斜切，Transform 做不到 ⇒ **整朵花一個動態 Mesh**，每幀重算四邊形、重排三角形順序當疊放 |
+| 疊放 | 花苞時照前後；開了以後照層（外→中→內→蓮蓬，內層在上）；飛出去的在最上面 |
+| 時間軸 | 花苞 0.35 秒（`BudFrom` 0.35 倍長到 1、花瓣收窄 `BudWidth`）→ 三段綻放到 0.55／0.80／1.05（傾角 `OuterTilt` −18｜30｜58｜80 等，中內圈依序晚一點）→ 1.15 開始轉、2.85 放出（角度＝係數×(0.4t＋1.4t²) 越轉越快；係數會微調讓放出時總角是 180°/外圈片數 的倍數 ⇒ 兩圈仍錯開半格）→ 脫落 0.12 秒 → 飛 0.85 秒；內圈＋蓮蓬射出後 0.15 秒開始、0.7 秒淡完 |
+| 外觀 | shader `Custom/DipanBloodLotus`：預乘，rgb＝圖×a×`Gain` 0.82、alpha＝a×`Cover` 0.6（地板透一半上來＝半透明虛影）；外圍暗紅加色光暈（`DotSprite`＋`DipanAddSprite`，`GlowStrength` 0.18） |
+| 給呼叫端 | `StageHit(段, 圓心, 橫半徑, 壓扁)`：花苞（`BudHitRadius`×scale）＋三段（外瓣尖投到地上的距離）；`PetalsReleased(PetalLaunch[])`：躺平那一刻每片的中心／方向／速度／判定半徑（`PetalHitRadius`×花瓣長）／壽命；`KillPetal(i)` 收掉被打掉的那片 |
+
+- 大小全部 × `scale`（＝武器 `BulletScale`）：表裡的長度是玩家版（1）；夢境版 2＝作者說的 2～3 個該隱大（完全開約 2.3 個該隱寬）。
+- 主遊戲接線：`VfxManager.BloodLotusCSV`（MainScene 已加；沒拖時編輯器會自己讀資產）、`PlayModeStaticReset` 清表；呼叫端 `PlayerController.ShootBloodLotus`：
+  `StageHit` ⇒ 俯視橢圓內每個 `IDamageable` 吃一次武器 Damage（同段同隻一次；越靠花心吃越多段）；`PetalsReleased` ⇒ 每片生一顆**隱形子彈**（`BallisticsEngine.Spawn`，同位置同方向同速度、不穿透不追蹤、撞牆停，命中走一般子彈的 `HandleBulletHit`），子彈結束叫 `KillPetal` ⇒ 看到的花瓣就是判定。
+- ⚠ 花瓣子彈的穿透／分裂等珠子**目前不吃**（子彈參數是 BloodLotusTable 給的，不走配方）；須彌珠（BulletScale）照吃。
+- ⚠ 整朵花（含飛出去的花瓣）是一個 Mesh、用花心的 Y 排序；飛遠的花瓣跟角色的前後關係以花心為準。
+- 預覽器：「血蓮花」一項，舞台中央開花、左邊參考人形，「大小」＝BulletScale（預設 2＝夢境版），白圈閃一下＝那一段的傷害範圍。
+
+---
+
 ## 5. 做一個新的 shader 特效（以後的固定流程）
 
 1. **程式與 shader 放進 `DipanVfx/`**：純畫面、不引用主遊戲類別；取圖一律走 `VfxAssets.LoadSprite`，排序用 `VfxAssets.OrderForY`。
@@ -401,7 +433,7 @@ shader 用 glslang 的 HLSL 前端（`glslangValidator -V -D`，UnityCG 用替�
 
 工具列「特效預覽器」→ 上方分頁切到「自製特效（shader）」。
 
-- **左**：八張表的每一列（地刺／火焰／地上燃燒／爆炸／傳送點／光束／靈獸〔含龍捲風〕／血球）。「重讀表格與圖」＝從磁碟重讀表和 png，會放棄未存的修改。
+- **左**：九張表的每一列（地刺／火焰／地上燃燒／爆炸／傳送點／光束／靈獸〔含龍捲風〕／血球／血蓮花）。「重讀表格與圖」＝從磁碟重讀表和 png，會放棄未存的修改。
 - **中**：舞台，用遊戲同一份程式與 shader 即時播。
   - 拍的是遠離地圖的角落 `(5000, 5000)`，有 1 單位格線。
   - 「參考人形」高約 1.95＝遊戲角色可見高度。
@@ -420,6 +452,7 @@ shader 用 glslang 的 HLSL 前端（`glslangValidator -V -D`，UnityCG 用替�
       - 重複發射：每 2.2 秒發一次、1.4 秒後放開，看伸長（GrowSpeed）與淡出（FadeTime）。
     - 靈獸：從參考人形身上放出去，在鏡頭範圍內一直游；「亂游」／「追人形」（看追蹤時的轉向），可調游速（＝配方 Speed）與大小（＝武器 BulletScale，改了會重放）。身長約 7.5＋頭，鏡頭切「遊戲」才看得到整條。
     - 血球：參考人形改成趴姿，整段播完停 1 秒再播；換外型那一刻人形變色（要被血球蓋住才對）。殘紅會染在人形上。
+    - 血蓮花：舞台中央開一朵（「大小」＝武器 BulletScale，預設 2＝夢境版，鏡頭切「遊戲」才看得到整朵），白圈閃一下＝花苞／三段的傷害範圍；播完停 0.6 秒再開。
 - **右**：選到那一列的每一欄都能直接改，**改了立刻重播**。
   - 「存回 CSV」寫回 `DipanProj_Main/Assets/Data/<表>.csv`：只改被動過的列，表頭、註解、其他列一字不動，BOM 有無照原檔。
   - 「放棄修改」重讀檔案。

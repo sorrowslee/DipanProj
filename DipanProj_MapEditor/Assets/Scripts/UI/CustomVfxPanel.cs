@@ -35,6 +35,7 @@ namespace DipanMapEditor.UI
             new TableDef { Title = "光束", Table = BeamFxDatabase.TableName, Kind = CustomVfxPreviewRig.Kind.Beam, Apply = BeamFxDatabase.LoadFromText },
             new TableDef { Title = "靈獸", Table = SpiritFxDatabase.TableName, Kind = CustomVfxPreviewRig.Kind.Spirit, Apply = SpiritFxDatabase.LoadFromText },
             new TableDef { Title = "血球", Table = BloodSphereDatabase.TableName, Kind = CustomVfxPreviewRig.Kind.BloodSphere, Apply = BloodSphereDatabase.LoadFromText },
+            new TableDef { Title = "血蓮花", Table = BloodLotusDatabase.TableName, Kind = CustomVfxPreviewRig.Kind.BloodLotus, Apply = BloodLotusDatabase.LoadFromText },
         };
 
         bool _loaded;
@@ -204,6 +205,13 @@ namespace DipanMapEditor.UI
                     rig.SpiritSpeed = sp;
                     GUILayout.Label("（配方 Speed／武器 BulletScale；身長約 7.5＋頭，鏡頭切「遊戲」才看得到整條）", _small);
                     break;
+                case CustomVfxPreviewRig.Kind.BloodLotus:
+                {
+                    float ls = NumField("大小", "blS", rig.LotusScale);
+                    if (!Mathf.Approximately(ls, rig.LotusScale)) { rig.LotusScale = ls; rig.Restart(); }
+                    GUILayout.Label("（＝武器 BulletScale：1 玩家版、2 夢境版；白圈＝花苞／三段的傷害範圍；夢境版請把鏡頭切「遊戲」）", _small);
+                    break;
+                }
                 case CustomVfxPreviewRig.Kind.BloodSphere:
                     GUILayout.Label("（喝血統藥劑的變身：灰色人形＝趴著的玩家；人形變色＝換外型的那一刻，要被血球蓋住才對；整段播完停 1 秒再播）", _small);
                     break;

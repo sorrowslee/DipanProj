@@ -58,7 +58,7 @@ public class PlayerSpriteLibrary
     static string Key(string bloodline, string state)
         => $"{(bloodline ?? "").Trim().ToLowerInvariant()}/{(state ?? "").Trim().ToLowerInvariant()}";
 
-    static readonly string[] PrewarmStates = { "idle", "walk", "attack", "dead", DormantIn, DormantLoop, DormantBurst };
+    static readonly string[] PrewarmStates = { "idle", "walk", "attack", "dead", DormantIn, DormantLoop, DormantOut, DormantBurst };
 
     // ── 「蟄伏」（idle 一陣子後播的特殊動作，2026-12-16 太歲第一個用）──
     // 資料夾有這三個就自動啟用（不用填表）：dormant_in（進入，播一次）→ dormant_loop（循環）；dormant_burst＝解除時疊在原位的爆開特效。
@@ -68,12 +68,15 @@ public class PlayerSpriteLibrary
     public const string DormantIn = "dormant_in";
     public const string DormantLoop = "dormant_loop";
     public const string DormantBurst = "dormant_burst";
+    // 選配第四組（2026-12-20，該隱化血第一個用）：dormant_out＝醒來的過場（通常是 dormant_in 倒播），蟄伏自動醒來（表B DormantHoldSeconds）時播完才回 idle。
+    // 沒有這組＝自動醒來直接切回 idle。一樣對齊 idle 畫布、縮放與 pivot 跟 idle。
+    public const string DormantOut = "dormant_out";
 
     /// <summary>某動作的腳底 pivot 要拿哪個動作的可見框來算。蟄伏三組一律跟 idle 走（見上方註解），其餘用自己。</summary>
     public static string PivotStateOf(string state)
     {
         string s = (state ?? "").Trim().ToLowerInvariant();
-        return (s == DormantIn || s == DormantLoop || s == DormantBurst) ? "idle" : state;
+        return (s == DormantIn || s == DormantLoop || s == DormantOut || s == DormantBurst) ? "idle" : state;
     }
 
     /// <summary>

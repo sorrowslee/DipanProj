@@ -4,6 +4,57 @@
 > **本檔一律倒序（最新在最上）**，新條目直接加在這段註記下方。記錄格式與大小封存規則見 [DOCS_GUIDE.md](DOCS_GUIDE.md)。
 > 較舊條目（專案初期 ~ 2026-11-17，共 522 條；2026-08-21、2026-08-27、2026-10-01、2026-12-03 四次搬入）已**原文照錄**封存至 [archive/PROGRESS-archive.md](archive/PROGRESS-archive.md)，檔頭附逐條索引；查歷史脈絡去那裡，別當作已遺失。
 
+* [x] **血族重製⑥：該隱血泊改成「只有化血時才有」（C# Roslyn 0 錯誤、未實機）**（2026-12-21 作者）
+  走路不要血泊也不要血痕；只有 idle 5 秒化血時，血泊跟著身體消失的程度從 0 擴張到 1.3 倍（`PoolMaxScale`），湧出時慢慢縮回 0；一走路／攻擊／被打（蟄伏被打斷）0.1 秒內收掉（`CancelHideTime`）。
+  `BloodlineBloodPool`：大小＝`PlayerAnimator.DormantAmount`（抹平速度 `DormantEase` 6），`DormantGrow` 改成 `PoolMaxScale`；走路血痕改成開關 `WalkTrail`（預設關，程式保留）。BLOODLINE §5b 血泊段同步。
+
+* [x] **血族重製⑤：該隱專武「血花落」——滑鼠處開半透明血蓮花、三段綻放傷害、兩層花瓣反向轉後同一片射出（⏳ C# Roslyn 6 組件 0 錯誤、shader 未編譯、未實機）**（2026-12-21）
+  ① **設計**（作者）：一株半透明血紅蓮花虛影，花苞碰到扣血、花瓣放下分三階段各扣一次；中途改成在**滑鼠位置**開花（不跟角色走）；開完後「上半部」（內圈＋蓮蓬）不動、花瓣旋轉再射出成遠距離散射；轉、射的是最外圈 8 片大花瓣，再加「上下兩層反向轉、一起射」；射出去的要是**同一片、大小不變**；花要 2～3 個該隱大；最後「多轉一秒再射」。
+  ② **模擬五版**（`tools/art/bloodline_Bloodborn/fx/blood_lotus_sim.py`，`TempImage/remake_Cain/lotus/`）：零件是 GPT 畫的三種正面直立花瓣＋蓮蓬，程式以根部為軸照俯視投影翻開、疊成半透明虛影。過程見 DIPAN_VFX §4g〈怎麼做出來的〉（疊放順序、兩圈錯開半格、脫落接力）。
+  ③ **畫面**（DipanVfx）：`Runtime/BloodLotus/BloodLotusData.cs`（表 `Assets/Data/BloodLotusTable.csv`，第 1 列數值全留空＝預設＝模擬第五版＋多轉一秒）、`BloodLotusFx.cs`（整朵花一個動態 Mesh；`StageHit`／`PetalsReleased`／`KillPetal`）、shader `Custom/DipanBloodLotus`；圖集 `Resources/VfxEffects/BloodLotus/lotus_atlas.png`（`build_lotus_atlas.py`；.meta 手做成 Bilinear＋mipmap，不吃 VfxEffects 的 Point 預設）。`VfxManager.BloodLotusCSV`（MainScene YAML 已加一行）、`PlayModeStaticReset`。預覽器「血蓮花」一項（大小＝BulletScale、白圈＝每段範圍）。
+  ④ **武器端**：配方新欄 `LotusStyleID`（只有 GroundCast；`RecipeEntry`／`WeaponModeSpec`，RecipeTable 表頭加在最後、舊列全留空）；`PlayerController.ShootGroundCast` 有填就走 `ShootBloodLotus`：每段＝俯視橢圓內 `IDamageable` 各吃一次武器 Damage；花瓣躺平那刻每片生一顆隱形子彈（同位置同方向同速度、不穿透不追蹤、撞牆停，命中走 `HandleBulletHit`），子彈結束收掉那片花瓣。
+  ⑤ **資料**：配方 112（GroundCast、冷卻 1.5、Range 9、LotusStyleID 1，玩家與夢境共用）；武器 **97 血花落**（40、耗魔 12）／**98 血花落(夢境)**（120、耗魔 0、`BulletScale` 2＝玩家版＋須彌）／**915 測試**（＝98）；道具 97、915（icon `UI/Icons/Equipment/icon_bloodlotus`——ChatGPT 生圖額度用完〔下午 1:34 才重設〕，照作者指示改 Gemini 產，附三張定稿武器 icon＋蓮花零件當參考；灰底去背照 sheet.py 算法、先塗掉右下浮水印，原圖 `TempImage/remake_Cain/icon/`）；表B 22 `DreamWeaponId` 70 → **98**（血鳴古鐘 70／71 留著不刪）。
+  ⑥ **夢境教學暫鎖該隱**：`DreamTutorialFlow.DebugForceBloodlineId` 0 → **22**（作者要測）；同日作者測完、改回 **0**（正常隨機）。
+  ⑦ 文件：DIPAN_VFX §2／§4g／§6、RECIPE_DESCRIBE〈GroundCast〉、BLOODLINE §5d 該隱列、TODO〈血族重製：該隱專武〉。
+
+* [x] **血族重製④：該隱三階特效「血泊＋化血」，蟄伏加上「自動醒來」與「被打解除」（⏳ C# Roslyn 0 錯誤、shader 未編譯、未實機）**（2026-12-20）
+  ① **題目**（作者）：腳底一灘鮮血跟著走；idle 超過 5 秒化成鮮血融入血中，1 秒後再從血中湧出恢復。追問後定：走路留淡血痕／一直站著每 5 秒一次／化到一半被打斷＝瞬間噴血恢復人形／只有外觀，被攻擊馬上恢復、不是 idle 就不化。
+  ② **化血方式**：第一版「整個人往下壓扁融化」作者嫌 low；再做「A 沉入血泊（血爬滿全身後沉進液面）／B 化為血雨（由頭頂碎成血滴落下）」並排模擬（`TempImage/remake_Cain/fx/cain_melt_AB_v1.mp4`），AI 推 A，**作者選 B**。
+  ③ **序列圖**（程式烘，`tools/art/bloodline_Bloodborn/fx/bake_cain_dormant.py`，對齊 idle 畫布）：`dormant_in` 18 張（血雨）、`dormant_out` 18 張（倒播）、`dormant_loop` 12 張（腳下小鼓包）、`dormant_burst` 10 張（噴血點），放進 `SequenceImage/Bloodborn/Cain/`。影子表加 `cain/dormant_loop`（Y 手填對齊 idle 地線 68.8，auto 會低 7px）。
+  ④ **蟄伏擴充**（`PlayerAnimator`／`PlayerSpriteLibrary`／`PlayerController`）：選配第四組 `dormant_out`；表B 新欄 47 `DormantHoldSeconds`（索引 46）＞0 ⇒ 循環滿秒數自動醒來（播 `dormant_out` 再回 idle，不噴）；蟄伏中 idle 計時歸零 ⇒ 醒來後再站 5 秒又化一次；`DormantAmount`（0~1）給影子漸變與地面特效讀；有 `dormant_out` 的噴血門檻 10%（太歲維持 55%）。**被打解除**：`TakeDamage` 過無敵判定就 `CancelDormant(burst:true)`＋計時歸零——**作者追加：太歲也適用**（所有蟄伏血統）。
+  ⑤ **血泊**：新元件 `Scripts/Gacha/BloodlineBloodPool.cs`＋shader `Resources/Shaders/BloodlineBloodPool.shader`，表B 新欄 46 `BloodPoolStyle`（索引 45），`BloodlineSystem` 第 ⑲ 段掛。數值照 `cain_fx_sim.py` 的 `render_ground`；frag 逐行 numpy 移植並排比過（`bloodpool_shader_check.py`）。蟄伏中 `BodyFxVisible`＝false 但血泊照畫。
+  ⑥ **表B 22 該隱**：`HaloStyle` Disc／`HaloColor` A01018 清空，`BloodPoolStyle`=BloodPool、`DormantHoldSeconds`=1。
+  ⑧ **實機第二版：血色**（作者截圖：不夠鮮艷、像污水）：原因是照模擬（sRGB 混）調的暗紅＋0.9 半透明，在專案的 Linear 混色下地板透上來變灰褐（PROBLEMS E11 同一件事）。用截圖地板模擬 Linear 混色重挑（`tools/art/bloodline_Bloodborn/fx/bloodpool_color_check.py`，先確認「現況」那格跟截圖一樣再挑）：血泊改不透明、中間 (0.62,0.01,0.04)／外圈 (0.35,0,0.02)、邊緣內側一圈加深＋最外細亮邊、反光 0.45；血痕另給 `_TrailColor` (0.55,0,0.03)、濃度 0.75。顏色與強度都開成 shader 屬性。
+  ⑨ **「化完後血池上有一塊紅色」**（作者實機，兩版都有）＝`dormant_loop` 那個暗紅小鼓包＋反光（第一版為了「人在這裡」畫的），跟血泊不同色像異物 → 重烘成幾乎全透明（腳下一個 alpha 12/255 的淡橢圓，只為了過可見門檻 alpha>10、讓幾何量得到）。
+  ⑩ **實機第三版：像鮮血**（作者：第二版夠紅但不像鮮血）：不透明紅色＝紅油漆／果凍。真的血是半透明液體 ⇒ shader 改兩個 Pass：①乘法吸光 地板×exp(−吸收×厚度)（吸收 RGB 1.2／6／6，紅吸得少）——邊緣薄看得到染紅的石紋、中間厚變深紅；輪廓兩層雜訊分瓣、邊緣硬、輪廓外幾滴濺點；血痕也走吸光（地板被染紅一塊）。②加法：少量散射色＋**小而銳利**的兩點反光＋遠側邊緣亮線＋很淡光暈／波紋／泡泡。用截圖地板模擬兩款（A／B 更深），**作者選 A**（`tools/art/bloodline_Bloodborn/fx/bloodpool_real_check.py`）。元件方片餘裕 0.25→0.6（濺點在輪廓外）。第二版 shader 留在 `TempImage/remake_Cain/fx/BloodlineBloodPool_v2_opaque.shader.txt`。
+  ⑪ **實機第四版：改用畫的**（作者：第三版比上一版還差、旁邊有雜訊——輪廓外濺點在實際大小只剩 1～3px＝髒點；吸光在暖色地板上變暗沉；硬邊對齊像素格成鋸齒）。根本原因：程式算的血放在手繪畫面裡不像同一個世界。作者同意改用 GPT 照遊戲畫風畫（附地板截圖當參考，透明背景）：血泊兩張作者選第 2 張；再請它畫 4 塊走路血跡。前處理 `tools/art/bloodline_Bloodborn/fx/prep_bloodpool_tex.py`（裁、壓成 2.5:1、320×128、留 6% 透明邊）／`prep_bloodstain_atlas.py`（640×64 四格），成品 `Resources/VfxEffects/BloodlineBloodPool/blood_pool_main.png`／`blood_stains_atlas.png`，GPT 原圖在 `TempImage/remake_Cain/pool_art/src/`。shader 改成貼圖＋UV 輕微蠕動＋畫好的反光被斜光掃過時閃一下＋泡泡；血跡每點隨機一格可翻、0.85×血泊半徑一塊（0.5 會連成管子）、大小 0.38。`CenterLift` −0.065。實際大小預覽 `Cain_bloodpool_v4_preview.png`（對話中給作者）。舊 shader v2／v3 留在 `TempImage/remake_Cain/fx/`。C# Roslyn 0 錯誤、shader 未編譯。
+  ⑦ 文件：BLOODLINE〈蟄伏〉加被打解除／自動醒來／該隱做法，§5b 加〈`BloodPoolStyle`：血泊〉與兩欄說明、第三階總表該隱列；TODO 新段〈血族重製：該隱三階〉。
+
+* [x] **血族重製③：該隱（血衣尊主）與血獸正式序列圖替換：切割、裁幀、出手幀、影子（⏳ 未實機；程式沒改）**（2026-12-20，作者 AutoSprite 合圖 8 張在「下載」資料夾，複本 `TempImage/remake_Bloodborn_seq/src/`）
+  ① **切割**：`split_sheet.py` 跨線率全 0%，格子全是 512 → `seq_down_sheet.py` 縮 256（編號總覽 `remake_Bloodborn_seq/sheets/`）。對應：該隱 idle＝`idle_right-trimmed`（15）、walk＝`walk`、attack＝`cast`、dead；血獸 idle＝`idle2`、**walk＝`fly`（飛行、腳離地）**、attack＝`cast`、dead。沒有畫進圖的特效。
+  ② **循環**：該隱 idle／walk 首尾差 1.1／1.0 倍平常幀差。血獸 idle、walk 都是兩個循環且首尾接不起來（2.5／1.9）⇒ idle 留 1～16（第 17 張≈第 1 張）、walk 留 1～20（兩次振翅，20→1 為 0.8），砍掉的在 `backup_loop_cut/`。
+  ③ **攻擊**：該隱是抬手前指（幅度小，上半身右緣 157→162px），第 11 張最遠、之後定格 ⇒ 留 1～15，表B 22 `AttackReleaseFrame` 8 → **11**。血獸揮了兩次爪（4～9 第一揮、15～21 第二揮）⇒ 只留第一揮 1～13（第 13 張≈第 1 張），第 8 張爪子伸最遠 ⇒ 表B 21 出手幀 13 → **8**。砍掉的在 `backup_attack_cut/`。
+  ④ **大小**：`seq_measure.py` 顯示 walk／attack 0.999～1.031 倍 idle；dead 第一幀與 idle 等高（該隱 130／130、血獸 133／132）⇒ 不縮圖、`AttackScale`／`WalkScale` 不填（該隱 walk AutoSprite 畫大 1.5 倍，遊戲依體積自動正規化，並排比過一樣大：`sheets/size_compare.jpg`）。
+  ⑤ **替換**：舊幀（含 .meta）整批搬到 `TempImage/remake_Bloodborn_seq/backup_old_seq/`（連接資料夾不能刪檔），新幀放進 `SequenceImage/Bloodborn/{Cain,BloodBeast}/{idle,walk,attack,dead}`（檔名 `Cain2-iso_*`／`BloodBeast-iso_*`，舊的 `Crimson Count-iso_*` 已不在）。**作者要跑 Project Tools → Sync Map Assets**（catalog 列的是舊檔名）。
+  ⑥ **影子** 8 列重算：該隱四列 auto（長袍一段式，Y 比袍底高約 7px，三動作一致；舊 walk 的 manual 已不適用）；血獸 attack／dead auto；**idle 手填 X −1.5**（auto 32.9 被垂地雙爪拉走，手量兩腳中點）；**walk（飛行）手填 Y 62**＝跟 idle 同一條地面線，影子留在地上、身體看起來浮空（auto 78.2 會讓影子貼著腳）。
+  ⑧ **血獸六張寬版立繪＋`intro.png` 安裝**（同日；12-18 畫好，作者這次要求序列圖後完成立繪）：ChatGPT 新對話附天使／路西法／太歲寬版 normal 當錨點＋血獸基礎圖畫 normal，同對話一次一張畫五種表情（開心獰笑／難過垂耳一滴淚／受傷咬牙按肋／憤怒咆哮微張翼／畏懼收翼防禦）。六張原圖同位置 ⇒ **不跑逐張置中**（`fit_talk_portrait` 會把收翼的 fear 推歪 150px），改六張共用同一個變換（K 0.9414、normal 最高點→157、底貼底）。轉換面板可見窗只看得到背上血晶 ⇒ 另放 `intro.png`＝normal 左移 240px（臉移到窗中，同姑獲鳥）。`check_bloodline_portraits` FAIL 0（WARN：內容框隨翅膀／手勢不同、intro 右側超窗的是翅膀）。舊血伯爵六張備份在 `TempImage/remake_CrimsonCount/backup/Talk/Bloodborn/BloodBeast/`。
+  ⑨ **血獸立繪重畫成挺身版**（同日作者實機：「太大了，寬版沒問題，但這又超過了寬版」）：低伏姿勢臉在畫布 y≈420、寬版對話框上緣對 y 533 ⇒ **縮不下去**（實測：腳貼底縮 0.75 臉被框擋、頂對齊縮 0.8 腳懸空 FAIL、極限 0.87 下巴壓框）。改畫**立繪專用姿勢**：挺胸直立、頭抬高、雙翼收在背後往上豎（設計不變），人寬 1151 → **464px**、臉 y≈280。同樣六張共用一個變換（K 0.926、最高點 157、腳中點 x 700），臉在框上方、轉換面板直接看得到臉 ⇒ **不再需要 `intro.png`**（已移走）。FAIL 0（WARN：angry 翅膀抬高頂端到 126、內容框差＝手勢）。上一版（低伏）六張＋intro 備份在 `TempImage/remake_CrimsonCount/backup/Talk_v1_crouch/`。⚠ 通則：**低伏的角色，立繪要另畫抬高頭的姿勢**（但別整個站直，會失去角色魅力——見⑩）——對話框靠頭頂線與腰線定位，臉太低就只能放大、縮不下來。
+  ⑩ **血獸立繪第三版＝駝背前傾（定案）**（同日作者：挺身版「太挺了，血獸的魅力都消失了」，要的是收斂一點的駝背）：背駝、肩前縮、上半身前傾約 30°、膝微彎、長臂垂到膝高、雙翼收背後上豎；作者看 normal 說「好不少」後畫齊五張。六張共用一個變換（K 0.905、最高點 157、腳中點 x 700），人寬約 500px、臉 y≈340 在框上方；轉換面板臉偏右 ⇒ `intro.png`＝normal 左移 215px。FAIL 0（WARN：內容框隨手勢／翅膀不同）。挺身版六張備份在 `TempImage/remake_CrimsonCount/backup/Talk_v2_upright/`。
+  ⑦ **還沒做**：實機看 `BodyScale`（血獸沿用血伯爵 1.5，低伏姿勢頭頂很低；該隱 1.5）、血獸飛行時影子與浮空高度是否自然、該隱攻擊動作幅度小是否夠明顯。
+
+* [x] **血族重製②：二階「血伯爵」整個換成怪物型態「血獸」＋基礎圖定案＋全面改名（資料表／資料夾／文件；未動程式）**（2026-12-18 作者：二階要跟其他系列一樣是怪物外貌，不必沿用舊設定）
+  ① **設計**：AI 提四個方向（凝血魔／血晶獸／枯瘦夜行者／血蛭君），GPT 四分頁各出一張示意圖（全過、沒被擋，`TempImage/remake_CrimsonCount/concept/`）。作者選**血晶獸**（灰白皮膚、乾涸的血凝成暗紅血晶從背脊／肩／前臂／腰／頭刺出、血晶長爪）＋**加大型蝙蝠翼**（暗紅翼膜、翼骨末端血晶）→ 定名「**血獸**」。
+  ② **基礎圖**：新對話附定稿血統錨點＋概念圖。v1 姿勢太直、作者說少了壓迫感 → v2 照概念壓低（背脊近水平、頭在肩高、長臂垂地、翅膀半收上舉）。GPT 以最低點（垂地爪尖）對地、腳底浮空 → 改以**後腳腳底 864、兩腳中點 512、整體 ×0.94** 重排（翼尖 176、爪尖到 884、左右 272～929）。寫入 `ArtSource/Bloodlines/Bloodborn/BloodBeast.png`，舊圖移到 `TempImage/remake_CrimsonCount/backup/Crimson Count_old_base.png`。
+  ③ **改名**（作者：現在都改完）：表B 21 `Key` CrimsonCount → **BloodBeast**、`DisplayName` 血伯爵 → **血獸**、`SpriteFolder` `Bloodborn/Crimson Count` → `Bloodborn/BloodBeast`；`SequenceImage/Bloodborn/` 與 `Talk/Bloodborn/` 兩個資料夾連 `.meta` 改名（GUID 不變）；`ShadowAnchorTable` 四列鍵名同步；表A 系列說明、`BaseBloodRoll` 備註、`LanguageTable` 14125 同步；`StreamingAssets/MapAssets/catalog.json` 先手動換資料夾路徑（JSON 驗過），**作者仍要跑一次 Project Tools → Sync Map Assets**。文件：BLOODLINE（範例列、含空白資料夾的舉例改 `Swarm Emperor`）、TRIGGER_CHAIN、HANDOFF_HUNTER_BLOODLINE、DRAMA、TODO、`ArtSource/BloodlineLineup/README`。歷史紀錄（PROGRESS／PROBLEMS／archive、表B 天使列備註「序列圖暫代＝血伯爵」）照原樣不改。
+  ④ **⚠ 現在遊戲裡的序列圖與立繪仍是舊血伯爵**（只換了資料夾名，檔名也還是 `Crimson Count-iso_*.png`）；作者出新序列圖時整個覆蓋 `SequenceImage/Bloodborn/BloodBeast/`。**還沒做**：寬版立繪（1536×1024，翅膀）、序列圖（AutoSprite；低姿勢、長臂垂地要交代清楚；爪子垂到腳邊 → 影子錨點大概要 manual）、`BodyScale`（目前 1.5，壓很低、頭頂約 y 420，實機再定）、二階無三階特效／專武。
+
+* [x] **血族重製①：該隱改成「血衣尊主」＋1024 基礎圖定案（只有美術、沒動程式／資料表）**（2026-12-18 作者：血族二、三階整個重製，一階只小修；先做該隱）
+  ① **定調**：作者想保留「神祇的冷酷＋吸血鬼的淡漠」，只是舊圖滿身血絲、下半身腳的問題才重做。不要哥德風、不要傳統吸血鬼特徵、不要披肩。先走了一輪白長袍（基礎圖 v1～v3＋六張立繪，檢查 FAIL 0）→ 做完作者覺得太普通，**白袍版整批作廢、立繪沒裝**（留在 `TempImage/remake_Cain/portrait/`，別裝）。
+  ② **重新發想**：GPT 開新對話自由發想四款（冕旒血帝／月之流放者／荒穀之主／血衣尊主），作者選**血衣尊主**再改：銀白散髮、外國人臉、紅眼、拿掉佛珠與頭頂髮包髮飾；**眼睛保留半垂**（作者喜歡這種邪魅感）。定稿概念 `TempImage/remake_Cain/concept2/c4c_blood_sovereign_loose.png`。
+  ③ **基礎圖**：單肩深紅長袍＋黑內袍、金項圈／多層項鍊／臂環／腕環、額心印記，長袍拖地蓋住腳。試過收成直筒露赤足（s2）和三款修身剪裁（`concept3/robe_variants_v1.png`，腰臀收了但變成黑袍為主、血衣感沒了），作者最後仍選拖地版 **s1** → `cutout_magenta.py`＋`fit_sprite.py --top 172`（頭頂 172＝蓬髮，頭骨約 176／袍底 863／中點 512／左右 234～793）寫入 `ArtSource/Bloodlines/Bloodborn/Cain.png`。原圖兩份都備份在 `TempImage/remake_Cain/backup/`（舊 408×612、白袍 v3）。
+  ⑤ **六張立繪安裝**（同日作者核准）：ChatGPT 新對話附立繪錨點＋s1 基礎圖畫 normal，同對話一次一張畫五種表情（幅度刻意收小：開心＝淺笑加深、難過＝垂眼一滴淚、受傷＝咬牙按肋、憤怒＝睜眼冷瞪握拳、畏懼＝戒備半舉手，不縮身）。六張原圖高度差 ≤6px、不必 align → `cutout_magenta_keep`＋`defringe` → `fit_talk_portrait.py --tall`（K 0.936）→ `check_bloodline_portraits` FAIL 0／WARN 0；拖地袍擺會從對話框下緣兩側露一點（框外照常，屬設計）。`install.sh` 覆蓋 `Talk/Bloodborn/Cain/*.png`，舊六張備份在 `TempImage/remake_Cain/backup/Talk/Bloodborn/Cain/`；白袍版候選移到 `talk_candidate_whiterobe/`（作廢）。
+  ④ **還沒做**：序列圖（作者在 AutoSprite 出，256 格；攻擊出手後的格要裁、設 `AttackReleaseFrame`）；**袍子蓋腳 → 要在 `ShadowAnchorTable` 手動設影子錨點**；拖尾寬，走路時下擺會不會太晃待序列圖驗；三階特效（取代 HaloStyle Disc）；專武（現行血鳴古鐘 70／71 不符「玩家版＋須彌」原則，要改）。
+
 * [x] **旱魃重製②：專武改成「岩漿柱」（C# Roslyn 0 錯誤〔DipanVfx／主遊戲兩種／地圖編輯器兩個〕、shader 未編譯、未實機）**（2026-12-18 作者）
   ① **設計**：作者要「從地底衝上地面的岩漿柱」，排法跟地刺一樣沿出拳方向一路冒。先在模擬上調了七輪（`tools/art/bloodline_Jiangshi/fx/lava_pillar_sim.py`）：一版像一排蠟燭 → 柱頂像香菇帽 → 圓頭細頸 → 參差噴口＋暗殼紋；作者要求加強「衝高瞬間頂端炸開」→ 爆光＋岩漿舌（爆光淡出原本留褐色髒雲，改純加色）；再加粗加高、間隔拉大、冒出與前進放慢 → **兩倍角色高、兩倍角色寬**。放大後作者覺得很粗糙——一半是 **GIF 只有 256 色**把大面積漸層抖成顆粒（改看 MP4／PNG），一半是紋路全跟柱寬放大、細節不夠 → 疊兩層固定像素尺度的細紋。
   ② **做法**：做成**地刺表的新樣式 `Style=Lava`**（不動武器表、預覽器自動支援）：`LavaPillarBurst`（DipanVfx）＋四支 shader（柱身／岩漿池／爆光／噴濺）＋共用 cginc；`GroundSpikeBurst.Spawn` 分流；子彈在胸口高度飛，多傳 `groundDrop`（出手點離地高）讓柱底貼地，**只有岩漿柱用**、地刺不變。柱身 frag 翻 numpy（`pillar_port.py`）對過模擬，順手把柱外光暈收小。
@@ -34,6 +85,8 @@
 * [x] **燃燈記憶：1px 細線在小畫面會斷掉 → 自動補粗到至少 1 個螢幕像素（⏳ 未編譯未實機）**（2026-12-17 作者：名牌金線常缺一邊）
   原因：名牌金線、說明框、ESC 框、頁籤印章框、名牌吊繩都是 1 設計像素寬的 Image；畫面小於 1920×1080（Editor Game 視窗等）時 CanvasScaler＋`FitStage` 等比縮小，線寬不到 1 個螢幕像素，Unity 只替像素中心被蓋到的像素上色 ⇒ 依小數位置整段消失。
   修法：`Outline()` 改成實例方法並登記到 `_hairlines`；`Update()` 每幀量「每設計像素＝幾個螢幕像素」（`_stage.lossyScale ÷ rootCanvas.lossyScale × scaleFactor`），變了才把所有細線（含吊繩寬）重排成 `max(設計粗細, 1/ppu)`；頁籤重建時銷毀的框自動剔除。1920×1080 以上外觀不變。備份 `/tmp/BLMP4.bak`（裝置上）。
+
+* [x] **燃燈記憶：寬螢幕外圈改模糊背景**（2026-12-19 作者回報夜鴉姑獲鳥那邊兩個太陽）：原因是背景兩層——鋪滿全螢幕那張放大過，畫面比 16:9 寬時靠邊的黑日在旁邊重複出現。新增 `tools/memory/make_bg_fill.py` 產生 14 張 `Backgrounds/<Key>_Fill.png`（模糊壓暗、含 meta），`BurningLampMemoryPanel.ApplyBackground` 外圈改讀 `_Fill`（沒有就退回原圖）。Python 模擬 21:9 驗證 14 頁外圈都沒有重複物件。⏳ 未編譯未實機
 
 * [x] **燃燈記憶：英文版宣傳圖 14 張**（2026-12-18 作者）：`preview_layout.py --promo --lang en`——系列名橫排左上、名牌改橫式；英文名稱與英文版位置放 `tools/memory/promo_en.csv`（不動遊戲表）；14 張逐張看過並微調（殭屍、蟲族、青丘、夜鴉名牌，熾龍系列名改左下），輸出 `ArtSource/BurningLampMemory/Promo_EN/`。作者第二輪再調：天使系列名改左下、石像鬼／龍奴／獵魔人一階／慾奴名牌右移、鬼差名牌放頭上、酆都大帝與妲己左移、夜鴉門徒放左上（只改 promo_en.csv，中文版不受影響）；名牌擺放要點整理進 BURNING_LAMP_MEMORY.md〈7.6〉。英文名是 AI 擬的，作者可直接改 csv 重出。
 

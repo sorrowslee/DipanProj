@@ -14,14 +14,15 @@ characters/bloodborn/bloodseeker/attack,-4.5,141.5,202,auto,13,512,512,2026-11-1
 characters/bloodborn/bloodseeker/dead,-3,153.6,224,auto,9,512,512,幀數 9→25 已重算
 characters/bloodborn/bloodseeker/idle,-1,123.5,134,auto,14,512,512,幀數 25→14 已重算
 characters/bloodborn/bloodseeker/walk,-7.4,126.5,132,auto,22,512,512,幀數 25→22 已重算
-characters/bloodborn/cain/attack,-0.5,69.2,70,auto,25,256,256,
-characters/bloodborn/cain/dead,-1,72.9,86,auto,9,256,256,幀數 9→25 已重算
-characters/bloodborn/cain/idle,-0.5,68.3,73,auto,19,256,256,幀數 25→19 已重算
-characters/bloodborn/cain/walk,-12,148.5,197,manual,25,512,512,2026-11-13 畫布 256→512 換圖後重算；auto X -51.5 被披風騙走（上 55% 重心 -14.7），手填 -12
-characters/bloodborn/crimson count/attack,-10.5,107,213,auto,25,512,512,2026-11-13 畫布 256→512 換圖後重算
-characters/bloodborn/crimson count/dead,-13,196.9,146,auto,9,512,512,幀數 9→25 已重算
-characters/bloodborn/crimson count/idle,-0.5,53.5,91,auto,25,256,256,
-characters/bloodborn/crimson count/walk,-6,53.5,90,auto,25,256,256,
+characters/bloodborn/cain/attack,0,68.8,104,auto,15,256,256,2026-12-20 新序列圖（血衣尊主）重算
+characters/bloodborn/cain/dead,1,77.2,136,auto,25,256,256,2026-12-20 新序列圖重算
+characters/bloodborn/cain/dormant_loop,-0.5,68.8,43,manual,12,256,256,2026-12-20 化血血泊小鼓包（AI 烘、對齊 idle 畫布）；auto 量 0.5/61.3/43，Y 改對齊 idle 地線，免得化血時影子／血泊往下滑 7px
+characters/bloodborn/cain/idle,-0.5,68.8,105,auto,15,256,256,2026-12-20 新序列圖重算；長袍一段式，Y 比袍底高約 7px（三動作一致）
+characters/bloodborn/cain/walk,-2.5,34.1,154,auto,25,256,256,2026-12-20 新序列圖重算（walk 畫大 1.5 倍、遊戲自動正規化）
+characters/bloodborn/bloodbeast/attack,-0.8,63,129,auto,13,256,256,2026-12-20 血獸新序列圖重算
+characters/bloodborn/bloodbeast/dead,21.5,77,133,auto,25,256,256,2026-12-20 血獸新序列圖重算（趴姿取剪影中心）
+characters/bloodborn/bloodbeast/idle,-1.5,62,126,manual,16,256,256,2026-12-20 auto X 32.9 被垂地的雙爪騙走（底帶三段：後腳 84~102／左爪＋前腳 119~173／右爪 176~201），手填兩腳中點 X -1.5、Y 62＝腳底（重算參考：X 32.9 Y 60.8 W 126）
+characters/bloodborn/bloodbeast/walk,-5,62,131,manual,20,256,256,2026-12-20 walk＝飛行（腳離地），auto Y 78.2 會讓影子貼在腳上；手填 Y 62＝跟 idle 同一條地面線、看起來浮空（重算參考：X -5 Y 78.2 W 131）
 characters/feralborn/fenrir/attack,3,49.5,151,auto,25,256,256,
 characters/feralborn/fenrir/dead,2,70.6,184,auto,9,256,256,幀數 9→25 已重算
 characters/feralborn/fenrir/idle,3.5,49.5,138,auto,25,256,256,

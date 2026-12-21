@@ -16,7 +16,7 @@
 
 | 規則 | 內容 |
 |---|---|
-| 系列 | 一個系列 = 三個階段。目前有十四個系列：殭屍系列 **殭屍 → 毛殭 → 旱魃**、血族系列 **覓血者 → 血伯爵 → 該隱**、狂族系列 **狼人 → 望月者 → 芬里爾**、土裔系列 **石像鬼 → 山嶽巨人 → 泰坦**、靈根系列 **築基期 → 元嬰期 → 化神期**、雲龍系列 **蛟人 → 螭吻 → 應龍**、熾龍系列 **龍奴 → 法夫納 → 尼德霍格**、蟲族系列 **寄生體 → 獵殺者 → 蟲皇**、萬魂系列 **鬼差 → 鍾馗 → 酆都大帝**、青丘系列 **靈狐 → 玄狐 → 九尾天狐**、天使系列 **神諭者 → 天使 → 路西法**、暴食系列 **餓鬼 → 年 → 饕餮**、機甲系列 **機甲化身 → 機偶暴君 → 墨子**、古神系列 **狂眷 → 深淵狂徒 → 克蘇魯**（英文：血族系列 **Bloodborn**、第一階 **Bloodseeker**（也是外型資料夾名）；狂族系列 **Feralborn**、三階 `Werewolf`／`Moonwatcher`／`Fenrir`（2026-08-27 加）。2026-08-27 前叫「夜裔系列／夜裔／Nightborn」，PROBLEMS／PROGRESS 歷史條目裡的 Nightborn 就是它；土裔系列 **Gaiaborn**、三階 `Gargoyle`／`MountainGiant`／`Titan`（2026-09-09 加）；靈根系列 **SpiritRoot**、三階 `Foundation`／`Nascent Soul`／`Divine Form`（2026-09-10 加，後兩個資料夾名含空白）；雲龍系列 **Cloudborn**、三階 `Jiao`／`Chiwen`／`Yinglong`，熾龍系列 **Blazeborn**、三階 `Thrall`／`Fafnir`／`Nidhogg`（兩個系列 2026-09-13 加）；蟲族系列 **Swarmborn**、三階 `Parasite`／`Ravager`／`Swarm Emperor`（2026-09-14 加，第三階資料夾名含空白）；萬魂系列 **Soulborn**、三階 `Warden`／`ZhongKui`／`Fengdu`（2026-11-09 加；設計討論時暫稱「鬼王血統／Netherborn」，TempImage 工作資料夾仍叫 `bloodline_Netherborn`）；青丘系列 **Qingqiuborn**、三階 `SpiritFox`／`MysticFox`／`NineTailedCelestialFox`（2026-11-10 加；**第一個女性血統**：第三階轉為女性，主角台詞因此不分性別，見 [DRAMA.md](DRAMA.md)〈主角台詞不分性別〉）；天使系列 **Angelborn**、三階 `Oracle`／`Angel`／`Lucifer`（2026-11-11 加；第二、三階立繪都是寬體型 1536×1024）；暴食系列 **Gluttonborn**、三階 `Preta`／`Nian`／`Taotie`（2026-11-12 加；第二階「年」立繪是寬體型）；機甲系列 **Machinaborn**、三階 `MachinaIncarnate`／`AutomatonTyrant`／`Mozi`（2026-11-24 加）；古神系列 **Eldritchborn**、三階 `Fanatic`／`AbyssalRavager`／`EldritchScion`（2026-11-25 加；第二階「深淵狂徒」立繪寬體型；設計討論時第二、三階曾叫「奪心魔／低語者」「不可名物」，已作廢）。⚠ **靈根系列在 2026-09-10 當天曾短暫叫「靈脈／SpiritVein」**，同日全面改名為靈根／SpiritRoot；資料夾、icon、兩張表與文件都已一併更新，專案裡不該再有 SpiritVein 這個字） |
+| 系列 | 一個系列 = 三個階段。目前有十四個系列：殭屍系列 **殭屍 → 毛殭 → 旱魃**、血族系列 **覓血者 → 血獸 → 該隱**、狂族系列 **狼人 → 望月者 → 芬里爾**、土裔系列 **石像鬼 → 山嶽巨人 → 泰坦**、靈根系列 **築基期 → 元嬰期 → 化神期**、雲龍系列 **蛟人 → 螭吻 → 應龍**、熾龍系列 **龍奴 → 法夫納 → 尼德霍格**、蟲族系列 **寄生體 → 獵殺者 → 蟲皇**、萬魂系列 **鬼差 → 鍾馗 → 酆都大帝**、青丘系列 **靈狐 → 玄狐 → 九尾天狐**、天使系列 **神諭者 → 天使 → 路西法**、暴食系列 **餓鬼 → 年 → 饕餮**、機甲系列 **機甲化身 → 機偶暴君 → 墨子**、古神系列 **狂眷 → 深淵狂徒 → 克蘇魯**（英文：血族系列 **Bloodborn**、第一階 **Bloodseeker**（也是外型資料夾名）；狂族系列 **Feralborn**、三階 `Werewolf`／`Moonwatcher`／`Fenrir`（2026-08-27 加）。2026-08-27 前叫「夜裔系列／夜裔／Nightborn」，PROBLEMS／PROGRESS 歷史條目裡的 Nightborn 就是它；土裔系列 **Gaiaborn**、三階 `Gargoyle`／`MountainGiant`／`Titan`（2026-09-09 加）；靈根系列 **SpiritRoot**、三階 `Foundation`／`Nascent Soul`／`Divine Form`（2026-09-10 加，後兩個資料夾名含空白）；雲龍系列 **Cloudborn**、三階 `Jiao`／`Chiwen`／`Yinglong`，熾龍系列 **Blazeborn**、三階 `Thrall`／`Fafnir`／`Nidhogg`（兩個系列 2026-09-13 加）；蟲族系列 **Swarmborn**、三階 `Parasite`／`Ravager`／`Swarm Emperor`（2026-09-14 加，第三階資料夾名含空白）；萬魂系列 **Soulborn**、三階 `Warden`／`ZhongKui`／`Fengdu`（2026-11-09 加；設計討論時暫稱「鬼王血統／Netherborn」，TempImage 工作資料夾仍叫 `bloodline_Netherborn`）；青丘系列 **Qingqiuborn**、三階 `SpiritFox`／`MysticFox`／`NineTailedCelestialFox`（2026-11-10 加；**第一個女性血統**：第三階轉為女性，主角台詞因此不分性別，見 [DRAMA.md](DRAMA.md)〈主角台詞不分性別〉）；天使系列 **Angelborn**、三階 `Oracle`／`Angel`／`Lucifer`（2026-11-11 加；第二、三階立繪都是寬體型 1536×1024）；暴食系列 **Gluttonborn**、三階 `Preta`／`Nian`／`Taotie`（2026-11-12 加；第二階「年」立繪是寬體型）；機甲系列 **Machinaborn**、三階 `MachinaIncarnate`／`AutomatonTyrant`／`Mozi`（2026-11-24 加）；古神系列 **Eldritchborn**、三階 `Fanatic`／`AbyssalRavager`／`EldritchScion`（2026-11-25 加；第二階「深淵狂徒」立繪寬體型；設計討論時第二、三階曾叫「奪心魔／低語者」「不可名物」，已作廢）。⚠ **靈根系列在 2026-09-10 當天曾短暫叫「靈脈／SpiritVein」**，同日全面改名為靈根／SpiritRoot；資料夾、icon、兩張表與文件都已一併更新，專案裡不該再有 SpiritVein 這個字） |
 | 起點 | 所有角色從「人類」（血統 Id 1、外型 Base）開始 |
 | 選系列 | 喝**系列起始藥劑**（例：血統藥劑・殭屍）→ 變成那瓶藥劑指定的血統。**本世只能選一次，不可逆，不能改吃別的系列** |
 | 直達 | 起始藥劑指定的**不一定是第一階**（2026-09-10 起）：`BloodlineID` 指到第 2／3 階的藥劑＝**跳過前面階段直接變成那一階**（例「血統藥劑・旱魃」一口變旱魃）。仍然算「選系列」，所以一樣一世一次、喝完就定型 |
@@ -40,7 +40,7 @@
 ```
 SeriesId,Key,DisplayName,Stage1Id,Stage2Id,Stage3Id,Note,DreamDramaId
 1,Jiangshi,殭屍,10,11,12,殭屍系列：殭屍 → 毛殭 → 旱魃
-2,Bloodborn,血族,20,21,22,血族系列：覓血者 → 血伯爵 → 該隱
+2,Bloodborn,血族,20,21,22,血族系列：覓血者 → 血獸 → 該隱
 3,Feralborn,狂族,30,31,32,狂族系列：狼人 → 望月者 → 芬里爾
 4,Gaiaborn,土裔,40,41,42,土裔系列：石像鬼 → 山嶽巨人 → 泰坦
 5,SpiritRoot,靈根,50,51,52,靈根系列：築基期 → 元嬰期 → 化神期
@@ -68,7 +68,7 @@ Id,Key,DisplayName,SpriteFolder,BodyScale,WalkSpeed,Strength,Agility,Magic,Vital
 11,Maojiang,毛殭,Maojiang,1.5,10,40,15,15,40,,殭屍系列 第二階
 12,Hanba,旱魃,Hanba,1.2,10,60,25,30,60,,殭屍系列 第三階
 20,Bloodseeker,覓血者,Bloodseeker,1,10,15,25,20,15,,血族系列 第一階
-21,CrimsonCount,血伯爵,Crimson Count,1,10,35,40,40,35,,血族系列 第二階
+21,BloodBeast,血獸,BloodBeast,1,10,35,40,40,35,,血族系列 第二階
 22,Cain,該隱,Cain,1,10,60,55,60,55,,血族系列 第三階
 30,Werewolf,狼人,Werewolf,1,10,25,15,5,20,,狂族系列 第一階
 31,Moonwatcher,望月者,Moonwatcher,1.3,10,45,25,10,45,,狂族系列 第二階
@@ -82,7 +82,7 @@ Id,Key,DisplayName,SpriteFolder,BodyScale,WalkSpeed,Strength,Agility,Magic,Vital
 （雲龍 60~62、熾龍 70~72、蟲族 80~82、萬魂 90~92 同樣格式，此處略，完整內容以 CSV 為準）
 ```
 
-⚠ **`SpriteFolder` 允許含空白**（`Crimson Count`）。catalog 存的是相對路徑、載圖走 `File.ReadAllBytes`，
+⚠ **`SpriteFolder` 允許含空白**（例 `Swarm Emperor`；血族二階原本的 `Crimson Count` 已於 2026-12-18 改名 `BloodBeast`）。catalog 存的是相對路徑、載圖走 `File.ReadAllBytes`，
 `PlayerSpriteLibrary` 的鍵只 `Trim()` 前後空白，中間的空白會原樣保留並正確比對——所以 CSV 照資料夾實際名稱填即可，
 **不要自作主張把空白去掉**（去掉就對不上資料夾了）。
 
@@ -143,7 +143,7 @@ Unity 怎麼算 bounds 影響。
 | 毛殭 | 256×256 | **106** | 197 |
 | 旱魃 | 256×256 | 91 | 175 |
 | 覓血者 | 256×256 | 78 | 174 |
-| 血伯爵 | 256×256 | 91 | **157** |
+| 血獸（舊血伯爵圖） | 256×256 | 91 | **157** |
 | 該隱 | 256×256 | 73 | **138** |
 | 狼人 | 256×256 | 74 | **204** |
 | 望月者 | 256×256 | 128 | 186 |
@@ -182,7 +182,7 @@ python3 tools/art/art_remake/tools/bloodline_lineup.py     # repo 根目錄跑�
 
 **`SpriteFolder` 一欄同時決定兩件事**（所以兩邊資料夾必須同名）：
 
-- 動作序列圖 `GameAssets/Main/Characters/SequenceImage/<SpriteFolder>/{idle,walk,dead,attack}/`（選配：`dormant_in`／`dormant_loop`／`dormant_burst`＝「蟄伏」，見下方〈蟄伏〉）
+- 動作序列圖 `GameAssets/Main/Characters/SequenceImage/<SpriteFolder>/{idle,walk,dead,attack}/`（選配：`dormant_in`／`dormant_loop`／`dormant_out`／`dormant_burst`＝「蟄伏」，見下方〈蟄伏〉）
 - 對話立繪 `GameAssets/Main/Characters/Talk/<SpriteFolder>/<情緒>.png`
 
 > **`SpriteFolder` 是一段「相對路徑」，不是單一資料夾名**（2026-09-09 起）。兩個資料夾都依**系列**分了一層，
@@ -297,7 +297,11 @@ python3 tools/art/art_remake/tools/check_bloodline_portraits.py <系列Key>/<階
 - **⚠ 三組圖都要離線對齊在 idle 的畫布上**（腳底、中心對 idle 第 1 幀；`dormant_in` 開頭幾張跟 idle 第 1 張**線性混合**過去——縮放要用身體比對、過渡不能用「疊上去」的合成，否則會「瞬間縮一下」，見 PROBLEMS **G32**）。遊戲裡三組一律用 **idle 的顯示縮放與 pivot**（`PlayerSpriteLibrary.PivotStateOf`），**不做** walk／attack 那種體積正規化——變身過程體積一直在變，正規化必錯；pivot 各算各的會讓肉球在體型≠1 時上下錯位。
 - **流程**（`PlayerAnimator`，`State.Dormant`）：`RequestDormant` 只是預約，等 idle 循環回到第 1 張才接 `dormant_in`（所以實際是 5～7 秒）；播完接 `dormant_loop` 無限循環。蟄伏中 `HandleVisuals` 每幀塞的 Idle 忽略；**走路／攻擊（`BeginWindup`／`EnterRelease`）／死亡＝立刻解除**、切到要的動作（操作零延遲，作者定），已縮成線團（`dormant_in` 進度 ≥ 55%）或肉球時在原位噴 `dormant_burst`（獨立物件 `PlayerDormantBurst`，抄玩家位置／翻面／材質 MPB、排序 +1，播完自毀）。被擊退產生速度＝走路＝也會解除。過場（`CutsceneDirector.IsPlaying`）、主角被藏起來、姿勢表演（倒下／爬起，喝藥變身）、動作預覽、換血統＝靜默解除。介面擋輸入／被控制／教學鎖移動時**不計時**（已經是肉球就維持）。
 - **幾何與特效**：`CurrentGeomState`＝`Dormant`，可見幾何量 `dormant_loop` 第一幀（肉球）；`BodyFxVisible` 白名單不含它 ⇒ 身上的血統特效全程關。影子：表只填 `dormant_loop` 一列，`dormant_in` 期間程式在 idle 錨點 ↔ 肉球錨點之間漸變。
+- **被打＝解除**（2026-12-20 作者：所有蟄伏血統都適用，太歲也是）：`PlayerController.TakeDamage` 過了無敵判定就 `CancelDormant(burst: true)`、idle 計時歸零（狀態 DoT 的一跳不算）。
+- **自動醒來（選配，2026-12-20 該隱化血第一個用）**：表B 第 47 欄 `DormantHoldSeconds`（索引 46）＞0 ⇒ `dormant_loop` 播滿這麼多秒就醒：有 `dormant_out` 圖＝播完它（通常是 `dormant_in` 倒播）再回 idle，沒有＝直接回 idle；醒來不噴。蟄伏中（含醒來過場）`TickDormant` 把 idle 計時歸零，所以回到 idle 後**再站滿 5 秒又蟄伏一次**。留空＝一直蟄伏到玩家動或被打（太歲）。`dormant_out` 一樣對齊 idle 畫布；醒來途中影子也在兩個錨點間漸變（`PlayerAnimator.DormantAmount`：進入 0→1、循環 1、醒來 1→0，血泊之類的地面特效也讀它）。
+- **噴不噴的門檻**：沒有 `dormant_out` 的（太歲）進度 ≥ 55% 才噴；**有 `dormant_out` 的（化血類）≥ 10% 就噴**（頭頂一開始化成血滴就算化了，作者：化到一半被打斷＝瞬間噴血恢復人形）。
 - **作弊面板「動作」分頁沒有蟄伏的預覽鍵**（站 5 秒就能看）。
+- 該隱「化血」怎麼做的（作者從「沉入血泊／化為血雨」兩個方向選 **B 化為血雨**）：由頭頂往下以雜訊侵蝕、邊緣暗紅光、碎掉的像素變血滴落下；`dormant_out`＝倒播（血滴往上飛回拼成人形）；`dormant_loop` **幾乎全透明**（腳下一個 alpha 12/255 的淡橢圓，只為了過可見門檻、讓幾何量得到；第一版畫了暗紅小鼓包，實機看起來是血池上一塊異色，已拿掉——地上那灘血全由 `BloodPoolStyle` 畫）；`dormant_burst`＝往外噴的血點。全部程式烘：`tools/art/bloodline_Bloodborn/fx/bake_cain_dormant.py`（用 `melt2_sim.py` 的 `rain_seq`），成品先在 `TempImage/remake_Cain/dormant_bake/`。影子表 `dormant_loop` 一列的 Y 手填成跟 idle 同一條地線（auto 會低 7px，化血時血泊會跟著往下滑）。
 - 太歲這套怎麼做的（AutoSprite 變身合圖＋另一張肉球合圖，兩顆球長得不一樣 ⇒ 漩渦轉場；後半段整個人往上飄 14px 要逐格拉回地面；肉球在換圖時下沉 10px 貼地）：PROGRESS 2026-12-16〈太歲蟄伏〉，烘焙腳本 `TempImage/bloodline_Fleshborn/trans/bake_dormant.py`／`bake_burst.py`。
 
 ## 3. 道具
@@ -764,6 +768,8 @@ ConfirmPopup.Show(plan.ConfirmText, () => {
 | `StandStyle` | **替身**（2026-12-11 加，第 42 欄＝索引 41）：浮在宿主身後、代替宿主出手的半透明第二主體（雙主體角色）。填 `StandTable.csv` 的 Key，目前只有莫莉甘 182（`Banshee`）。有替身的血統，替身就是神格特效、其他神格欄留空。見下方〈`StandStyle`：替身〉 | 沒有這一層 |
 | `SunStyle` | **黑日**（2026-12-14 加，第 43 欄＝索引 42）：每 20～30 秒背後升起一顆黑色太陽（金色日冕，直徑約一個身高）到頭頂上方，金線逐筆描出漢代拓片式三足金烏，停一秒後淡出。目前只有三足金烏 192（`BlackSun`）。全程式產生、不用圖。見下方〈`SunStyle`：黑日〉 | 沒有這一層 |
 | `DroughtStyle` | **旱災**（2026-12-18 加，第 45 欄＝索引 44）：**一直都在**——腳下一圈龜裂焦土（**站著不動才熱出岩漿光**、跟心跳明暗；走路只有裂痕，走過的地方留下焦土慢慢冷卻）＋身上裂縫跟同一顆心跳發光＋火星。目前只有旱魃 12（`Drought`），其他值會警告、不顯示。見下方〈`DroughtStyle`：旱災〉 | 沒有這一層 |
+| `BloodPoolStyle` | **血泊**（2026-12-20 加，第 46 欄＝索引 45）：**一直都在**——腳下一灘鮮血跟著走（液面波紋、反光、邊緣蠕動），走過留下淡淡會褪的血痕；化血（蟄伏）時擴大、冒泡。目前只有該隱 22（`BloodPool`），其他值會警告、不顯示。見下方〈`BloodPoolStyle`：血泊〉 | 沒有這一層 |
+| `DormantHoldSeconds` | **化血停留秒數**（2026-12-20 加，第 47 欄＝索引 46）：蟄伏循環播滿這麼多秒就自動醒來（有 `dormant_out` 就倒播湧出）。不是特效欄、跟蟄伏圖一起用；見上方〈蟄伏〉。目前只有該隱 22 填 1 | 一直蟄伏到玩家動或被打 |
 | `FamiliarStyle` | **隨從**（2026-11-24 加，第 34 欄＝索引 33）：停在肩上的小動物，不定時繞一圈再回來，宿主倒下時飛走。填 `FamiliarTable.csv` 的 Key，目前只有 **`MoziEagle`**（墨子 132）。見下方〈`FamiliarStyle`：隨從〉 | 沒有這一層 |
 
 ⚠ **刻意不在程式裡判斷「是不是第三階」。** 誰有特效由表決定——之後想給二階也加一點光、
@@ -778,7 +784,7 @@ ConfirmPopup.Show(plan.ConfirmText, () => {
 
 | 血統 | AuraVfxId | HaloStyle | HaloColor | TrailStyle | TrailColor |
 |---|---|---|---|---|---|
-| 該隱（22） | （留空） | Disc | A01018 | （留空） | — |
+| 該隱（22） | （留空） | （留空；2026-12-20 前是 **Disc** 血色頭光 A01018） | — | （留空） | — ／ **`BloodPoolStyle`=BloodPool**（腳下血泊＋淡血痕；加上蟄伏「化血」，2026-12-20 重製；⏳ C# 已編譯、shader 未實機） |
 | 旱魃（12） | （留空） | （留空；2026-12-18 前是 **Disk** 金色頭光 C08A1E） | — | （留空） | — ／ **`DroughtStyle`=Drought**（腳下焦土＋身上裂縫心跳＋火星，2026-12-18 重製；⏳ C# 已編譯、shader 未實機） |
 | 芬里爾（32） | （留空） | （留空） | — | **Step** | **33**（火焰腳印） |
 | 泰坦（42） | （留空） | （留空） | （留空） | （留空） | — ／ **`OrbitVfxId`=36**（環繞碎石） |
@@ -1381,6 +1387,26 @@ Scale 填 1 就好。素材接近正方形時，罩出來就是一顆比角色�
 **這是作者 2026-09-14 拍板的通則，不是蟲皇的特例**：以後每個三階血統只要在表B 填了 `HitVfxId`，
 它的擊中特效就一律蓋過該武器原本的擊中特效。填表即生效，程式不用再動。
 
+### `BloodPoolStyle`：血泊（`BloodlineBloodPool`，2026-12-20，該隱）
+
+血族重製時該隱的三階特效（作者：腳底一灘鮮血，走到哪血就到哪；idle 超過 5 秒化成鮮血融入血中，1 秒後再從血裡湧出）。作者定的規則：走路留下淡淡的血痕；一直站著每隔 5 秒再一次；化到一半被打斷＝瞬間噴血恢復人形；**只有外觀**，被攻擊馬上恢復、只要不是 idle 就不會化血。化血方式看過兩版模擬後選「化為血雨」（第一版「整個人壓扁融化」作者嫌 low）。
+分兩塊做：**人化成血**＝蟄伏序列圖（見上方〈蟄伏〉的自動醒來與該隱段落，表B `DormantHoldSeconds`=1）；**地上的血**＝這一層。原本的 `HaloStyle` Disc 血色大環拿掉。
+
+| 部件 | 做法 |
+|---|---|
+| 血泊 | 一張方片蓋住「血泊＋還沒褪的血痕」外接框，shader `Custom/BloodlineBloodPool`。腳下橢圓（`PoolRadiusX` 0.56 個身高、`PoolSquash` 0.40），邊緣依角度雜訊＋正弦慢慢蠕動；液面中間稍亮邊緣深、每 `RingPeriod` 2.6 秒一圈由中心往外的細亮環、左上一塊反光、邊緣一圈亮邊。世界座標對齊到角色像素格（`SpritePixelsPerBody` 130＝該隱 idle 可見高），一樣有像素感 |
+| 位置 | 問影子 `BlobShadow.TryGetGroundSpot`，再加 `CenterLift` −0.045 個身高（該隱影子比袍底高約 8px，血泊中心壓回袍底上 2px，同模擬） |
+| 血痕 | 每走 `StampSpacing`（× 血泊橫半徑 0.25）蓋一個點，小橢圓（血泊的 `TrailRadiusScale` 0.55 倍），濃度 0.55 × `exp(−秒數 ÷ TrailDecay 1.6)`，低於 `StampCutoff` 0.08 丟掉，最多 63 個；一幀跳超過 3 個身高（換圖／傳送）清空 |
+| 化血 | 讀 `PlayerAnimator.DormantAmount`（每秒最多變 `DormantEase` 3），血泊放大到 1＋`DormantGrow` 0.30 倍；化到 `BubbleFrom` 0.6 以上每秒冒 `BubbleRate` 6 顆泡泡（同時最多 4 顆、各 0.5 秒，shader `_Bubbles[4]`） |
+
+- **元件**：`Scripts/Gacha/BloodlineBloodPool.cs`，掛法同其他三階特效（`BloodlineSystem` 第 ⑲ 段）。獨立物件（parent＝玩家父節點）、排序 8（地面特效層）。`BodyFxVisible` 為 false 時收掉＋血痕清空，**但蟄伏中照畫**（人都化成血了，血泊正是主角）。自己累加時間，暫停凍住。
+- **模擬／驗證**：`tools/art/bloodline_Bloodborn/fx/cain_fx_sim.py`（血泊＋走路血痕＋化血，`render_ground`）、`melt2_sim.py`／`melt2_compose.py`（A 沉入血泊 vs B 化為血雨對照，影片在 `TempImage/remake_Cain/fx/`）；shader 的 frag 逐行 numpy 移植在 `bloodpool_shader_check.py`，跟模擬並排比過一致（`TempImage/remake_Cain/fx/bloodpool_shader_check.png`；血痕邊緣雜訊改用世界座標、省掉迴圈內的 atan2）。
+- **2026-12-21 作者改：只有化血時才有**——走路不要血泊、不要血痕（`WalkTrail` 預設關）；血泊大小＝化血程度（`PlayerAnimator.DormantAmount`）×`PoolMaxScale` 1.3：身體一邊化、血泊一邊從 0 長大，湧出時縮回 0；蟄伏被打斷（走路／攻擊／被打）`CancelHideTime` 0.1 秒內收掉。下面講的「一直都在、跟著走、走路留血跡」是之前的行為。
+- **第四版（2026-12-20 晚）＝畫的**：前三版程式算的血（污水／紅油漆／吸光＋濺點雜訊）放在手繪畫面裡都不像，改用 GPT 照遊戲畫風畫的血泊（`Resources/VfxEffects/BloodlineBloodPool/blood_pool_main`）與 4 格走路血跡圖集（`blood_stains_atlas`）。shader 只做 UV 輕微蠕動（`_WobbleAmp`）、畫好的反光被一道斜光掃過時閃一下（`_ShimmerGain`／`_ShimmerPeriod`）、泡泡；元件 `PoolRadiusX` 0.56＝可見血泊半寬、`TrailRadiusScale` 0.38、`StampSpacing` 0.85、`CenterLift` −0.065。⚠ 下面「第三版」「顏色要在 Linear 混色下挑」與上方部件表裡的液面／血痕算法都是舊版描述，已被取代（第一～三版的 shader 留在 `TempImage/remake_Cain/fx/`）。⚠ 這兩張圖放在 `VfxEffects/` 底下，匯入會被設成 Sprite＋Point 濾波（`GameEffectTextureImportSettings`）；蠕動時若看到像素抖動，可改 Bilinear。
+- **第三版（2026-12-20 晚，作者：第二版像紅油漆）＝半透明吸光**：shader 兩個 Pass——① 乘法 `Blend DstColor Zero`：地板 × exp(−`_Absorb`（1.2／6／6）× 厚度)，厚度由邊緣往內變厚（`_Depth` 1）、邊緣硬、輪廓外濺點（`_DropAmount` 0.28），血痕同一套（`_TrailDepth` 0.25）；② 加法 `Blend One One`：散射色＋兩點銳利反光＋遠側邊緣亮線＋淡光暈／波紋／泡泡。⚠ 下面兩條「血泊不透明」「_TrailColor」是第二版的描述，已被取代。挑色驗證 `bloodpool_real_check.py`（作者選 A）。
+- ⚠ **顏色要在 Linear 混色下挑**（2026-12-20 實機第二版，作者：像污水）：模擬是 sRGB 混，照它填的暗紅半透明在遊戲裡被地板透成灰褐。現在血泊不透明、血色提亮，邊緣內側加深＋外緣細亮邊；血痕有自己的 `_TrailColor`。挑色腳本 `bloodpool_color_check.py`（拿遊戲截圖的地板、照 Linear 混）；`cain_fx_sim.py` 裡的顏色已過時，以 shader 為準。
+- ⚠ **效能**：每個像素跑最多 63 個血痕點（方片只蓋外接框），只有玩家一個。
+
 ### 與第五層 `BloodlineAttackFx` 的差別是「在誰身上」
 
 | | 第五層 `AttackVfxId` | **第六層 `HitVfxId`** |
@@ -1480,7 +1506,7 @@ Scale 填 1 就好。素材接近正方形時，罩出來就是一顆比角色�
 | 化神期 52 | **萬劍歸宗** 60／60 | Normal：5 發扇形 70°、追蹤 360、穿透 2、擊中特效冰凍 2（2026-09-23 改：拿掉燒地、雷地爆 26 → 冰凍 2）；飛劍圖 `weapon_sword` 大小 5.07 |
 | 旱魃 12 | **旱魃印(夢境)** 95／110（2026-12-18 重製，取代 9 月的焚天火雨 61） | **Normal 隱形載體＋地刺表第 4 列 `Style=Lava`，武器 `BulletScale` 2（＝玩家版 96 裝須彌 lv25；作者原則：專武＝基礎版＋須彌等級，不另開大柱子的列）**（見 [GROUND_SPIKE.md](GROUND_SPIKE.md) §5b）：出拳那一下，沿出拳方向每 2.04 單位（`TrailStep`）從地底衝出一根岩漿柱（柱高 3.12、半寬 0.81：模擬定的兩倍角色高寬在遊戲裡太大，2026-12-18 作者實機後縮小 1/3）——鼓起破口 → 衝高（到頂炸開爆光＋20 道岩漿舌）→ 維持 → 崩塌 → 岩漿池冷卻成龜裂黑殼。子彈速度 6.9、柱子鼓起 0.08／衝高 0.14／維持 0.30／崩塌 0.32（作者實機：第一根出來太久，恢復成最早那版、像地刺的速度；第一根約 0.38 秒冒出）、存活 1.85 秒（約 12.8 單位、6 根柱）、判定半徑 0.8（＝柱子半寬）；**玩家版 96「旱魃印」**（icon `icon_hanbaseal` 印章）／配方 111／地刺第 4 列：單道直線、柱子一半大（＝沒裝須彌），傷害 40、耗魔 10；**夢境版內建分裂三道**（2026-12-18 作者定：`SplitLv` 2、`SpreadSpacing` 40°＝張開 80° 扇形，第一根三柱剛好不黏在一起；同日先加了追蹤 `HomingLv` 2，作者看過後拿掉，三道直線扇形）、穿透 50、每 1 秒一發、傷害 120、耗魔 0。作者在模擬上調過七輪（粗細、高度、間隔、速度、頂端爆發、GIF 顆粒誤會、細紋），「專武就是要讓玩家玩爽的，可以誇張一點」。競技場測試 **914「測試・岩漿柱」**（icon 暫借焚獄炎杖）。**玩家能裝的弱化版還沒做**（作者：專武感覺調好後再做，只縮粗細與高度）。舊的焚天火雨 61／配方 61 仍在表裡、沒有血統在用。⏳ 未實機 |
 | 尼德霍格 72 | **焚獄炎杖** 69／70（2026-09-23 換掉龍息 62） | Normal 隱形載體（地裂刺同一套）：5 道 80° 扇形、追蹤 240、穿透 2、扣一次連發 2 波；沿路每 0.8 單位噴一根**地獄火柱 VfxTable 48**（素材庫 `Fire/directional_fire_burst_001/red`），命中怪物只爆一團火焰 17（**不燒地**，2026-09-24 拿掉）。**是正式道具**（ItemTable 69，icon `Weapon/single/weapon_firestaff`），但目前沒進任何抽選池 |
-| 該隱 22 | **血鳴古鐘** 70／71（2026-09-23 換掉血月雙爪 63，作者嫌太弱） | Normal 隱形載體：**不分裂、不追蹤**、單一直線慢速（速度 5、飛 2.4 秒≈12 單位＝一路到螢幕外）、無限穿透、**穿牆**（`BlockedByEnvironment 0`）；沿路每 2 單位炸一團**血鳴碎響 VfxTable 49**（素材庫 `fanfx2_shatter/red`，直徑約 3.3＞一隻怪），一條線約 6 團。判定半徑 1.3 對齊炸開的大小。**是正式道具**（ItemTable 70，icon `Weapon/single/weapon_ancientbell`），沒進抽選池 |
+| 該隱 22 | **血花落(夢境)** 98／112（2026-12-21 血族重製，取代 2026-09-23 的血鳴古鐘 70／71——不符「玩家版＋須彌」原則） | **GroundCast＋`LotusStyleID` 1 血蓮花**（DipanVfx BloodLotusTable，見 [DIPAN_VFX.md](DIPAN_VFX.md) §4g）：滑鼠處（`Range` 9）冒出半透明血紅蓮花花苞，花苞長滿、三段綻放結束各打一次俯視橢圓範圍（越靠花心吃越多下，最多 4 下）；開完外圈 8 片順轉、中圈 8 片逆轉、越轉越快（作者：多轉一秒），兩層花瓣脫落躺平後**同一片**直接變成直線子彈往四周飛出（16 發，不穿透、不追蹤）。**玩家版 97「血花落」**（傷害 40、耗魔 12，ItemTable 97，icon `icon_bloodlotus`＝Gemini 產〔ChatGPT 額度用完〕）；**夢境版 98＝玩家版＋須彌**（同配方 112、`BulletScale` 2＝花大一倍、傷害 120、耗魔 0）；冷卻 1.5 秒。競技場測試 **915「測試・血花落」**（＝98）。血鳴古鐘 70／71 仍在表裡、沒有血統在用。⏳ C# 已編譯、shader 未實機 |
 | 芬里爾 32 | **魔狼爪** 71／72（2026-09-23 換掉天狼焚爪 64；同日先做成冰屬性「冰狼爪」，作者覺得火焰狼拿冰武器怪，改火） | Normal 焰刃：一次 **5 道（100° 扇形，每道間隔 25°）**（2026-09-24 從 3 道 30° 改）、速度 12（中等）、穿透 3、飛 1.2 秒；子彈是素材庫 `pj1_slash/red` 的 6 幀動畫，**匯入時放大 4 倍（最近鄰）**存成 `Weapon/animation/magicWolfSlash/`，再配 `BulletScale 16`（原圖 96×48，子彈 prefab 本身縮 0.1）；`SpriteAngleOffset 360`（見 PROBLEMS E38）；判定 `Radius 1.4` 手動對齊月牙大小（Normal 的判定半徑不吃 BulletScale）；命中只在怪身上爆一團火焰 17（**不燒地**，作者 2026-09-23 拍板）。**是正式道具**（ItemTable 71，icon `Weapon/single/weapon_wolfclaw`），沒進抽選池 |
 | 泰坦 42 | **山崩地裂** 65／65 | Normal 隱形載體：8 道放射（`SplitLv 7`＋`SpreadSpacing 45`＝每 45° 一道）、不追蹤、傷害 8（2026-09-23 從 5 加強）、沿路每 1 單位長地刺（`TrailEffectID 3`）、飛 0.8 秒 |
 | 應龍 62 | **雷雨天罰** 66／66 | SkyStrike：5 道落雷（80° 扇形、吸附 3）、分段雷柱，每道落點再接連鎖閃電（子配方 **67**，跳 3 次、藍色閃電） |

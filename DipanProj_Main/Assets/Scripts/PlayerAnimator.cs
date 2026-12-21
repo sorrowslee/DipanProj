@@ -37,15 +37,37 @@ public class PlayerAnimator : MonoBehaviour, IShadowAnchorSource
     //  ‧ 進入後 HandleVisuals 每幀塞的 Idle 一律忽略；**其他任何動作（走路／攻擊／死亡）都會解除**，
     //    已經縮成線團或肉球時解除會在原位噴一次 dormant_burst（PlayerDormantBurst），人立刻回到要的動作、操作零延遲。
     //  ‧ 姿勢表演（倒下／趴地／爬起）、動作預覽、換血統（Setup）＝靜默解除（不噴）。
-    Sprite[] _dormantIn, _dormantLoop, _dormantBurst;
+    //  ‧ 被打也會解除並噴（2026-12-20 作者：所有蟄伏血統都適用，PlayerController.TakeDamage 呼叫 CancelDormant）。
+    //  ‧ 自動醒來（2026-12-20，該隱化血）：表B `DormantHoldSeconds` > 0 ⇒ dormant_loop 播滿這麼多秒就醒：有 dormant_out 圖＝播完它再回 idle，
+    //    沒有＝直接回 idle；醒來不噴。醒來後 PlayerController 重新計時，站滿秒數又會再蟄伏。留空＝一直蟄伏（太歲）。
+    Sprite[] _dormantIn, _dormantLoop, _dormantOut, _dormantBurst;
     bool _dormantPending;    // 已預約、等 idle 回到第 1 張
-    bool _dormantLooping;    // false＝還在播 dormant_in；true＝肉球循環中
+    bool _dormantLooping;    // false＝還在播 dormant_in（或 dormant_out）；true＝肉球／血泊循環中
+    bool _dormantOutPlaying; // 正在播 dormant_out（自動醒來的過場）
+    float _dormantHoldSec;   // 表B DormantHoldSeconds（0＝不自動醒）
+    float _dormantLoopTime;  // 這次 dormant_loop 已播幾秒
 
     /// <summary>這個血統有蟄伏動作（dormant_in 與 dormant_loop 兩組圖都有）。</summary>
     public bool HasDormant => _dormantIn != null && _dormantIn.Length > 0 && _dormantLoop != null && _dormantLoop.Length > 0;
 
     /// <summary>蟄伏中（含已預約、還在等 idle 回到第 1 張）。</summary>
     public bool IsDormant => _dormantPending || _state == State.Dormant;
+
+    /// <summary>
+    /// 蟄伏程度 0~1（給血泊之類的地面特效跟著擴大用）：dormant_in 由 0 升到 1、循環中＝1、dormant_out 由 1 降到 0；沒在蟄伏＝0。
+    /// </summary>
+    public float DormantAmount
+    {
+        get
+        {
+            if (_state != State.Dormant) return 0f;
+            if (_dormantLooping) return 1f;
+            var f = _dormantOutPlaying ? _dormantOut : _dormantIn;
+            if (f == null || f.Length <= 1) return _dormantOutPlaying ? 0f : 1f;
+            float p = Mathf.Clamp01((float)_idx / (f.Length - 1));
+            return _dormantOutPlaying ? 1f - p : p;
+        }
+    }
 
     /// <summary>
     /// 預約蟄伏（站著不動夠久時由 PlayerController 呼叫，重複呼叫無害）。
@@ -67,11 +89,17 @@ public class PlayerAnimator : MonoBehaviour, IShadowAnchorSource
 
     // 進入 dormant_in 的前多少比例還看得出人形 ⇒ 那段被打斷就直接切回、不噴肉塊（爆開的是肉球的碎塊，人還站著時噴會很怪）。
     const float DormantBurstFromProgress = 0.55f;
+    // 有 dormant_out 的（該隱化血）：頭頂一開始化成血滴就算「化了」，打斷就噴血（作者 2026-12-20：化到一半被打斷＝瞬間噴血恢復人形）。
+    // 前 0.1 是從 idle 交叉過去、還看不出變化的幾張。
+    const float DormantBurstFromProgressMelt = 0.1f;
+    float BurstFrom => (_dormantOut != null && _dormantOut.Length > 0) ? DormantBurstFromProgressMelt : DormantBurstFromProgress;
 
     void EnterDormant()
     {
         _dormantPending = false;
         _dormantLooping = false;
+        _dormantOutPlaying = false;
+        _dormantLoopTime = 0f;
         _state = State.Dormant;
         _attackPhase = AttackPhase.None;
         _idx = 0; _timer = 0f; _oneShotDone = false;
@@ -82,10 +110,10 @@ public class PlayerAnimator : MonoBehaviour, IShadowAnchorSource
     {
         if (!_dormantPending && _state != State.Dormant) return;
         bool shown = _state == State.Dormant;
-        bool coiled = _dormantLooping
-                      || (_dormantIn != null && _dormantIn.Length > 1 && (float)_idx / (_dormantIn.Length - 1) >= DormantBurstFromProgress);
+        bool coiled = shown && DormantAmount >= BurstFrom;   // 循環中＝1；進入／醒來途中看目前化到多少
         _dormantPending = false;
         _dormantLooping = false;
+        _dormantOutPlaying = false;
         if (!shown) return;
         _state = State.Idle; _idx = 0; _timer = 0f; _oneShotDone = false;
         ApplyFrame();
@@ -93,10 +121,16 @@ public class PlayerAnimator : MonoBehaviour, IShadowAnchorSource
             PlayerDormantBurst.Spawn(_sr, _dormantBurst, BaseFps);
     }
 
-    // 蟄伏的逐幀推進（吃 Time.deltaTime，跟 idle 一樣遊戲暫停就停）。dormant_in 播完接 dormant_loop 無限循環。
+    // 蟄伏的逐幀推進（吃 Time.deltaTime，跟 idle 一樣遊戲暫停就停）。dormant_in 播完接 dormant_loop 循環；
+    // 有設停留秒數（_dormantHoldSec）就循環滿秒數後播 dormant_out（沒圖直接回 idle），播完回 idle。
     void TickDormant()
     {
-        var frames = _dormantLooping ? _dormantLoop : _dormantIn;
+        if (_dormantLooping && _dormantHoldSec > 0f)
+        {
+            _dormantLoopTime += Time.deltaTime;
+            if (_dormantLoopTime >= _dormantHoldSec) { BeginDormantOut(); return; }
+        }
+        var frames = _dormantOutPlaying ? _dormantOut : (_dormantLooping ? _dormantLoop : _dormantIn);
         if (frames == null || frames.Length == 0) { ExitDormant(false); return; }
         if (BaseFps <= 0.01f) return;
         float dur = 1f / BaseFps;
@@ -104,10 +138,25 @@ public class PlayerAnimator : MonoBehaviour, IShadowAnchorSource
         while (_timer >= dur)
         {
             _timer -= dur;
-            if (_dormantLooping) _idx = (_idx + 1) % frames.Length;
+            if (_dormantOutPlaying)
+            {
+                if (_idx < frames.Length - 1) _idx++;
+                else { ExitDormant(false); return; }   // 醒來過場播完 ⇒ 回 idle（不噴）
+            }
+            else if (_dormantLooping) _idx = (_idx + 1) % frames.Length;
             else if (_idx < frames.Length - 1) _idx++;
-            else { _dormantLooping = true; _idx = 0; frames = _dormantLoop; }
+            else { _dormantLooping = true; _dormantLoopTime = 0f; _idx = 0; frames = _dormantLoop; }
         }
+        ApplyFrame();
+    }
+
+    // 自動醒來：有 dormant_out 就從它第 1 張播起，沒有就靜默回 idle。
+    void BeginDormantOut()
+    {
+        if (_dormantOut == null || _dormantOut.Length == 0) { ExitDormant(false); return; }
+        _dormantLooping = false;
+        _dormantOutPlaying = true;
+        _idx = 0; _timer = 0f;
         ApplyFrame();
     }
 
@@ -230,12 +279,12 @@ public class PlayerAnimator : MonoBehaviour, IShadowAnchorSource
 
     public bool TryGetShadowAnchor(out ShadowAnchorPx anchor)
     {
-        // 蟄伏進入中：人慢慢縮成肉球，影子從 idle 的錨點漸變到肉球的（表只有 dormant_loop 一列；dormant_in 一組圖從站姿變到球，單一錨點對不上）。
-        if (_state == State.Dormant && !_dormantLooping && _dormantIn != null && _dormantIn.Length > 1
+        // 蟄伏進入／醒來中：人慢慢縮成肉球（或倒過來），影子在 idle 的錨點與肉球的之間漸變（表只有 dormant_loop 一列；dormant_in／out 從站姿變到球，單一錨點對不上）。
+        if (_state == State.Dormant && !_dormantLooping
             && _shadow.TryGetValue(State.Idle, out var ia) && ia.ok
             && _shadow.TryGetValue(State.Dormant, out var da) && da.ok)
         {
-            float t = Mathf.SmoothStep(0f, 1f, (float)_idx / (_dormantIn.Length - 1));
+            float t = Mathf.SmoothStep(0f, 1f, DormantAmount);
             anchor = ia;
             anchor.xFromCenterPx = Mathf.Lerp(ia.xFromCenterPx, da.xFromCenterPx, t);
             anchor.yFromBottomPx = Mathf.Lerp(ia.yFromBottomPx, da.yFromBottomPx, t);
@@ -382,8 +431,10 @@ public class PlayerAnimator : MonoBehaviour, IShadowAnchorSource
         // 蟄伏三組：離線對齊在 idle 畫布上 ⇒ 用 idle 的縮放（pivot 也跟 idle，見 PlayerSpriteLibrary.PivotStateOf）。沒圖＝null＝這個血統沒有蟄伏。
         _dormantIn = lib.GetFrames(bloodline, PlayerSpriteLibrary.DormantIn, tileSize, bodyScale);
         _dormantLoop = lib.GetFrames(bloodline, PlayerSpriteLibrary.DormantLoop, tileSize, bodyScale);
+        _dormantOut = lib.GetFrames(bloodline, PlayerSpriteLibrary.DormantOut, tileSize, bodyScale);   // 選配（該隱化血）
         _dormantBurst = lib.GetFrames(bloodline, PlayerSpriteLibrary.DormantBurst, tileSize, bodyScale);
-        _dormantPending = false; _dormantLooping = false;
+        _dormantPending = false; _dormantLooping = false; _dormantOutPlaying = false; _dormantLoopTime = 0f;
+        _dormantHoldSec = Dipan.Gacha.BloodlineTable.DormantHoldSecondsOf(bloodline);   // 表B 47 欄（同 AttackReleaseFrame 依外型資料夾查）
 
         // 【過渡期】角色取樣密度對齊背景（mipMapBias），見 CharacterMipBias 檔頭；背景解析度提上來後可拿掉這四行。
         CharacterMipBias.Register(_idle, transform);
@@ -392,6 +443,7 @@ public class PlayerAnimator : MonoBehaviour, IShadowAnchorSource
         CharacterMipBias.Register(_attack, transform);
         CharacterMipBias.Register(_dormantIn, transform);
         CharacterMipBias.Register(_dormantLoop, transform);
+        CharacterMipBias.Register(_dormantOut, transform);
         CharacterMipBias.Register(_dormantBurst, transform);
 
         // 各動作的可見幾何（給特效對位用）。與 GetFrames 用同一組 tileSize，算出來才對得上。
@@ -941,7 +993,7 @@ public class PlayerAnimator : MonoBehaviour, IShadowAnchorSource
             case State.Walk: return _walk;
             case State.Dead: return _dead;
             case State.Attack: return _attack;
-            case State.Dormant: return _dormantLooping ? _dormantLoop : _dormantIn;
+            case State.Dormant: return _dormantOutPlaying ? _dormantOut : (_dormantLooping ? _dormantLoop : _dormantIn);
             default: return _idle;
         }
     }

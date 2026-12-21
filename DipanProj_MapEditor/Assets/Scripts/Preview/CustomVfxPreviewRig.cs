@@ -20,7 +20,7 @@ namespace DipanMapEditor.Preview
         public static readonly Vector3 Origin = new Vector3(5000f, 5000f, 0f);
         const string Layer = "Default";
 
-        public enum Kind { None, Spike, Flame, GroundFire, Explosion, Teleport, Beam, Spirit, BloodSphere }
+        public enum Kind { None, Spike, Flame, GroundFire, Explosion, Teleport, Beam, Spirit, BloodSphere, BloodLotus }
         public enum FlameMotion { Still, Orbit, Fall }
         public enum BeamMotion { Sweep, Bounce, Chain, Refire }
         public enum SpiritMotion { Wander, Chase }
@@ -56,6 +56,7 @@ namespace DipanMapEditor.Preview
         public float BeamWidth = 0.5f;
         public SpiritMotion SpiritMode = SpiritMotion.Wander;
         public float SpiritSpeed = 4f;        // 配方 Speed（空＝4）
+        public float LotusScale = 2f;         // 血蓮花：武器 BulletScale（1＝玩家版、2＝夢境版）
         public float SpiritScale = 1f;        // 武器 BulletScale        // 武器表 BeamWidth（命中寬度）：5＝1、29＝0.38、9＝0.25、66＝0.3、78＝0.25
         public float ViewSize = 3f;           // 相機 orthographicSize（遊戲一般房間約 5）
         public bool BrightFloor;
@@ -181,6 +182,7 @@ namespace DipanMapEditor.Preview
             if (_beam != null) { _beam.Kill(); _beam = null; }
             if (_spirit != null && (_spirit as Object) != null) _spirit.Kill(); _spirit = null;
             if (_sphere != null) { _sphere.Kill(); _sphere = null; }
+            if (_lotus != null) { _lotus.Kill(); _lotus = null; }
             if (_figBody != null) { _figBody.color = FigColor; _figHead.color = FigColor; }   // 血球換外型時變過色
         }
 
@@ -228,6 +230,7 @@ namespace DipanMapEditor.Preview
                 case Kind.Beam: TickBeam(); break;
                 case Kind.Spirit: TickSpirit(); break;
                 case Kind.BloodSphere: TickBloodSphere(); break;
+                case Kind.BloodLotus: TickBloodLotus(); break;
             }
         }
 
@@ -459,6 +462,34 @@ namespace DipanMapEditor.Preview
                 if (_sphere == null) return;
                 _sphere.Swap = () => { _figBody.color = FigSwapped; _figHead.color = FigSwapped; };
                 _nextCycle = _t + d.TotalTime + 1f;
+            }
+        }
+
+        // ── 血蓮花（2026-12-21 血花落）：舞台中央開一朵，參考人形在左邊對照大小；白圈＝花苞／三段綻放那一下的傷害範圍（俯視橢圓，閃 0.25 秒）。
+        //    播完停 0.6 秒再開下一朵。飛出去的花瓣在預覽裡沒有子彈，飛完壽命才消失（遊戲裡打到怪就沒了）。──
+        BloodLotusFx _lotus;
+        float _ringOff;
+        void TickBloodLotus()
+        {
+            if (_t >= _ringOff) _ring.enabled = false;
+            if (_lotus == null && _t >= _nextCycle)
+            {
+                var d = BloodLotusDatabase.Get(CurrentId);
+                if (d == null) return;
+                Vector2 c = Origin + new Vector3(0.6f, 0f, 0f);
+                _lotus = BloodLotusFx.Spawn(d, c, Mathf.Max(0.1f, LotusScale), Layer);
+                if (_lotus == null) return;
+                _lotus.StageHit += (k, cc, r, sq) =>
+                {
+                    for (int i = 0; i < _ring.positionCount; i++)
+                    {
+                        float a = Mathf.PI * 2f * i / _ring.positionCount;
+                        _ring.SetPosition(i, new Vector3(cc.x + Mathf.Cos(a) * r, cc.y + Mathf.Sin(a) * r * sq, 0f));
+                    }
+                    _ring.enabled = true;
+                    _ringOff = _t + 0.25f;
+                };
+                _nextCycle = _t + d.EndTime + 0.6f;
             }
         }
 

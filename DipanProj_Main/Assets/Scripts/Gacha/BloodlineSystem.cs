@@ -897,6 +897,15 @@ namespace Dipan.Gacha
                 drought.SetStyle(def.DroughtStyle);
             }
             else if (drought != null) drought.SetStyle(null);
+
+            // ⑲ 血泊（一直都在：腳下一灘鮮血跟著走、走過留下淡血痕；化血〔蟄伏〕時擴大冒泡；該隱，2026-12-20）
+            var bloodPool = go.GetComponent<BloodlineBloodPool>();
+            if (!string.IsNullOrEmpty(def.BloodPoolStyle))
+            {
+                if (bloodPool == null) bloodPool = go.AddComponent<BloodlineBloodPool>();
+                bloodPool.SetStyle(def.BloodPoolStyle);
+            }
+            else if (bloodPool != null) bloodPool.SetStyle(null);
         }
     }
 }

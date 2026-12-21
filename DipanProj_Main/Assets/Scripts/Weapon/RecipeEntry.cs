@@ -112,6 +112,10 @@ public class RecipeEntry
     public float CastRingRadius = 0f;
     /// <summary>一圈放幾個（只在 <see cref="CastRingRadius"/> &gt; 0 時有效）；留空＝1。</summary>
     public int CastCount = 1;
+    /// <summary>&gt; 0＝不放地面特效，改在滑鼠處開一朵<b>血蓮花</b>（DipanVfx BloodLotusTable 這一列；2026-12-21 該隱專武「血花落」）：
+    /// 花苞＋三段綻放各打一次範圍傷害（武器 Damage），開完上下兩層花瓣反向旋轉後一起射出成直線子彈（不穿透、不追蹤）。
+    /// 大小／判定／花瓣飛速都 × 武器 BulletScale（須彌珠）。有填時 GroundEffectID 不用。</summary>
+    public int LotusStyleID = 0;
 
     // ── 骨牢（Mode=Cage）──
     /// <summary>困住幾秒；時間到牢籠崩裂並結算一次傷害。</summary>
@@ -347,6 +351,7 @@ public class RecipeEntry
         // ── 定點法陣一圈 ──
         e.CastRingRadius = Fl("CastRingRadius", 0f);
         e.CastCount = In("CastCount", 1);
+        e.LotusStyleID = In("LotusStyleID", 0);
 
         // ── 骨牢 ──
         e.CageSeconds = Fl("CageSeconds", 5f);

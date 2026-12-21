@@ -255,6 +255,20 @@ namespace Dipan.Gacha
         /// 見 readme/BLOODLINE.md §5b〈`DroughtStyle`：旱災〉。
         /// </summary>
         public string DroughtStyle;
+
+        /// <summary>
+        /// **血泊**（第 46 欄 `BloodPoolStyle`，2026-12-20，<see cref="BloodlineBloodPool"/>）：一直都在的腳下鮮血（跟著走、走過留下淡淡會褪的血痕；
+        /// 化血〔蟄伏〕時血泊擴大、冒泡）。目前只有血族三階該隱 22 填 <c>BloodPool</c>（取代原本的 Disc 血色頭光）。留空 = 無。
+        /// 見 readme/BLOODLINE.md §5b〈`BloodPoolStyle`：血泊〉。
+        /// </summary>
+        public string BloodPoolStyle;
+
+        /// <summary>
+        /// **化血停留秒數**（第 47 欄 `DormantHoldSeconds`，2026-12-20）：蟄伏的 dormant_loop 播滿這麼多秒就自動醒來
+        /// （有 dormant_out 圖＝倒播湧出，沒有＝直接回 idle），之後照常再站滿 <see cref="PlayerController.DormantIdleSeconds"/> 秒又會蟄伏。
+        /// 留空／0 ＝一直蟄伏到玩家動或被打（太歲）。目前該隱 22 填 1。
+        /// </summary>
+        public float DormantHoldSeconds;
     }
 
     /// <summary>
@@ -357,6 +371,21 @@ namespace Dipan.Gacha
                 if (!string.IsNullOrEmpty(d.SpriteFolder) && string.Equals(d.SpriteFolder.Trim(), key, System.StringComparison.OrdinalIgnoreCase))
                     return d.AttackReleaseFrame;
             return 0;
+        }
+
+        /// <summary>
+        /// 依「外型資料夾」取化血停留秒數（第 47 欄）；找不到／留空回 0＝一直蟄伏。給 <see cref="PlayerAnimator.Setup"/> 用（同 <see cref="AttackReleaseFrameOf"/>）。
+        /// </summary>
+        public static float DormantHoldSecondsOf(string spriteFolder)
+        {
+            if (string.IsNullOrWhiteSpace(spriteFolder)) return 0f;
+            EnsureLoaded();
+            if (_byId == null) return 0f;
+            string key = spriteFolder.Trim();
+            foreach (var d in _byId.Values)
+                if (!string.IsNullOrEmpty(d.SpriteFolder) && string.Equals(d.SpriteFolder.Trim(), key, System.StringComparison.OrdinalIgnoreCase))
+                    return d.DormantHoldSeconds;
+            return 0f;
         }
 
         /// <summary>依 Id 取顯示名；找不到回退字串。</summary>
@@ -479,6 +508,9 @@ namespace Dipan.Gacha
                 float walkScale = CsvUtil.FieldFloat(v, 43, 1f);
                 d.WalkScale = walkScale <= 0.01f ? 1f : Mathf.Clamp(walkScale, 0.3f, 3f);
                 d.DroughtStyle = CsvUtil.Field(v, 44);   // 旱災（44 欄，2026-12-18，殭屍三階旱魃）。留空 = 無。
+                d.BloodPoolStyle = CsvUtil.Field(v, 45);   // 血泊（45 欄，2026-12-20，血族三階該隱）。留空 = 無。
+                // 化血停留秒數（46 欄，2026-12-20，該隱）。留空／負 = 0＝一直蟄伏到玩家動。
+                d.DormantHoldSeconds = Mathf.Max(0f, CsvUtil.FieldFloat(v, 46, 0f));
 
                 _byId[id] = d;
             }

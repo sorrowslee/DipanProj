@@ -671,7 +671,8 @@ public class PlayerController : MonoBehaviour, IDamageable
             _playerAnim.CancelDormant(burst: false);
             return;
         }
-        if (_playerAnim.IsDormant) return;
+        // 蟄伏中（含自動醒來的過場）不計時、歸零：醒來回到 idle 後才從頭數，站滿秒數再蟄伏一次（該隱化血每 5 秒一次）。
+        if (_playerAnim.IsDormant) { _dormantIdleTimer = 0f; return; }
         bool counting = _dormantAllowedThisFrame && idleShown && DormantIdleSeconds > 0f && _playerAnim.HasDormant
                         && !_fireHeld && !_windupActive && !_isCharging
                         && !_playerAnim.IsWakeUpBusy && !PlayerAnimator.PreviewState.HasValue;
@@ -1791,6 +1792,15 @@ public class PlayerController : MonoBehaviour, IDamageable
     // GroundEffect 的半徑／持續時間／DOT 節拍／動畫走表，單次傷害由武器表覆寫，能重用於黑洞、毒霧、雷獄等。
     private void ShootGroundCast(WeaponData weapon, ProjectileData recipe)
     {
+        // 血蓮花（配方 LotusStyleID > 0，2026-12-21 該隱專武「血花落」）：不放地面特效，滑鼠處開一朵花（見 ShootBloodLotus）
+        if (weapon.Recipe.LotusStyleID > 0)
+        {
+            Vector2 o = transform.position;
+            float rng = recipe.BeamRange > 0f ? recipe.BeamRange : 8f;
+            ShootBloodLotus(weapon, o + Vector2.ClampMagnitude(AimWorldPoint() - o, rng));
+            return;
+        }
+
         if (_groundEffectManager == null || weapon.Recipe.GroundEffectID <= 0)
         {
             Debug.LogWarning($"定點法陣 '{weapon.Name}' 缺 GroundEffectManager 或 GroundEffectID。");
@@ -1822,6 +1832,75 @@ public class PlayerController : MonoBehaviour, IDamageable
         // 須彌珠／集氣：走 radiusScale 讓傷害半徑與圖一起放大（visualScale 只放大圖，畫面會騙人）
         _groundEffectManager.Spawn(weapon.Recipe.GroundEffectID, target, weapon.Damage, 1f, weapon.BulletScale);
         TrySpawnHitEffect(weapon, target);
+    }
+
+    // ── 血蓮花（2026-12-21 該隱專武「血花落」；畫面在 DipanVfx BloodLotusFx，說明 readme/DIPAN_VFX.md §4g、RECIPE_DESCRIBE〈GroundCast〉）──
+    // 畫面自己演完；這裡只接兩個時間點：
+    //  ① StageHit（花苞＋三段綻放）：俯視橢圓範圍內每個 IDamageable 各吃一次武器 Damage（同一段同一隻只算一次；越靠花心吃越多段）。
+    //  ② PetalsReleased（兩層花瓣脫落躺平那一刻）：每片花瓣在同位置、同方向、同速度生一顆**隱形子彈**（不穿透、不追蹤、撞牆停），
+    //     子彈結束就叫畫面把那片花瓣收掉 ⇒ 看到的花瓣就是判定（作者：射出去的要是同一片）。命中走一般子彈的 HandleBulletHit。
+    private void ShootBloodLotus(WeaponData weapon, Vector2 at)
+    {
+        string layer = _vfxManager != null ? _vfxManager.SortingLayerName : "Default";
+        var fx = Dipan.Vfx.BloodLotusFx.Spawn(weapon.Recipe.LotusStyleID, at, weapon.BulletScale, layer);
+        if (fx == null)
+        {
+            Debug.LogWarning($"血蓮花 '{weapon.Name}'：BloodLotusTable 沒有 {weapon.Recipe.LotusStyleID} 或圖集載不到。");
+            return;
+        }
+        WeaponData firedWeapon = weapon;
+        fx.StageHit += (stage, c, r, squash) => BloodLotusAreaHit(firedWeapon, c, r, squash);
+        fx.PetalsReleased += launches => BloodLotusFirePetals(firedWeapon, fx, launches);
+    }
+
+    private void BloodLotusAreaHit(WeaponData weapon, Vector2 c, float r, float squash)
+    {
+        if (this == null || weapon == null || r <= 0f) return;
+        Collider2D[] hits = Physics2D.OverlapCircleAll(c, r, EnemyLayer | EnvLayer);
+        var damaged = new HashSet<int>();
+        float ry = Mathf.Max(0.01f, r * squash);
+        for (int i = 0; i < hits.Length; i++)
+        {
+            Collider2D col = hits[i];
+            if (col == null) continue;
+            IDamageable target = col.GetComponentInParent<IDamageable>();
+            if (target == null) continue;
+            Component component = target as Component;
+            if (component == null || component.gameObject == gameObject) continue;
+            // 俯視橢圓：碰撞體離花心最近的一點在橢圓裡就算（花是壓扁畫在地上的，用正圓會打到花上下看不到的地方）
+            Vector2 p = col.ClosestPoint(c) - c;
+            if ((p.x / r) * (p.x / r) + (p.y / ry) * (p.y / ry) > 1f) continue;
+            if (!damaged.Add(component.gameObject.GetInstanceID())) continue;
+            MonsterController mc = component as MonsterController;
+            if (mc == null) mc = component.GetComponent<MonsterController>();
+            Vector2 body = mc != null ? mc.BodyCenterWorldPos : (Vector2)col.bounds.center;
+            Vector2 dir = body - c;
+            dir = dir.sqrMagnitude > 0.0001f ? dir.normalized : Vector2.up;
+            CombatSystem.Apply(gameObject, component.gameObject, GmWeapons.DamageAgainst(weapon, component.gameObject), dir);
+            if (weapon.HitEffectID > 0)
+                TrySpawnHitEffect(weapon, mc != null ? body : col.ClosestPoint(c), IsOnEnemyLayer(component.gameObject), null,
+                                  Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
+        }
+    }
+
+    private void BloodLotusFirePetals(WeaponData weapon, Dipan.Vfx.BloodLotusFx fx, Dipan.Vfx.BloodLotusFx.PetalLaunch[] launches)
+    {
+        if (this == null || weapon == null || weapon.BulletPrefab == null || launches == null) return;
+        LayerMask collisionMask = EnvLayer | EnemyLayer;
+        LayerMask pierceable = EnemyLayer;                 // 牆不可穿（撞牆就停）；怪可穿但穿透數 0 ⇒ 打到第一隻就結束
+        LayerMask nonBounce = EnvLayer | EnemyLayer;       // 不反彈
+        for (int i = 0; i < launches.Length; i++)
+        {
+            var L = launches[i];
+            if (L.Speed <= 0f || L.Life <= 0f) { fx.KillPetal(L.Index); continue; }
+            var def = new ProjectileData { Speed = L.Speed, Radius = L.HitRadius, LifeTime = L.Life, PierceCount = 0 };
+            int idx = L.Index;
+            BallisticsEngine.Spawn(def, weapon.BulletPrefab, L.Center, L.Direction, collisionMask, pierceable, nonBounce,
+                (b, t, h) => { HandleBulletHit(weapon, b, t, h); if (fx != null) fx.KillPetal(idx); },
+                null, 0f, weapon.BulletPrefab.transform.localScale, null, 0f, null, null, false,
+                homingLayers: EnemyLayer,
+                onEnd: (b, pos, reason) => { if (fx != null) fx.KillPetal(idx); });
+        }
     }
 
     // 近身扇形：以玩家為圓心、瞄準方向為軸，對半徑 AreaRadius／總角 MeleeAngle 內的 IDamageable 各結算一次。
@@ -3315,6 +3394,13 @@ public class PlayerController : MonoBehaviour, IDamageable
             return;
 
         if (!statusTick) DamageNumberManager.Show(gameObject, amount);   // 頭上跳傷害數字（已過無敵判定 = 確實吃到傷害）
+
+        // 被打＝解除蟄伏（化成血泊／縮成肉球了就噴開恢復人形），idle 計時歸零（2026-12-20 作者：所有蟄伏血統都適用）。狀態 DoT 的一跳不算。
+        if (!statusTick)
+        {
+            _dormantIdleTimer = 0f;
+            if (_playerAnim != null) _playerAnim.CancelDormant(burst: true);
+        }
 
         CombatSystem.MarkHitLanded();   // 確實吃到了（怪物的「命中給狀態」看這個，見 CombatSystem.Apply）
         // 扣血走 CombatStats（血條訂閱其事件重繪）；死亡由 CombatStats.OnDeath → Die() 處理

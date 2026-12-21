@@ -153,6 +153,7 @@ namespace Dipan.UI
             // 角色常要踩在背景的某個點上（月亮落在掌心、腳踩狼牙…），但上面那張鋪滿全螢幕（EnvelopeParent），
             // 畫面不是 16:9 時它的縮放跟 _stage（短邊貼齊）不同 ⇒ 角色跟背景對不上（2026-12-17 作者：九尾的手離月亮很遠）。
             // 所以另放一張跟 _stage 同座標系的背景蓋在上面；鋪滿那張只負責補滿 _stage 外的邊，交界用 RectMask2D 柔邊淡開。
+            // 鋪滿那張用模糊版（見 ApplyBackground），不然放大後的物件會在旁邊重複出現。
             var bgStageGo = UIBuilder.Create("BgStage", transform);
             _bgStage = UIBuilder.Rect(bgStageGo);
             UIBuilder.Center(_bgStage, DesignW, DesignH);
@@ -743,7 +744,10 @@ namespace Dipan.UI
             _bgStageImage.enabled = bg != null;
             if (bg != null)
             {
-                _bgImage.sprite = bg;
+                // 外圈鋪滿那張用模糊壓暗版 <背景>_Fill（tools/memory/make_bg_fill.py 產生）：外圈跟中間那張縮放不同，
+                // 畫面不是 16:9 時用原圖會在中間旁邊看到放大的同一物件（2026-12-19 夜鴉出現兩個黑日）。沒有 _Fill 就退回原圖。
+                var fill = Resources.Load<Sprite>(mem.Background + "_Fill");
+                _bgImage.sprite = fill != null ? fill : bg;
                 _bgStageImage.sprite = bg;
                 _bgFitter.aspectRatio = bg.rect.width / Mathf.Max(1f, bg.rect.height);
             }

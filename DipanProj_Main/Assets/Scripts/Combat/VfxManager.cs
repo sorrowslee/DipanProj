@@ -26,6 +26,8 @@ public class VfxManager : MonoBehaviour
     public TextAsset SpiritFxCSV;
     [Tooltip("血球設定表 Assets/Data/BloodSphereTable.csv（喝血統藥劑的變身演出：從趴著的身體冒出血球包住、洶湧、縮回，見 readme/DIPAN_VFX.md §4f）")]
     public TextAsset BloodSphereCSV;
+    [Tooltip("血蓮花設定表 Assets/Data/BloodLotusTable.csv（該隱專武「血花落」：滑鼠處開一朵半透明血蓮花、兩層花瓣反向轉後射出，見 readme/DIPAN_VFX.md §4g）")]
+    public TextAsset BloodLotusCSV;
 
     [Header("Sorting（所有 VFX 共用此排序設定）")]
     public string SortingLayerName = "Default";
@@ -57,6 +59,8 @@ public class VfxManager : MonoBehaviour
         if (spiritFx != null) SpiritFxDatabase.LoadFromText(spiritFx);
         var bloodSphere = LoadTable(BloodSphereCSV, "BloodSphereTable", "Blood Sphere CSV");
         if (bloodSphere != null) BloodSphereDatabase.LoadFromText(bloodSphere);
+        var bloodLotus = LoadTable(BloodLotusCSV, "BloodLotusTable", "Blood Lotus CSV");
+        if (bloodLotus != null) BloodLotusDatabase.LoadFromText(bloodLotus);
     }
 
     /// <summary>DipanVfx 的設定表（2026-11-17 地刺、2026-11-18 火焰／地上燃燒）。

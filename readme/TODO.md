@@ -1415,7 +1415,7 @@
 - [ ] 背景只載起始房、其餘進場後**非同步**載（血狂之爭 10 張 92 Mpx）；不能單純換房才載，理由見 RESOURCE_LOADING〈之後可做〉。
 - [ ] `MonsterSpriteLibrary.PreloadModuleRoutine` 也是固定筆數分幀（每 8 張），可比照改時間預算。
 - [ ] 素材盤點（2026-12-08 實測，都沒動）：
-  - 主角序列圖有 10 個血統共 714 幀是 512×512：Bloodseeker、Cain、Crimson Count、Moonwatcher、Jiangshi、Maojiang、Fengdu、Warden、ZhongKui、Swarm Emperor。
+  - 主角序列圖有 10 個血統共 714 幀是 512×512：Bloodseeker、Cain、BloodBeast（原 Crimson Count）、Moonwatcher、Jiangshi、Maojiang、Fengdu、Warden、ZhongKui、Swarm Emperor。
   - Main 裡每次都載的怪 10 種 401 幀：`Family_*`、`ZhaYu*`、`Butterfly`、`MoziTurret`、`Buddha_Hand`——哪些只屬於某一關、該搬進 `Modules/`，待作者判斷。
   - 長寬不是 4 的倍數：地上物 101 張（500×500 最多）、背景 26 張裡 18 張（1448×1086）。
   - 有幾張地圖引用了 catalog 裡沒有的素材 id（`Modules/Tutorial/Background/Stage_Cave`、`Modules/Tutorial/Environment/fireLight`、`Modules/BloodFang/Background/Stage_BloodFangInitialScene`），是既有狀況、可能是舊地圖檔殘留，未查。
@@ -1483,4 +1483,19 @@
 - [x] ~~須彌珠放大地刺武器的判定半徑~~ → 2026-12-18 作者選「只限沿路冒地刺的子彈」，已做（`radiusScale`）；配方 110 回到基礎 0.405。待實機：96 裝須彌看柱子跟判定一起變大；95 三道分裂後每道判定都還是 0.81。
 - [x] ~~夢境教學鎖定旱魃~~ → 2026-12-18 作者宣告旱魃重製結束，`DebugForceBloodlineId` 改回 0（正常隨機）。
 - [ ] **岩漿池要不要有傷害**：作者還沒回（目前純視覺）。
+
+
+## 血族重製：該隱三階「血泊＋化血」（2026-12-20）
+
+- [ ] **作者**：開 Unity 確認沒有紅字（C# 已 Roslyn 0 錯誤；新 shader `BloodlineBloodPool` 沒辦法離線編譯）；跑 **Project Tools → Sync Map Assets**（新增 `SequenceImage/Bloodborn/Cain/dormant_in／dormant_loop／dormant_out／dormant_burst` 四個資料夾）。
+- [ ] **實機看**：血泊大小（`PoolRadiusX` 0.56）、中心位置（`CenterLift` −0.045）、血痕濃淡與褪色時間（`TrailDecay` 1.6）；化血 1.5 秒＋停 1 秒＋湧出 1.5 秒的節奏；Linear 色彩空間下血色會比模擬稍亮（PROBLEMS E11）。
+- [ ] **太歲被打會醒**（2026-12-20 作者要求，所有蟄伏血統共用）：實機確認肉球被打時噴開正常。
+
+## 血族重製：該隱專武「血花落」（2026-12-21）
+
+- [ ] **作者**：開 Unity 看 Console（新 shader `Custom/DipanBloodLotus` 沒辦法離線編譯；C# 0 錯誤）；MainScene 的 VfxManager 已在 YAML 加 `BloodLotusCSV`，若 Unity 開著場景會跳「外部修改」要重載。
+- [ ] **實機看**：花的大小（夢境 BulletScale 2）、虛影透明度（`Cover`／`Gain`）、三段範圍跟畫面對不對得上、旋轉速度與「多轉一秒」的長度、花瓣子彈大小／速度／判定半徑（`PetalHitRadius` 0.35×花瓣長）、玩家版 97 的傷害 40／耗魔 12／冷卻 1.5 是否合理。數值都在 BloodLotusTable（地圖編輯器預覽器可即時調）與武器表。
+- [ ] **花瓣子彈不吃穿透／分裂等珠子**（參數由 BloodLotusTable 給、不走配方）：要不要讓珠子影響花瓣，待作者決定。
+- [x] ~~夢境教學測完改回 `DreamTutorialFlow.DebugForceBloodlineId = 0`~~ → 2026-12-21 已改回（正常隨機）。
+- [ ] **icon** 是 Gemini 產的（ChatGPT 額度用完）；作者覺得跟其他 icon 風格差太多再請 GPT 重畫。
 
