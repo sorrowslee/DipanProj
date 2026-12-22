@@ -400,7 +400,7 @@ public static class WeaponModeSpec
             F(W, "SummonEffectID", FieldKind.Int, "特效", "召喚特效 ID", "0", 0, 99999, "VfxTable；每個生怪點播一次"),
             F(W, "BlastEffectID",  FieldKind.Int, "特效", "結束爆炸特效 ID", "0", 0, 99999, "只有 Normal：VfxTable；配方 AreaRadius>0 的子彈結束爆炸時播。大小＝那一列 Scale × 爆炸半徑（表的 Scale 調成「半徑 1 時剛好蓋滿」）（2026-12-16 太歲彈）"),
             F(W, "BulletStyle",    FieldKind.Text, "特效", "子彈外觀樣式", "",
-              help: "只有 Normal：空＝一般子彈；FleshBall＝貼地滾動的肉球（依速度滾、殘影、撞擊壓扁＋命中定格、越撞越快的視覺、影子、依腳底 Y 排序、從腳邊出發）（2026-12-16 太歲彈）"),
+              help: "只有 Normal：空＝一般子彈；FleshBall＝貼地滾動的肉球（依速度滾、殘影、撞擊壓扁＋命中定格、越撞越快的視覺、影子、依腳底 Y 排序、從腳邊出發）（2026-12-16 太歲彈）；ClawWave＝墜神爪：從腳前貼地衝出的黑色半透明衝擊波＋地上三道爪痕、出手爆衝，多道平行時排成箭形爪陣一起追蹤，衝擊波與判定吃 BulletScale（2026-12-22 芬里爾專武）"),
 
             // ── 浮游本體（只有 Mode=Familiar）──
             F(W, "FamiliarVfxId", FieldKind.Int,   "浮游本體", "本體外觀（VfxTable ID）", "0", 0, 99999,

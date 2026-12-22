@@ -406,7 +406,7 @@
 - [ ] **玩家沒地方「事後」查自己的血統與階段**。喝下去當下有立繪揭示面板，但之後就沒地方看了。之後跟角色資訊面板一起做（`BloodlineSystem.CurrentDisplayName` / `CurrentSeries` / `CurrentStage` 都已備好）。
 - [ ] **`SkillId` 仍是死欄**（技能系統不存在，填了只印一則 log）。
 - [ ] **目前三個系列（殭屍、血族、狂族）**，素材與資料都齊。再加系列的步驟見 [BLOODLINE.md](BLOODLINE.md) §7（進階藥劑不用動，程式碼一行不用改）；下一個系列的血統 Id 從 40~42 起。
-- [ ] **狂族（2026-08-27 加）待實機**：`BodyScale` 狼人 1／望月者 1.3／芬里爾 1.5 憑印象給的；立繪除 `normal` 外是暫代圖（與旱魃同一張）。
+- [ ] **狂族（2026-08-27 加）待實機**：`BodyScale` 狼人 1.2／萊卡翁（原望月者）1.5／芬里爾 1.4 憑印象給的；立繪除 `normal` 外是暫代圖（與旱魃同一張）。
 - [x] ~~**狼人的攻擊動畫只播 2 幀、芬里爾只播 3 幀**~~（2026-12-07 改出手幀制後不再有自動判斷：狼人出手幀 7、砍成 14 張；芬里爾 12、整段播）：起播／結束幀演算法拿「跟 idle 的差異」當動作曲線，狼人 idle 直立、attack 整段前傾 ⇒ 第 1 幀就是峰值。修法二選一：重做 attack 讓起手接近 idle；或把結束幀改成看「相對 attack 第 1 幀的差異」曲線（`PlayerSpriteLibrary.ComputeActionRange`）。先跑 `Project Tools → 角色 → 攻擊動畫幀數報告` 確認。
 
 **待觀察 / 之後再決定：**
@@ -1415,7 +1415,7 @@
 - [ ] 背景只載起始房、其餘進場後**非同步**載（血狂之爭 10 張 92 Mpx）；不能單純換房才載，理由見 RESOURCE_LOADING〈之後可做〉。
 - [ ] `MonsterSpriteLibrary.PreloadModuleRoutine` 也是固定筆數分幀（每 8 張），可比照改時間預算。
 - [ ] 素材盤點（2026-12-08 實測，都沒動）：
-  - 主角序列圖有 10 個血統共 714 幀是 512×512：Bloodseeker、Cain、BloodBeast（原 Crimson Count）、Moonwatcher、Jiangshi、Maojiang、Fengdu、Warden、ZhongKui、Swarm Emperor。
+  - 主角序列圖有 10 個血統共 714 幀是 512×512：Bloodseeker、Cain、BloodBeast（原 Crimson Count）、Lycaon（原 Moonwatcher）、Jiangshi、Maojiang、Fengdu、Warden、ZhongKui、Swarm Emperor。
   - Main 裡每次都載的怪 10 種 401 幀：`Family_*`、`ZhaYu*`、`Butterfly`、`MoziTurret`、`Buddha_Hand`——哪些只屬於某一關、該搬進 `Modules/`，待作者判斷。
   - 長寬不是 4 的倍數：地上物 101 張（500×500 最多）、背景 26 張裡 18 張（1448×1086）。
   - 有幾張地圖引用了 catalog 裡沒有的素材 id（`Modules/Tutorial/Background/Stage_Cave`、`Modules/Tutorial/Environment/fireLight`、`Modules/BloodFang/Background/Stage_BloodFangInitialScene`），是既有狀況、可能是舊地圖檔殘留，未查。
@@ -1498,4 +1498,30 @@
 - [ ] **花瓣子彈不吃穿透／分裂等珠子**（參數由 BloodLotusTable 給、不走配方）：要不要讓珠子影響花瓣，待作者決定。
 - [x] ~~夢境教學測完改回 `DreamTutorialFlow.DebugForceBloodlineId = 0`~~ → 2026-12-21 已改回（正常隨機）。
 - [ ] **icon** 是 Gemini 產的（ChatGPT 額度用完）；作者覺得跟其他 icon 風格差太多再請 GPT 重畫。
+
+## 狂族重製（2026-12-21 起；一階狼人只修規格，二、三階重新設計，三階沿用「芬里爾」名稱）
+
+- [x] ~~一階狼人基礎圖＋立繪~~ → 2026-12-21 已做（PROGRESS 狂族重製①）：基礎圖 GPT 原生 1024 重繪、六張立繪改成基礎圖配色已裝進遊戲；作者決定序列圖不重出。
+- [ ] **作者**：跑 Project Tools → Sync Map Assets（或確認 StreamingAssets 的狼人立繪已是新圖）→ 實機看對話框與喝狼人藥的轉換面板。
+- [x] ~~二階基礎圖~~ → 2026-12-21 定為**萊卡翁 Lycaon**，基礎圖 `ArtSource/Bloodlines/Feralborn/Lycaon.png`（PROGRESS 狂族重製②），傳說與設計見 `ArtSource/Bloodlines/Feralborn/LORE.md`。
+- [x] ~~二階改名~~ → 2026-12-21 作者：中英文全改（PROGRESS 狂族重製③）。
+- [x] ~~二階立繪~~ → 2026-12-21 寬版六張＋`intro.png` 已裝（PROGRESS 狂族重製④）。
+- [ ] **作者**：跑 Project Tools → Sync Map Assets（catalog 已手動改，確認一致）→ 實機看萊卡翁對話框與喝藥轉換面板。
+- [x] ~~萊卡翁序列圖~~ → 2026-12-22 切割、裁幀、出手幀 6、影子、比例表已做（PROGRESS 狂族重製⑦）。
+- [x] ~~三階芬里爾基礎圖~~ → 2026-12-22 定稿（PROGRESS 狂族重製⑤）：赤裸上身、拖地黑鬃大氅、單邊狼爪肩甲；設計與作者否決過的方向見 `LORE.md`。
+- [x] ~~芬里爾立繪六張~~ → 2026-12-22 寬版六張已裝（PROGRESS 狂族重製⑥）。
+- [ ] **作者**：跑 Project Tools → Sync Map Assets → 實機看芬里爾對話框與喝藥轉換面板（鼻尖靠可見窗右緣；若覺得太擠，可做 `intro.png` 左移）。
+- [x] ~~芬里爾序列圖~~ → 2026-12-22 切割、裁幀、出手幀 12、影子（idle／walk／attack 手填）、`StepFrames` 重量、比例表已做（PROGRESS 狂族重製⑦）。
+- [ ] **作者**：跑 Project Tools → Sync Map Assets（萊卡翁／芬里爾序列圖檔名換了，catalog 還是舊檔名）→ 實機看：萊卡翁、芬里爾 `BodyScale`（1.5／1.4）、萊卡翁攻擊只留第一拳是否夠、萊卡翁 walk 比 idle 高約 5%（`WalkScale` 沒填）、芬里爾腳步火焰 `StepFrames` 6;11;16;21 是否踩在腳落地、影子位置。
+- [x] ~~芬里爾三階特效~~ → 2026-12-22「大氅化狼」＋仰天大吼熱浪已做，火焰腳印移除（PROGRESS 狂族重製⑧）。
+- [ ] **作者**：實機看芬里爾大氅化狼——先看 Console 有沒有 shader 錯誤（`Custom/BloodlineWolf`、`Custom/BloodlineRoarHaze` 沒在 Unity 編過）；再看狼的大小／位置（元件 `WolfH` 1.3、`AnchorBack` 0.8）、透明度（shader `_BodyAlpha` 0.8）、熱浪強度（`_Strength` 0.04）、金眼亮度。數值都在 Inspector／材質屬性可直接調。
+- [x] ~~芬里爾專武~~ → 2026-12-22「墜神爪」已做（PROGRESS 狂族重製⑨），取代魔狼爪 71。
+- [ ] **新手夢境目前暫鎖芬里爾**（`DreamTutorialFlow.DebugForceBloodlineId`＝32，2026-12-23）：測完改回 0。
+- [x] ~~狼人 dead 序列圖換新~~ → 2026-12-23 已換（PROGRESS 狂族重製⑩）。**作者**：實機看狼人死亡動作與影子。
+- [ ] **作者**：實機看墜神爪（拿測試武器 916＝夢境版；玩家版 99）——先看 Console 有沒有 shader 錯誤（`Custom/ClawWaveFin`／`ClawWaveHaze`／`ClawWaveMark`／`ClawWaveBurst`／`ClawWaveDust` 都沒在 Unity 編過）；再看衝擊波大小（夢境版中間那道約 2.3 個芬里爾高、約畫面 2/3——模擬時的「兩倍」在遊戲裡可能太大，旱魃印前例實機後縮了 1/3；改 `ClawWaveShot.FinH／FinL／FinThick` 或武器 `BulletScale`）、射程（0.75 秒約 13 單位）、判定（半徑 0.6×BulletScale）、冷卻 1 秒、傷害 40／120、追蹤時爪陣、餘震與爪痕濃淡。
+- [ ] **墜神爪 icon**：目前暫借魔狼爪 `icon_wolfclaw`，要不要畫新的作者決定。
+- [ ] **墜神爪命中回饋**（怪受擊定格、擊退、怪身上的爪痕）：預覽時提過，作者說實機後再說。
+- [ ] 墜神爪已知取捨：打中才分裂／飛到底才分裂（分裂珠改時機）生出的子彈沒有外觀（只有傷害）；有「發射時分裂」時不排箭形爪陣（退回一般平行彈）。
+- [ ] **待作者決定**：`CHARACTER_ART_SPEC.md` §3.3「長袍、披風最低點高於 y780、要露腳」與 §5 基礎圖 prompt 範本同句——作者 2026-12-21：這條不是他定的、每次都被它影響。AI 提議改成「可拖地蓋腳，蓋腳時影子在 ShadowAnchorTable 手動指定」，作者尚未回覆。
+- [x] ~~BLOODLINE 狂族 BodyScale 過時那句~~ → 2026-12-21 改名時順手改成現值（1.2／1.5／1.4）。
 

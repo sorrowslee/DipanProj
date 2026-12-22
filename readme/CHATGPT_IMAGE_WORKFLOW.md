@@ -213,6 +213,9 @@ Mac：圖落到 ~/Downloads → grab.sh 收進 work/ → post.py 裁切／縮回
 | 立繪去背 | 立繪是 RGB 灰底；人物碰到畫布底邊，腿間、腋下有封閉灰區 | `tools/cutout.py <in> <out>`：從四邊（含底邊）flood fill，加上與底色幾乎相同的封閉灰區 |
 | 扛在肩上／穿過頭後的長柄武器擺錯（鍾馗立繪，2026-11-09 作者連退兩次） | GPT 不保證被遮住的物件前後連續；表情差分以母版為準，母版錯就六張全錯 | ⚠ **只驗「刀刃在柄的延長線上」不夠**——第二次就是柄斜著穿過臉、數學上共線卻根本沒扛在肩上。要用文字寫死物理擺法（例：pole lies almost horizontally across his shoulders, rests on top of his right shoulder, passes BEHIND his neck, blade sticks out behind his head on the left），收圖時用**人眼看「柄有沒有靠在肩上、從後頸過去」**。母版最好請作者過目（這次最後是作者自己產母版），差分寫 LOCKED 武器與握武器的手，每張與母版並排比對 |
 | 下載檔名是中文 | ChatGPT 依內容自動命名 | 不用管，grab.sh 只看「最新那一張」 |
+| 收到的「最新下載」是別張圖（2026-12-21 主角 hurt 立繪：同一時間另一個對話在產芬里爾概念圖，晚 1 秒下載，抓成 1536×1024 的狼） | 作者常同時開多個 Claude 對話產圖，`~/Downloads` 是共用的；grab.sh 的 40 秒門檻擋不住 | 收圖後先看檔名（ChatGPT 依內容命名）和尺寸對不對；不對就 `ls -lt ~/Downloads | head` 找自己那張 |
+| 差分每張人物大小不一（2026-12-21 主角：happy／cry 大 8%、蹲低版 angry 大 25%），`fit_talk_portrait` 共用 normal 倍率救不回來 | GPT 不會照母版比例畫，動作越大飄越多 | 量頭（髮頂到下巴）與鞋長估倍率，以腳底為錨先縮回 normal 比例（`TempImage/remake_Base/work/prescale.py`），再跑 fit_talk_portrait；prompt 寫「exactly the NORMAL scale, figure inside the middle 60% of the width」有幫助 |
+| 立繪動作是蹲、彎腰、大跨步，進遊戲後臉掉到對話框上緣被蓋（2026-12-21 主角 angry／fear／hurt） | 腳一律貼畫布底，身體一矮頭就跟著往下掉；對話框蓋住腰線以下 | 人形角色的情緒動作靠**上半身與手**表現，prompt 寫「stands upright, top of head at almost the same height as NORMAL, no crouch」 |
 | 專案頁開的新對話右邊多一欄「摘要／輸出內容／來源」，輸入框寫「與 ChatGPT 一起工作」（2026-12-18 旱魃印 icon） | 預設模式變了（像 §3 說的「工作」模式） | 照樣能出圖（約 1 分 20 秒）；點圖開檢視器後下載鈕在右上 (1240,22)（「符合視窗」右邊），先 `zoom` 右上角確認再點 |
 | `sheet.py` 報 `work/...` 找不到 | `tools/art/ui_restyle/work/` 沒進版控、新機器上不存在；而且 sheet.py 一定要讀 `<key>.json` | 單張新圖示直接照 sheet.py 的去背算法在 `TempImage/<任務>/` 跑（旱魃印做法），不要在 repo 的 tools 底下開 work |
 
@@ -492,6 +495,15 @@ Gemini 操作要點（之後要用時照做）：
 - **點圖開檢視器會讓整頁當掉**（「ChatGPT 遇到問題」，這輪連續發生）：改按圖卡右下的分享鈕 → 分享對話框的下載鈕（約 846,652），再按右上 X 關閉。圖落在 `~/Downloads`，檔名是 GPT 取的中文名，用 `find -mmin -1` 找新檔。
 - **在背景局部上加畫角色**（「這張圖上加一隻攀著柱子的血獸，其他都不動」）可以一次過，GPT 會保留構圖，但紋理會重畫，要用差異當種子再切（見 BURNING_LAMP_MEMORY〈7.7〉）。
 - **局部改手勢**：裁出前臂＋拳頭、附一張真人手的參考照，寫明「只改拳頭握法、其餘全部不變、1:1 同樣取景」，一次就成功，前臂與臂環位置幾乎沒動。
+
+### 7.17 狂族重製（2026-12-21，狼人基礎圖＋立繪 7 次、萊卡翁基礎圖 3 次＋寬版立繪 7 次、擋圖 0）
+
+- **重畫舊角色、改配色但保留姿勢表情**：同一對話裡，第一張附「新基礎圖＋舊 normal」，之後每張附「舊的那張表情」，寫「keep exactly its pose, expression and hand positions, change ONLY the design and colors to match IMAGE 1」，六張零重產（狼人）。
+- **角色有紫色＋灰黑毛**：洋紅底會吃紫、灰底會吃毛 ⇒ 用**純綠 #00FF00**＋`tools/art/art_remake/tools/cutout_green.py`。牙縫、指縫透出的綠會在邊緣留黃綠描邊——工具已處理；張開的嘴前端若透空，只補「上下左右都被前景夾住」的小洞（凸包法會溢出下顎）。
+- **GPT（「工作」模式）會自己檢查並重畫第二版**（例：自評「兩張臉並排」「戒指畫到另一隻手」），訊息裡有兩張縮圖。下載時圖卡右下分享鈕跳出選單 →「此系列的全部 2 張圖像」→ 分享對話框下載鈕（約 846,637），得到 `-1`、`-2` 兩檔；**要看清楚哪張是 GPT 說的修正版**，檔名的 -1／-2 是系列順序。
+- **檢視器下載鈕偶爾按了沒下載**（這輪萊卡翁兩張都沒落地）：改用分享鈕，最穩。
+- **怪物的全身寬版立繪最高點容易高過作者螢幕頂**（王冠、耳朵）：程式下推線是 y 65、作者螢幕頂 y 94，王冠算頭飾不能被切 ⇒ `fit_talk_portrait.py --top 98`。
+- 表情差分寫明「the golden ring stays on the SAME hand as in the master (the hand on the left side of the image)」，配件才不會換手。
 
 ## 8. 立繪統一重繪流程（2026-11-13，全血統依 CHARACTER_ART_SPEC §2.0 重繪，作者不在場全自動）
 

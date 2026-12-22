@@ -36,7 +36,7 @@ public class WeaponData
     public int FlameStyleID;   // 子彈身上燒一團 shader 火（FlameTable；2026-11-18，DipanVfx）。火不跟子彈旋轉、依速度往後拖；0 = 不燒
     public int TrailBurstID;   // 沿子彈路徑每隔 TrailStep 噴一次 ExplosionTable 的爆炸（2026-12-16 太歲彈：只開煙層＝滾動揚起的塵土）；0 = 不噴
     public int BlastEffectID;  // 只有 Normal（2026-12-16 太歲彈）：配方 AreaRadius>0 的子彈結束爆炸時播的 VfxTable 特效；大小＝表的 Scale × 爆炸半徑
-    public string BulletStyle;  // 只有 Normal（2026-12-16 太歲彈）：空＝一般子彈；FleshBall＝貼地滾動的肉球（FleshBallVisual）
+    public string BulletStyle;  // 只有 Normal（2026-12-16 太歲彈）：空＝一般子彈；FleshBall＝貼地滾動的肉球（FleshBallVisual）；ClawWave＝墜神爪衝擊波（ClawWaveShot，2026-12-22）
     public int SummonEffectID; // 召喚型武器：在每個生怪點播放一次，特效播完才生怪；0 / 留空 = 不播、立即生怪
 
     // ── 浮游本體（只有 Mode=Familiar 讀；見 WeaponFamiliar）──

@@ -906,6 +906,15 @@ namespace Dipan.Gacha
                 bloodPool.SetStyle(def.BloodPoolStyle);
             }
             else if (bloodPool != null) bloodPool.SetStyle(null);
+
+            // ⑳ 大氅化狼（每 20～30 秒大氅尾端湧起半透明黑狼、金眼、仰天大吼帶熱浪擾動，再散回大氅；狼畫在角色之下、熱浪蓋在上面；芬里爾，2026-12-22）
+            var wolf = go.GetComponent<BloodlineWolf>();
+            if (!string.IsNullOrEmpty(def.WolfStyle))
+            {
+                if (wolf == null) wolf = go.AddComponent<BloodlineWolf>();
+                wolf.SetStyle(def.WolfStyle);
+            }
+            else if (wolf != null) wolf.SetStyle(null);
         }
     }
 }

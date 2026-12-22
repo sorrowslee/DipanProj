@@ -208,7 +208,7 @@ python3 tools/memory/preview_layout.py 10 --promo --lang en -o ArtSource/Burning
 
 ### 7.1 流程（一個血統一輪）
 
-1. 先研究這個血統：`BloodlineSeriesTable.csv`、`TempImage/bloodline_<Key>/ref/` 裡的概述（`gpt_overview_*.md`）與作者定稿圖、它的傳說出處。
+1. 先研究這個血統：`BloodlineSeriesTable.csv`、`TempImage/bloodline_<Key>/ref/` 裡的概述（`gpt_overview_*.md`）與作者定稿圖、它的傳說出處。重製過的系列若有 `ArtSource/Bloodlines/<系列>/LORE.md`（各階參考的傳說與作者定的設計，2026-12-21 狂族起），先讀它。
 2. **提一個有故事的場景**（見 7.2），用程式畫結構草圖當背景、角色先用作者定稿圖粗略去背擺位置（`preview_layout.py --layout <新版型> --bg <草圖> --art a,b,c`），給作者看；他改方向就再畫一版草圖，**草圖過了才請 GPT 畫**。
 3. GPT 背景 → 三階專用圖（7.3）→ 綠底去背 → 剪影 → 預覽四種狀態（選 1／2／3 階、全未取得）給作者看，照他講的改。
 4. 作者點頭：放進 `Resources`、新 meta（新 guid、檢查重複）、**跑 `make_bg_fill.py <系列Key>` 產生外圈模糊背景**（見〈2〉）、`MemoryBloodlineTable` 那一列（天空色從背景取樣：頂端平均×0.55、底部平均×0.3）、**表驅動渲染跟核可預覽逐像素相同**（maxdiff 0）、`export_artsource.py <Id>`、更新本文件版型表／剪影色、PROGRESS、TODO。

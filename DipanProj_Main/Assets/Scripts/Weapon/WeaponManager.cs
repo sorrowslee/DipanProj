@@ -240,8 +240,8 @@ public class WeaponManager : MonoBehaviour
         {
             weapon.BlastEffectID = Mathf.Max(0, CsvFieldParse.Int(S("BlastEffectID"), 0));
             weapon.BulletStyle = S("BulletStyle");
-            if (weapon.BulletStyle.Length > 0 && !FleshBallVisual.IsKnownStyle(weapon.BulletStyle))
-                problems?.Add($"BulletStyle「{weapon.BulletStyle}」不認得（目前只有 {FleshBallVisual.StyleName}），會當一般子彈。");
+            if (weapon.BulletStyle.Length > 0 && !FleshBallVisual.IsKnownStyle(weapon.BulletStyle) && !ClawWaveShot.IsKnownStyle(weapon.BulletStyle))
+                problems?.Add($"BulletStyle「{weapon.BulletStyle}」不認得（目前只有 {FleshBallVisual.StyleName}／{ClawWaveShot.StyleName}），會當一般子彈。");
         }
         // 浮游本體：只有 Familiar 讀（其他模式填了也不讀，載入時 Warning——同「無效欄不讀」原則）
         if (WeaponModeSpec.IsEffective(wmode, "FamiliarVfxId"))

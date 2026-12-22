@@ -121,7 +121,9 @@ public static class WeaponCastService
         Vector3 bulletScale = weapon.BulletPrefab.transform.localScale * ownerScale * weapon.BulletScale;
         // 沿路冒地刺／岩漿柱的武器（TrailSpikeID）：判定半徑跟柱子一起吃 BulletScale（須彌珠；2026-12-18 作者：旱魃印＝基礎版＋須彌等級）。
         // 其他一般子彈維持只看配方 Radius（BulletScale 只縮放子彈物件，判定不變）。
-        float radiusScale = weapon.TrailSpikeID > 0 && weapon.BulletScale > 0f ? weapon.BulletScale : 1f;
+        // 墜神爪（BulletStyle=ClawWave，2026-12-22）同理：衝擊波吃 BulletScale（須彌珠），判定一起放大（夢境版＝玩家版＋須彌）。
+        bool clawWave = ClawWaveShot.IsKnownStyle(weapon.BulletStyle);
+        float radiusScale = (weapon.TrailSpikeID > 0 || clawWave) && weapon.BulletScale > 0f ? weapon.BulletScale : 1f;
 
         // 平行彈：每一道都從同一個出生點出生（不會生在牆裡），掛 LaneBehavior 讓它飛出去
         // ParallelFanOutSeconds 秒內散開到自己的車道再拉直。
@@ -144,13 +146,49 @@ public static class WeaponCastService
             boomerang = () => new BoomerangBehavior(owner, returnPoint, range, trips);
         }
 
-        int spawned = 0;
-        for (int i = 0; i < lanes.Length; i++)
+        // 墜神爪：一發一個外觀管理（衝擊波／爪痕／出手地裂與衝擊環／餘震）。多道而且沒有「發射時分裂」＝箭形爪陣：
+        // 最靠中間那道領頭、先生；其他道跟著領頭走過的路（ClawWaveMotion）。有分裂時退回一般平行彈（各自散開、各自追蹤）。
+        ClawWaveShot clawShot = null;
+        ClawFormation formation = null;
+        int leaderLane = 0;
+        float laneSpacing = 0f;
+        float clawLift = 0f;
+        if (clawWave)
         {
+            clawLift = ClawWaveShot.GroundLift(recipe);
+            clawShot = ClawWaveShot.Begin(ctx.Origin - Vector2.up * clawLift, dir, ownerScale, weapon.BulletScale, recipe.LifeTime);
+            for (int i = 1; i < lanes.Length; i++) if (Mathf.Abs(lanes[i]) < Mathf.Abs(lanes[leaderLane])) leaderLane = i;
+            if (lanes.Length > 1) laneSpacing = Mathf.Abs(lanes[1] - lanes[0]);
+            if (lanes.Length > 1 && perLane == 1 && boomerang == null) formation = new ClawFormation { LeaderOffset = lanes[leaderLane] };
+        }
+
+        int spawned = 0;
+        for (int ii = 0; ii < lanes.Length; ii++)
+        {
+            int i = formation != null ? (ii == 0 ? leaderLane : (ii <= leaderLane ? ii - 1 : ii)) : ii;   // 爪陣：領頭先生
             Vector2 lateral = perp * lanes[i];
             Func<IBulletBehavior> lane = lanes[i] != 0f
                 ? () => new LaneBehavior(lateral, ParallelFanOutSeconds)
                 : (Func<IBulletBehavior>)null;
+            float laneScale = 1f;
+            if (clawWave)
+            {
+                if (formation != null)
+                {
+                    float units = laneSpacing > 1e-4f ? Mathf.Abs(lanes[i]) / laneSpacing : 0f;
+                    laneScale = ClawWaveMotion.LaneScale(units, lanes.Length);
+                    if (i == leaderLane) lane = () => new ClawLaneBehavior(ClawLaneBehavior.Role.Leader, formation);
+                    else
+                    {
+                        float rel = lanes[i] - lanes[leaderLane];
+                        float back = laneSpacing > 1e-4f ? ClawWaveMotion.FormationBack * ownerScale * (Mathf.Abs(lanes[i]) - Mathf.Abs(lanes[leaderLane])) / laneSpacing : 0f;
+                        lane = () => new ClawLaneBehavior(ClawLaneBehavior.Role.Follower, formation, rel, back);
+                    }
+                }
+                else if (lanes[i] != 0f) lane = () => new ClawLaneBehavior(ClawLaneBehavior.Role.Single, null, 0f, 0f, new LaneBehavior(lateral, ParallelFanOutSeconds));
+                else lane = () => new ClawLaneBehavior(ClawLaneBehavior.Role.Single);
+            }
+            int activeBefore = BulletInstance.Active.Count;
 
             BulletInstance b = BallisticsEngine.Spawn(recipe, weapon.BulletPrefab, ctx.Origin, dir,
                 collisionMask, pierceableLayers, nonBounceLayers,
@@ -160,6 +198,9 @@ public static class WeaponCastService
                 homingLayers: ctx.TargetLayers,   // 追蹤只找目標層，不追牆（穿牆配方的 PierceableLayers 含牆）
                 onEnd: ctx.OnEnd, radiusScale: radiusScale);
             if (b != null) { spawned++; AttachFlame(weapon, b, ownerScale); FleshBallVisual.Attach(weapon, b); }
+            // 墜神爪：這次 Spawn 生出來的（含發射時分裂出來的子彈）每顆一道外觀
+            if (clawShot != null)
+                for (int k = activeBefore; k < BulletInstance.Active.Count; k++) clawShot.AddLane(BulletInstance.Active[k], laneScale, clawLift);
         }
         return spawned > 0;
     }

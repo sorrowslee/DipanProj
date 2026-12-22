@@ -1989,11 +1989,21 @@ public class PlayerController : MonoBehaviour, IDamageable
         // 貼地滾動的肉球（武器表 BulletStyle=FleshBall，2026-12-16 太歲彈）從腳邊出發：腳底往上一個碰撞半徑＝球剛好踩在地上。
         bool groundRoll = FleshBallVisual.IsKnownStyle(weapon.BulletStyle);
         Vector2 origin = groundRoll ? FeetWorldPos + Vector2.up * (recipe != null ? recipe.Radius : 0f) : MuzzleWorldPos;
+        Vector2 aimDir = AimDirectionToMouse();   // 連擊中鎖方向
+        // 墜神爪（BulletStyle=ClawWave，2026-12-22 芬里爾專武）：貼地衝出去的衝擊波——從腳前 0.3 個身高出發（腳底往上一個碰撞半徑，同太歲彈），
+        // 方向從腳下看向滑鼠（不是從胸口：地上的東西從胸口瞄會偏）。
+        if (ClawWaveShot.IsKnownStyle(weapon.BulletStyle))
+        {
+            Vector2 feet = FeetWorldPos;
+            Vector2 d = _burstAimLocked ? _burstAimDir : AimWorldPoint() - feet;
+            aimDir = d.sqrMagnitude > 0.0001f ? d.normalized : Vector2.right;
+            origin = feet + aimDir * (ClawWaveShot.StartAhead * VisibleBodyHeight) + Vector2.up * ClawWaveShot.GroundLift(recipe);
+        }
         var ctx = new WeaponCastService.CastContext
         {
             Owner        = gameObject,
             Origin       = origin,                  // 出手點（高大血統不會從腹部飛出）
-            Direction    = AimDirectionToMouse(),   // 連擊中鎖方向
+            Direction    = aimDir,
             OwnerScale   = PlayerScale,
             TargetLayers = EnemyLayer,
             EnvLayer     = EnvLayer,

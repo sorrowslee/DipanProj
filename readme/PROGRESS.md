@@ -4,6 +4,87 @@
 > **本檔一律倒序（最新在最上）**，新條目直接加在這段註記下方。記錄格式與大小封存規則見 [DOCS_GUIDE.md](DOCS_GUIDE.md)。
 > 較舊條目（專案初期 ~ 2026-11-17，共 522 條；2026-08-21、2026-08-27、2026-10-01、2026-12-03 四次搬入）已**原文照錄**封存至 [archive/PROGRESS-archive.md](archive/PROGRESS-archive.md)，檔頭附逐條索引；查歷史脈絡去那裡，別當作已遺失。
 
+* [x] **新手夢境暫鎖芬里爾**（2026-12-23 作者要求）：`DreamTutorialFlow.DebugForceBloodlineId` 0 → **32**（夢境武器＝墜神爪(夢境) 100）。⚠ 測完要改回 0（恢復隨機）。
+* [x] **狂族重製⑪：萊卡翁攻擊大小與收手、芬里爾大氅化狼吼叫延長**（2026-12-23 作者實機回報）
+  ① **萊卡翁 attack 比其他動作大一點**：攻擊第一張（跟 idle 同姿勢）顯示後比 idle 大 3.2%（高 1.034、面積開根號 1.03）⇒ 表B 31 `AttackScale` **0.97**。
+  ② **萊卡翁收手少一幀、不連貫**：12-22 裁幀時留的是原圖 1～9（第一拳）＋17～20（第二拳的收手）；接點 9→17 拳頭又抬回臉前、18 才放下＝作者看到的卡頓。拿掉原圖 17 ⇒ 1～9＋18～20 共 **12 張**（逐格差異找過最順的路徑：9→18→19→20），出手幀 6 不變。GameAssets／StreamingAssets 第 10～12 張換掉、第 13 張連 .meta 搬走；改前備份 `TempImage/remake_Feralborn_seq/backup_attack_cut/Lycaon_before_20261223/`。影子錨點重算值不變（幀數 13→12）。⚠ 張數變了 ⇒ 要 Sync Map Assets。
+  ③ **芬里爾大氅化狼吼叫多 1 秒**：`BloodlineWolf` `RoarEnd` 2.85 → 3.85、散去 3.95～4.95；熱浪原本 0.55 秒就衰減光（後面那一秒只剩張嘴不動）⇒ 加 `HazeSustain` 0.35：衰減到 35% 後維持到吼完再收。
+* [x] **狂族重製⑩：狼人 dead 序列圖換新**（2026-12-23 作者 AutoSprite 新圖 `Werewolf-iso_custom_dead_right.png`）
+  ① 2560×2560 合圖照 Split Sprite Sheets（`split_sheet.py`）切成 5×5、25 張 512 → 縮 256（`seq_down_sheet.py`）；新動作是跪倒、四肢撐地（舊版是整個趴下），角色特徵逐張看過沒問題，沒有畫進去的特效。
+  ② 第一幀腳底比 idle 高 12px ⇒ `fix_dead_scale.py` 以腳底為中心 ×1.012、下移 12px，對齊 idle 第一幀（PROBLEMS G23）。
+  ③ 檔名、張數跟舊版完全一樣（`Werewolf-iso_custom_dead_right_01～25.png`）⇒ 直接覆蓋 GameAssets 與 StreamingAssets 副本，catalog 不用改；舊圖備份 `TempImage/remake_Feralborn_seq/backup_old_seq/{GA,SA}/Werewolf_dead_20261223/`。
+  ④ `ShadowAnchorTable` werewolf/dead 重算：(17.5, 34.2, 155) → (0.0, 45.3, 142)，auto（原本幀數欄誤記 9，改 25）。比例表重跑（只看 idle，沒變）。
+* [x] **狂族重製⑨：芬里爾專武「墜神爪」（取代魔狼爪 71；新子彈樣式 `BulletStyle=ClawWave`＋五支 shader；⏳ C# 已編譯、shader 未實機）**（2026-12-22 作者：搭配 attack 由下往上揮爪，三道爪子氣浪往前衝、地上留三道爪痕；參考暗黑 4 術士「恐懼之爪」）
+  ① **外型（模擬 19 版定稿）**：`tools/art/bloodline_Feralborn/fx/claw_*.py`（地板＝該隱實機截圖、遊戲大小）。v1～v3 實體刀光被退（「不好看、角度怪」，要能全角度、用 shader 做）→ 作者給「鯊魚鰭從土裡伸出來、不斷波動」→ 表面波動不整片起伏、正面變豎直刀鋒 → 不是扁平刀身而是**數片鯊魚鰭疊成有厚度的半透明衝擊波**（21 片、前緣鯊魚鰭大弧、尾緣波浪）→ 拿掉前緣線與尾緣線 → 爪痕改黑、衝擊波黑色半透明、上濃下淡 → 結束原地淡掉不縮回地下、破土加量、爪痕三道一次全部消失、爪痕忽寬忽窄偶爾斷 → 追蹤時三道一起追（爪陣）→ 箭形：中間最大在前、兩側小一點落後 → 爽快感：出手爆衝＋拉長壓矮、腳前衝擊環、起點地裂、沿爪痕餘震（作者：鏡頭不要震、結束不要炸散直接消失、餘震要緊跟在衝擊波身後）→ **i4 定稿**：衝擊波放大一倍、出手照正常 attack 規則不定格。
+  ② **作者定的規格**：武器名「墜神爪」；**玩家版單道、普通大小；夢境版三道、大小同 i4、一次分裂出三道**。照專武原則做成**夢境版＝玩家版＋須彌（`BulletScale` 2）＋平行 lv2**——玩家版裝平行珠＋須彌珠就一模一樣。
+  ③ **程式**：`ClawWaveMotion.cs`（出手爆衝：速度＝巡航×(1＋2.74·e^(−t/0.06))；**箭形爪陣**：多道而且沒有發射時分裂 ⇒ 最中間那道領頭，其他道每幀擺到「領頭走過的路往回退 0.88×第幾道、再往側邊偏道距」，追蹤、反彈整組一起轉；領頭先結束時其他道沿原路走完再直飛；有分裂時退回一般平行彈）、`ClawWaveShot.cs`（一發一個：每道衝擊波網格、擾動方片、爪痕帶子、地裂、衝擊環、粒子）。`WeaponCastService.FireNormal` 接上（判定半徑吃 BulletScale、領頭先生、這次 Spawn 生出的子彈含分裂的每顆一道外觀）、`PlayerController.ShootNormal` 從腳前 0.3 個身高出發、方向從腳下看滑鼠。
+  ④ **shader**（`Resources/Shaders/`）：`ClawWaveFin`（21 片鰭，切片法換成「1−exp(−NS·∫a ds)」的解析式，任何角度都對）、`ClawWaveHaze`（不具名 GrabPass，每道各抓一次：具名的一幀只抓一次、衝擊波在角色前面會把角色擦掉）、`ClawWaveMark`（沿實際路徑的爪痕）、`ClawWaveBurst`（地裂／衝擊環）、`ClawWaveDust`（塵土／黑霧／碎石粒子）。**驗證**：`port_claw.py` 把三支主要 shader 逐行翻成 numpy、Linear 混色，跟模擬 i4 並排比：第一版濃度差 10～40%——模擬實際用 120 條切片（不是 200）、再加離散校正 0.88、Linear 補償指數 1.7（顏色不是純黑，2.2 會太黑）⇒ 濃度差 2% 內（`TempImage/bloodline_Feralborn_fx/claw/out/port_claw.jpg`）。
+  ⑤ **資料**：配方 113（玩家：冷卻 1.0、巡航 14.07、半徑 0.6、0.75 秒、穿透 50、平行間距 1.35）／114（＝113＋`ParallelLv` 2）；武器 **99 墜神爪**（40、耗魔 10）／**100 墜神爪(夢境)**（120、耗魔 0、`BulletScale` 2）／**916 測試**（＝100）；道具 99、916（icon **暫借魔狼爪的 `icon_wolfclaw`**）；表B 32 `DreamWeaponId` 71 → **100**（魔狼爪 71／72 留著不刪）。
+  ⑥ Roslyn：Assembly-CSharp／Editor／Player 0 error。shader 沒在 Unity 編過。
+* [x] **狂族重製⑧：芬里爾三階特效「大氅化狼」＋移除火焰腳印（新元件＋兩支 shader＋表B 新欄；⏳ C# 已編譯、shader 未實機）**（2026-12-22 作者：要那隻虛幻的狼）
+  ① **方向**：AI 評估「黑狼在身上遊弋」（要狼跑步序列圖、繞到前面蓋住人、單張圖滑動像剪紙），提議三案：A 繞身跑的黑狼、**B 大氅化狼**（大氅＝他自己的狼鬃，狼從大氅長出再散回去）、C 影子是狼；作者選 B。
+  ② **素材**：ChatGPT「燃燈劫」專案附芬里爾基礎圖畫黑狼靈上半身（胸口以下散成往左下流的鬃毛、低吼、金眼），2 張選炭黑銀灰那張；作者看預覽說「凝聚的過程不錯，但最後要加上大吼才帥」→ **同一對話**改出仰天怒吼版（只改頭頸，胸口以下重疊 99.5%）。`bake_wolf_tex.py` 去背、同框裁成 600×640＋金眼遮罩 → `Resources/VfxEffects/BloodlineWolf/`。
+  ③ **模擬**（`tools/art/bloodline_Feralborn/fx/wolf_sim.py`，地板＝該隱實機截圖、遊戲大小）：v2 湧起→金眼→散回；v3 加蓄力＋仰天大吼（往前上衝、震動、吹鬃、金眼爆亮、吼聲波紋）；v4 作者要「熱浪那種擾動、不是報喪女妖那種，要劇烈」→ 加不規則熱浪亂流 ⇒ 作者「加上後就 ok」＝定稿。
+  ④ **遊戲版**：`BloodlineWolf.cs`（時間軸逐行照模擬、面向鎖定、走路攻擊中照演）、`Custom/BloodlineWolf`（狼：長出／擺動／吹鬃／散去／壓黑／外緣光／金眼）、`Custom/BloodlineRoarHaze`（GrabPass 熱浪＋吼聲波紋，排序蓋在角色上）。表B 新增第 48 欄 **`WolfStyle`**（`BloodlineTable` 索引 47、`BloodlineSystem` ⑳），32 芬里爾填 `CloakWolf`。
+  ⑤ **移除火焰腳印**（作者）：表B 32 `TrailStyle` Step、`TrailVfxId` 33、`StepFrames`（上午才量的 6;11;16;21）清空。
+  ⑥ **驗證**：Roslyn 主遊戲（有／無 UNITY_EDITOR）＋Editor 0 錯誤。`port_check.py` 把 C#＋兩支 shader 翻成 numpy、Linear 混色畫關鍵幀（含面向左）：第一版外緣微光漏進狼身、Linear 加色把整隻狼墊成灰白 → 改成只在輪廓外（×(1－alpha)），之後跟模擬一致（`TempImage/bloodline_Feralborn_fx/out/port_check_keys.jpg`）。shader 沒有 Unity 編不了。
+  ⑦ 文件：BLOODLINE §5b 欄位表加 `WolfStyle`、〈目前填了誰〉芬里爾列、新段〈`WolfStyle`：大氅化狼〉、〈`StepFrames`〉改成目前沒人填；LORE.md 三階特效方向標為已做。
+  ⑧ **還沒做**：實機看狼的大小位置（`WolfH` 1.3／`AnchorBack` 0.8）、透明度（Linear 下 `_BodyAlpha` 0.8 是估的）、熱浪強度、金眼亮度；shader 編譯錯誤要看 Console。
+
+* [x] **狂族重製⑦：萊卡翁、芬里爾正式序列圖替換：切割、裁幀、出手幀、影子、腳步幀（⏳ 未實機；程式沒改）**（2026-12-22，作者 AutoSprite 合圖 8 張在「下載」資料夾，複本 `TempImage/remake_Feralborn_seq/src/`）
+  ① **切割**：`split_sheet.py`（Split Sprite Sheets 的 Python 版）跨線率全 0%，格子已是 256、不用縮（編號總覽 `remake_Feralborn_seq/sheets/`）。對應：idle＝`idle_right-trimmed`（萊卡翁 17／芬里爾 14）、walk＝`walk`（25／21）、attack＝`custom_cast`、dead＝`custom_dead`。檔名 `Lycaon-iso_*`／`Fenrir2-iso_*`。
+  ② **循環**：四組 idle／walk 首尾都接得上（首尾差 0.5～1.2 倍平常幀差）⇒ 全留。萊卡翁 walk、芬里爾 walk 都是兩個步伐循環（第 14／12 張≈第 1 張），接得上所以不砍。
+  ③ **攻擊**：萊卡翁打了兩拳（5～9 第一拳、14～17 第二拳）⇒ 留 1～9＋17～20（第 9 張與第 17 張幾乎同一姿勢，接得上；第 20 張≈第 1 張），重新編號 01～13；第 6 張拳頭最遠（畫了一道紫色殘影，保留）⇒ 表B 31 `AttackReleaseFrame` 5 → **6**（工具建議第 3 張是張手蓄力，不是出拳）。芬里爾＝衝步前刺（第 12 張手伸最遠）→ 第 13 張舉手向天，之後定格 ⇒ 留 1～18，出手幀維持 **12**（表B 原值）。砍掉的在 `backup_attack_cut/`。
+  ④ **大小**：`seq_measure.py`：萊卡翁 attack AutoSprite 畫大 1.45 倍（高 209／143），遊戲依體積自動正規化後 1.02；walk 1.055（略高，`WalkScale` 沒填，實機看）。芬里爾 walk／attack 1.00／1.02。dead 第一幀與 idle 等高（143／143、130／129）⇒ 不縮圖。
+  ⑤ **替換**：舊幀（含 .meta，GameAssets 與 StreamingAssets 各一份）整批搬到 `TempImage/remake_Feralborn_seq/backup_old_seq/{GA,SA}/`（連接資料夾不能刪檔；萊卡翁的舊圖是 `Moonwatcher_v3-iso_*`、512 畫布）。**作者要跑 Project Tools → Sync Map Assets**（catalog 列的是舊檔名）。
+  ⑥ **影子** 8 列重算（畫布 萊卡翁 512→256）：萊卡翁四列 auto。芬里爾 dead auto；**idle／walk／attack 手填**（大氅拖地往左後方，auto X −15～−23、Y 64～69 被大氅拉走）：idle (−0.5, 62)、walk (2, 62)、attack (−6, 58)＝手量兩腳中點與腳底。預覽 `sheets/shadow_preview.jpg`。
+  ⑦ **芬里爾 `StepFrames`**（腳步火焰）`4;8;12;16;20;24` → **`6;11;16;21`**：新 walk 21 張走 4 步，量「前腳最右緣」每 5 張到頂一次。
+  ⑧ 表B 31 備註拿掉「序列圖與立繪仍是舊望月者圖」；比例表重跑（`lineup_01.jpg` 已是新萊卡翁、新芬里爾）；BLOODLINE〈`StepFrames`〉同步。
+  ⑨ **還沒做**：實機看 `BodyScale`（萊卡翁 1.5、芬里爾 1.4）、萊卡翁 walk 是否偏大、芬里爾腳步火焰時機與影子。
+
+* [x] **狂族重製⑥：芬里爾寬版立繪六張重畫並安裝（只動 Talk 立繪與 catalog）**（2026-12-22 作者：寬版；萊卡翁 12-21 已是寬版）
+  ① **產圖**：ChatGPT 新對話，附新基礎圖（綠底）＋萊卡翁寬版 normal（同系列錨點）畫 normal（GPT 自評頭頂留白太少、自己出第二版，採第二版）→ 作者核准 → 同對話附處理好的 normal（綠底）當母版，一次一張畫五種：happy 仰頭大笑、一手抬起；angry 露牙冷瞪、肩甲側握拳；cry 低頭、一手掩面、一滴淚；fear 睜眼後仰、舉手擋在胸前；hurt 咬牙瞇一眼、按腹側、胸前暗紅抓痕。7 次額度、擋圖 0。原圖 `TempImage/remake_Fenrir/work/p_*_gpt*.png`。
+  ② **排版**：`cutout_green.py` → `fit_talk_portrait.py --wide --cx 490`（K 0.998；拖地大氅讓「下半身中心」偏左，預設 700 會讓身體跑到 x≈910，改 490 後身體中心約 700、臉在轉換面板可見窗內）。`check_bloodline_portraits` FAIL 0、WARN 2：內容框右緣差 84（happy／fear 抬手的動作）、頂差 11（cry／hurt 低頭）；轉換面板頭部右緣 819 超過 810——鼻尖靠邊、臉沒被裁，**沒有另做 `intro.png`**。
+  ③ **安裝**：舊六張（舊造型黑毛紅焰狼人、窄版 1024×1536）備份 `TempImage/remake_Fenrir/backup/Talk/Feralborn/Fenrir/`、StreamingAssets 的在 `backup/Talk_SA/`；新圖覆蓋 GameAssets 與 StreamingAssets；`catalog.json` 芬里爾六筆 `pixelSize` 1024 → 1536（JSON 驗過）。**作者仍要跑 Project Tools → Sync Map Assets**。
+
+* [x] **狂族重製⑤：三階芬里爾外型重製＋1024 基礎圖定稿（只動 ArtSource 與文件；立繪、序列圖、資料表、程式都還沒動）**（2026-12-21～22 作者：名稱保留、外型重來，要有血族該隱的水準）
+  ① **方向**：GPT 四款概念（A 縛神魔繩、B 黑狼皮大氅＋斷矛、C 冰原狼神、D 影狼）→ 作者選 **B 的身體＋D 的影狼留作三階特效**；B 的大氅**去掉狼頭**（作者：放狼頭變成「弒狼者」不是狼神）→ 大氅改成他自己長出的黑色狼鬃、**拖地蓋腳**（作者：縮短露腳就沒 fu，§3.3「垂掛物高於 y780」不是他定的規格）。
+  ② **加狼族特徵（多輪試作，作者逐一否決）**：眼下戰妝、右臂整條狼爪、狼耳＋狼尾／格萊普尼爾魔繩／斷鐵鐐銬／狼化五官、鐵下顎四款、胸口狼頭刺青三輪（結紋、寫實、金符文、水墨 → 拿掉胸前斷矛墜飾後日式、木刻、黑色圖騰 → 粗筆四款 → 照作者參考圖做實心剪影 logo 三款 → 黑色圖騰改填黑眼／空眼）→ 作者改成**赤裸上身＋單邊狼爪肩甲**：先做乾淨底圖（赤裸、無墜飾、無刺青），P1～P4 四款肩甲 → 作者選 P1（黑毛＋暗鐵爪扣肩）→ 加強成 P1-A（爪放大約 1.5 倍、亮鋼爪緣）/P1-B（更大、金線）→ 作者要求「放膽一點」再試 X1～X4（巨狼前肢、爪冠、熔金巨爪、雙向爪）→ **作者最後定 P1-A**。
+  ③ **基礎圖**：全部用綠幕 `cutout_green.py`；拖地大氅讓底帶連成一段，`fit_sprite` 拿整段置中 ⇒ 以 v1 量好的變換（`--top 176` 後左移 136px）套到每一版（兩腳中點約 512）。P1-A：頭頂 177、腳底 863、左右 95～686。寫入 **`ArtSource/Bloodlines/Feralborn/Fenrir.png`**；舊圖（500×500 黑毛紅焰狼人）備份 `TempImage/remake_Fenrir/backup/Fenrir_old_base.png`。所有試作原圖與比較圖在 `TempImage/remake_Fenrir/work/`、`out/`（約 50 次額度）。
+  ④ 文件：`ArtSource/Bloodlines/Feralborn/LORE.md` 芬里爾一節補「本作設計」與「作者不要的方向」清單、三階特效方向（巨狼影子）。`bloodline_lineup.py` 重跑（用 idle 序列圖，芬里爾序列圖未換，表上仍是舊造型）。
+  ⑤ 注意：大氅蓋腳 ⇒ 之後芬里爾序列圖的影子要在 `ShadowAnchorTable` 手動指定。
+
+* [x] **狂族重製④：萊卡翁寬版立繪六張＋轉換面板 `intro.png` 安裝（只動 Talk 立繪與 catalog）**（2026-12-21 作者：先做萊卡翁立繪、用寬版）
+  ① **產圖**：ChatGPT 新對話，附已核准寬版立繪錨點（血獸、深淵狂徒；年是近景、腳被切，不當錨點）＋萊卡翁基礎圖（綠底）畫 normal，同對話一次一張畫五種表情：happy 狂妄獰笑、舉起戴王戒的手；cry 垂耳低頭、看著腰前的王戒（GPT 第一版把戒指畫到另一隻手，自己重畫第二版，採用第二版）；hurt 咬牙瞇眼、按住肋側、身上新抓痕；angry 張嘴咆哮、雙爪前舉；fear 耳朵後貼、身體後仰、一臂舉起護臉。prompt 寫死「戒指留在跟 normal 同一隻手（畫面左側那隻）」。7 次額度、擋圖 0。原圖在 `TempImage/remake_Lycaon/work/p_*_gpt.png`。
+  ② **排版**：`cutout_green.py`（綠度 >15 殘留 0）→ `fit_talk_portrait.py --wide --top 98`（K 0.921；`--top 66` 時王冠高過作者螢幕頂 1041，94 時耳尖還差 1px）。`check_bloodline_portraits` FAIL 0、WARN 1（頂差 47：cry／hurt／fear 低頭縮身，非人形大動作表情允許）。
+  ③ **轉換面板**：駝背前伸的狼頭在可見窗右側外（窗只剩胸口與王冠）⇒ `intro.png`＝normal 左移 120px（試 150 王冠貼窗左緣），臉與王冠都在窗內。補 `intro.png.meta`（照 `normal.png.meta` 換新 GUID）。
+  ④ **安裝**：`install.sh` 覆蓋 GameAssets（舊望月者六張備份 `TempImage/remake_Lycaon/backup/Talk/Feralborn/Lycaon/`，StreamingAssets 舊的在 `backup/Talk_SA/`），複製到 StreamingAssets；`catalog.json` 萊卡翁六筆 `pixelSize` 1024 → 1536、新增 `intro` 一筆（JSON 驗過）。正式路徑 check FAIL 0。
+  ⑤ 文件與工具：`cutout_green.py` 收進 `tools/art/art_remake/tools/`（README 2.2 補一行）；BLOODLINE〈`intro.png`〉改成列出所有用過的血統與注意事項（原文「目前只有報喪女妖用」已過時）；CHATGPT_IMAGE_WORKFLOW 新增 §7.17。
+
+* [x] **狂族重製③：二階全面改名 望月者 Moonwatcher → 萊卡翁 Lycaon（中文同日由「萊卡翁」改為作者定的「萊卡翁」）（資料表／資料夾／catalog／文件／比例表；未動程式）**（2026-12-21 作者：中文英文全改，ArtSource 的全血統比例表也要改）
+  ① **資料表**：表B 31 `Key` Lycaon、`DisplayName` 萊卡翁、`SpriteFolder` `Feralborn/Lycaon`、備註改寫（註明序列圖與立繪仍是舊望月者圖）；表A 系列說明、`BaseBloodRoll` 3030 備註、`LanguageTable` 14135 占位、`ShadowAnchorTable` 四列鍵名 `characters/feralborn/lycaon/*`。
+  ② **資料夾**：`GameAssets` 與 `StreamingAssets/MapAssets` 兩邊的 `SequenceImage/Feralborn/` 與 `Talk/Feralborn/` 都 `Moonwatcher` → `Lycaon`（連 `.meta`，GUID 不變）；序列圖檔名仍是 `Moonwatcher_v3-iso_*`（作者出新序列圖時整個覆蓋）。`catalog.json` 92 處路徑手動換掉（JSON 驗過）——**作者仍要跑一次 Project Tools → Sync Map Assets**。
+  ③ **ArtSource**：舊基礎圖 `Feralborn/Moonwatcher.png` 移到 `TempImage/remake_Lycaon/backup/Moonwatcher_old_base.png`（新的是 `Lycaon.png`）；**重跑 `bloodline_lineup.py`**，`BloodlineLineup/README.md` 已是「萊卡翁 1.5」（圖仍是舊望月者 idle，等新序列圖再跑）。
+  ④ **文件**（現況描述）：BLOODLINE（系列總表、英文 Key、表A／表B 範例、序列圖量測表、體型註記、狂族 `BodyScale` 那句順手改成現值 1.2／1.5／1.4）、TRIGGER_CHAIN、HANDOFF_HUNTER_BLOODLINE、DRAMA、TODO、LORE。歷史紀錄（PROGRESS／PROBLEMS／archive、CHATGPT_IMAGE_WORKFLOW 的踩坑表、工具與 `ShadowAnchorTool.cs` 註解、表B 年那列「暫代＝望月者」）照原樣不改。程式沒有寫死這個名字。
+
+* [x] **狂族重製②：二階「望月者」換成「萊卡翁 Lycaon」＋1024 基礎圖定稿＋傳說紀錄 `LORE.md`（只有美術與文件；資料表、資料夾、程式都還沒改名）**（2026-12-21 作者：二階太普通，名稱外型都重來、要怪物般的存在）
+  ① **選題**：作者要「神話傳說裡強悍、怪物外型的狼人生物」→ AI 先列北歐瑪納加爾姆／哈提、熱沃當怪獸、萊卡翁、加姆；作者追問「人形或方便做成人形的」→ 再列狼皮戰士 Úlfheðnar、萊卡翁、瑪納加爾姆（狼形巨人）、斯拉夫 Volkolak；作者選**萊卡翁**（「有傳說在比較好」），指定：不能像普通狼人的體型、要強壯有力；特徵＝王袍被撐破、碎王冠卡在狼耳間、駝背直立、前肢過長、一隻手戴王戒。
+  ② **基礎圖**：ChatGPT 新對話，附一階狼人基礎圖＋三張核准二階（血獸／年／深淵狂徒）當畫風錨點，**純綠 #00FF00 底**（紫袍＋灰黑毛，洋紅或灰底都會吃到身體）。GPT 自己出兩版：A 人頭與狼頭並排（像雙頭）、B 同一顆頭上半人臉下半狼吻。作者：**不要半人半狼的臉、直接狼臉，身材與其他特徵 OK、用這版（B）**；王冠碎裂感 AI 提議加強，作者沒要求、維持原樣。同對話附 B 原圖只改頭 → C 版（完整狼頭、紅眼、頸後灰鬃、王冠位置不變，身體只有細紋微差）。
+  ③ **去背與對齊**：工作夾新寫 `TempImage/remake_Lycaon/tools/cutout_green.py`（綠度算 alpha、去綠溢色、偏綠邊緣壓回灰暗、清碎塊；需 opencv，Mac 端有 5.1.0）——**沒放進 repo 的 tools/**。牙縫原本有一圈黃綠描邊（綠幕從牙縫透出的混色）→ 加強去溢色後消失；嘴前端張開處透空 → 只補「上下左右都被前景夾住」的 50px，填暗紅口腔色（凸包法會溢出下顎，棄用）。`fit_sprite.py --top 100`（耳尖 118、頭骨約 220；照預設 176 會讓耳朵超過留白線）：scale 0.805、最高點 100、腳底 863、腳中點 512、左右 185～838、底帶腳兩段。寫入 **`ArtSource/Bloodlines/Feralborn/Lycaon.png`**（新檔；舊 `Moonwatcher.png` 先留著等改名）。A／B／C 與 GPT 原圖在 `TempImage/remake_Lycaon/work/`、`out/`；對照 `out/compare_C.jpg`（狼人／萊卡翁／血獸／年）。
+  ④ **傳說紀錄**（作者要求，給以後寫燃燈記憶參考）：新增 `ArtSource/Bloodlines/Feralborn/LORE.md`——三階各自的原型與出處（萊卡翁：奧維德《變形記》卷一宴神、雷火焚宮、荒野變狼且保留灰髮與凶眼；保薩尼阿斯的呂凱翁山祭壇與「九年」詛咒；阿波羅多洛斯的五十子；lycanthropy 字源。芬里爾：北歐、格萊普尼爾、吞奧丁、被維達爾所殺——**跟獵魔人三階維達爾連動**）、作者定的設計重點、燃燈記憶可用的故事元素與產圖避坑（人肉宴、人祭別寫進 prompt）。BURNING_LAMP_MEMORY〈7.1〉研究步驟加一句：重製過的系列先讀 `ArtSource/Bloodlines/<系列>/LORE.md`。
+
+* [x] **主角（Base）重製：基礎圖 GPT 原生 1024 重繪＋六張立繪全部重出（normal 換新姿勢表情、五張差分改成有明顯肢體動作）＋Q 版三頭身主角（只動美術：ArtSource 與 Talk 立繪；序列圖、程式、資料表沒動）**（2026-12-21 作者：開發早期 AI 畫不好，趁 Q 版四格順便重做主角，跟其他血統一樣）
+  ① **基礎圖**：舊 `ArtSource/Bloodlines/Base/main.png` 是 393×635、面向左、舉拳，OK 繃畫成一團圓。ChatGPT（燃燈劫專案，洋紅底）附舊圖＋殭屍／覓血者／獵魔人／狼人四張核准一階當畫風錨點（獵魔人就是主角臉）；第一版頭髮、背包畫成棕色 → 同對話要求「以第一張為準、只改色：黑髮、黑背包、米白外套、無條紋深棕褲」一次過。`cutout_magenta.py` → `fit_sprite.py --top 150`（刺髮高出頭骨約 25px，讓頭骨落 176）：腳底 863、腳中點 512、左右 348～643、底帶腳兩段、洋紅殘留 0。設計配色照原圖，姿勢改成面向右自然站立（跟序列圖同向）。原檔 `TempImage/remake_Base/backup/main_old_393x635.png`、GPT 原圖 `work/base_gpt{1,2,3}.png`。
+  ② **立繪六張**：作者要求 normal 不沿用舊版（「太害怕」），改成正常、稍微微笑 ⇒ 新 normal＝放鬆站姿、單手抓背包帶、輕微笑（附新基礎圖＋舊 normal〔只取構圖〕＋狼人新 normal〔畫風錨點〕）。差分第一輪照「只換表情」做，作者看到 angry 後退件：**主角是情緒充沛的人，原版立繪每種情緒都要有明顯肢體動作，不能只換臉**（血統轉換後的角色可能不同）。第二輪改成動作版，但 angry（大跨步蹲低）、fear（後縮屈膝）、hurt（彎腰捂肋）頭掉到對話框上緣、臉被蓋 ⇒ 第三輪這三張改成「站直、動作靠上半身與手」。定稿：happy 前傾屈膝握拳歡呼、angry 站直舉拳咬牙、cry 低頭垮肩用手臂抹淚、fear 縮肩後仰雙手舉在胸前防備、hurt 側傾一手捂肋一手抓上臂（臉頰擦傷寫 light red scrape，沒被擋）。GPT 每張畫的人物大小會飄（happy／cry 大 8%，第二輪 angry 大 25%）：先用 `work/prescale.py` 以腳底為錨等比縮回 normal 比例（量頭與鞋），再 `fit_talk_portrait.py --tall --top 225`。`check_bloodline_portraits` FAIL 0、WARN 1（happy／cry 頭頂低 129px＝前傾、低頭的動作，臉都在對話框上方）。`install.sh` 覆蓋 GameAssets，並複製到 StreamingAssets；舊六張備份 `TempImage/remake_Base/backup/Talk/Base/`、`backup/StreamingTalk/`；退件稿在 `work/rejected_faceonly/`、`work/rejected_crouch/`。本次約 17 次額度。
+  ③ **Q 版三頭身主角**（宣傳用四格漫畫的第一張）：GPT 一次出三版，作者選 v2（頭最大、最 Q）；`cutout.py` 去背 → `ArtSource/Chibi/Base/main.png`（1254×1254，Q 版尚無畫布規格）。三版原圖 `TempImage/chibi_work/gpt/`。
+  ④ Base 序列圖沒換：角色高度對照表不用重跑；序列圖要不要照新基礎圖重出由作者決定。
+
+* [x] **狂族重製①：一階狼人基礎圖 GPT 原生 1024 重繪＋六張立繪改成基礎圖配色＋覓血者基礎圖改名（只動美術：ArtSource 與 Talk 立繪；序列圖、程式、資料表沒動）**（2026-12-21 作者：狂族重製開始，一階設計 OK、只修規格；二、三階之後重新設計，三階沿用「芬里爾」名稱、外型重來）
+  ① **基礎圖**：原本 483×517 像素風、腳底 y 500、沒對齊。先用 `fit_sprite.py --top 137` 放大對齊（v1，像素比其他一階粗）→ 作者：跟規格不符就重做 ⇒ ChatGPT（燃燈劫專案，洋紅底）附 v1 洋紅底版＋殭屍／覓血者／獵魔人三張核准一階當畫風錨點，照原設計與配色重繪，一次過；`cutout_magenta.py` → `fit_sprite.py --top 137`（GPT 圖頭骨頂 y≈210、刺髮 162）：頭骨約 176、腳底 863、腳中點 512、左右 307～763、底帶腳兩段。跟舊圖差異：整體略亮、手臂毛偏棕灰、前後腳對調、球鞋畫完整；**作者看過、序列圖不重出（差異不大）**。寫入 `ArtSource/Bloodlines/Feralborn/Werewolf.png`；原檔 `TempImage/remake_Werewolf/backup/Werewolf_old_483x517.png`、v1 `backup/Werewolf_upscaled_v1.png`、GPT 原圖 `work/werewolf_gpt.png`、比對 `out/compare_v2.jpg`／`out/detail_old_vs_v2.jpg`。
+  ② **立繪六張**（作者：以基礎圖為準，表情與動作盡量維持）：舊立繪是棕髮棕膚、米白外套紅繩、棕褲皮靴，跟基礎圖／序列圖不符。ChatGPT 同一對話：第一張附新基礎圖＋舊 normal（都墊洋紅），要求構圖／姿勢／表情照舊、造型配色照基礎圖；其餘五張每張附舊的那張、以新 normal 為母版（hurt 的血跡寫成 dark crimson stains，沒被擋）。六次額度、零重產。`cutout_magenta.py` → `fit_talk_portrait.py --tall --top 205`（照舊版耳尖高度；K 1.0076）→ 洋紅殘留 0 → `check_bloodline_portraits` FAIL 0、WARN 1（angry 雙拳右緣差 41px＋fear 縮身頂差 12，舊版同型）；舊版「轉換面板頭部超窗」的 WARN 消失（身體中心回到規格 470）。`install.sh` 覆蓋 GameAssets（舊六張備份 `TempImage/remake_Werewolf/backup/Talk/Feralborn/Werewolf/`），並複製到 StreamingAssets。新舊對照 `out/portrait_old_vs_new.jpg`。
+  ③ **覓血者基礎圖改名**（作者順便交辦）：`ArtSource/Bloodlines/Bloodborn/Nightborn.png` → `Bloodseeker.png`（系列 2026-08-27 前叫 Nightborn 留下的舊名；全專案沒有引用）。
+  ④ 角色高度對照表不用重跑（一階序列圖沒換）；燃燈記憶狂族頁等二、三階重製完再做。
+
 * [x] **燃燈記憶：血族頁完成＋中英文宣傳圖（只動表、Resources、預覽工具設定與文件，未實機）**（2026-12-21）
   血蓮聖座：血池中央血蓮聖座＋天頂聖光＋右側大血晶柱（不畫日蝕，避免撞三足金烏）；該隱在聖座上斜坐、調侃壞笑、伸臂握拳擠血滴進覓血者口中（拳頭後來局部重畫成拳心朝自己）；覓血者半身浸血池、扣住花瓣仰頭接血；血獸攀在血晶柱右側如護法、朝左盯著覓血者。新版型 `Bloodborn`（`MemoryLayoutTable.csv`）、`MemoryBloodlineTable.csv` 第 2 列改接背景與三階專用圖／剪影（天空 `#261814`→`#0B0405`、剪影 `--dark #1A0A10 --light #50202E`）、`make_bg_fill.py Bloodborn`、新 meta 7＋1 資料夾（guid 檢查不重複）；表驅動渲染四種狀態與英文宣傳圖跟核可預覽逐像素相同（maxdiff 0）；`export_artsource.py 2` 已匯出，`Promo/02_Bloodborn.png`、`Promo_EN/02_Bloodborn.png` 已出（`promo_en.csv` 加第 2 列，Blood Beast 斷兩行、Cain 放頭右上；中文／遊戲內的該隱直式名牌作者要求往左貼近頭髮 1420→1372）。素材與過程在 `TempImage/burning_lamp_memory/ui_art/bloodborn/`；這輪的坑見 BURNING_LAMP_MEMORY〈7.7〉、CHATGPT_IMAGE_WORKFLOW〈7.16〉。
 

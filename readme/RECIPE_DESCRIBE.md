@@ -171,6 +171,7 @@
 - 軌跡（地刺）：`TrailStep=1.5` ＋ 武器表 `TrailEffectID`，子彈本身可以是隱形的（武器表不填圖）。反彈／分裂／追蹤的軌跡都會跟著折。
 - 命中迸發：`SubWeaponOnHit=12`（武器表 ID）＋ `SubWeaponHitTarget=All`——打到東西時在命中點射出那把武器（蜂巢→蜜蜂）。與 `SubRecipeID` 的差別見 §3.12。
 - **結束爆炸**（2026-12-16 太歲彈）：`AreaRadius` > 0 ⇒ 子彈**結束**（撞到東西停下來、或 `LifeTime` 到）時在原地炸一次範圍傷害（`Damage × BlastDamageMul`，打到範圍內的怪與可破壞地上物各一次），武器表 `BlastEffectID` 播爆炸。會反彈的子彈要彈完或時間到才算結束。只接玩家射的子彈（怪物的一般子彈不炸）；出生就貼著目標的子彈也會炸（結束通知是在 `BallisticsEngine.Spawn` 裡就掛好的）。
+- **墜神爪衝擊波**：武器表 `BulletStyle=ClawWave`（`ClawWaveShot`＋`ClawWaveMotion`，2026-12-22 芬里爾專武）——從腳前貼地衝出的黑色半透明衝擊波（21 片鯊魚鰭疊成，任何角度都對）、出手爆衝＋拉長壓矮、腳前衝擊環、起點地裂、沿實際路徑留黑色爪痕（這一發全部結束後 1.5 秒一起淡掉）、衝擊波經過後 0.08 秒沿爪痕爆餘震；衝擊波與判定半徑吃 `BulletScale`；配方有平行（且沒有發射時分裂）時排成**箭形爪陣**（中間那道領頭、大 1.15 倍，兩側 0.85 倍、每往外一道落後 0.88 單位，整組一起追蹤轉彎）。純外觀＋飛行方式，傷害照一般子彈。見 [BLOODLINE.md](BLOODLINE.md) §5d〈墜神爪〉。
 - **貼地滾動的肉球**：武器表 `BulletStyle=FleshBall`（`FleshBallVisual`）——從腳邊出發、依速度滾動、殘影、撞擊壓扁＋撞怪命中定格、影子、依球底 Y 排序；有填 `TrailEffectID`＋`TrailStep` 時血漬落在球底、隨機轉角度；武器表 `TrailBurstID`（ExplosionTable）＋`TrailStep`＝沿路噴 shader 爆炸，只開煙層的列＝揚起的塵土（FleshBall 時從球的後下方冒、大小跟球、依 Y 排序）。純外觀，拿掉照樣一樣打。
 
 ```

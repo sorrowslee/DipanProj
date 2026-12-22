@@ -269,6 +269,13 @@ namespace Dipan.Gacha
         /// 留空／0 ＝一直蟄伏到玩家動或被打（太歲）。目前該隱 22 填 1。
         /// </summary>
         public float DormantHoldSeconds;
+
+        /// <summary>
+        /// **大氅化狼**（第 48 欄 `WolfStyle`，2026-12-22，<see cref="BloodlineWolf"/>）：每 20～30 秒大氅尾端湧起一頭半透明黑狼的上半身，
+        /// 金眼點燃、仰天大吼（熱浪擾動＋吼聲波紋），再散回大氅。目前只有狂族第三階 芬里爾（`CloakWolf`）。留空 = 無。
+        /// 見 readme/BLOODLINE.md §5b〈`WolfStyle`：大氅化狼〉。
+        /// </summary>
+        public string WolfStyle;
     }
 
     /// <summary>
@@ -511,6 +518,7 @@ namespace Dipan.Gacha
                 d.BloodPoolStyle = CsvUtil.Field(v, 45);   // 血泊（45 欄，2026-12-20，血族三階該隱）。留空 = 無。
                 // 化血停留秒數（46 欄，2026-12-20，該隱）。留空／負 = 0＝一直蟄伏到玩家動。
                 d.DormantHoldSeconds = Mathf.Max(0f, CsvUtil.FieldFloat(v, 46, 0f));
+                d.WolfStyle = CsvUtil.Field(v, 47);        // 大氅化狼（47 欄，2026-12-22，狂族三階芬里爾）。留空 = 無。
 
                 _byId[id] = d;
             }
