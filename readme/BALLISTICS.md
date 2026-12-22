@@ -34,7 +34,7 @@ Spawn(def, prefab, position, direction, collisionMask, pierceableLayers, nonBoun
 * `SpawnBeam(...)`：純程式生成雷射光束的工廠（見 [LASER.md](LASER.md)）。
 
 ## BulletInstance（子彈實體）
-* 使用 `Physics2D.CircleCast` 做連續碰撞偵測（避免穿牆）。
+* 使用 `Physics2D.CircleCast` 做連續碰撞偵測（避免穿牆）。**2026-12-23 起撞牆另外判定**，見下方〈撞牆與打怪分開判定〉。
 * `CheckSpawnOverlap()`：生成時做一次 `OverlapCircle` 近距離檢查，處理子彈起點已在 Collider 內部時偵測不到的問題。
 * `HashSet<int> _hitObjects`：**一顆子彈一輩子對同一個目標只回報一次命中**（穿透彈穿過一隻怪不會每幀都打它）。`ClearHitHistory()`（2026-09-30 加）清空它，之後同一目標可以再被打一次——迴旋每次轉向都呼叫。
 * `_isDestroyed` 旗標：`Destroy` 呼叫後立即阻止同幀繼續執行命中邏輯。
@@ -55,6 +55,24 @@ Spawn(def, prefab, position, direction, collisionMask, pierceableLayers, nonBoun
 | `OrbitalBehavior` | 以指定 Transform 為圓心環繞飛行，穿透時繼續環繞，反彈時脫軌飛出 |
 | `ParabolicBehavior` | 接管移動的拋物線（假高度視覺、飛行中不撞 layer）；見 [GROUND_EFFECT.md](GROUND_EFFECT.md) |
 | `BoomerangBehavior` | 迴旋：直線飛 range → 每幀追擁有者飛回 → 還有趟數就穿過擁有者往身後再飛（鐘擺）→ 最後一趟碰到擁有者銷毀；每次轉向清命中名單；壽命自己管（每趟保險上限、超時淡出）。見下節 |
+
+## 撞牆與打怪分開判定（2026-12-23，`Core/BulletInstance.Walls.cs`）
+
+以前撞牆與打怪共用 `Radius`，判定大的子彈在窄走廊一出手就沒（PROBLEMS **F49**）。`BallisticsEngine.Spawn` 給了 `wallLayers` 就走新判定；**沒給＝舊行為**。
+
+| 事情 | 規則 |
+|---|---|
+| 撞牆 | 子彈**中心**走過的細線，停在牆前 `BulletInstance.WallSkin`（0.15，全遊戲一個值）。每步也檢查「上一步實際走過的路」（追蹤、散開、環繞、爪陣會在碰撞檢查後才改位置） |
+| 打怪 | 照舊 `Radius` 的圓；**隔著牆不算**，記下來每幀再看（`_pending`），看得到了才打 |
+| 可破壞地上物（`sweepBreakables`，玩家） | 圓從旁邊掃到＝打、不擋、不扣穿透；中心正面撞上＝打一下，打破了且 `PierceCount`≠0 ⇒ 繼續飛，否則停 |
+| 沿牆滑（`slideAngle` > 0） | 跟牆面夾角小於它 ⇒ 去掉往牆裡的分量、沿牆飛。`WeaponCastService.WallSlideAngle`＝30。撞牆會觸發效果的由 `SlideAngleFor` 排除；壽命無限的不滑；滑到剩出生速度 25% 就結束 |
+| 出手點在牆裡 | `BulletInstance.PullOutOfWall(出手點, 安全點, 牆層)`；`FireNormal` 讀 `CastContext.SafeOrigin`（玩家＝`transform.position`、怪＝碰撞框中心，也在牆裡就用腳下） |
+
+- **維持舊判定的**（`SlimWalls`＝false）：會對牆反彈的（縮了會陷進牆裡，F35）、會穿牆的（`BlockedByEnvironment=0`、迴旋）、拋物線（飛行中不碰撞）。
+- **怪物的子彈**：有撞牆細線與出手點後退；**不滑、不打地上物**（作者定：走廊裡才躲得掉）。
+- 套件不認識地上物元件：`DestructibleObject` 開機時註冊 `BulletInstance.BreakStateOf`（Solid／Breakable／Broken）。
+- 新的發射點要直接呼叫 `BallisticsEngine.Spawn` 時，記得傳 `wallLayers`，否則那一條路還是舊判定。
+- 帶側向速度的行為實作 `ILateralMotion`，撞牆時會先收掉側向再滑（平行彈那一道靠牆飛、不消失）。
 
 ## LaneBehavior（平行彈，2026-08-26）
 

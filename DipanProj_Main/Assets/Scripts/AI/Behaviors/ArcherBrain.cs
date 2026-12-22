@@ -143,7 +143,7 @@ public class ArcherBrain : IMonsterBrain
         // 子彈真正的半徑（武器解析好之前是 0，之後讀一次就固定）
         if (_projRadius <= 0f && ctx.Self != null && ctx.Self.WeaponUser != null)
         {
-            float r = ctx.Self.WeaponUser.ProjectileRadius;
+            float r = ctx.Self.WeaponUser.ProjectileWallRadius;   // 撞牆的寬度，不是打怪的半徑
             if (r > 0f) _projRadius = r;
         }
         Vector2 pos = act.transform.position;
@@ -430,6 +430,7 @@ public class ArcherBrain : IMonsterBrain
     // ⭐ 2026-10-11（PROBLEMS F37）：視線寬度一律不小於「這把武器子彈真正的碰撞半徑」。
     //   血火咒的子彈半徑 0.8（照抄掌心雷），舊判斷只用 0.18 ⇒ 牠站在椅子旁判定「擦得過去」，
     //   一顆直徑 1.6 的球飛出去就撞上椅子被消掉。判斷與實際飛行必須是同一份幾何（同 F22）。
+    //   2026-12-23：子彈撞牆改用中心細線（BulletInstance.Walls.cs）⇒ 這裡跟著讀 ProjectileWallRadius（會反彈的才是整顆半徑）。
     float _projRadius = -1f;
     float ShotRadius(float baseRadius) => Mathf.Max(baseRadius, _projRadius > 0f ? _projRadius : 0f);
 

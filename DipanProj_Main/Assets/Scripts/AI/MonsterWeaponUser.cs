@@ -140,6 +140,32 @@ public class MonsterWeaponUser : MonoBehaviour
     }
 
     /// <summary>
+    /// 這把武器的子彈**撞牆**用多寬判斷（2026-12-23 起跟打怪分開，見 BulletInstance.Walls.cs）：
+    /// 一般＝中心細線（<see cref="BulletInstance.WallSkin"/>），會對牆反彈的維持整顆的 <see cref="ProjectileRadius"/>。
+    /// 射手型 Brain 的「射不射得過去」讀這個——判斷與實際飛行要用同一把尺（PROBLEMS F37）。
+    /// </summary>
+    public float ProjectileWallRadius
+    {
+        get
+        {
+            float r = ProjectileRadius;
+            if (r <= 0f) return 0f;
+            var d = _weapon.Recipe.Data;
+            bool bouncesOffWall = d.HasBounce && d.MaxBounces > 0
+                && (_weapon.Recipe.BounceTarget == BounceTarget.Environment || _weapon.Recipe.BounceTarget == BounceTarget.All);
+            return bouncesOffWall ? r : BulletInstance.WallSkin;
+        }
+    }
+
+    /// <summary>出手點在牆裡時往哪退：碰撞框中心；牠貼著上方牆站、中心也在牆裡時改用腳下。</summary>
+    private Vector2 SafeOrigin()
+    {
+        if (_selfCol == null) _selfCol = GetComponent<Collider2D>();
+        Vector2 c = _selfCol != null ? (Vector2)_selfCol.bounds.center : (Vector2)transform.position;
+        return (_owner != null && BulletInstance.IsInsideWall(c, _envMask)) ? _owner.FeetWorldPos : c;
+    }
+
+    /// <summary>
     /// Brain 呼叫：冷卻好了就依配方型別施放。回傳「這次是否真的施放」。
     /// <paramref name="target"/> 只有投射型武器需要（決定射向與子彈打得到哪一層）；召喚型忽略它。
     /// </summary>
@@ -225,6 +251,7 @@ public class MonsterWeaponUser : MonoBehaviour
                 EnvLayer     = _envMask,
                 OnHit        = OnProjectileHit,
                 OnTrailPoint = null,
+                SafeOrigin   = SafeOrigin(),
             };
             if (WeaponCastService.FireNormal(_weapon, recipe.Data, in ctx)) any = true;
         }
@@ -287,6 +314,7 @@ public class MonsterWeaponUser : MonoBehaviour
             EnvLayer     = _envMask,
             OnHit        = OnProjectileHit,
             OnTrailPoint = null,                            // 軌跡特效目前只有玩家武器在用
+            SafeOrigin   = SafeOrigin(),                    // 貼牆朝牆邊射時，框外緣會落在牆裡
         };
         // ⚠ 回傳 FireNormal 的結果，不要無條件 return true：
         //   recipe.Data 是 null（配方沒建好）或武器沒有子彈圖時，子彈根本沒生成，

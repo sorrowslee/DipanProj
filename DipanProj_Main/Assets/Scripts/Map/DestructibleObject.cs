@@ -35,6 +35,22 @@ public class DestructibleObject : MonoBehaviour, IDamageable
 
     float _hp;
     bool _dead;
+
+    /// <summary>已經被打壞（碰撞剛停用、物件幀尾才消失）。</summary>
+    public bool IsBroken => _dead;
+
+    /// <summary>
+    /// 告訴彈道套件「環境層的這個東西打不打得壞」（2026-12-23）：玩家的子彈從旁邊掃過可破壞的照樣打、不會被擋住；
+    /// 正面撞上打破了才繼續飛（要有穿透力），打不破就停。彈道套件不認識地上物元件，所以由這裡註冊。
+    /// </summary>
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void RegisterBreakState()
+    {
+        Sorrows.Ballistics.BulletInstance.BreakStateOf = go =>
+            go != null && go.TryGetComponent<DestructibleObject>(out var d)
+                ? (d._dead ? Sorrows.Ballistics.BreakState.Broken : Sorrows.Ballistics.BreakState.Breakable)
+                : Sorrows.Ballistics.BreakState.Solid;
+    }
     static VfxManager _vfx;   // 全場唯一,快取共用
 
     // 關卡進度：本張地圖唯一的地上物 key（由 MapLoader 設）；破壞時記進 RunProgress，換圖回來不再重建。

@@ -81,7 +81,7 @@ public class ClawFormation
 /// 每顆墜神爪子彈掛一個（發射端工廠產生、有狀態）：爆衝＋（領頭：記錄路徑）／（跟隨：照爪陣擺位）／（一般平行：散開拉直）。
 /// 順序排在配方行為（追蹤、反彈）之後，所以追蹤轉完方向、這裡才調速度大小或直接擺位。
 /// </summary>
-public class ClawLaneBehavior : IBulletBehavior
+public class ClawLaneBehavior : IBulletBehavior, ILateralMotion
 {
     public enum Role { Single, Leader, Follower }
     public readonly Role LaneRole;
@@ -107,6 +107,7 @@ public class ClawLaneBehavior : IBulletBehavior
     {
         _cruise = instance.Velocity.magnitude;
         Heading = instance.Velocity.sqrMagnitude > 1e-8f ? instance.Velocity.normalized : Vector2.right;
+        if (LaneRole == Role.Follower) instance.SlideAngle = 0f;   // 位置由爪陣擺，自己滑沒有意義
         if (LaneRole != Role.Follower) { Launched = true; LaunchTime = Time.time; }
         if (LaneRole == Role.Leader && _group != null)
         {
@@ -150,6 +151,8 @@ public class ClawLaneBehavior : IBulletBehavior
         Heading = dir;
         if (!Launched && _s > 0f) { Launched = true; LaunchTime = Time.time; }
     }
+
+    public bool CancelLateral(ref Vector2 velocity) => _fan != null && _fan.CancelLateral(ref velocity);
 
     public bool OnHit(BulletInstance instance, RaycastHit2D hit, ref Vector2 velocity)
         => _fan != null && _fan.OnHit(instance, hit, ref velocity);

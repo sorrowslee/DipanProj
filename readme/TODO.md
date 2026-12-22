@@ -1525,3 +1525,8 @@
 - [ ] **待作者決定**：`CHARACTER_ART_SPEC.md` §3.3「長袍、披風最低點高於 y780、要露腳」與 §5 基礎圖 prompt 範本同句——作者 2026-12-21：這條不是他定的、每次都被它影響。AI 提議改成「可拖地蓋腳，蓋腳時影子在 ShadowAnchorTable 手動指定」，作者尚未回覆。
 - [x] ~~BLOODLINE 狂族 BodyScale 過時那句~~ → 2026-12-21 改名時順手改成現值（1.2／1.5／1.4）。
 
+## 子彈撞牆（2026-12-23，交接單 [HANDOFF_WALL_COLLISION.md](HANDOFF_WALL_COLLISION.md)）
+
+- [ ] **作者**：實機看第 1 步——窄走廊用墜神爪、餓鬼牙符、飛劍；斜射牆看滑起來順不順；貼著上下牆出手；罈子從旁邊掃、正面打；血術士／弓箭手在窄處會不會出手。覺得不對時可調：`WeaponCastService.WallSlideAngle`（30，滑牆角度）、`BulletInstance.WallSkin`（0.15，離牆多近算撞到）。
+- [ ] 墜神爪爪陣收窄（第 2 步）。
+- [ ] 墜神爪撞牆碎開（第 3 步，先出預覽）。

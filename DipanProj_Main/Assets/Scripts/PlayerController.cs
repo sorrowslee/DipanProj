@@ -1899,7 +1899,8 @@ public class PlayerController : MonoBehaviour, IDamageable
                 (b, t, h) => { HandleBulletHit(weapon, b, t, h); if (fx != null) fx.KillPetal(idx); },
                 null, 0f, weapon.BulletPrefab.transform.localScale, null, 0f, null, null, false,
                 homingLayers: EnemyLayer,
-                onEnd: (b, pos, reason) => { if (fx != null) fx.KillPetal(idx); });
+                onEnd: (b, pos, reason) => { if (fx != null) fx.KillPetal(idx); },
+                wallLayers: EnvLayer, sweepBreakables: true);   // 不滑：花瓣的圖自己照直線飛
         }
     }
 
@@ -2011,6 +2012,8 @@ public class PlayerController : MonoBehaviour, IDamageable
             OnTrailPoint = (b, pos) => TrySpawnTrailEffect(firedWeapon, pos, b),
             ReturnPoint  = () => BodyCenterWorldPos,   // 迴旋回程飛回身體中心（只有 Mode=Boomerang 會用到）
             OnEnd        = (b, pos, reason) => HandleBulletEnded(firedWeapon, pos),   // 結束爆炸（配方 AreaRadius>0 才炸）
+            SafeOrigin   = transform.position,      // 碰撞圓中心＝站的地方：出手點在牆裡就往這裡退
+            PlayerShot   = true,
         };
         WeaponCastService.FireNormal(weapon, recipe, in ctx);
     }
@@ -2058,6 +2061,9 @@ public class PlayerController : MonoBehaviour, IDamageable
             OnHit        = (b, t, h) => HandleBulletHit(firedWeapon, b, t, h),
             OnTrailPoint = (b, pos) => TrySpawnTrailEffect(firedWeapon, pos, b),
             OnEnd        = (b, pos, reason) => HandleBulletEnded(firedWeapon, pos),
+            SafeOrigin   = transform.position,
+            PullOnlyIfInside = true,               // 本體飄在桌子另一邊是正常的，只有整顆在牆裡才退
+            PlayerShot   = true,
         };
         return WeaponCastService.FireNormal(weapon, weapon.Recipe.Data, in ctx);
         // 不擺攻擊動作：本體在射，角色沒有出招（否則角色會一直卡在攻擊姿勢）。
@@ -2498,7 +2504,8 @@ public class PlayerController : MonoBehaviour, IDamageable
                 collisionMask, pierceableLayers, nonBounceLayers,
                 (b, t2, h) => HandleBulletHit(fw, b, t2, h),
                 fw.WeaponSprite, fw.SpriteAngleOffset, scale, fw.WeaponSprites, fw.AnimFPS,
-                flipYWhenMovingLeft: fw.FlipYWhenLeft, homingLayers: EnemyLayer);
+                flipYWhenMovingLeft: fw.FlipYWhenLeft, homingLayers: EnemyLayer,
+                wallLayers: EnvLayer, slideAngle: WeaponCastService.SlideAngleFor(fw.Recipe, sub), sweepBreakables: true);
             WeaponCastService.AttachFlame(fw, sb, PlayerScale);
         }
     }
@@ -2759,7 +2766,8 @@ public class PlayerController : MonoBehaviour, IDamageable
                 collisionMask, pierceableLayers, nonBounceLayers,
                 (b, t, h) => HandleBulletHit(firedWeapon, b, t, h),
                 weapon.WeaponSprite, weapon.SpriteAngleOffset, bulletScale, weapon.WeaponSprites, weapon.AnimFPS,
-                (b, pos) => TrySpawnTrailEffect(firedWeapon, pos, b), flipYWhenMovingLeft: weapon.FlipYWhenLeft);
+                (b, pos) => TrySpawnTrailEffect(firedWeapon, pos, b), flipYWhenMovingLeft: weapon.FlipYWhenLeft,
+                wallLayers: EnvLayer, sweepBreakables: true);   // 環繞：位置由繞圈決定，不滑
 
             if (bullet != null)
             {
@@ -3174,7 +3182,8 @@ public class PlayerController : MonoBehaviour, IDamageable
             collisionMask, pierceableLayers, nonBounceLayers,
             (b, t, h) => HandleBulletHit(fired, b, t, h),
             subWeapon.WeaponSprite, subWeapon.SpriteAngleOffset, scale, subWeapon.WeaponSprites, subWeapon.AnimFPS,
-            (b, p) => TrySpawnTrailEffect(fired, p, b), flipYWhenMovingLeft: subWeapon.FlipYWhenLeft, homingLayers: EnemyLayer);
+            (b, p) => TrySpawnTrailEffect(fired, p, b), flipYWhenMovingLeft: subWeapon.FlipYWhenLeft, homingLayers: EnemyLayer,
+            wallLayers: EnvLayer, slideAngle: WeaponCastService.SlideAngleFor(subWeapon.Recipe, subRecipe), sweepBreakables: true);
         WeaponCastService.AttachFlame(fired, subBullet, PlayerScale);
     }
 

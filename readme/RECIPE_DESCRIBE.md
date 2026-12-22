@@ -34,7 +34,7 @@
 | | `Mode` | 列舉 | Normal | `Normal`／`Orbital`／`Parabolic`／`Laser`／`Aura`／`Chain`／`SkyStrike`／`Summon`／`GroundCast`／`Melee`／`Dash`／`Cage`／`Boomerang`／`Familiar`／`Sweep`／`Overhead`／`Spirit`（不分大小寫，也接受中文名） |
 | | `FireInterval` | 小數 | 0.3 | 發射間隔（秒）；Laser／Aura 無效（按住就在）；Summon＝召喚冷卻 |
 | **子彈本體** | `Speed` | 小數 | 15 | 飛行速度（世界單位/秒）；Orbital＝繞圈的切線速度 |
-| | `Radius` | 小數 | 0.1 | 碰撞半徑；Laser 改用武器表 `BeamWidth` |
+| | `Radius` | 小數 | 0.1 | 打怪的判定半徑；Laser 改用武器表 `BeamWidth`。**不影響撞牆**（2026-12-23：撞牆看子彈中心；只有會對牆反彈的才用整顆半徑），調大不會讓它在窄處更容易撞牆 |
 | | `LifeTime` | 小數 | 3 | 存活秒數；-1＝不因時間消失；Orbital＝整組到期時間 |
 | | `RotationSpeed` | 小數 | 0 | 自轉（度/秒），純視覺 |
 | | `PierceLv` | 整數 | 0 | 穿透**等級**；0＝碰到就停；lv n＝穿 n 隻（2026-11-17 起沒有無限穿透，最多 lv50） |

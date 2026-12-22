@@ -35,6 +35,9 @@ public static class WeaponCastService
     /// <summary>平行彈從出生點散開到各自車道要幾秒（<c>LaneBehavior</c> 的側向速度衰減時間）。</summary>
     public const float ParallelFanOutSeconds = 0.15f;
 
+    /// <summary>沿牆滑的角度（度，2026-12-23）：玩家的子彈跟牆面夾角小於這個就沿牆滑、不消失。全遊戲一個值；調大＝更不容易撞牆沒。</summary>
+    public const float WallSlideAngle = 30f;
+
     // 平行道數被砍的 warning 只印一次（原本是 PlayerController 的實例欄位；服務是靜態的，所以改成靜態旗標）。
     private static bool _parallelCapWarned;
 
@@ -82,6 +85,35 @@ public static class WeaponCastService
         /// 直接傳進 <c>BallisticsEngine.Spawn</c>——出生就貼著目標的子彈在 Spawn 裡面就結束了，回來才掛會漏掉。
         /// </summary>
         public Action<BulletInstance, Vector2, BulletEndReason> OnEnd;
+
+        /// <summary>
+        /// 施放者**站的地方**（碰撞圓中心，一定是空的）。出手點落在牆裡、或中間隔著牆時，往這裡退到牆前再發射。null＝不退。
+        /// ⚠ 不要給身體中心：體型大的血統貼著上方牆站時，身體中心自己就在牆裡。
+        /// </summary>
+        public Vector2? SafeOrigin;
+        /// <summary>true＝只有出手點自己在牆裡才退（浮游武器的本體可以飄在桌子另一邊）。</summary>
+        public bool PullOnlyIfInside;
+        /// <summary>
+        /// 玩家射的（2026-12-23）：斜撞會沿牆滑（<see cref="SlideAngleFor"/>）、旁邊掃過的可破壞地上物照樣打。
+        /// 怪物的子彈不滑（走廊裡才躲得掉）、不打地上物，只套用「撞牆用中心細線」。
+        /// </summary>
+        public bool PlayerShot;
+    }
+
+    /// <summary>
+    /// 這把武器沿牆滑的角度。**撞牆會觸發效果的不滑**（撞牆迸發子武器／放地面特效／打中才分裂）——滑過去就永遠不觸發了。
+    /// 會對牆反彈的不用在這裡排除：彈道套件看到會反彈就整顆維持舊判定。
+    /// </summary>
+    public static float SlideAngleFor(RecipeEntry recipe, ProjectileData data)
+    {
+        if (recipe != null)
+        {
+            if (recipe.SubWeaponOnHit > 0 && recipe.SubWeaponHitTarget != SubWeaponHitTarget.Enemy) return 0f;
+            bool ground = recipe.GroundEffectID > 0 || (recipe.GroundEffectPool != null && recipe.GroundEffectPool.Length > 0);
+            if (ground && (recipe.GroundEffectHitTarget == GroundEffectHitTarget.Environment || recipe.GroundEffectHitTarget == GroundEffectHitTarget.Any)) return 0f;
+        }
+        if (data != null && data.HasSplit && data.Timing == SplitTiming.OnHit) return 0f;
+        return WallSlideAngle;
     }
 
     /// <summary>
@@ -116,6 +148,11 @@ public static class WeaponCastService
         LayerMask pierceableLayers = ResolvePierceableLayers(weapon.Recipe, ctx.TargetLayers, ctx.EnvLayer);
         LayerMask nonBounceLayers = ResolveNonBounceLayers(weapon.Recipe != null ? weapon.Recipe.BounceTarget : BounceTarget.None,
                                                           ctx.TargetLayers, ctx.EnvLayer);
+
+        // 出手點在牆裡／隔著牆 ⇒ 退到牆前（貼牆站、體型大的血統、從腳前出發的招式）。穿牆的配方不用退。
+        Vector2 origin = ctx.Origin;
+        if (ctx.SafeOrigin.HasValue && (pierceableLayers.value & ctx.EnvLayer.value) == 0)
+            origin = BulletInstance.PullOutOfWall(origin, ctx.SafeOrigin.Value, ctx.EnvLayer, ctx.PullOnlyIfInside);
 
         float ownerScale = ctx.OwnerScale > 0.0001f ? ctx.OwnerScale : 1f;
         Vector3 bulletScale = weapon.BulletPrefab.transform.localScale * ownerScale * weapon.BulletScale;
@@ -156,7 +193,7 @@ public static class WeaponCastService
         if (clawWave)
         {
             clawLift = ClawWaveShot.GroundLift(recipe);
-            clawShot = ClawWaveShot.Begin(ctx.Origin - Vector2.up * clawLift, dir, ownerScale, weapon.BulletScale, recipe.LifeTime);
+            clawShot = ClawWaveShot.Begin(origin - Vector2.up * clawLift, dir, ownerScale, weapon.BulletScale, recipe.LifeTime);
             for (int i = 1; i < lanes.Length; i++) if (Mathf.Abs(lanes[i]) < Mathf.Abs(lanes[leaderLane])) leaderLane = i;
             if (lanes.Length > 1) laneSpacing = Mathf.Abs(lanes[1] - lanes[0]);
             if (lanes.Length > 1 && perLane == 1 && boomerang == null) formation = new ClawFormation { LeaderOffset = lanes[leaderLane] };
@@ -190,13 +227,14 @@ public static class WeaponCastService
             }
             int activeBefore = BulletInstance.Active.Count;
 
-            BulletInstance b = BallisticsEngine.Spawn(recipe, weapon.BulletPrefab, ctx.Origin, dir,
+            BulletInstance b = BallisticsEngine.Spawn(recipe, weapon.BulletPrefab, origin, dir,
                 collisionMask, pierceableLayers, nonBounceLayers,
                 ctx.OnHit,
                 weapon.WeaponSprite, weapon.SpriteAngleOffset, bulletScale, weapon.WeaponSprites, weapon.AnimFPS,
                 ctx.OnTrailPoint, boomerang ?? lane, weapon.FlipYWhenLeft,
                 homingLayers: ctx.TargetLayers,   // 追蹤只找目標層，不追牆（穿牆配方的 PierceableLayers 含牆）
-                onEnd: ctx.OnEnd, radiusScale: radiusScale);
+                onEnd: ctx.OnEnd, radiusScale: radiusScale,
+                wallLayers: ctx.EnvLayer, slideAngle: ctx.PlayerShot ? SlideAngleFor(weapon.Recipe, recipe) : 0f, sweepBreakables: ctx.PlayerShot);
             if (b != null) { spawned++; AttachFlame(weapon, b, ownerScale); FleshBallVisual.Attach(weapon, b); }
             // 墜神爪：這次 Spawn 生出來的（含發射時分裂出來的子彈）每顆一道外觀
             if (clawShot != null)

@@ -7,7 +7,18 @@ namespace Sorrows.Ballistics
     /// <summary>子彈為什麼結束（<see cref="BulletInstance.OnBulletEnded"/>）。</summary>
     public enum BulletEndReason { Hit, Expired }
 
-    public class BulletInstance : MonoBehaviour
+    /// <summary>環境層的東西打不打得壞（主遊戲經 <see cref="BulletInstance.BreakStateOf"/> 回答；彈道套件不認識地上物元件）。</summary>
+    public enum BreakState { Solid, Breakable, Broken }
+
+    /// <summary>飛行中帶著「側向散開速度」的行為（平行彈）：撞牆時先把側向速度拿掉、改沿前進方向飛，而不是讓那一道消失。</summary>
+    public interface ILateralMotion
+    {
+        /// <summary>把還沒收回的側向速度從 velocity 拿掉。沒有側向速度＝回 false、不動 velocity。</summary>
+        bool CancelLateral(ref Vector2 velocity);
+    }
+
+    // partial：撞牆判定（中心細線、沿牆滑、隔牆不算）在 BulletInstance.Walls.cs
+    public partial class BulletInstance : MonoBehaviour
     {
     [HideInInspector] public Vector2 Velocity;
     [HideInInspector] public float LifeTime = 3f;
@@ -154,6 +165,8 @@ namespace Sorrows.Ballistics
         // 生成時檢查起點周圍是否已有目標（處理 CircleCast 起點在 Collider 內部偵測不到的問題）
         public void CheckSpawnOverlap()
         {
+            if (SlimWalls) { CheckSpawnOverlapSlim(); return; }   // 撞牆與打怪分開判定（BulletInstance.Walls.cs）
+
             // 取「第一個不在背後」的重疊物：判定半徑大的子彈（餓鬼牙符 1.6）貼牆往外射時，
             // 圓圈會蓋到背後那面牆，不排除就會一出生就撞牆自爆（見 PROBLEMS F31）。
             Vector2 pos = transform.position;
@@ -186,6 +199,47 @@ namespace Sorrows.Ballistics
             End(pos, BulletEndReason.Hit);
         }
 
+        /// <summary>撞到一個東西：回報、扣穿透、跑行為（反彈、打中分裂…）。回傳 false＝子彈在 <paramref name="endPos"/> 結束了。</summary>
+        private bool ProcessHit(RaycastHit2D hit, Vector2 endPos)
+        {
+            int id = hit.collider.gameObject.GetInstanceID();
+
+            // 🟢 如果還沒撞過這個東西，才觸發回報
+            bool passed = false;
+            if (CanHit(id))
+            {
+                _passThrough = false;
+                OnBulletHitObject?.Invoke(this, hit.collider.gameObject, hit);
+                MarkHit(id);
+                passed = _passThrough;   // 目標閃開了：這一下不算，照原路繼續飛（見 PassThroughCurrentHit）
+                _passThrough = false;
+            }
+
+            bool shouldDestroy = !passed;
+
+            // 穿透邏輯：PierceCount > 0 可穿透並遞減；PierceCount < 0 為無限穿透（不遞減）
+            int hitLayer = hit.collider.gameObject.layer;
+            if (!passed && ((1 << hitLayer) & PierceableLayers) != 0 && (PierceCount > 0 || PierceCount < 0))
+            {
+                if (PierceCount > 0)
+                    PierceCount--;
+                shouldDestroy = false; // 穿透時不銷毀
+            }
+
+            // 遍歷行為 (反彈等)；穿過去的那一下不算命中，不跑
+            if (!passed) foreach (var behavior in _behaviors)
+            {
+                if (behavior.OnHit(this, hit, ref Velocity))
+                {
+                    shouldDestroy = false;
+                }
+            }
+
+            if (!shouldDestroy) return true;
+            End(endPos, BulletEndReason.Hit);
+            return false;
+        }
+
         private void Update()
         {
             if (_isDestroyed) return;
@@ -193,7 +247,13 @@ namespace Sorrows.Ballistics
             Vector2 currentPos = transform.position;
             float frameDist = Velocity.magnitude * Time.deltaTime;
             
-            if (frameDist > 0)
+            if (SlimWalls)
+            {
+                // 撞牆與打怪分開判定（BulletInstance.Walls.cs）；false＝這一步結束了
+                if (!StepSlim(Time.deltaTime)) return;
+                currentPos = transform.position;   // 沿牆滑會把子彈放回牆面外側
+            }
+            else if (frameDist > 0)
             {
                 Vector2 dir = Velocity.normalized;
                 // 🟢 使用 CircleCast 代替 Raycast，增加判定面積
@@ -210,47 +270,7 @@ namespace Sorrows.Ballistics
                     }
                 }
 
-                if (hit.collider != null)
-                {
-                    int id = hit.collider.gameObject.GetInstanceID();
-
-                    // 🟢 如果還沒撞過這個東西，才觸發回報
-                    bool passed = false;
-                    if (CanHit(id))
-                    {
-                        _passThrough = false;
-                        OnBulletHitObject?.Invoke(this, hit.collider.gameObject, hit);
-                        MarkHit(id);
-                        passed = _passThrough;   // 目標閃開了：這一下不算，照原路繼續飛（見 PassThroughCurrentHit）
-                        _passThrough = false;
-                    }
-
-                    bool shouldDestroy = !passed;
-
-                    // 穿透邏輯：PierceCount > 0 可穿透並遞減；PierceCount < 0 為無限穿透（不遞減）
-                    int hitLayer = hit.collider.gameObject.layer;
-                    if (!passed && ((1 << hitLayer) & PierceableLayers) != 0 && (PierceCount > 0 || PierceCount < 0))
-                    {
-                        if (PierceCount > 0)
-                            PierceCount--;
-                        shouldDestroy = false; // 穿透時不銷毀
-                    }
-
-                    // 遍歷行為 (反彈等)；穿過去的那一下不算命中，不跑
-                    if (!passed) foreach (var behavior in _behaviors)
-                    {
-                        if (behavior.OnHit(this, hit, ref Velocity))
-                        {
-                            shouldDestroy = false;
-                        }
-                    }
-
-                    if (shouldDestroy) 
-                    {
-                        End(hit.centroid, BulletEndReason.Hit);   // 撞上那一刻的圓心（不是牆面上的接觸點）
-                        return;
-                    }
-                }
+                if (hit.collider != null && !ProcessHit(hit, hit.centroid)) return;   // 撞上那一刻的圓心（不是牆面上的接觸點）
             }
 
             foreach (var behavior in _behaviors)
