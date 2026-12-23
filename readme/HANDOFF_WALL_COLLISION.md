@@ -48,5 +48,5 @@ AI 提了幾個方向，**作者選：①撞牆用小半徑、②斜撞沿牆滑
 ## 6. 這個對話留給作者的其他待辦（不屬於本交接，順便提醒）
 
 - 跑 **Project Tools → Sync Map Assets**（萊卡翁／芬里爾序列圖檔名換了、萊卡翁 attack 從 13 張變 12 張；catalog 還是舊的，不跑的話轉換血統後沒有圖）。
-- 新手夢境目前**暫鎖芬里爾**（`DreamTutorialFlow.DebugForceBloodlineId`＝32），測完改回 0。
+- 新手夢境已恢復正常隨機（`DreamTutorialFlow.DebugForceBloodlineId`＝0，2026-12-23 解除芬里爾暫鎖）。
 - 墜神爪、大氅化狼的 shader 都還沒實機看過（見 TODO〈狂族重製〉）。
