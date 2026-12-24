@@ -275,6 +275,14 @@ ID=35 Name=虛空吞口 Mode=GroundCast FireInterval=1.2 Range=9 GroundEffectID=
 ID=112 Name=血花落 Mode=GroundCast FireInterval=1.5 Range=9 LotusStyleID=1
 ```
 
+**雷電巨掌 `PalmStyleID`**（2026-12-23，化神期專武「雷神驚蟄」配方 115／116）：&gt; 0＝不放地面特效，改在滑鼠處從天上拍下一隻 DipanVfx 的雷電巨掌（ThunderPalmTable 那一列，[DIPAN_VFX.md](DIPAN_VFX.md) §4h）：
+施放後 0.66 秒拍到地上，那一刻掌下每個目標吃一次武器 `Damage`（雷屬性）。大小與判定都 × 武器 `BulletScale`（須彌珠）；有填時 `GroundEffectID` 不用（工坊仍標必填，空著即可）。
+**連擊（`BurstLv`／連擊珠）＝左右手交替連拍**：落點鎖在第一發，第 2 掌往右、第 3 掌往左擺開；`BurstInterval` 填 0.44（太短會疊在一起看不清楚），玩家版沒有連擊也先填好，裝珠時才有對的節奏。
+```
+ID=115 Name=雷神驚蟄 Mode=GroundCast FireInterval=1.0 Range=9 PalmStyleID=1 BurstInterval=0.44
+ID=116 Name=夢境-雷神驚蟄 Mode=GroundCast FireInterval=0.6 Range=9 PalmStyleID=1 BurstLv=2 BurstInterval=0.44
+```
+
 ### Melee 近身扇形
 以自己的**身體中段**（`MuzzleWorldPos`）為圓心、朝滑鼠方向掃一個扇形：`AreaRadius` 半徑（留空 2）、`MeleeAngle` 總角度（留空 100），範圍內的 `IDamageable` 各結算一次武器 `Damage`。
 - **判定**：碰撞體與圓重疊，且「怪的可見身體中心」或「碰撞體上離圓心最近的點」任一在扇形角度內就算打到（2026-09-30 起；以前用 `transform.position` 當圓心、用怪的 pivot 判角度，對不準，見 PROBLEMS **F32**）。

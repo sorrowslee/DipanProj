@@ -121,6 +121,7 @@ cd $T
 | 標題畫面邪佛動畫（換頭手幀、綠幕去背、保留紫眼紅岩漿的調色、兩幀 morph） | `buddha_title/tools/`：`compose.py`、`cut_green.py`、`grade.py`、`morph.py`、`grab.sh` |
 | 血統鬼影 shader（BloodlineGhost）numpy 預覽 | `bloodline_Gluttonborn/fx/preview.py` |
 | 血統血霧 shader（BloodlineMist）numpy 預覽 | `bloodline_Netherborn/fx/preview.py` |
+| 雷電巨掌（雷神驚蟄）：手圖算遮罩、網頁預覽、把 Unity shader 翻成 WebGL 真的畫出來驗 | `bloodline_SpiritRoot/fx/`：`prep_palm.py`、`palm_preview.html`＋`preview_*.py`、`port_*`（路徑是雲端容器的，要用時改掉；說明見 readme/DIPAN_VFX.md §4h） |
 
 ## 3. 常見整套流程（照做）
 

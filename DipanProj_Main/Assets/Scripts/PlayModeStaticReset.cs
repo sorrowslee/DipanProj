@@ -80,6 +80,7 @@ public static class PlayModeStaticReset
         SpiritTornado.ResetForPlayMode();         // 龍捲風型靈獸的程序剪影（烏鴉、黑羽；DontSave 貼圖，2026-12-14 夜鴉風暴）
         BloodSphereDatabase.ResetForPlayMode();
         BloodLotusDatabase.ResetForPlayMode();    // 血蓮花設定表（BloodLotusFx 不放池、播完自毀）   // 血球設定表（BloodSphereFx 不放池、播完自毀，沒有靜態狀態要清）
+        ThunderPalmDatabase.ResetForPlayMode();   // 雷電巨掌設定表（ThunderPalmFx 不放池、播完自毀）
         VfxAssets.ResetForPlayMode();
         PlayerBind.ResetForPlayMode();
         Dipan.UI.UIManager.ResetMenuLocksForPlayMode();

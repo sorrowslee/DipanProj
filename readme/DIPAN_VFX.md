@@ -51,9 +51,10 @@
 | `Runtime/Spirit/SpiritFxData.cs`、`SpiritBeastMotion.cs`、`SpiritBeast.cs` | 靈獸（電龍等：游法＋外觀，§4e） |
 | `Runtime/BloodSphere/BloodSphereData.cs`、`BloodSphereFx.cs` | 血統變身的血球（＋殘紅，§4f） |
 | `Runtime/BloodLotus/BloodLotusData.cs`、`BloodLotusFx.cs` | 血蓮花（該隱專武「血花落」，§4g） |
+| `Runtime/ThunderPalm/ThunderPalmData.cs`、`ThunderPalmSim.cs`、`ThunderPalmFx.cs`、`ThunderPalmShape.cs` | 雷電巨掌（化神期專武「雷神驚蟄」，§4h）：表／每一刻的計算／貼到 Renderer／手的骨頭與輪廓座標 |
 | `Runtime/VfxEmbers.cs` | 火星粒子（一個元件管全部，上限 400 顆） |
-| `Runtime/Resources/Shaders/` | `GroundSpike`、`DipanFlame`、`DipanScorch`、`DipanGlowDot`、`DipanFireball`、`DipanShockRing`、`DipanPortalPool`、`DipanLightBeam`、`DipanBeam`、`DipanArc`、`DipanBeamOrb`、`DipanSpiritBody`、`DipanAddSprite`、`DipanBloodSphere`、`DipanSilhouetteTint`、`DipanLavaPillar`／`DipanLavaPool`／`DipanLavaFlash`／`DipanLavaSpray`（＋共用 `DipanLavaCommon.cginc`）（放 Resources 底下 ⇒ 打包一定帶進去、`Shader.Find` 找得到） |
-| 主遊戲 `Assets/Data/FlameTable.csv`、`GroundFireTable.csv`、`GroundSpikeTable.csv`、`ExplosionTable.csv`、`TeleportFxTable.csv`、`BeamFxTable.csv`、`SpiritFxTable.csv`、`BloodSphereTable.csv` | 設定表（MainScene 的 VfxManager 八欄都已拖好） |
+| `Runtime/Resources/Shaders/` | `GroundSpike`、`DipanFlame`、`DipanScorch`、`DipanGlowDot`、`DipanFireball`、`DipanShockRing`、`DipanPortalPool`、`DipanLightBeam`、`DipanBeam`、`DipanArc`、`DipanBeamOrb`、`DipanSpiritBody`、`DipanAddSprite`、`DipanBloodSphere`、`DipanSilhouetteTint`、`DipanLavaPillar`／`DipanLavaPool`／`DipanLavaFlash`／`DipanLavaSpray`（＋共用 `DipanLavaCommon.cginc`）、`DipanBloodLotus`、`DipanPalmHand`／`DipanPalmGround`／`DipanPalmArc`／`DipanPalmGlow`（＋共用 `DipanPalmCommon.cginc`）（放 Resources 底下 ⇒ 打包一定帶進去、`Shader.Find` 找得到） |
+| 主遊戲 `Assets/Data/FlameTable.csv`、`GroundFireTable.csv`、`GroundSpikeTable.csv`、`ExplosionTable.csv`、`TeleportFxTable.csv`、`BeamFxTable.csv`、`SpiritFxTable.csv`、`BloodSphereTable.csv`、`BloodLotusTable.csv`、`ThunderPalmTable.csv` | 設定表（MainScene 的 VfxManager 十欄都已拖好） |
 | 主遊戲 `Resources/VfxEffects/Explosion/fireball_1~6.png` | 爆炸火球雲（白色＋alpha＝密度，置中、Full Rect、不壓縮），火球與黑煙共用 |
 | 主遊戲 `Resources/VfxEffects/Flame/flame_1~6.png` | 火焰形狀（白色＋alpha＝熱度，pivot＝根部 `(0.5, 0.075)`、Full Rect、不壓縮） |
 | 主遊戲 `Resources/VfxEffects/GroundFire/scorch.png`、`scorch_glow.png` | 焦土本體（RGB＋alpha）／裂紋餘燼遮罩（只用 alpha），同尺寸 512 |
@@ -416,6 +417,40 @@ shader 用 glslang 的 HLSL 前端（`glslangValidator -V -D`，UnityCG 用替�
 - ⚠ 整朵花（含飛出去的花瓣）是一個 Mesh、用花心的 Y 排序；飛遠的花瓣跟角色的前後關係以花心為準。
 - 預覽器：「血蓮花」一項，舞台中央開花、左邊參考人形，「大小」＝BulletScale（預設 2＝夢境版），白圈閃一下＝那一段的傷害範圍。
 
+
+---
+
+## 4h. 雷電巨掌（ThunderPalmTable，2026-12-23）
+
+化神期專武「雷神驚蟄」（武器 109 玩家版／110 夢境版／917 測試，配方 115／116 `Mode=GroundCast`＋`PalmStyleID 1`，見 RECIPE_DESCRIBE〈GroundCast〉、BLOODLINE §5d）。
+作者描述：**由電構築而成的雷電巨掌**，從天上一掌拍在滑鼠處；玩家版一掌、夢境版左右手三連拍。
+
+### 怎麼做出來的
+
+1. 手型：GPT 畫三款（仙人手／金剛掌／雷神手，純黑底、**不准畫閃電**），作者選「金剛掌的手＋雷神手的掌背雷紋」；手裡的細光絲是 AI 加的（光滑的皮膚上雷光沒有線條可以跑）。原圖 `tools/art/bloodline_SpiritRoot/fx/palm_gpt.png`。
+2. `prep_palm.py` 從原圖算出**遮罩** `palm_mask.png`（512）：R＝離輪廓的距離（±80 像素）、G＝沿骨頭從手腕到指尖 0→1、B＝雷紋。所有電的走法都靠這張。
+3. 網頁預覽（`palm_preview.html`，WebGL）調到作者說好，再搬成 HLSL／C#。**換手圖要重跑 `prep_palm.py`，並重量 `ThunderPalmShape.cs` 的指骨與輪廓**。
+
+### 組成（`ThunderPalmFx`，一掌一個物件，播完自毀）
+
+| 部分 | 做法 |
+|---|---|
+| 手 | 方片＋`Custom/DipanPalmHand`：雷光沿光絲從腕奔向指尖（遮罩 G 當路程）、體內閃電（扭曲噪聲的等高線，每 1/22 秒換形）、貼著輪廓外側跳的電暈、雷紋隨蓄力變亮；`_Reveal` 從腕往指尖長出來、`_Dissolve` 碎成塊散掉、`_Flash` 命中閃白 |
+| 殘影 | 急速拍下時多畫三張舊位置的手；**殘影不跟著閃白**（跟著閃的話命中那一刻糊成一團白，看不出是手） |
+| 落點 | 方片＋`Custom/DipanPalmGround`：拍下前很淡的掌形＋一圈細線；拍下後焦黑掌印＋掌紋與雷紋裡的殘電。排序 8（角色腳下） |
+| 電弧、火星 | `ThunderPalmSim` 每幀重算的兩個 Mesh（空中一個、貼地一個）＋`Custom/DipanPalmArc`：聚電、手腕接天的雷、沿指骨竄、指尖互跳、往外竄的小分叉、命中後貼地爬開 22 條（路線固定、往外長，本身每 1/20 秒抖一次）。一掌最多約 2100 個頂點 |
+| 光與影 | `Custom/DipanPalmGlow`：影子、地面反光、腕光、命中閃光 |
+| 時間軸 | 成形 0.44 → 抬高 0.12 → 拍下 0.10 ⇒ **0.66 秒命中** → 按住 0.44 → 散掉 0.42；掌印從命中起留 2.74 秒。**不震鏡頭** |
+| 給呼叫端 | `Impact(圓心, 橫半徑, 壓扁)`：拍到地上那一刻叫一次，橢圓半徑＝掌大小×0.43（橫）、再×0.95（直） |
+
+- `ThunderPalmSim` 不碰任何場景物件，**在 Unity 外也能跑**：AI 這次真的執行它、把四支 shader 用 glslang＋spirv-cross 翻成 WebGL，畫出來跟作者看過的預覽一致（`port_*`，檔內路徑是雲端容器的，要用時改掉）。以後 shader 特效可以照這樣拆，比 numpy 照抄 frag 可靠。
+- 大小全部 × `scale`（＝武器 `BulletScale`）：表裡的長度是玩家版（1）；夢境版 1.4＝作者看過的預覽大小。
+- **三連拍＝配方的連擊**（`BurstLv` 2、`BurstInterval` 0.44），不是特效寫的：每掌各自施放、各自打一次；`ThunderPalmData.ComboPlacement` 決定第 2 掌往右（左手）、第 3 掌往左（右手），之後循環。巨掌的主人在畫面上方面向鏡頭，所以左手落在畫面右邊，兩掌並排時拇指相對（第一版預覽擺反了）。
+- 主遊戲接線：`VfxManager.ThunderPalmCSV`（MainScene 已加）＋`SpawnThunderPalm`、`PlayModeStaticReset` 清表；呼叫端 `PlayerController.ShootThunderPalm`，範圍傷害跟血蓮花共用 `GroundEllipseHit`（傷害類型 Lightning）。
+- ⚠ 遮罩貼圖照一般圖（sRGB）匯入，shader 裡再轉回來：地圖編輯器直接讀 png、沒有匯入設定可選，兩邊要一致。**不要去勾掉 sRGB**，勾掉輪廓會整個偏掉。
+- ⚠ 爬地電弧只有畫面，不另外算傷害。
+- 預覽器：「雷電巨掌」一項，「一掌／三連拍」、「大小」＝BulletScale，白圈閃一下＝傷害範圍。
+
 ---
 
 ## 5. 做一個新的 shader 特效（以後的固定流程）
@@ -433,7 +468,7 @@ shader 用 glslang 的 HLSL 前端（`glslangValidator -V -D`，UnityCG 用替�
 
 工具列「特效預覽器」→ 上方分頁切到「自製特效（shader）」。
 
-- **左**：九張表的每一列（地刺／火焰／地上燃燒／爆炸／傳送點／光束／靈獸〔含龍捲風〕／血球／血蓮花）。「重讀表格與圖」＝從磁碟重讀表和 png，會放棄未存的修改。
+- **左**：十張表的每一列（地刺／火焰／地上燃燒／爆炸／傳送點／光束／靈獸〔含龍捲風〕／血球／血蓮花／雷電巨掌）。「重讀表格與圖」＝從磁碟重讀表和 png，會放棄未存的修改。
 - **中**：舞台，用遊戲同一份程式與 shader 即時播。
   - 拍的是遠離地圖的角落 `(5000, 5000)`，有 1 單位格線。
   - 「參考人形」高約 1.95＝遊戲角色可見高度。
@@ -453,6 +488,7 @@ shader 用 glslang 的 HLSL 前端（`glslangValidator -V -D`，UnityCG 用替�
     - 靈獸：從參考人形身上放出去，在鏡頭範圍內一直游；「亂游」／「追人形」（看追蹤時的轉向），可調游速（＝配方 Speed）與大小（＝武器 BulletScale，改了會重放）。身長約 7.5＋頭，鏡頭切「遊戲」才看得到整條。
     - 血球：參考人形改成趴姿，整段播完停 1 秒再播；換外型那一刻人形變色（要被血球蓋住才對）。殘紅會染在人形上。
     - 血蓮花：舞台中央開一朵（「大小」＝武器 BulletScale，預設 2＝夢境版，鏡頭切「遊戲」才看得到整朵），白圈閃一下＝花苞／三段的傷害範圍；播完停 0.6 秒再開。
+    - 雷電巨掌：舞台中央拍「一掌」或「三連拍」（「大小」＝武器 BulletScale，1 玩家版、1.4 夢境版，鏡頭切「遊戲」），白圈閃一下＝拍到地上那一刻的傷害範圍；掌印淡完再停 0.4 秒重來。
 - **右**：選到那一列的每一欄都能直接改，**改了立刻重播**。
   - 「存回 CSV」寫回 `DipanProj_Main/Assets/Data/<表>.csv`：只改被動過的列，表頭、註解、其他列一字不動，BOM 有無照原檔。
   - 「放棄修改」重讀檔案。

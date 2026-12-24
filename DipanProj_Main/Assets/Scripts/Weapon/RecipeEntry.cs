@@ -116,6 +116,10 @@ public class RecipeEntry
     /// 花苞＋三段綻放各打一次範圍傷害（武器 Damage），開完上下兩層花瓣反向旋轉後一起射出成直線子彈（不穿透、不追蹤）。
     /// 大小／判定／花瓣飛速都 × 武器 BulletScale（須彌珠）。有填時 GroundEffectID 不用。</summary>
     public int LotusStyleID = 0;
+    /// <summary>&gt; 0＝不放地面特效，改在滑鼠處從天上拍下一隻<b>雷電巨掌</b>（DipanVfx ThunderPalmTable 這一列；2026-12-23 化神期專武「雷神驚蟄」）：
+    /// 拍到地上那一刻，掌下每個目標吃一次武器 Damage。大小與判定都 × 武器 BulletScale（須彌珠）；
+    /// 連擊（BurstLv）＝左右手交替連拍，落點鎖在第一發、第 2 掌往右第 3 掌往左擺開。有填時 GroundEffectID 不用。</summary>
+    public int PalmStyleID = 0;
 
     // ── 骨牢（Mode=Cage）──
     /// <summary>困住幾秒；時間到牢籠崩裂並結算一次傷害。</summary>
@@ -352,6 +356,7 @@ public class RecipeEntry
         e.CastRingRadius = Fl("CastRingRadius", 0f);
         e.CastCount = In("CastCount", 1);
         e.LotusStyleID = In("LotusStyleID", 0);
+        e.PalmStyleID = In("PalmStyleID", 0);
 
         // ── 骨牢 ──
         e.CageSeconds = Fl("CageSeconds", 5f);

@@ -1,0 +1,194 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>雷電巨掌 shader 預覽</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#14161a;color:#e8ecf2;font:15px/1.5 "PingFang TC","Noto Sans TC",system-ui,sans-serif}
+#wrap{max-width:1280px;margin:0 auto;padding:12px 16px}
+canvas{width:100%;aspect-ratio:16/9;display:block;cursor:crosshair;background:#000}
+#bar{display:flex;flex-wrap:wrap;gap:10px 22px;padding:12px 0;align-items:center}
+.g{display:flex}.g button{font:inherit;color:#c9d2de;background:#232830;border:1px solid #39414d;padding:6px 14px;margin-left:-1px;cursor:pointer}
+.g button[aria-pressed=true]{background:#1f5f99;color:#fff;border-color:#4b97d6}
+.g button:focus-visible{outline:2px solid #8fd0ff;outline-offset:1px}#hint{color:#93a0b0}
+</style></head><body><div id="wrap"><canvas id="c" width="1280" height="720"></canvas>
+<div id="bar"><div class="g" data-k="mode"><button data-v="1" aria-pressed="true">玩家版一掌</button><button data-v="3">夢境版三連掌</button></div>
+<div class="g" data-k="view"><button data-v="5" aria-pressed="true">遊戲鏡頭</button><button data-v="3.5">近看</button></div>
+<div class="g" data-k="speed"><button data-v="1" aria-pressed="true">正常速度</button><button data-v="0.3">慢動作</button></div>
+<span id="hint">點地面就往那裡拍</span></div></div>
+<script>
+const A=/*ASSETS*/null, CONTOUR=/*CONTOUR*/null;
+const cv=document.getElementById('c'),gl=cv.getContext('webgl2',{antialias:false,preserveDrawingBuffer:true,alpha:false});
+if(!gl){document.getElementById('hint').textContent='這個瀏覽器不支援 WebGL2，請改看影片版';throw 0}
+gl.getExtension('EXT_color_buffer_float');gl.getExtension('EXT_color_buffer_half_float');gl.getExtension('OES_texture_float_linear');
+const NOISE=`
+float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){return vn(p)*.5+vn(p*2.03+7.1)*.27+vn(p*4.1+3.3)*.15+vn(p*8.3+1.7)*.08;}
+`;
+const VS=`#version 300 es
+layout(location=0)in vec2 p;layout(location=1)in vec2 t;layout(location=2)in vec4 k;uniform vec3 cam;out vec2 uv;out vec4 c;out vec2 wp;
+void main(){uv=t;c=k;wp=p;gl_Position=vec4((p-cam.xy)/vec2(cam.z*16./9.,cam.z),0,1);}`;
+const H=`#version 300 es
+precision highp float;in vec2 uv;in vec4 c;in vec2 wp;out vec4 o;
+vec3 lin(vec3 x){return mix(x/12.92,pow((x+.055)/1.055,vec3(2.4)),step(.04045,x));}
+`+NOISE;
+const FS={
+// 一般貼圖；c.a 透明、c.r 受擊泛光
+spr:H+`uniform sampler2D tx;void main(){vec4 a=texture(tx,uv);vec3 k=lin(a.rgb);k=mix(k,vec3(.55,.85,1.)*1.1,c.r);o=vec4(k*a.a,a.a)*c.a;}`,
+// 柔光圓：地面打光
+glow:H+`void main(){float r=length(uv);float g=pow(max(0.,1.-r),2.2);o=vec4(c.rgb*g*c.a,0);}`,
+// 影子橢圓
+shade:H+`void main(){float r=length(uv);o=vec4(0,0,0,smoothstep(1.,.2,r)*c.a);}`,
+// 電弧：亮白細芯＋藍色外暈
+arc:H+`void main(){float a=abs(uv.x);float core=exp(-pow(a*9.,2.)),mid=exp(-pow(a*3.6,2.)),g=pow(max(0.,1.-a),3.);
+ vec3 k=vec3(1.)*core*1.7+vec3(.22,.62,1.)*mid*.75+vec3(.05,.2,.95)*g*.28;o=vec4(k*c.a,core*.25*min(c.a,1.));}`,
+// 火星
+spark:H+`void main(){vec2 q=uv;float a=exp(-q.x*q.x*9.)*smoothstep(1.,.0,abs(q.y));o=vec4((vec3(.25,.65,1.)+vec3(1.)*a)*a*c.a,0);}`,
+// 地面：落點預兆＋焦黑掌印＋殘電
+ground:H+`uniform sampler2D hand,data;uniform float T,pre,scorch,ember,seed;
+void main(){vec4 d=texture(data,uv);float sd=(d.r-.5)*160.;float top=smoothstep(.05,.24,uv.y);
+ float n=fbm(uv*9.+seed),n2=fbm(uv*26.+seed*3.);
+ float e=sd+(n-.5)*26.+(n2-.5)*16.;
+ // 預兆：掌形淡光，邊緣有一圈細線
+ float in0=smoothstep(-34.,30.,sd)*top;float ln=exp(-pow((sd+2.+(n-.5)*8.)/5.,2.))*top;
+ vec3 g=vec3(.08,.35,.95)*in0*pre*.13+vec3(.35,.8,1.)*ln*pre*.5;
+ // 焦痕
+ float s=smoothstep(-20.,16.,e)*top;float burn=s*(.74+.24*n2)*scorch;
+ // 殘電：掌紋與雷紋裡還亮著
+ vec3 hc=lin(texture(hand,uv).rgb);float fil=pow(hc.b,1.6)*top;
+ float run=pow(.5+.5*sin(d.g*26.-T*13.+n*7.),6.);
+ vec3 em=vec3(.12,.5,1.)*fil*(.1*ember+1.5*run)*ember+vec3(.45,.85,1.)*d.b*hc.b*(1.1+.4*sin(T*23.))*ember*1.5;
+ o=vec4(g+em,burn);}`,
+// 巨掌本體
+hand:H+`uniform sampler2D hand,data;uniform float T,reveal,dissolve,flash,charge,seed,gain;
+void main(){
+ float tk=floor(T*22.)+seed;                                   // 電每 1/22 秒跳一次
+ vec2 j=(vec2(vn(uv*22.+tk*3.7),vn(uv*22.-tk*5.1))-.5);
+ float sd0=(texture(data,uv).r-.5)*160.;
+ vec2 u=uv+j*.007*smoothstep(26.,0.,abs(sd0));                  // 輪廓微微顫動
+ vec4 d=texture(data,u);float sd=(d.r-.5)*160.,G=d.g;
+ vec3 hc=lin(texture(hand,u).rgb);float top=smoothstep(.02,.17,u.y);
+ float body=smoothstep(-2.,7.,sd)*top;
+ float n=fbm(u*7.+seed),n2=fbm(u*24.+seed);
+ // 成形：從手腕往指尖長出來；散去：碎成一塊塊
+ float rv=reveal*1.35-G+(n-.5)*.28;float show=smoothstep(0.,.05,rv);float front=exp(-pow((rv-.03)/.06,2.))*step(reveal,.999);
+ float dv=dissolve*1.25-(.62*n+.5*n2);float keep=1.-smoothstep(-.02,.03,dv);float burn=exp(-pow(dv/.045,2.))*step(.001,dissolve);
+ float vis=show*keep;
+ // ① 光絲：雷光沿著掌紋從手腕奔向指尖
+ float fil=pow(hc.b,1.35);
+ float ph=G*3.2-T*2.6+n*.9;float x1=fract(-ph),x2=fract(-ph*1.7+.37);float pulse=pow(x1,5.)*smoothstep(1.,.8,x1)*1.5+.8*pow(x2,8.)*smoothstep(1.,.86,x2);
+ // ② 體內閃電：扭曲雜訊的等高線，快速換形
+ vec2 q=u*vec2(6.5,5.)+vec2(fbm(u*9.+tk*.31),fbm(u*9.-tk*.27))*1.5;q.y-=T*1.8;
+ float w=vn(q+floor(tk*.5)*1.7)-.5+(vn(q*3.1+tk)-.5)*.32;
+ float bolt=exp(-abs(w)*46.)*step(.34,vn(u*3.2+tk*.83));
+ float bolt2=exp(-abs(vn(q*1.9-tk*.9)-.5)*52.)*step(.55,vn(u*4.+tk*1.31+9.));
+ float inner=smoothstep(2.,18.,sd)*top;
+ // ③ 邊緣電暈：貼著輪廓外側跳
+ float ed=sd+7.+(vn(u*30.+tk*2.3)-.5)*34.+(vn(u*75.-tk*1.9)-.5)*12.;
+ float corona=exp(-abs(ed)*.55)*step(.42,vn(u*6.+tk*.71))*top;
+ float halo=exp(-max(0.,-sd)*.075)*(1.-smoothstep(-4.,4.,sd))*top;
+ float fl=.86+.14*vn(vec2(T*31.,seed));                        // 整體明滅
+ vec3 col=hc*vec3(.42,.6,.78)*(.72+.2*charge)*fl;
+ col+=vec3(.2,.62,1.)*fil*pulse*(1.5+charge*1.0);
+ col+=(vec3(.75,.93,1.)*bolt*1.25+vec3(.3,.62,1.)*bolt2*.7)*inner*(.5+.8*charge);
+ col+=vec3(.6,.9,1.)*pow(d.b,1.5)*hc.b*(.15+charge*charge*.95*(.75+.25*sin(T*50.)))+vec3(.05,.3,1.)*smoothstep(1.,0.,length((u-vec2(.49,.33))*vec2(1.,1.15))/.17)*charge*charge*.45*body;
+ col+=vec3(.55,.85,1.)*corona*(.55+.75*charge);
+ col+=vec3(.04,.22,.85)*halo*(.3+.35*charge);
+ col=mix(col,(vec3(.35,.78,1.)*.75+hc*1.1)*body,flash*.85);
+ col+=vec3(.6,.9,1.)*(front+burn*1.3)*body*1.6;
+ float lum=max(hc.b,max(hc.g,hc.r));
+ float al=body*clamp(.30+lum*.75+flash,0.,.9);
+ o=vec4(col*vis,al*vis)*gain;}`,
+out:`#version 300 es
+precision highp float;uniform sampler2D tx;in vec2 uv;in vec4 c;in vec2 wp;out vec4 o;void main(){vec3 x=clamp(texture(tx,uv).rgb,0.,1.);o=vec4(mix(x*12.92,1.055*pow(x,vec3(1./2.4))-.055,step(.0031308,x)),1);}`};
+const PR={};
+function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x}
+for(const k in FS){const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,FS[k]));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));PR[k]={p,u:{}}}
+const U=(P,n)=>P.u[n]===undefined?(P.u[n]=gl.getUniformLocation(P.p,n)):P.u[n];
+const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);
+[[0,2,0],[1,2,8],[2,4,16]].forEach(([i,n,o])=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,32,o)});
+const TX={};let cam=[0,0,5];
+function tex(img){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t}
+const ft=gl.createTexture(),fb=gl.createFramebuffer();gl.bindTexture(gl.TEXTURE_2D,ft);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,1280,720,0,gl.RGBA,gl.HALF_FLOAT,null);
+for(const a of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,a,gl.NEAREST);
+gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,ft,0);
+function draw(k,v,uni={},tx={}){if(!v.length)return;const P=PR[k];gl.useProgram(P.p);gl.uniform3fv(U(P,'cam'),cam);for(const n in uni)gl.uniform1f(U(P,n),uni[n]);let i=0;for(const n in tx){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,tx[n]);gl.uniform1i(U(P,n),i++)}
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STREAM_DRAW);gl.drawArrays(gl.TRIANGLES,0,v.length/8)}
+function quad(x0,y0,x1,y1,u0,v0,u1,v1,c=[0,0,0,1]){const a=(x,y,u,v)=>[x,y,u,v,...c];return[...a(x0,y0,u0,v0),...a(x1,y0,u1,v0),...a(x1,y1,u1,v1),...a(x0,y0,u0,v0),...a(x1,y1,u1,v1),...a(x0,y1,u0,v1)]}
+// ───── 工具
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t;
+function rng(s){s=Math.imul(Math.floor(s)^0x5bd1e995,2654435761)>>>0;s=Math.imul(s^s>>>13,3266489917)>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+// 中點位移：直線變成閃電
+function jag(p,amp,R,lv=3){let q=p;for(let l=0;l<lv;l++){const r=[q[0]];for(let i=1;i<q.length;i++){const a=q[i-1],b=q[i],dx=b[0]-a[0],dy=b[1]-a[1],k=(R()-.5)*amp,m=.5+(R()-.5)*.24;r.push([a[0]+dx*m-dy*k,a[1]+dy*m+dx*k],b)}q=r;amp*=.86}return q}
+let AV=[];
+function arc(p,w,i0,i1){const n=p.length;if(n<2)return;const L=[];for(let i=0;i<n;i++){const a=p[Math.max(0,i-1)],b=p[Math.min(n-1,i+1)];let dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;const t=i/(n-1),W=w*(1-.45*t);L.push([p[i][0]-dy/l*W,p[i][1]+dx/l*W,p[i][0]+dy/l*W,p[i][1]-dx/l*W,mix(i0,i1,t)*Math.min(1,i/1.6)*Math.min(1,(n-1-i)/1.2+.15)])}
+ for(let i=1;i<n;i++){const a=L[i-1],b=L[i];AV.push(a[0],a[1],-1,0,0,0,0,a[4],a[2],a[3],1,0,0,0,0,a[4],b[2],b[3],1,0,0,0,0,b[4],a[0],a[1],-1,0,0,0,0,a[4],b[2],b[3],1,0,0,0,0,b[4],b[0],b[1],-1,0,0,0,0,b[4])}}
+const flushArc=()=>{draw('arc',AV);AV=[]};
+// ───── 手的骨架（素材像素 1254）
+const BONES=[[[470,190],[330,420],[215,620],[165,760],[140,880]],[[530,210],[420,450],[365,660],[330,850],[305,1045]],[[600,210],[590,450],[580,660],[585,870],[595,1115]],[[660,210],[745,450],[800,660],[845,860],[880,1040]],[[740,190],[850,330],[950,450],[1040,590],[1115,690]]];
+const KN=[[205,610],[365,650],[580,640],[800,650],[935,470]],TIPS=BONES.map(b=>b[4]);
+const TI=.66,LIFE=3.4;
+function pose(t){let h;if(t<.44)h=mix(1.25,1.5,ss(0,.44,t));else if(t<.56)h=mix(1.5,2.0,ss(.44,.56,t));else if(t<TI){const k=(t-.56)/(TI-.56);h=2.0*(1-k*k*k)}else h=0;
+ let s=1+.13*h;if(t>=TI)s*=1+.09*Math.exp(-(t-TI)*16)*Math.cos((t-TI)*30);return{h,s}}
+function loc(P,t){const{h,s}=pose(t),S=P.S*s/1254,m=P.mir?-1:1;return(x,y)=>[P.x+(x-600)*S*m,P.y+h*P.S/4.6-(y-640)*S]}
+function handQuad(P,t){const f=loc(P,t),a=f(0,0),b=f(1254,1254);return quad(a[0],a[1],b[0],b[1],0,0,1,1)}
+function chargeOf(t){return t<TI?.25+.55*ss(.3,TI,t):1.0*Math.exp(-(t-TI)*1.6)+.15}
+function groundPass(P,T){const t=T-P.t0;if(t<0||t>LIFE)return;const f=loc(P,TI+1),a=f(0,0),b=f(1254,1254);const G=[0,0,0,1];
+ const pre=t<TI?ss(0,.3,t)*(.75+.25*Math.sin(t*38)):0,sc=t<TI?0:ss(TI,TI+.05,t)*(1-ss(2.5,LIFE,t)),em=t<TI?0:Math.exp(-(t-TI)*1.15)*(1-ss(1.9,2.6,t));
+ const {h}=pose(t);if(t<TI+.8){const k=(t<TI?ss(.1,.5,t):1-ss(TI+.4,TI+.8,t))*mix(.62,.3,h/2);const w=P.S*(.42+.05*h);draw('shade',quad(P.x-w,P.y-w*.85,P.x+w,P.y+w*.8,-1,-1,1,1,[0,0,0,k]))}
+ draw('ground',quad(a[0],a[1],b[0],b[1],0,0,1,1,G),{T,pre,scorch:sc,ember:em,seed:P.seed%97},{hand:TX.hand,data:TX.data});
+ // 地面被雷光照亮
+ let g=t<TI?.10*ss(0,.4,t):.62*Math.exp(-(t-TI)*5)+.16*Math.exp(-(t-TI)*1.4);g*=.85+.3*rng(T*24+P.seed)();const w=P.S*(t<TI?.75:1.15);draw('glow',quad(P.x-w,P.y-w*.8,P.x+w,P.y+w*.8,-1,-1,1,1,[.16,.5,1,g]));
+ // 貼地爬開的電弧：路徑固定、往外長，本身每 1/20 秒抖一次
+ if(t>=TI&&t<TI+1.15){const u=t-TI,tk=Math.floor(T*20);const N=22,f0=loc(P,TI+1);for(let i=0;i<N;i++){const R=rng(P.seed*31+i*977+5);const c=CONTOUR[Math.floor((i+R()*.8)/N*CONTOUR.length)%CONTOUR.length],s=f0(c[0],c[1]);let an=Math.atan2(s[1]-P.y,s[0]-P.x)+(R()-.5)*.7;const len=P.S*(.22+.36*R()),del=R()*.07,life=.45+.6*R();const gr=ss(0,.16,u-del),fade=1-ss(life*.55,life,u-del);if(gr<=0||fade<=0)continue;
+   const K=6,pt=[s];let x=s[0],y=s[1];for(let k=1;k<=K;k++){an+=(R()-.5)*1.1;x+=Math.cos(an)*len/K;y+=Math.sin(an)*len/K*.72;pt.push([x,y])}
+   const nk=Math.max(1,gr*K),cut=pt.slice(0,Math.floor(nk)+1);const J=rng(tk*131+i*17+P.seed);if(J()<.22)continue;const br=(.55+.6*J())*fade;arc(jag(cut,.42,J,2),P.S*.030,br*1.1,br*.35);
+   if(cut.length>3){const b0=cut[2+Math.floor(R()*(cut.length-3))],ba=an+(R()<.5?1:-1)*(.7+R()*.5),bl=len*.38;arc(jag([b0,[b0[0]+Math.cos(ba)*bl*.5,b0[1]+Math.sin(ba)*bl*.36],[b0[0]+Math.cos(ba+.4)*bl,b0[1]+Math.sin(ba+.4)*bl*.72]],.45,J,2),P.S*.021,br*.7,.05)}}flushArc()}
+ // 殘電：在掌印上偶爾跳一下
+ if(t>TI+.75&&t<2.75){const tk=Math.floor(T*16),J=rng(tk*71+P.seed*3),f0=loc(P,TI+1),k=1-ss(1.7,2.75,t);for(let i=0;i<2;i++)if(J()<.5*k+.12){const b=BONES[Math.floor(J()*5)],a0=1+Math.floor(J()*2);arc(jag(b.slice(a0,a0+3).map(q=>f0(q[0],q[1])),.5,J,2),P.S*.022,.75*k,.2*k)}flushArc()}}
+function airPass(P,T){const t=T-P.t0;if(t<0||t>LIFE)return;const end=TI+.86;
+ const reveal=ss(.02,.42,t),dis=ss(TI+.44,end,t),flash=t<TI?0:Math.exp(-(t-TI)*20),charge=chargeOf(t),f=loc(P,t),k=P.S;
+ // 聚電：四周的電被吸進手腕
+ if(t<.42){const tk=Math.floor(T*22),c=f(600,200);for(let i=0;i<9;i++){const J=rng(tk*53+i*19+P.seed);if(J()<.35)continue;const a=J()*6.283,r=k*(.55-.35*t/.42)*(.6+.6*J());arc(jag([[c[0]+Math.cos(a)*r,c[1]+Math.sin(a)*r*.8],[c[0]+Math.cos(a+.3)*r*.5,c[1]+Math.sin(a+.3)*r*.4],c],.55,J),k*.024,.15,1.0*ss(0,.12,t))}const g=k*.5;draw('glow',quad(c[0]-g,c[1]-g,c[0]+g,c[1]+g,-1,-1,1,1,[.25,.65,1,.55*ss(0,.15,t)*(1-ss(.3,.42,t))]));flushArc()}
+ // 手腕往上接天的雷
+ if(t<end){const tk=Math.floor(T*22),up=ss(0,.2,t)*(1-ss(TI+.25,TI+.6,t));if(up>0)for(let i=0;i<5;i++){const J=rng(tk*37+i*23+P.seed);if(J()<.2)continue;const x=440+J()*330,a=f(x,170+J()*150),L=k*(.55+.35*J());arc(jag([a,[a[0]+(J()-.5)*.4,a[1]+L*.45],[a[0]+(J()-.5)*.8,a[1]+L]],.38,J),k*.027,up*(.7+.5*J()),0)}flushArc()}
+ if(t<end){const hv=(tt,gain)=>draw('hand',handQuad(P,tt),{T:T,reveal,dissolve:dis,flash:gain<1?0:flash,charge,seed:P.seed%89,gain},{hand:TX.hand,data:TX.data});
+  if(t>.565&&t<TI+.05)for(const[d,g]of[[.055,.14],[.036,.2],[.018,.3]])hv(Math.min(t,TI)-d,g);
+  hv(t,1);
+  // 沿指骨跳的電弧
+  const tk=Math.floor(T*21),J=rng(tk*97+P.seed*7),on=ss(.0,.1,t)*(1-ss(TI+.6,end,t)),br=(.55+.75*charge)*on,m=q=>f(q[0],q[1]);
+  for(let i=0;i<5;i++){if(J()<(t<.42?.12:.38))continue;let b=BONES[i],n=t<.42?Math.max(2,Math.ceil(reveal*5)):5,s=t<.42?0:Math.floor(J()*2);b=b.slice(s,n);if(b.length>1)arc(jag(b.map(m),.34,J),k*.030,br*(.6+.6*J()),br*.75)}
+  if(reveal>.5&&J()<.55)arc(jag(KN.slice(Math.floor(J()*2),3+Math.floor(J()*3)).map(m),.36,J),k*.026,br*.8,br*.8);
+  // 指尖之間跳電
+  if(reveal>.9)for(let i=0;i<4;i++)if(J()<.3){const a=m(TIPS[i]),b=m(TIPS[i+1]);arc(jag([a,[(a[0]+b[0])/2+(J()-.5)*.2,(a[1]+b[1])/2-k*.07*J()],b],.45,J),k*.024,br,br)}
+  // 往手外竄的小分叉
+  for(let i=0;i<6;i++)if(J()<.5&&reveal>.8){const c=CONTOUR[Math.floor(J()*CONTOUR.length)],a=m(c),o=m([600,560]),an=Math.atan2(a[1]-o[1],a[0]-o[0])+(J()-.5)*1.3,l=k*(.05+.1*J());arc(jag([a,[a[0]+Math.cos(an)*l*.5,a[1]+Math.sin(an)*l*.5],[a[0]+Math.cos(an+.5)*l,a[1]+Math.sin(an+.5)*l]],.6,J,2),k*.018,br*.9,.05)}
+  flushArc()}
+ // 命中閃光
+ if(t>=TI&&t<TI+.22){const u=(t-TI)/.22,w=k*(.75+.5*u);draw('glow',quad(P.x-w,P.y-w*.85,P.x+w,P.y+w*.85,-1,-1,1,1,[.35,.7,1,.62*(1-u)*(1-u)]))}
+ // 火星：命中往外噴、散去時往上飄
+ const V=[];const sp=(x,y,vx,vy,w,a)=>{const l=Math.hypot(vx,vy)||1,ux=vx/l,uy=vy/l,L=w*(1.6+l*.28);const q=(a1,b1)=>[x+uy*w*a1+ux*L*b1,y-ux*w*a1+uy*L*b1,a1,b1,0,0,0,a];V.push(...q(-1,-1),...q(1,-1),...q(1,1),...q(-1,-1),...q(1,1),...q(-1,1))};
+ if(t>=TI&&t<TI+.8){const u=t-TI,f0=loc(P,TI+1);for(let i=0;i<46;i++){const R=rng(P.seed*13+i*61),c=CONTOUR[Math.floor(R()*CONTOUR.length)],s=f0(c[0],c[1]),an=Math.atan2(s[1]-P.y,s[0]-P.x)+(R()-.5)*.8,v=(3+6*R())*k/4.6,li=.25+.5*R();if(u>li)continue;const d=(1-Math.exp(-u*4.5))/4.5,vz=2.5*R();sp(s[0]+Math.cos(an)*v*d,s[1]+Math.sin(an)*v*d*.75+vz*u-5*u*u,Math.cos(an)*v*Math.exp(-u*4.5),Math.sin(an)*v*.75*Math.exp(-u*4.5)+vz-10*u,k*.010,1.3*(1-u/li))}}
+ if(t>TI+.4&&t<TI+1.5){const f0=loc(P,TI+1);for(let i=0;i<50;i++){const R=rng(P.seed*17+i*89),b=BONES[Math.floor(R()*5)],q=b[Math.floor(R()*5)],s=f0(q[0]+(R()-.5)*170,q[1]+(R()-.5)*170),u=t-(TI+.42+.4*R()),li=.35+.35*R();if(u<0||u>li)continue;const vy=(1+1.8*R())*k/4.6;sp(s[0]+Math.sin(u*9+i)*.08,s[1]+vy*u,Math.cos(u*9+i)*.7,vy,k*.008,1.2*(1-u/li))}}
+ draw('spark',V)}
+// ───── 場景
+const FOES=[[-.2,-1.5],[1.15,-.35],[2.6,-1.75],[3.9,-.2]];const HERO=[-5.7,-1.5];
+let palms=[],castT=-9;
+function cast(x,y,T,mode){castT=T;const t0=T+.3;if(mode==3){[[0,0,0],[-2.9,.3,.44],[2.7,-.2,.88]].forEach(([dx,dy,dt],i)=>palms.push({x:x+dx,y:y+dy,t0:t0+dt,S:6.4,mir:i==1,seed:Math.floor(T*100)%977+i*53+11}))}else palms.push({x,y,t0,S:4.6,mir:false,seed:Math.floor(T*100)%977+11})}
+function render(T){palms=palms.filter(p=>T-p.t0<LIFE);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,1280,720);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+ draw('spr',quad(-9.6,5.4,9.6,-5.4,0,0,1,1),{},{tx:TX.floor});
+ palms.forEach(p=>groundPass(p,T));
+ const sp=[];const hurt=(x,y)=>{let v=0,j=0;for(const p of palms){const u=T-p.t0-TI;if(u>=0&&u<.5&&Math.abs(x-p.x)<p.S*.46&&Math.abs(y+.6-p.y)<p.S*.5){v=Math.max(v,u<.07?1:.45*Math.exp(-(u-.07)*7)*(Math.floor(T*24)%2)*.8);j=Math.max(j,Math.exp(-u*7))}}return[v,j]};
+ FOES.forEach(([x,y],i)=>{const[v,j]=hurt(x,y),k=Math.floor(T*12+i*5)%17,s=1.35,X=x+Math.sin(T*90+i)*.05*j,b=y-s*(256-196)/100;sp.push([y,'js',quad(X-1.28*s,b+2.56*s,X+1.28*s,b,k/17,0,(k+1)/17,1,[v,0,0,1])])});
+ {const u=T-castT,s=1.1,b=HERO[1]-s*(256-218)/100;let q;if(u>=0&&u<25/24){const k=Math.min(24,Math.floor(u*24));q=['df',quad(HERO[0]-1.28*s,b+2.56*s,HERO[0]+1.28*s,b,k/25,0,(k+1)/25,1)]}else{const k=Math.floor(T*12)%23;q=['di',quad(HERO[0]-1.28*s,b+2.56*s,HERO[0]+1.28*s,b,k/23,0,(k+1)/23,1)]}sp.push([HERO[1],...q])}
+ for(const s of sp){const cx=(s[2][0]+s[2][8])/2;draw('shade',quad(cx-.55,s[0]-.2,cx+.55,s[0]+.2,-1,-1,1,1,[0,0,0,.45]))}
+ sp.sort((a,b)=>b[0]-a[0]).forEach(s=>draw('spr',s[2],{},{tx:TX[s[1]]}));
+ palms.forEach(p=>airPass(p,T));
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.BLEND);const c0=cam;cam=[0,0,1];draw('out',quad(-16/9,-1,16/9,1,0,0,1,1),{},{tx:ft});cam=c0}
+const AIM=[1.5,-.35];
+const ready=Promise.all(Object.entries(A).map(([k,s])=>new Promise((r,e)=>{const i=new Image;i.onload=()=>{TX[k]=tex(i);r()};i.onerror=e;i.src=s})));
+window.API={ready,render,cast,setCam:c=>cam=c,reset(){palms=[];castT=-9}};
+if(!location.hash.includes('film'))ready.then(()=>{const st={mode:1,view:5,speed:1};let T=0,last=0,next=.4;
+ const camOf=()=>st.view==5?[0,0,5]:[1.5,.35,3.5];
+ document.querySelectorAll('.g').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st[g.dataset.k]=+b.dataset.v;g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));if(g.dataset.k=='mode'){palms=[];next=T+.15}}));
+ cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect(),c=camOf();cast(c[0]+((e.clientX-r.left)/r.width*2-1)*c[2]*16/9,c[1]-((e.clientY-r.top)/r.height*2-1)*c[2],T,st.mode);next=T+6});
+ const loop=n=>{const d=Math.min(.05,(n-last)/1000||0);last=n;T+=d*st.speed;if(T>next){cast(AIM[0],AIM[1],T,st.mode);next=T+(st.mode==3?5:4)}cam=camOf();render(T);requestAnimationFrame(loop)};requestAnimationFrame(loop)});
+</script></body></html>

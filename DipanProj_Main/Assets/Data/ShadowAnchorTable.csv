@@ -122,10 +122,10 @@ characters/spiritroot/foundation/attack,-5.0,54.5,64,auto,12,256,256,2026-12-07 
 characters/spiritroot/foundation/dead,4.5,65.8,99,auto,9,256,256,幀數 9→25 已重算
 characters/spiritroot/foundation/idle,-1.8,54.5,62,auto,23,256,256,
 characters/spiritroot/foundation/walk,-3.2,56,66,auto,22,256,256,
-characters/spiritroot/nascent soul/attack,0.0,47.4,100,auto,14,256,256,2026-12-07 出手幀制砍圖後重算（shadow_anchor.py）；2026-12-08 去特效／調整張數後重算（shadow_anchor.py）
-characters/spiritroot/nascent soul/dead,0.5,55.6,91,auto,9,256,256,幀數 9→25 已重算
-characters/spiritroot/nascent soul/idle,-7,49.3,89,auto,16,256,256,
-characters/spiritroot/nascent soul/walk,-5.5,49.4,86,auto,20,256,256,
+characters/spiritroot/nascent soul/attack,-1.8,51.0,118,auto,16,256,256,2026-12-23 靈根重製換新序列圖後重算（shadow_anchor.py）
+characters/spiritroot/nascent soul/dead,25.0,57.4,156,auto,25,256,256,2026-12-23 靈根重製換新序列圖後重算（shadow_anchor.py）
+characters/spiritroot/nascent soul/idle,-3.5,42.5,116,auto,22,256,256,2026-12-23 靈根重製換新序列圖後重算（shadow_anchor.py）
+characters/spiritroot/nascent soul/walk,1.5,66.8,99,auto,25,256,256,2026-12-23 靈根重製換新序列圖後重算（shadow_anchor.py）
 characters/swarmborn/parasite/attack,-5.8,49.5,125,auto,13,256,256,2026-12-07 出手幀制砍圖後重算（shadow_anchor.py）；2026-12-08 去特效／調整張數後重算（shadow_anchor.py）；2026-12-08 去特效／調整張數後重算（shadow_anchor.py）
 characters/swarmborn/parasite/dead,11.5,42.1,141,auto,25,256,256,dead 縮放／平移對齊 idle 後重算（2026-11-13）
 characters/swarmborn/parasite/idle,-3.8,34,95,auto,24,256,256,

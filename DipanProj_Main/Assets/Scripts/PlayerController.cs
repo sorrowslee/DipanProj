@@ -1801,6 +1801,15 @@ public class PlayerController : MonoBehaviour, IDamageable
             return;
         }
 
+        // 雷電巨掌（配方 PalmStyleID > 0，2026-12-23 化神期專武「雷神驚蟄」）：不放地面特效，滑鼠處從天上拍下一掌（見 ShootThunderPalm）
+        if (weapon.Recipe.PalmStyleID > 0)
+        {
+            Vector2 o = transform.position;
+            float rng = recipe.BeamRange > 0f ? recipe.BeamRange : 8f;
+            ShootThunderPalm(weapon, o + Vector2.ClampMagnitude(AimWorldPoint() - o, rng));
+            return;
+        }
+
         if (_groundEffectManager == null || weapon.Recipe.GroundEffectID <= 0)
         {
             Debug.LogWarning($"定點法陣 '{weapon.Name}' 缺 GroundEffectManager 或 GroundEffectID。");
@@ -1849,11 +1858,32 @@ public class PlayerController : MonoBehaviour, IDamageable
             return;
         }
         WeaponData firedWeapon = weapon;
-        fx.StageHit += (stage, c, r, squash) => BloodLotusAreaHit(firedWeapon, c, r, squash);
+        fx.StageHit += (stage, c, r, squash) => GroundEllipseHit(firedWeapon, c, r, squash);
         fx.PetalsReleased += launches => BloodLotusFirePetals(firedWeapon, fx, launches);
     }
 
-    private void BloodLotusAreaHit(WeaponData weapon, Vector2 c, float r, float squash)
+    // ── 雷電巨掌（2026-12-23 化神期專武「雷神驚蟄」；畫面在 DipanVfx ThunderPalmFx，說明 readme/DIPAN_VFX.md §4h、RECIPE_DESCRIBE〈GroundCast〉）──
+    // 一次施放＝一掌；拍到地上那一刻（ThunderPalmTable 的 ImpactTime）掌下每個目標吃一次武器 Damage。
+    // 三連拍不是另外寫的：就是配方的**連擊**（BurstLv 2＝多連 2 發），落點鎖在第一發，這裡只負責把第 2、3 掌往右、往左擺開並換手。
+    // 所以玩家版裝連擊珠也會連拍、裝須彌珠也會變大，夢境版＝玩家版＋這兩種等級。
+    private void ShootThunderPalm(WeaponData weapon, Vector2 at)
+    {
+        var style = Dipan.Vfx.ThunderPalmDatabase.Get(weapon.Recipe.PalmStyleID);
+        if (style == null || _vfxManager == null) return;   // Get 已經警告過
+        int index = _burstRemaining > 0 ? Mathf.Max(0, weapon.Recipe.BurstCount - _burstRemaining) : 0;   // 連擊的第幾掌（第一發還沒排程＝0）
+        at += style.ComboPlacement(index, weapon.BulletScale, out bool leftHand);
+        var fx = _vfxManager.SpawnThunderPalm(style, at, weapon.BulletScale, leftHand);
+        if (fx == null)
+        {
+            Debug.LogWarning($"雷電巨掌 '{weapon.Name}'：手圖或 shader 載不到，這一掌不會出現也不會造成傷害。");
+            return;
+        }
+        WeaponData firedWeapon = weapon;
+        fx.Impact += (c, r, squash) => GroundEllipseHit(firedWeapon, c, r, squash, DamageType.Lightning);
+    }
+
+    // 俯視橢圓範圍內每個 IDamageable 各吃一次武器 Damage（血蓮花每一段、雷電巨掌每一掌共用）
+    private void GroundEllipseHit(WeaponData weapon, Vector2 c, float r, float squash, DamageType type = DamageType.Physical)
     {
         if (this == null || weapon == null || r <= 0f) return;
         Collider2D[] hits = Physics2D.OverlapCircleAll(c, r, EnemyLayer | EnvLayer);
@@ -1867,7 +1897,7 @@ public class PlayerController : MonoBehaviour, IDamageable
             if (target == null) continue;
             Component component = target as Component;
             if (component == null || component.gameObject == gameObject) continue;
-            // 俯視橢圓：碰撞體離花心最近的一點在橢圓裡就算（花是壓扁畫在地上的，用正圓會打到花上下看不到的地方）
+            // 俯視橢圓：碰撞體離圓心最近的一點在橢圓裡就算（花是壓扁畫在地上的，用正圓會打到花上下看不到的地方）
             Vector2 p = col.ClosestPoint(c) - c;
             if ((p.x / r) * (p.x / r) + (p.y / ry) * (p.y / ry) > 1f) continue;
             if (!damaged.Add(component.gameObject.GetInstanceID())) continue;
@@ -1876,7 +1906,7 @@ public class PlayerController : MonoBehaviour, IDamageable
             Vector2 body = mc != null ? mc.BodyCenterWorldPos : (Vector2)col.bounds.center;
             Vector2 dir = body - c;
             dir = dir.sqrMagnitude > 0.0001f ? dir.normalized : Vector2.up;
-            CombatSystem.Apply(gameObject, component.gameObject, GmWeapons.DamageAgainst(weapon, component.gameObject), dir);
+            CombatSystem.Apply(gameObject, component.gameObject, GmWeapons.DamageAgainst(weapon, component.gameObject), dir, type);
             if (weapon.HitEffectID > 0)
                 TrySpawnHitEffect(weapon, mc != null ? body : col.ClosestPoint(c), IsOnEnemyLayer(component.gameObject), null,
                                   Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);

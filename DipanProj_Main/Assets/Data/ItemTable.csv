@@ -183,8 +183,10 @@ ID,Name,Category,EquipSlot,IconPath,MaxStack,Description,TipStats,TipLore,Weapon
 96,旱魃印,Weapon,Weapon,UI/Icons/Equipment/icon_hanbaseal,1,法術,把旱魃印按進地裡，岩漿柱沿出手方向一根根從地底衝出，柱頂炸開岩漿，崩塌後留下慢慢冷卻的岩漿池,旱魃走過的地方寸草不生；他一怒，連地底的火都坐不住。,96
 97,血花落,Weapon,Weapon,UI/Icons/Equipment/icon_bloodlotus,1,法術,在指定處開出一朵血紅蓮花虛影，花苞與每段綻放都會傷害周圍的敵人；盛開後花瓣旋轉，四散飛射,該隱走過的血泊裡會開出蓮花；花謝那一刻，滿地都是刀。,97
 99,墜神爪,Weapon,Weapon,UI/Icons/Equipment/icon_wolfclaw,1,法術,由下往上一爪撕開地面，黑色的衝擊波貼地往前猛衝、貫穿沿路的敵人，地上留下一道深深的爪痕,芬里爾掙斷鎖鏈那天，連眾神腳下的土地都留著他的爪印。,99
+109,雷神驚蟄,Weapon,Weapon,UI/Icons/Equipment/icon_thunderpalm,1,法術,引天雷織成一隻巨掌，從天而降拍在指定處，掌下的敵人全數受傷；電弧貼地四竄，地上留下焦黑的掌印,驚蟄一聲雷，地底睡著的都會醒來；這一掌落下，醒著的都得睡去。,109
 912,測試・夜鴉風暴,Weapon,Weapon,UI/Icons/Equipment/icon_crowstorm,1,夜鴉風暴測試武器,夢境版：一次放出 3 道烏鴉盤旋的黑色龍捲風（扇形散開）在畫面裡亂竄 6 秒，捲到的敵人每 0.3 秒受傷；裝追蹤珠會追怪,（測試武器，不會出現在抽選；GM 區間傷害＝每下目標最大血量 10%）,912
 913,測試・太歲彈,Weapon,Weapon,UI/Icons/Equipment/icon_taisuibomb,1,太歲彈測試武器,夢境版：每秒滾出一顆太歲肉球追著敵人跑，撞到牆或敵人會彈開、越撞越快，5 秒後炸開,（測試武器，不會出現在抽選；GM 區間傷害＝每下目標最大血量 10%）,913
 914,測試・旱魃印,Weapon,Weapon,UI/Icons/Equipment/icon_hanbaseal,1,岩漿柱測試武器,夢境版：把旱魃印按進地裡，三道扇形的岩漿柱一根根從地底衝出，柱頂炸開岩漿，崩塌後留下慢慢冷卻的岩漿池,（測試武器，不會出現在抽選；GM 區間傷害＝每下目標最大血量 10%）,914
 915,測試・血花落,Weapon,Weapon,UI/Icons/Equipment/icon_bloodlotus,1,血花落測試武器,夢境版：在指定處開出一朵大血蓮花，花苞與三段綻放各傷害一次，盛開後上下兩層花瓣反向旋轉，16 片一起飛射,（測試武器，不會出現在抽選；GM 區間傷害＝每下目標最大血量 10%）,915
 916,測試・墜神爪,Weapon,Weapon,UI/Icons/Equipment/icon_wolfclaw,1,墜神爪測試武器,夢境版：由下往上一爪撕開地面，三道黑色衝擊波排成箭形貼地猛衝、一起追著敵人轉，地上留下三道爪痕,（測試武器，不會出現在抽選；GM 區間傷害＝每下目標最大血量 10%）,916
+917,測試・雷神驚蟄,Weapon,Weapon,UI/Icons/Equipment/icon_thunderpalm,1,雷神驚蟄測試武器,夢境版：雷電巨掌左右手交替、從天上連拍三掌，每一掌都傷害掌下所有敵人，地上留下三個焦黑的掌印,（測試武器，不會出現在抽選；GM 區間傷害＝每下目標最大血量 10%）,917

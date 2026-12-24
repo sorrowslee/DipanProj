@@ -28,6 +28,8 @@ public class VfxManager : MonoBehaviour
     public TextAsset BloodSphereCSV;
     [Tooltip("血蓮花設定表 Assets/Data/BloodLotusTable.csv（該隱專武「血花落」：滑鼠處開一朵半透明血蓮花、兩層花瓣反向轉後射出，見 readme/DIPAN_VFX.md §4g）")]
     public TextAsset BloodLotusCSV;
+    [Tooltip("雷電巨掌設定表 Assets/Data/ThunderPalmTable.csv（化神期專武「雷神驚蟄」：滑鼠處從天上拍下一隻雷電織成的巨掌，見 readme/DIPAN_VFX.md §4h）")]
+    public TextAsset ThunderPalmCSV;
 
     [Header("Sorting（所有 VFX 共用此排序設定）")]
     public string SortingLayerName = "Default";
@@ -61,6 +63,8 @@ public class VfxManager : MonoBehaviour
         if (bloodSphere != null) BloodSphereDatabase.LoadFromText(bloodSphere);
         var bloodLotus = LoadTable(BloodLotusCSV, "BloodLotusTable", "Blood Lotus CSV");
         if (bloodLotus != null) BloodLotusDatabase.LoadFromText(bloodLotus);
+        var thunderPalm = LoadTable(ThunderPalmCSV, "ThunderPalmTable", "Thunder Palm CSV");
+        if (thunderPalm != null) ThunderPalmDatabase.LoadFromText(thunderPalm);
     }
 
     /// <summary>DipanVfx 的設定表（2026-11-17 地刺、2026-11-18 火焰／地上燃燒）。
@@ -106,6 +110,13 @@ public class VfxManager : MonoBehaviour
         float r = radius > 0f ? radius : d.Radius * (radius < 0f ? -radius : 1f);
         ExplosionBurst.Spawn(d, pos, r, SortingLayerName, sortingOrder, GroundEffectOrder);
     }
+
+    /// <summary>
+    /// 在 <paramref name="pos"/> 拍下一隻雷電巨掌（DipanVfx，2026-12-23）。手與電弧用全域特效排序（蓋在角色上面）、掌印與爬地電弧貼地。
+    /// 傷害由呼叫端掛 <see cref="ThunderPalmFx.Impact"/>。
+    /// </summary>
+    public ThunderPalmFx SpawnThunderPalm(ThunderPalmData style, Vector2 pos, float scale, bool leftHand)
+        => ThunderPalmFx.Spawn(style, pos, scale, leftHand, SortingLayerName, SortingOrder, GroundEffectOrder);
 
     const int GroundEffectOrder = 8;   // = GroundEffectInstance.GroundEffectSortingOrder（地面特效層）
 

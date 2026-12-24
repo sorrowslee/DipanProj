@@ -4,6 +4,47 @@
 > **本檔一律倒序（最新在最上）**，新條目直接加在這段註記下方。記錄格式與大小封存規則見 [DOCS_GUIDE.md](DOCS_GUIDE.md)。
 > 較舊條目（專案初期 ~ 2026-11-17，共 522 條；2026-08-21、2026-08-27、2026-10-01、2026-12-03 四次搬入）已**原文照錄**封存至 [archive/PROGRESS-archive.md](archive/PROGRESS-archive.md)，檔頭附逐條索引；查歷史脈絡去那裡，別當作已遺失。
 
+* [x] **新手夢境暫鎖化神期**（2026-12-24 作者要求）：`DreamTutorialFlow.DebugForceBloodlineId` 0 → **52**（夢境武器＝雷神驚蟄(夢境) 110）。同日作者測完（雷神驚蟄夢境版：沒什麼大問題），已改回 **0**（隨機）。
+
+* [x] **燃燈記憶：靈根頁完成＋中英文宣傳圖（只動表、Resources、英文名表與文件；⏳ 未實機）**（2026-12-24）
+  ① **渡雷劫**：元嬰期渡劫快失敗、重傷吐血，化神期單手擋下天雷、踩岩壞笑，築基期縮在遺跡轉角扒著矮牆偷看。作者改過：化神期背影 → 正面、退後露出全身；元嬰期下半身人體重畫；築基期從山洞改到遺跡，牆與符文改成風化殘缺、不發光；化神期名牌往左靠近角色。
+  ② 新版型 `SpiritRoot`（`MemoryLayoutTable.csv` 11 列）、`MemoryBloodlineTable.csv` 第 5 列從 Default 改接背景與三階專用圖／剪影、外圈 `SpiritRoot_Fill`；三張角色圖用 FullRect 匯入，新 meta 的 guid 檢查不重複。
+  ③ 腳下陰影與手上雷光烘進圖裡（面板不畫）；築基期比定稿再提亮（gain 1.22 → 1.5），因為沒選中時遊戲會再調暗、縮在暗牆邊看不清楚。
+  ④ 驗證：用遊戲的表重畫，三個角色跟定稿的位移都不到 1px（築基期 0.2、元嬰期 0.1、化神期 0.6）（圖是重新取樣的，邊緣銳利度略有不同，不是逐像素相同）；全取得選一／二／三階、全未取得都看過。
+  ⑤ `promo_en.csv` 加第 5 列（Spirit Root／Foundation／Nascent Soul／Divine Form）；`Promo/05_SpiritRoot.png`、`Promo_EN/05_SpiritRoot.png`、`ArtSource/BurningLampMemory/05_SpiritRoot/` 已出。說明文字（語言表 14151～14156）待作者撰寫。踩過的坑見 BURNING_LAMP_MEMORY〈7.9〉。
+  ⑥ **同日修正**：作者發現化神期舉起的手臂畫反（肘尖朝鏡頭、拇指長在外側）⇒ 開新對話重畫手臂（腋窩、二頭肌、肘窩、前臂內側朝鏡頭，拇指靠頭），只取新手臂接回原本的身體（`armmix.py`）；中英文版化神期名牌最後照作者紅框定在髮尾右側（中文 1259,403；英文 1249,413）。
+  ⑦ **同日追加**：化神期身上加殘留電絲（作者：身上太乾淨，要有沖散雷電後的殘留感；第一版後再加粗加亮）。程式畫（`arcs.py`），身體上的在角色圖、跳出輪廓的在背景圖，選中的金色描邊才不會沿著電絲亂勾；剪影圖不含電絲。無電絲版備份 `TempImage/burning_lamp_memory/ui_art/spiritroot/game_noarc/`。
+  ⑧ 作者實機截圖：「已覺醒 n/3」貼到「根」字底部（Unity 的字比預覽工具低約 15px）⇒ 只有靈根頁的 `Sub` Y 520 → 546，其他頁不動。
+
+* [x] **靈根重製④：化神期專武「雷神驚蟄」——從天上拍下的雷電巨掌，玩家版單掌、夢境版左右手三連拍（取代萬劍歸宗 60；⏳ C# Roslyn 8 組 0 錯誤、shader 在 Unity 外驗過、未實機）**（2026-12-23）
+  ① **方向**：作者原想給電龍，因為已有應龍而放棄 → 「由電構築而成的雷電巨掌」。手型三款選「金剛掌的手＋雷神手的掌背雷紋」，網頁預覽一次過，作者定名與「玩家單掌、夢境三連拍、icon 一道閃電掌」。
+  ② **做法**：GPT 只畫手（純黑底、不准畫閃電），電全部由程式做；從原圖算一張遮罩（輪廓距離場／沿骨 0→1／雷紋）給 shader 知道電該往哪走。結構、時間軸見 [DIPAN_VFX.md](DIPAN_VFX.md) §4h。
+  ③ **三連拍沒有另寫**：就是配方的連擊（`BurstLv` 2）＋每掌自動左右擺開換手 ⇒ 夢境版＝玩家版＋須彌 lv10＋連擊 lv2，玩家裝珠子就能打出一樣的。預覽版左右手擺反（拇指朝外），正式版改成拇指相對。
+  ④ **資料**：RecipeTable 新欄 `PalmStyleID`（插在 `LotusStyleID` 後，其他列留空）、配方 115／116；武器 109／110／917、道具 109／917（**100～108 有非武器道具佔用，所以跳到 109**）；新表 `ThunderPalmTable`；表B 52 `DreamWeaponId` 60 → **110**；icon `icon_thunderpalm`（GPT，附四張定稿 icon＋手圖，一次過；護腕皮革跟灰底太接近，去背門檻要從 40 收到 17，不然會挖洞）。
+  ⑤ 程式：`BloodLotusAreaHit` 改名 `GroundEllipseHit` 給兩把武器共用（多一個傷害類型參數，血花落行為不變）；預覽器加「雷電巨掌」。
+  ⑥ **通則**：把「這一刻長什麼樣」跟「貼到 Renderer」拆開（`ThunderPalmSim`／`ThunderPalmFx`），前者就能在容器裡真的執行；HLSL 用 glslang＋spirv-cross 翻成 WebGL 直接畫圖驗，比用 numpy 照抄一遍可靠，也抓得到貼圖上下顛倒、sRGB 多轉一次這類搬移錯誤。
+
+* [x] **靈根重製③：元嬰期正式序列圖替換：切割、裁攻擊幀、出手幀、走路與死亡大小、體型、影子、比例表（⏳ 未實機；程式沒改）**（2026-12-23，作者 AutoSprite 合圖 4 張在「下載」資料夾，複本 `TempImage/remake_SpiritRoot_seq/src/`）
+  ① **切割**：`split_sheet.py` 跨線率全 0%，格子已是 256。idle 22、walk 25、attack 25、dead 25；檔名 `Nascent Soul2-iso_*`。沒有畫進去的特效，葫蘆、令牌、角質手臂每張都在。idle／walk 首尾接得上（walk 是兩個步伐循環，第 13 張≈第 25 張），全留。
+  ② **攻擊**：抬手 → 劍指 → 結手訣（9～12）→ 又比劃一輪（13～19）→ 定格（20～25）。留 1～12＋20～23 共 **16 張**（12→20 差 2.88，小於一般相鄰幀的 3～4，看不出接縫），出手幀 **11**（手訣成形、輪廓最清楚；舊版也是合印那張）。
+  ③ **大小**：四個動作 AutoSprite 畫得不一樣大。attack 自動正規化後 0.995，不用補；walk 剪影窄（側身、手臂收在身前）⇒ 被放大過頭，頭部比對約大 5% ⇒ 表B `WalkScale` **0.96**；dead 第一幀只有站姿的 0.82（程式不正規化 dead）⇒ `fix_dead_scale.py --scale 1.22`、腳底對齊 idle。
+  ④ **資料**：表B 51 `BodyScale` 1.21 → **1.5**（跟萊卡翁、血獸同級；1.21 是舊劍修的值）、`AttackReleaseFrame` 9 → 11、`WalkScale` 0.96；`ShadowAnchorTable` 四列 auto 重算；`catalog.json` 四筆的 path／frameCount／frames 已改成新檔名（JSON 與檔案存在都驗過）。
+  ⑤ 舊幀（含 .meta，GameAssets 與 StreamingAssets 各一份）在 `TempImage/remake_SpiritRoot_seq/backup_old_seq/`，改前的表在 `backup_tables/`。比例表已重跑（`lineup_02.jpg`）。
+  ⑥ **通則**：`head_scale.py` 對「同姿勢」才準；dead 第一幀與 attack 第一幀常是同一個站姿，直接比身高最可靠。
+
+* [x] **靈根重製②：元嬰期寬版立繪六張重畫並安裝（只動 Talk 立繪與 catalog；⏳ 未實機）**（2026-12-23 作者：立繪開始做、用寬版；**名稱中英文維持「元嬰期／Nascent Soul」不改**）
+  ① **產圖**：ChatGPT 新對話、純綠底，附新基礎圖＋萊卡翁／深淵狂徒寬版 normal（構圖錨點）畫 normal，同對話一次一張、每張都寫「based on the FIRST NORMAL portrait as the MASTER」：normal 叉腰獰笑、happy 仰頭狂笑攤手、angry 怒吼舉拳、cry 嚎哭抹淚、fear 後仰推掌（瞪大眼，眼火幾乎熄掉）、hurt 咬牙按住胸口。6 次額度、零重產、擋圖 0。
+  ② **後製**（`TempImage/remake_SpiritRoot/tools/port_fix.py`）：GPT 每張膚色略有飄移 ⇒ 六張皮膚的平均亮度、彩度、色相都對到基礎圖；清破布／髮邊綠幕殘色、fear 肘後的綠幕陰影、happy 眼角飄出頭外的火苗；紅腰帶尾端被綠幕染橘的拉回紅。
+  ③ **排版**：`fit_talk_portrait.py --wide --top 108 --cx 670`（炸開的髮尖不算頭頂，頭骨約在 y 153；臉在身體中心右邊約 80px，整組左移讓臉落進轉換面板窄窗）；happy 再單獨右移 35px（仰頭後臉偏左，移了臉的位置才跟 normal 一致，攤開的手也不會被作者螢幕切掉）。`check_bloodline_portraits` FAIL 0、WARN 2（伸手的表情右緣不一致；轉換面板髮尖超窗 3px、臉完整），總表看過。
+  ④ **安裝**：GameAssets 與 StreamingAssets 六張覆蓋、`catalog.json` 六筆 `pixelSize` 1024 → 1536（JSON 驗過）。舊圖備份 `TempImage/remake_SpiritRoot/backup/Talk/`、`Talk_SA/`，catalog 備份同資料夾。
+  ⑤ **通則**：綠幕上的半透明火焰、眼淚會被染色，prompt 要寫「flames stay inside the eyes」；紅布細尖端去背後會偏橘，要另外拉回。
+
+* [x] **靈根重製①：二階元嬰期改成「元嬰老怪」＋1024 基礎圖定稿（只動 ArtSource 與文件；立繪、序列圖、資料表、程式都還沒動）**（2026-12-23 作者：二階必須巨大、怪物、強壯、甚至可怕）
+  ① **方向**：舊版是白袍背劍的俊美劍修。AI 先提「腹中元嬰」（會撞年獸腹部的巨口）→ 作者提出「元嬰老怪」、走《凡人修仙傳》蠻鬍子路線，並改定外型描述（眼睛改紅色火焰）。設計重點與避開的撞型見 `ArtSource/Bloodlines/SpiritRoot/LORE.md`。
+  ② **基礎圖**：ChatGPT「燃燈劫」專案新對話、純綠底，附三張核准二階（萊卡翁／年／深淵狂徒）當畫風錨點＋靈根一、三階當系列參考。v1 造型一次到位；v2 同對話只改膚色鐵青、黑經脈、焦黑雷疤、眼火；作者：鐵青「像是怪物，元嬰期也還是人類」→ v3 只改成正常古銅膚色，作者定案。共 3 次額度、擋圖 0。
+  ③ **程式修色**（`TempImage/remake_SpiritRoot/tools/ns_fix.py`，不進 git）：膚色彩度 ×0.74、亮度 ×0.92（GPT 的古銅偏橘，跟一、三階擺一起太鮮豔）；左膝破洞補回皮膚；破布邊緣去綠幕殘色。`fit_sprite.py --top 145`：腳底 864、兩腳中點 512、左右 202～837。寫入 `ArtSource/Bloodlines/SpiritRoot/Nascent Soul.png`；舊圖（500×500）備份 `TempImage/remake_SpiritRoot/backup/Nascent Soul_old_500.png`。
+  ④ **通則**：還是人類的角色，可怕感要靠體型、表情、傷痕，不要靠異色皮膚。叫 GPT「只換膚色」時，衣服破洞裡露出的皮膚常被漏掉或當成布，出圖後每個破洞都要看。
+
 * [x] **新手夢境解除芬里爾鎖定**（2026-12-23 作者要求）：`DreamTutorialFlow.DebugForceBloodlineId` 32 → **0**，恢復隨機抽三階血統。
 
 * [x] **燃燈記憶：狂族頁完成＋中英文宣傳圖（只動表、Resources、英文名表與文件，未實機）**（2026-12-23）：

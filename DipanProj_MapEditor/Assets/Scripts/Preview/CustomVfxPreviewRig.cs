@@ -20,7 +20,7 @@ namespace DipanMapEditor.Preview
         public static readonly Vector3 Origin = new Vector3(5000f, 5000f, 0f);
         const string Layer = "Default";
 
-        public enum Kind { None, Spike, Flame, GroundFire, Explosion, Teleport, Beam, Spirit, BloodSphere, BloodLotus }
+        public enum Kind { None, Spike, Flame, GroundFire, Explosion, Teleport, Beam, Spirit, BloodSphere, BloodLotus, ThunderPalm }
         public enum FlameMotion { Still, Orbit, Fall }
         public enum BeamMotion { Sweep, Bounce, Chain, Refire }
         public enum SpiritMotion { Wander, Chase }
@@ -56,6 +56,8 @@ namespace DipanMapEditor.Preview
         public float BeamWidth = 0.5f;
         public SpiritMotion SpiritMode = SpiritMotion.Wander;
         public float SpiritSpeed = 4f;        // 配方 Speed（空＝4）
+        public float PalmScale = 1f;          // 雷電巨掌：武器 BulletScale（1＝玩家版、1.4＝夢境版）
+        public int PalmCount = 1;             // 雷電巨掌：1＝一掌、3＝三連拍（配方 BurstLv 2）
         public float LotusScale = 2f;         // 血蓮花：武器 BulletScale（1＝玩家版、2＝夢境版）
         public float SpiritScale = 1f;        // 武器 BulletScale        // 武器表 BeamWidth（命中寬度）：5＝1、29＝0.38、9＝0.25、66＝0.3、78＝0.25
         public float ViewSize = 3f;           // 相機 orthographicSize（遊戲一般房間約 5）
@@ -183,6 +185,8 @@ namespace DipanMapEditor.Preview
             if (_spirit != null && (_spirit as Object) != null) _spirit.Kill(); _spirit = null;
             if (_sphere != null) { _sphere.Kill(); _sphere = null; }
             if (_lotus != null) { _lotus.Kill(); _lotus = null; }
+            foreach (var p in _palms) if (p != null) p.Kill();
+            _palms.Clear();
             if (_figBody != null) { _figBody.color = FigColor; _figHead.color = FigColor; }   // 血球換外型時變過色
         }
 
@@ -231,6 +235,7 @@ namespace DipanMapEditor.Preview
                 case Kind.Spirit: TickSpirit(); break;
                 case Kind.BloodSphere: TickBloodSphere(); break;
                 case Kind.BloodLotus: TickBloodLotus(); break;
+                case Kind.ThunderPalm: TickThunderPalm(); break;
             }
         }
 
@@ -491,6 +496,47 @@ namespace DipanMapEditor.Preview
                 };
                 _nextCycle = _t + d.EndTime + 0.6f;
             }
+        }
+
+        // ── 雷電巨掌（2026-12-23 雷神驚蟄）：舞台中央拍一掌或三連拍（間隔 0.44 秒＝配方 116 的 BurstInterval），白圈＝拍到地上那一下的傷害範圍。
+        //    最後一掌的掌印淡完再停 0.4 秒重來。──
+        readonly List<ThunderPalmFx> _palms = new List<ThunderPalmFx>();
+        int _palmNext;
+        float _palmAt;
+        const float PalmInterval = 0.44f;
+        void TickThunderPalm()
+        {
+            if (_t >= _ringOff) _ring.enabled = false;
+            var d = ThunderPalmDatabase.Get(CurrentId);
+            if (d == null) return;
+            if (_t >= _nextCycle)
+            {
+                _palmNext = 0;
+                _palmAt = _t;
+                _nextCycle = _t + (PalmCount - 1) * PalmInterval + d.EndTime + 0.4f;
+            }
+            while (_palmNext < PalmCount && _t >= _palmAt + _palmNext * PalmInterval)
+            {
+                float scale = Mathf.Max(0.1f, PalmScale);
+                Vector2 c = (Vector2)Origin + new Vector2(0.6f, 0f) + d.ComboPlacement(_palmNext, scale, out bool left);
+                _palmNext++;
+                var fx = ThunderPalmFx.Spawn(d, c, scale, left, Layer, 300, 8);
+                if (fx == null) return;
+                _palms.RemoveAll(p => p == null);
+                _palms.Add(fx);
+                fx.Impact += (cc, r, sq) => ShowHitRing(cc, r, sq);
+            }
+        }
+
+        void ShowHitRing(Vector2 c, float r, float squash)
+        {
+            for (int i = 0; i < _ring.positionCount; i++)
+            {
+                float a = Mathf.PI * 2f * i / _ring.positionCount;
+                _ring.SetPosition(i, new Vector3(c.x + Mathf.Cos(a) * r, c.y + Mathf.Sin(a) * r * squash, 0f));
+            }
+            _ring.enabled = true;
+            _ringOff = _t + 0.25f;
         }
 
         void OnDestroy()

@@ -36,6 +36,7 @@ namespace DipanMapEditor.UI
             new TableDef { Title = "靈獸", Table = SpiritFxDatabase.TableName, Kind = CustomVfxPreviewRig.Kind.Spirit, Apply = SpiritFxDatabase.LoadFromText },
             new TableDef { Title = "血球", Table = BloodSphereDatabase.TableName, Kind = CustomVfxPreviewRig.Kind.BloodSphere, Apply = BloodSphereDatabase.LoadFromText },
             new TableDef { Title = "血蓮花", Table = BloodLotusDatabase.TableName, Kind = CustomVfxPreviewRig.Kind.BloodLotus, Apply = BloodLotusDatabase.LoadFromText },
+            new TableDef { Title = "雷電巨掌", Table = ThunderPalmDatabase.TableName, Kind = CustomVfxPreviewRig.Kind.ThunderPalm, Apply = ThunderPalmDatabase.LoadFromText },
         };
 
         bool _loaded;
@@ -210,6 +211,19 @@ namespace DipanMapEditor.UI
                     float ls = NumField("大小", "blS", rig.LotusScale);
                     if (!Mathf.Approximately(ls, rig.LotusScale)) { rig.LotusScale = ls; rig.Restart(); }
                     GUILayout.Label("（＝武器 BulletScale：1 玩家版、2 夢境版；白圈＝花苞／三段的傷害範圍；夢境版請把鏡頭切「遊戲」）", _small);
+                    break;
+                }
+                case CustomVfxPreviewRig.Kind.ThunderPalm:
+                {
+                    foreach (int n in new[] { 1, 3 })
+                    {
+                        GUI.color = rig.PalmCount == n ? Color.cyan : Color.white;
+                        if (GUILayout.Button(n == 1 ? "一掌" : "三連拍", GUILayout.Width(60)) && rig.PalmCount != n) { rig.PalmCount = n; rig.Restart(); }
+                    }
+                    GUI.color = Color.white;
+                    float ps = NumField("大小", "tpS", rig.PalmScale);
+                    if (!Mathf.Approximately(ps, rig.PalmScale)) { rig.PalmScale = ps; rig.Restart(); }
+                    GUILayout.Label("（＝武器 BulletScale：1 玩家版、1.4 夢境版；白圈＝傷害範圍；請把鏡頭切「遊戲」）", _small);
                     break;
                 }
                 case CustomVfxPreviewRig.Kind.BloodSphere:

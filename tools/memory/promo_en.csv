@@ -3,6 +3,7 @@ SeriesId,Title,Name1,Name2,Name3,Label1X,Label1Y,Label2X,Label2Y,Label3X,Label3Y
 2,Bloodborn,Bloodseeker,Blood|Beast,Cain,452,452,1805,498,1112,100,,,,
 3,Feralborn,Werewolf,Lycaon,Fenrir,258,386,1692,232,868,100,,,,
 4,Gaiaborn,Gargoyle,Mountain Giant,Titan,640,250,,,,,,,,
+5,Spirit Root,Foundation,Nascent Soul,Divine Form,592,500,1800,530,1249,413,,,,
 7,Blazeborn,Dragon Thrall,Fafnir,Nidhogg,1255,405,,,,,72,600,,
 8,Swarmborn,Parasite,Ravager,Swarm Emperor,,,600,215,960,250,,,,
 9,Soulborn,Ghost Warden,Zhong Kui,Emperor of Fengdu,985,150,,,1370,202,,,,

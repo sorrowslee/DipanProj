@@ -305,6 +305,9 @@ public static class WeaponModeSpec
             // ── 血蓮花（2026-12-21 該隱專武「血花落」）──
             F(R, "LotusStyleID",   FieldKind.Int,   "定點法陣", "血蓮花樣式", "0", 0, 99999,
               ">0＝不放地面特效，改在滑鼠處開一朵血蓮花（BloodLotusTable 的 ID）：花苞＋三段綻放各打一次範圍傷害，開完兩層花瓣反向轉、一起射成直線子彈；大小 × 法陣大小（BulletScale）。有填時地面特效 ID 不用"),
+            // ── 雷電巨掌（2026-12-23 化神期專武「雷神驚蟄」）──
+            F(R, "PalmStyleID",    FieldKind.Int,   "定點法陣", "雷電巨掌樣式", "0", 0, 99999,
+              ">0＝不放地面特效，改在滑鼠處從天上拍下一隻雷電巨掌（ThunderPalmTable 的 ID）：拍到地上那一刻掌下的目標各受傷一次；大小 × 法陣大小（BulletScale）；連擊＝左右手交替連拍、落點自動左右擺開。有填時地面特效 ID 不用"),
 
             // ── 近戰 ──
             F(R, "MeleeAngle", FieldKind.Float, "近戰", "扇形總角度（度）", "100", 1f, 360f),
@@ -513,7 +516,7 @@ public static class WeaponModeSpec
 
         // 定點法陣
         M(d, WeaponMode.GroundCast, "定點法陣", "在滑鼠位置放一個地面特效（半徑／節拍走 GroundEffectTable，傷害用武器 Damage）")
-            .Eff("FireInterval").Req("GroundEffectID").Eff("Range").Eff("CastRingRadius", "CastCount", "LotusStyleID").Eff(Charge).Eff(Burst)
+            .Eff("FireInterval").Req("GroundEffectID").Eff("Range").Eff("CastRingRadius", "CastCount", "LotusStyleID", "PalmStyleID").Eff(Charge).Eff(Burst)
             .Eff("Damage", "HitEffectID", "BulletScale")
             .Lbl("GroundEffectID", "法陣（GroundEffectTable ID）").Lbl("Range", "施放距離").Lbl("BulletScale", "法陣大小（半徑與圖）");
 
