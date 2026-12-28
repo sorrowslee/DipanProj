@@ -141,13 +141,17 @@
             [
               16,
               7
+            ],
+            [
+              8,
+              7
             ]
           ],
           "params": {
-            "monsterId": "45",
+            "monsterId": "30|31|32|33",
             "deathFlag": "",
-            "spawnInterval": "8",
-            "maxAlive": "1",
+            "spawnInterval": "5",
+            "maxAlive": "9",
             "requireFlag": "startBornMonster_arena1",
             "startDisabled": false
           }

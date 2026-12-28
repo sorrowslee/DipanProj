@@ -83,7 +83,7 @@
 | `bloodline:32` 芬里爾 | 103 | 狼神親臨，那群小狼崽子可要樂壞了。 |
 | `series:3` 狂族 1、2 階 | 102 | 帶著這身狼血去？呵呵……他們會把你當成自己人喔。 |
 | `bloodline:152` 維達爾 | 105 | 連沉默之神也要去蹚這渾水？呵呵……那兩族可要坐立難安了。 |
-| `series:15` 獵魔人／凡赫辛 | 104 | 這任務對你而言九死一生，要不要考慮一下？（作者範例原句） |
+| `series:15` 守夜人／凡赫辛 | 104 | 這任務對你而言九死一生，要不要考慮一下？（作者範例原句） |
 
 **加新劇本的血統台詞**：DramaTable 開一列 Type 2 ＋ DramaTalkTable 一句（`邪佛`、`Main/Talk/Buddha/Buddha_normal`、右 `Actor_Normal`、聚光 1、`lang:<id>`）＋ LanguageTable 13xxx，再把 `條件=dramaId` 加進該劇本的 `BuddhaLines`。
 

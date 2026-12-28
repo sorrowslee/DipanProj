@@ -815,6 +815,8 @@ public class PlayerController : MonoBehaviour, IDamageable
                 return true;
             case WeaponMode.Spirit:
                 return weapon.SpiritFxID > 0 && SpiritFxDatabase.Get(weapon.SpiritFxID) != null;
+            case WeaponMode.RainCloud:
+                return _vfxManager != null && Dipan.Vfx.RainCloudDatabase.Get(weapon.Recipe.RainStyleID) != null;
             case WeaponMode.Overhead:
             {
                 float range = weapon.Recipe.Data != null ? weapon.Recipe.Data.BeamRange : RecipeEntry.OverheadDefaultRange;
@@ -1651,6 +1653,19 @@ public class PlayerController : MonoBehaviour, IDamageable
             return true;
         }
 
+        // 雨雲（應龍專武「應龍淚」，2026-12-28）：不發射子彈、不需要 BulletPrefab。冷卻＝FireInterval，從施放算起。
+        // 樣式沒填／表裡沒這列 ⇒ 不扣魔、不進冷卻。
+        if (weapon.Recipe.Mode == WeaponMode.RainCloud)
+        {
+            var rainStyle = Dipan.Vfx.RainCloudDatabase.Get(weapon.Recipe.RainStyleID);
+            if (rainStyle == null || _vfxManager == null) return false;
+            if (!burstShot && _stats != null && !_stats.TrySpendMana(weapon.ManaCost)) return false;
+            TrySpawnFireEffect(weapon, AimDirectionToMouse());
+            ShootRainCloud(weapon, rainStyle);
+            AfterShot(weapon, burstShot);
+            return true;
+        }
+
         // 頭頂投彈（饕餮印）：範圍內畫面中的每隻敵怪頭上冒出投彈者、吐炸彈追著牠落下。全在 OverheadDrop（玩家怪物共用）。
         // 範圍內沒有怪 ⇒ 不扣魔、不進冷卻（按著不放會每幀再試，有怪走進來就馬上放）。
         // 連擊（同一批投彈者連吐幾輪）由 OverheadDrop 自己排程，所以這裡不走 AfterShot 的連擊——直接起冷卻。
@@ -1882,8 +1897,60 @@ public class PlayerController : MonoBehaviour, IDamageable
         fx.Impact += (c, r, squash) => GroundEllipseHit(firedWeapon, c, r, squash, DamageType.Lightning);
     }
 
-    // 俯視橢圓範圍內每個 IDamageable 各吃一次武器 Damage（血蓮花每一段、雷電巨掌每一掌共用）
-    private void GroundEllipseHit(WeaponData weapon, Vector2 c, float r, float squash, DamageType type = DamageType.Physical)
+    // ── 雨雲（2026-12-28 應龍專武「應龍淚」；畫面在 DipanVfx RainCloudFx，說明 readme/DIPAN_VFX.md §4i、RECIPE_DESCRIBE〈RainCloud〉）──
+    // 下雨期間每 DotInterval 秒，雨區內每個目標吃一次武器 Damage；變慢＝配方 StatusLv（減速），走一般命中的狀態流程。
+    // 平常停在原地，配方或珠子有追蹤時才飄去追畫面裡最近的怪（作者 2026-12-28 定，同夜鴉風暴原本的規則）。
+    // 同時最多兩片：再放就讓最舊的提早收雨（好幾片疊在一起會看不清楚，也比較吃效能）。
+    private const int MaxRainClouds = 2;
+    private readonly List<Dipan.Vfx.RainCloudFx> _rainClouds = new List<Dipan.Vfx.RainCloudFx>();
+
+    private void ShootRainCloud(WeaponData weapon, Dipan.Vfx.RainCloudData style)
+    {
+        ProjectileData recipe = weapon.Recipe.Data;
+        Vector2 o = transform.position;
+        float rng = recipe.BeamRange > 0f ? recipe.BeamRange : 8f;
+        Vector2 at = o + Vector2.ClampMagnitude(AimWorldPoint() - o, rng);
+        float seconds = recipe.LifeTime > 0f ? recipe.LifeTime : 3f;
+        var fx = _vfxManager.SpawnRainCloud(style, at, weapon.BulletScale, seconds, recipe.DotInterval);
+        if (fx == null)
+        {
+            Debug.LogWarning($"雨雲 '{weapon.Name}'：烏雲圖或 shader 載不到，這一次不會下雨也不會造成傷害。");
+            return;
+        }
+
+        _rainClouds.RemoveAll(r => r == null || !r.IsRaining);
+        while (_rainClouds.Count >= MaxRainClouds) { _rainClouds[0].Stop(); _rainClouds.RemoveAt(0); }
+        _rainClouds.Add(fx);
+
+        WeaponData firedWeapon = weapon;
+        fx.HitTick += (c, r, squash) =>
+        {
+            if (this == null) { fx.Stop(); return; }   // 施放者沒了：收雨、不再傷人
+            GroundEllipseHit(firedWeapon, c, r, squash, DamageType.Physical, fx.Splash);
+        };
+
+        if (!recipe.HasHoming || recipe.HomingTurnSpeed <= 0f) return;
+        fx.MoveSpeed = style.FollowSpeed * recipe.HomingTurnSpeed / 60f;
+        LayerMask layers = EnemyLayer;
+        Transform target = null;
+        MonsterController targetMc = null;
+        float nextPick = 0f;
+        fx.Target = from =>
+        {
+            if (Time.time >= nextPick)
+            {
+                nextPick = Time.time + 0.25f;
+                target = SpiritStrike.FindNearestInView(from, layers);
+                targetMc = target != null ? target.GetComponentInParent<MonsterController>() : null;
+            }
+            if (target == null || (targetMc != null && targetMc.IsDead)) return null;
+            return (Vector2)target.position;
+        };
+    }
+
+    // 俯視橢圓範圍內每個 IDamageable 各吃一次武器 Damage（血蓮花每一段、雷電巨掌每一掌、雨雲每一跳共用）。
+    // onHitAt＝打中時把那個位置回報出去（雨雲拿去濺水花）
+    private void GroundEllipseHit(WeaponData weapon, Vector2 c, float r, float squash, DamageType type = DamageType.Physical, System.Action<Vector2> onHitAt = null)
     {
         if (this == null || weapon == null || r <= 0f) return;
         Collider2D[] hits = Physics2D.OverlapCircleAll(c, r, EnemyLayer | EnvLayer);
@@ -1907,6 +1974,7 @@ public class PlayerController : MonoBehaviour, IDamageable
             Vector2 dir = body - c;
             dir = dir.sqrMagnitude > 0.0001f ? dir.normalized : Vector2.up;
             CombatSystem.Apply(gameObject, component.gameObject, GmWeapons.DamageAgainst(weapon, component.gameObject), dir, type);
+            onHitAt?.Invoke(body);
             if (weapon.HitEffectID > 0)
                 TrySpawnHitEffect(weapon, mc != null ? body : col.ClosestPoint(c), IsOnEnemyLayer(component.gameObject), null,
                                   Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);

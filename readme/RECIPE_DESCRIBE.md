@@ -13,11 +13,13 @@
 
 ---
 
+> **2026-12-28**：加 **`Mode=RainCloud` 雨雲**（應龍專武「應龍淚」）＋新欄 **`RainStyleID`**（CSV 現為 82 欄，加在表頭最後，既有列留空），見 [§3 RainCloud 雨雲](#raincloud-雨雲)。⏳ 已編譯、未實測。
+
 ## 0. 先懂這五件事
 
 > **不想手填 CSV？用 [武器工坊](WEAPON_WORKBENCH.md)**（Unity `Project Tools → 武器工坊`）：選外型、選模式、只顯示有效欄、名稱下拉、範圍提示，Play 中立刻射出去看，滿意再存回 CSV。本文是欄位的意義與規則，工坊畫的每一欄都從同一份 `WeaponModeSpec` 來。
 
-1. **一列一種模式**：`Mode` 欄決定這列是什麼武器（一般子彈／環繞／拋物線／雷射／佛光／連鎖／落雷／召喚／法陣／近戰／突進／骨牢／迴旋／浮游／掃射／頭頂投彈），**留空＝一般子彈**。一列只能一種，互斥由結構保證，不會再有「兩個旗標都填 1 看程式先判哪個」的事。
+1. **一列一種模式**：`Mode` 欄決定這列是什麼武器（一般子彈／環繞／拋物線／雷射／佛光／連鎖／落雷／召喚／法陣／近戰／突進／骨牢／迴旋／浮游／掃射／頭頂投彈／靈獸／雨雲），**留空＝一般子彈**。一列只能一種，互斥由結構保證，不會再有「兩個旗標都填 1 看程式先判哪個」的事。
 2. **每種模式只吃它那幾欄**：其餘欄位就算填了也**不會被讀**（不只是警告——`RecipeEntry.FromFields` 根本不讀無效欄），Console 會在載入時印 `[RecipeTable] 配方 N：「X」對某模式無效，會被忽略`。哪些欄對哪個模式有效的**唯一真相是程式 `Assets/Scripts/Weapon/WeaponModeSpec.cs`**——本文的表是從它抄出來的；兩者不一致時以程式為準並回來修文件。
 3. **空白＝預設值**：不再有必填的數值欄。每欄的預設寫在下面總覽表；只有「本體必填」（佛光／法陣的 `GroundEffectID`、召喚的 `SummonIds`）缺了會印 Error。
 4. **欄位依名字讀、不依位置**：解析器讀第一列表頭（括號前的名字），所以欄位可以任意重排、中間插新欄；表頭括號裡的說明隨你改。`#` 開頭整列是註解。
@@ -31,7 +33,7 @@
 |---|---|---|---|---|
 | **通用** | `ID` | 整數 | — | 配方唯一識別碼，武器表用 `RecipeID` 引用 |
 | | `Name` | 字串 | — | 只給人看，程式不讀 |
-| | `Mode` | 列舉 | Normal | `Normal`／`Orbital`／`Parabolic`／`Laser`／`Aura`／`Chain`／`SkyStrike`／`Summon`／`GroundCast`／`Melee`／`Dash`／`Cage`／`Boomerang`／`Familiar`／`Sweep`／`Overhead`／`Spirit`（不分大小寫，也接受中文名） |
+| | `Mode` | 列舉 | Normal | `Normal`／`Orbital`／`Parabolic`／`Laser`／`Aura`／`Chain`／`SkyStrike`／`Summon`／`GroundCast`／`Melee`／`Dash`／`Cage`／`Boomerang`／`Familiar`／`Sweep`／`Overhead`／`Spirit`／`RainCloud`（不分大小寫，也接受中文名） |
 | | `FireInterval` | 小數 | 0.3 | 發射間隔（秒）；Laser／Aura 無效（按住就在）；Summon＝召喚冷卻 |
 | **子彈本體** | `Speed` | 小數 | 15 | 飛行速度（世界單位/秒）；Orbital＝繞圈的切線速度 |
 | | `Radius` | 小數 | 0.1 | 打怪的判定半徑；Laser 改用武器表 `BeamWidth`。**不影響撞牆**（2026-12-23：撞牆看子彈中心；只有會對牆反彈的才用整顆半徑），調大不會讓它在窄處更容易撞牆 |
@@ -154,6 +156,8 @@
 **Familiar（浮游）** 也沒放進寬表（2026-10-01 新增）。子彈吃的跟 **Normal 一樣**（`Speed`／`Radius`／`LifeTime`／穿透／反彈／追蹤／分裂／命中附加／平行），另外吃 `Range`（索敵半徑）、`OrbitalRadius`／`OrbitalCount`（本體軌道與數量）；**集氣與連擊無效**（兩者都綁「扣扳機」，這個模式沒有扳機）。武器表多吃本體三欄 `FamiliarVfxId`（**必填**）／`FamiliarSize`／`FamiliarSpin`，其餘同 Normal。
 
 **Spirit（靈獸）** 也沒放進寬表（2026-11-19 新增）。配方只吃 `FireInterval`／`Speed`（游速）／`LifeTime`（游幾秒）／`HomingLv`（追畫面裡最近的怪）／`DotInterval`（同一隻怪多久被咬一次）／`SplitLv`／`SpreadSpacing`／`SpreadMaxAngle`（一次幾隻、扇形出發）；武器表吃 `Damage`／`HitEffectID`／`HitEffectEnemyOnly`／`BulletScale`（大小）／`FireEffectID`，**`SpiritFxID` 必填**。見 [§3 Spirit 靈獸](#spirit-靈獸)。
+
+**RainCloud（雨雲）** 也沒放進寬表（2026-12-28 新增）。配方只吃 `FireInterval`／`LifeTime`（雨下幾秒）／`DotInterval`（傷害節拍）／`HomingLv`／`Range`（施放距離）／通用的 `StatusLv`，**`RainStyleID` 必填**；武器表吃 `Damage`／`HitEffectID`／`BulletScale`／`FireEffectID`。見 [§3 RainCloud 雨雲](#raincloud-雨雲)。
 
 **武器表（WeaponTable）欄位** 也依模式分：`Damage` 除 Summon 外都吃；子彈外觀（`WeaponSpritePath`…`AnimFPS`）只有 Normal／Orbital／Parabolic，`BulletScale`（施放大小）另外也給 Aura／SkyStrike／GroundCast／Melee／Dash（範圍與視覺一起放大）；光束外觀（`BeamFxID`／`BeamWidth`）是 Laser／Chain／SkyStrike／Sweep（Laser 另有 `LaserStyle`＝黑色雷射，有填就不看 BeamFxID，見 [LASER.md](LASER.md)〈黑色雷射 LaserStyle〉）；靈獸外觀 `SpiritFxID` 只有 Spirit（必填）；`TrailEffectID` 是 Normal／Orbital／Parabolic／Laser；`SummonEffectID` 只有 Summon；`ID`／`Name`／`RecipeID`／`ManaCost`／`FireEffectID` 通用。
 
@@ -409,6 +413,23 @@ ID=93 Name=路西法之怒 Mode=Sweep FireInterval=1 BlockedByEnvironment=0 Spli
 ID=94 Name=饕餮印 Mode=Overhead FireInterval=1 SplitLv=2 Range=18 AreaRadius=1.2 FlightTime=0.35 LandingScatterRadius=0.7   （MaxTargets、DropStagger 留空＝不限、0.4；SplitLv 2＝每隻幽靈吐 3 顆，2026-11-12 作者要震撼感）
 武器 79 饕餮印：Damage=6 ManaCost=0 WeaponSpritePath=Weapon/single/weapon_bomb（借火焰拋擲彈的炸彈）BulletScale=1.5 HitEffectID=61（饕餮印爆炸＝Explosions/stylized_explosion_006 blue＋冷藍套色，2026-11-12 作者在特效預覽器挑的；原本借的 1 號爆炸作者嫌太糟）DropperStyle=TaotieInk DropperSize=1.8（2026-11-12 作者實機：1.1 看不清楚）
 道具 79 饕餮印（法印）：EquipSlot=Weapon WeaponID=79 IconPath=UI/Icons/Equipment/icon_taotieseal
+```
+
+### RainCloud 雨雲
+（2026-12-28 新增，應龍專武「應龍淚」。⏳ 已編譯、未實測）
+
+在滑鼠處（離自己超過 `Range`〔空＝8〕就拉回邊緣）上方聚起一片烏雲，下 `LifeTime` 秒（空＝3）的雨；雨區（俯視橢圓）內的每個目標每 `DotInterval` 秒（空＝**0.3**）各吃一次武器 `Damage`。
+
+- **樣式** `RainStyleID`（必填）＝DipanVfx 的 RainCloudTable（雨區大小、雨勢、聚雲散雲時間，[DIPAN_VFX.md](DIPAN_VFX.md) §4i）。沒填或表裡沒有 ⇒ 按了沒反應（不扣魔、不進冷卻）。
+- **變慢**用配方的 `StatusLv`（`減速:5`＝−40%、3 秒，雨裡一直刷新；頭目免疫），不是另外寫的。
+- **追蹤**：平常停在原地；`HomingLv`>0（配方或追蹤珠）才飄去追畫面裡最近的活怪，速度＝追蹤轉速 ÷60 × 樣式表 `FollowSpeed`（lv1＝1.2、lv5＝3.6 單位/秒）。雲在天上，不管牆。
+- **冷卻**＝`FireInterval`，從施放算起；**同時最多兩片**，再放就讓最舊的提早收雨。
+- 能力珠：須彌→雨區與雲、疾發→冷卻與傷害節拍、遠射→雨下更久＋放更遠、追蹤→會追怪、銳利→傷害。刻意不吃：集氣、連擊、分裂。
+- 目前只有玩家放（`PlayerController.ShootRainCloud`）。
+
+```
+ID=117 Name=應龍淚 Mode=RainCloud FireInterval=2.0 Range=9 StatusLv=減速:5 RainStyleID=1
+武器 111 應龍淚：Damage=10 ManaCost=14；112 應龍淚(夢境)／918 測試：Damage=30 ManaCost=0 BulletScale=2.8（同一個配方）
 ```
 
 ### Spirit 靈獸

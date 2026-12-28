@@ -102,10 +102,10 @@ characters/blazeborn/thrall/attack,-6.8,54,94,auto,25,256,256,
 characters/blazeborn/thrall/dead,-5,76.2,148,auto,9,256,256,幀數 9→25 已重算
 characters/blazeborn/thrall/idle,1.2,53.5,88,auto,19,256,256,
 characters/blazeborn/thrall/walk,0.8,56,96,auto,21,256,256,
-characters/cloudborn/chiwen/attack,-1.8,49.5,150,auto,25,256,256,
-characters/cloudborn/chiwen/dead,-19.5,70,155,auto,9,256,256,幀數 9→25 已重算
-characters/cloudborn/chiwen/idle,-1,47.5,86,manual,18,256,256,2026-09-13 手改：auto 的 -25.4 是拖地的尾巴／衣襬／翅膀被當成第二隻腳。離線量「剪影上 55% 的重心」（站姿角色的腳在軀幹正下方）得 -0.7，與已驗證的 base/thrall/jiao 同一水準；同批六個角色的身體重心全部落在 ±6 內，證明錨點本來就該接近 0。attack(-1.8) 本來就正常，沒動
-characters/cloudborn/chiwen/walk,-1,51,90,manual,12,256,256,2026-09-13 手改：auto 的 -19 是拖地的尾巴／衣襬／翅膀被當成第二隻腳。離線量「剪影上 55% 的重心」（站姿角色的腳在軀幹正下方）得 -0.7，與已驗證的 base/thrall/jiao 同一水準；同批六個角色的身體重心全部落在 ±6 內，證明錨點本來就該接近 0。對齊 idle
+characters/cloudborn/chiwen/attack,1,62,130,manual,20,256,256,2026-12-28 新螭吻；auto(-1.2/62/162) 寬度含伸直的手與尾巴→對齊 idle 稍寬
+characters/cloudborn/chiwen/dead,1.5,80.2,165,auto,25,256,256,2026-12-28 新螭吻序列圖重算（shadow_anchor.py）
+characters/cloudborn/chiwen/idle,0,62,120,manual,20,256,256,2026-12-28 新螭吻（同日 idle 重做 22→20 張，腳的位置沒變）；auto(-5.5/68.7/145) 被垂到腳邊的手爪與尾巴帶偏→手量兩腳中點與腳底、寬＝不含尾巴的身寬
+characters/cloudborn/chiwen/walk,0,62,120,manual,25,256,256,2026-12-28 新螭吻；auto(-11/67.5/161) 同 idle→對齊 idle
 characters/cloudborn/jiao/attack,-2.2,53,80,auto,25,256,256,
 characters/cloudborn/jiao/dead,-11.5,68.6,137,auto,9,256,256,幀數 9→25 已重算
 characters/cloudborn/jiao/idle,-0.5,52,76,auto,15,256,256,

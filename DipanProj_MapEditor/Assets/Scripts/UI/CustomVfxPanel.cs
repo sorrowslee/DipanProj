@@ -37,6 +37,7 @@ namespace DipanMapEditor.UI
             new TableDef { Title = "血球", Table = BloodSphereDatabase.TableName, Kind = CustomVfxPreviewRig.Kind.BloodSphere, Apply = BloodSphereDatabase.LoadFromText },
             new TableDef { Title = "血蓮花", Table = BloodLotusDatabase.TableName, Kind = CustomVfxPreviewRig.Kind.BloodLotus, Apply = BloodLotusDatabase.LoadFromText },
             new TableDef { Title = "雷電巨掌", Table = ThunderPalmDatabase.TableName, Kind = CustomVfxPreviewRig.Kind.ThunderPalm, Apply = ThunderPalmDatabase.LoadFromText },
+            new TableDef { Title = "雨雲", Table = RainCloudDatabase.TableName, Kind = CustomVfxPreviewRig.Kind.RainCloud, Apply = RainCloudDatabase.LoadFromText },
         };
 
         bool _loaded;
@@ -224,6 +225,14 @@ namespace DipanMapEditor.UI
                     float ps = NumField("大小", "tpS", rig.PalmScale);
                     if (!Mathf.Approximately(ps, rig.PalmScale)) { rig.PalmScale = ps; rig.Restart(); }
                     GUILayout.Label("（＝武器 BulletScale：1 玩家版、1.4 夢境版；白圈＝傷害範圍；請把鏡頭切「遊戲」）", _small);
+                    break;
+                }
+                case CustomVfxPreviewRig.Kind.RainCloud:
+                {
+                    rig.RainFollow = GUILayout.Toggle(rig.RainFollow, "追人形", GUILayout.Width(64));
+                    float rs = NumField("大小", "rcS", rig.RainScale);
+                    if (!Mathf.Approximately(rs, rig.RainScale)) { rig.RainScale = rs; rig.Restart(); }
+                    GUILayout.Label("（＝武器 BulletScale：1 玩家版、2.8 夢境版；白圈＝傷害範圍，每閃一次扣一下；請把鏡頭切「遊戲」）", _small);
                     break;
                 }
                 case CustomVfxPreviewRig.Kind.BloodSphere:

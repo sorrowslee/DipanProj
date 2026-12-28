@@ -30,6 +30,8 @@ public class VfxManager : MonoBehaviour
     public TextAsset BloodLotusCSV;
     [Tooltip("雷電巨掌設定表 Assets/Data/ThunderPalmTable.csv（化神期專武「雷神驚蟄」：滑鼠處從天上拍下一隻雷電織成的巨掌，見 readme/DIPAN_VFX.md §4h）")]
     public TextAsset ThunderPalmCSV;
+    [Tooltip("雨雲設定表 Assets/Data/RainCloudTable.csv（應龍專武「應龍淚」：滑鼠處上方聚一片烏雲下雨，見 readme/DIPAN_VFX.md §4i）")]
+    public TextAsset RainCloudCSV;
 
     [Header("Sorting（所有 VFX 共用此排序設定）")]
     public string SortingLayerName = "Default";
@@ -65,6 +67,8 @@ public class VfxManager : MonoBehaviour
         if (bloodLotus != null) BloodLotusDatabase.LoadFromText(bloodLotus);
         var thunderPalm = LoadTable(ThunderPalmCSV, "ThunderPalmTable", "Thunder Palm CSV");
         if (thunderPalm != null) ThunderPalmDatabase.LoadFromText(thunderPalm);
+        var rainCloud = LoadTable(RainCloudCSV, "RainCloudTable", "Rain Cloud CSV");
+        if (rainCloud != null) RainCloudDatabase.LoadFromText(rainCloud);
     }
 
     /// <summary>DipanVfx 的設定表（2026-11-17 地刺、2026-11-18 火焰／地上燃燒）。
@@ -117,6 +121,13 @@ public class VfxManager : MonoBehaviour
     /// </summary>
     public ThunderPalmFx SpawnThunderPalm(ThunderPalmData style, Vector2 pos, float scale, bool leftHand)
         => ThunderPalmFx.Spawn(style, pos, scale, leftHand, SortingLayerName, SortingOrder, GroundEffectOrder);
+
+    /// <summary>
+    /// 在 <paramref name="pos"/> 上方聚一片雨雲（DipanVfx，2026-12-28）。雨與雲用全域特效排序（蓋在角色上面）、雲影與積水貼地。
+    /// 傷害由呼叫端掛 <see cref="RainCloudFx.HitTick"/>。
+    /// </summary>
+    public RainCloudFx SpawnRainCloud(RainCloudData style, Vector2 pos, float scale, float rainSeconds, float tick)
+        => RainCloudFx.Spawn(style, pos, scale, rainSeconds, tick, SortingLayerName, SortingOrder, GroundEffectOrder);
 
     const int GroundEffectOrder = 8;   // = GroundEffectInstance.GroundEffectSortingOrder（地面特效層）
 

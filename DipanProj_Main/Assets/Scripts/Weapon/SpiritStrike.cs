@@ -111,7 +111,7 @@ public class SpiritStrike : MonoBehaviour
         if (_beast.Target != null)
         {
             _retarget -= dt;
-            if (_retarget <= 0f) { _retarget = RetargetInterval; _target = FindTarget(_beast.Motion.Head); }
+            if (_retarget <= 0f) { _retarget = RetargetInterval; _target = FindNearestInView(_beast.Motion.Head, _ctx.TargetLayers); }
         }
 
         _tick += dt;
@@ -120,8 +120,8 @@ public class SpiritStrike : MonoBehaviour
         HitAlongBody();
     }
 
-    /// <summary>畫面裡（主相機可見範圍）離 <paramref name="from"/> 最近的活怪。</summary>
-    Transform FindTarget(Vector2 from)
+    /// <summary>畫面裡（主相機可見範圍）離 <paramref name="from"/> 最近的活怪。雨雲（應龍淚）的追蹤也用這支。</summary>
+    public static Transform FindNearestInView(Vector2 from, LayerMask layers)
     {
         var cam = Camera.main;
         float r = cam != null && cam.orthographic ? cam.orthographicSize * Mathf.Max(1f, cam.aspect) * 1.2f : 15f;
@@ -131,7 +131,7 @@ public class SpiritStrike : MonoBehaviour
             float h = cam.orthographicSize * 2f, w = h * cam.aspect;
             view = new Rect(cam.transform.position.x - w * 0.5f, cam.transform.position.y - h * 0.5f, w, h);
         }
-        Collider2D[] cols = Physics2D.OverlapCircleAll(from, r, _ctx.TargetLayers);
+        Collider2D[] cols = Physics2D.OverlapCircleAll(from, r, layers);
         float best = float.MaxValue; Transform bestT = null;
         for (int i = 0; i < cols.Length; i++)
         {

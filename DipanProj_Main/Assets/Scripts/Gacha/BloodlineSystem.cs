@@ -9,7 +9,7 @@ namespace Dipan.Gacha
     /// 血統的執行期系統：把「本世血統」套到玩家身上，並處理喝血統藥劑（含系列起始與逐階進階）。
     ///
     /// 規則（拍板的設計，見 readme/BLOODLINE.md）：
-    ///   1. 血統分「系列」，一個系列有三階（例：殭屍 → 毛殭 → 旱魃）。系列與階段的對應在
+    ///   1. 血統分「系列」，一個系列有三階（例：殭屍系列＝遊屍 → 毛殭 → 旱魃）。系列與階段的對應在
     ///      <see cref="BloodlineSeriesTable"/>（表A）；每一階長什麼樣、數值多少在 <see cref="BloodlineTable"/>（表B）。
     ///   2. **系列起始藥劑**（ItemTable 的 BloodlineID 指到某系列第一階）：本世只能喝一次，
     ///      喝完就鎖死系列，不能再改吃別的系列。
@@ -915,6 +915,15 @@ namespace Dipan.Gacha
                 wolf.SetStyle(def.WolfStyle);
             }
             else if (wolf != null) wolf.SetStyle(null);
+
+            // ㉑ 潭底龍影（站定幾秒後腳下擴開深潭、龍在水底繞圈，每隔一陣子巨龍浮上來睜金眼；一走路／攻擊就收掉；應龍，2026-12-28）
+            var dragonPool = go.GetComponent<BloodlineDragonPool>();
+            if (!string.IsNullOrEmpty(def.DragonPoolStyle))
+            {
+                if (dragonPool == null) dragonPool = go.AddComponent<BloodlineDragonPool>();
+                dragonPool.SetStyle(def.DragonPoolStyle);
+            }
+            else if (dragonPool != null) dragonPool.SetStyle(null);
         }
     }
 }

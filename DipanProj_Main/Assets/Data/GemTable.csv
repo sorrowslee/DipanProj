@@ -58,4 +58,4 @@ GemID,Name,Calc,Attribute,Target,Lv1,PerLv,MaxLv,Icon,BaseColor,Note,StatusID,Tr
 #   全身等級相加（裝備內建效果＋珠子＋血統 Effects）後的總等級＝那把被動武器每次出手射幾道（lv1 一道、lv2 兩道…；MaxLv 最多填 16）。Lv1／PerLv 程式不讀（必填欄所以填 1）。不進隨機骰池。
 # PassiveWeaponID ＝ WeaponTable 的 ID（必須是被動型模式，目前＝Familiar 浮游）。舊列留空＝不是被動武器效果。
 # Target 2026-12-03 改制：珠子跟著部位走——Recipe／Weapon 只能在武器、Player 只能在胸甲手套、Support 只能在鞋子、Jewelry 只能在護身符戒指（見 readme/EQUIPMENT.md §2.4）。上面 Target 那行註解寫的「珠寶也可以」已經不適用。
-40,應龍水珠,Level,PassiveWeapon,Jewelry,1,1,16,,,帶著被動武器「應龍水珠」（WeaponTable 72）。等級＝每次出手射幾道。應龍護身符 503 內建 lv1、應龍血統 62 自帶 lv1,,,,,72
+40,應龍水珠,Level,PassiveWeapon,Jewelry,1,1,16,,,帶著被動武器「應龍水珠」（WeaponTable 72）。等級＝每次出手射幾道。應龍護身符 503 內建 lv1（應龍血統 62 的自帶 2026-12-28 移除）,,,,,72

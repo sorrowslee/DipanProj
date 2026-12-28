@@ -81,6 +81,7 @@ public static class PlayModeStaticReset
         BloodSphereDatabase.ResetForPlayMode();
         BloodLotusDatabase.ResetForPlayMode();    // 血蓮花設定表（BloodLotusFx 不放池、播完自毀）   // 血球設定表（BloodSphereFx 不放池、播完自毀，沒有靜態狀態要清）
         ThunderPalmDatabase.ResetForPlayMode();   // 雷電巨掌設定表（ThunderPalmFx 不放池、播完自毀）
+        RainCloudDatabase.ResetForPlayMode();     // 雨雲設定表（RainCloudFx 不放池、播完自毀）
         VfxAssets.ResetForPlayMode();
         PlayerBind.ResetForPlayMode();
         Dipan.UI.UIManager.ResetMenuLocksForPlayMode();

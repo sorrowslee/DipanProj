@@ -52,9 +52,10 @@
 | `Runtime/BloodSphere/BloodSphereData.cs`、`BloodSphereFx.cs` | 血統變身的血球（＋殘紅，§4f） |
 | `Runtime/BloodLotus/BloodLotusData.cs`、`BloodLotusFx.cs` | 血蓮花（該隱專武「血花落」，§4g） |
 | `Runtime/ThunderPalm/ThunderPalmData.cs`、`ThunderPalmSim.cs`、`ThunderPalmFx.cs`、`ThunderPalmShape.cs` | 雷電巨掌（化神期專武「雷神驚蟄」，§4h）：表／每一刻的計算／貼到 Renderer／手的骨頭與輪廓座標 |
+| `Runtime/RainCloud/RainCloudData.cs`、`RainCloudFx.cs` | 雨雲（應龍專武「應龍淚」，§4i） |
 | `Runtime/VfxEmbers.cs` | 火星粒子（一個元件管全部，上限 400 顆） |
-| `Runtime/Resources/Shaders/` | `GroundSpike`、`DipanFlame`、`DipanScorch`、`DipanGlowDot`、`DipanFireball`、`DipanShockRing`、`DipanPortalPool`、`DipanLightBeam`、`DipanBeam`、`DipanArc`、`DipanBeamOrb`、`DipanSpiritBody`、`DipanAddSprite`、`DipanBloodSphere`、`DipanSilhouetteTint`、`DipanLavaPillar`／`DipanLavaPool`／`DipanLavaFlash`／`DipanLavaSpray`（＋共用 `DipanLavaCommon.cginc`）、`DipanBloodLotus`、`DipanPalmHand`／`DipanPalmGround`／`DipanPalmArc`／`DipanPalmGlow`（＋共用 `DipanPalmCommon.cginc`）（放 Resources 底下 ⇒ 打包一定帶進去、`Shader.Find` 找得到） |
-| 主遊戲 `Assets/Data/FlameTable.csv`、`GroundFireTable.csv`、`GroundSpikeTable.csv`、`ExplosionTable.csv`、`TeleportFxTable.csv`、`BeamFxTable.csv`、`SpiritFxTable.csv`、`BloodSphereTable.csv`、`BloodLotusTable.csv`、`ThunderPalmTable.csv` | 設定表（MainScene 的 VfxManager 十欄都已拖好） |
+| `Runtime/Resources/Shaders/` | `GroundSpike`、`DipanFlame`、`DipanScorch`、`DipanGlowDot`、`DipanFireball`、`DipanShockRing`、`DipanPortalPool`、`DipanLightBeam`、`DipanBeam`、`DipanArc`、`DipanBeamOrb`、`DipanSpiritBody`、`DipanAddSprite`、`DipanBloodSphere`、`DipanSilhouetteTint`、`DipanLavaPillar`／`DipanLavaPool`／`DipanLavaFlash`／`DipanLavaSpray`（＋共用 `DipanLavaCommon.cginc`）、`DipanBloodLotus`、`DipanPalmHand`／`DipanPalmGround`／`DipanPalmArc`／`DipanPalmGlow`（＋共用 `DipanPalmCommon.cginc`）、`DipanRainGround`／`DipanRainWater`／`DipanRainFall`／`DipanRainCloud`／`DipanRainSplash`（＋共用 `DipanRainCommon.cginc`）（放 Resources 底下 ⇒ 打包一定帶進去、`Shader.Find` 找得到） |
+| 主遊戲 `Assets/Data/FlameTable.csv`、`GroundFireTable.csv`、`GroundSpikeTable.csv`、`ExplosionTable.csv`、`TeleportFxTable.csv`、`BeamFxTable.csv`、`SpiritFxTable.csv`、`BloodSphereTable.csv`、`BloodLotusTable.csv`、`ThunderPalmTable.csv`、`RainCloudTable.csv` | 設定表（MainScene 的 VfxManager 十一欄都已拖好） |
 | 主遊戲 `Resources/VfxEffects/Explosion/fireball_1~6.png` | 爆炸火球雲（白色＋alpha＝密度，置中、Full Rect、不壓縮），火球與黑煙共用 |
 | 主遊戲 `Resources/VfxEffects/Flame/flame_1~6.png` | 火焰形狀（白色＋alpha＝熱度，pivot＝根部 `(0.5, 0.075)`、Full Rect、不壓縮） |
 | 主遊戲 `Resources/VfxEffects/GroundFire/scorch.png`、`scorch_glow.png` | 焦土本體（RGB＋alpha）／裂紋餘燼遮罩（只用 alpha），同尺寸 512 |
@@ -453,6 +454,33 @@ shader 用 glslang 的 HLSL 前端（`glslangValidator -V -D`，UnityCG 用替�
 
 ---
 
+## 4i. 雨雲（RainCloudTable，2026-12-28）
+
+應龍專武「應龍淚」（武器 111 玩家版／112 夢境版／918 測試，配方 117 `Mode=RainCloud`＋`RainStyleID 1`，見 RECIPE_DESCRIBE〈RainCloud〉、BLOODLINE §5d）。
+作者要的是「上方出現雲層、快速降下大雨籠罩敵人」；**只有雲和雨**——第一版有龍在雲裡游、最後龍臉睜眼加一波重砸與水浪，作者認為規格太高、會讓其他三階武器失色，全部拿掉；雨量也從第一版調小（「小雨版」）。
+
+### 組成（`RainCloudFx`，一片雲一個物件，播完自毀）
+
+| 部分 | 做法 |
+|---|---|
+| 地面 | 方片＋`Custom/DipanRainGround`（乘法）：雲影把地板壓暗＋積水範圍的地板染深。排序 8 |
+| 水面 | `Custom/DipanRainWater`：波光、漣漪、每滴雨落地的水花（會跟著那滴雨的落點）。排序 8 |
+| 雨 | `Custom/DipanRainFall`：斜著落的水絲＋整片水幕＋貼地水霧。蓋在角色上（22000） |
+| 雲 | `Custom/DipanRainCloud`：同一張烏雲圖疊四團（左右翻、大小不同），聚攏時從兩側滑進來、平常用「兩相位流動」一直往外翻、散去時雜訊從邊緣啃掉。雲心往左偏一點（上風處），雨才會斜著剛好落進雨區 |
+| 打中敵人 | `Custom/DipanRainSplash`：14 滴水珠往上拋；呼叫端打到誰就叫 `Splash(位置)`，同時最多 12 朵 |
+| 時間軸 | 聚雲 0.55 秒、0.42 秒開始下、0.62 秒第一次傷害、下 `LifeTime` 秒（配方，空＝3）→ 雲散、水退 1.75 秒 |
+| 給呼叫端 | `HitTick(圓心, 橫半徑, 壓扁)`：下雨期間每 `tick` 秒叫一次；`Target`＋`MoveSpeed` 有設才會飄過去；`Stop()`＝提早收雨 |
+
+- **雨滴不是粒子**：雨區由後到前切 30 條線、每條線切成格子，每格同時最多一滴，位置由 shader 用時間直接算（`DipanRainCommon.cginc` 的 `RainCell`），雨絲和水花讀同一個函式所以對得上。格子跟著**世界 x** 走，雲追怪時已經落下的雨不會跟著平移。
+- 大小：`BulletScale` 只放大雨區與雲，**雨絲粗細不變**（`RainCloudFx.Unit` 是固定的長度單位），密度跟著調。比例以橫半徑 3.9（`RefRadius`，預覽影片的大小）為準：比它大 ⇒ 雲主要往兩旁長、厚度只長一點點，免得蓋住敵人；比它小 ⇒ 雲等比縮、離地低一點（不縮厚度會變成又高又窄的柱子）。
+- **玩家版半徑 1.95（直徑約兩隻怪寬）、夢境版 `BulletScale` 2.8＝半徑 5.46**（2026-12-28 作者：玩家版範圍小很多就好）。
+- 主遊戲接線：`VfxManager.RainCloudCSV`（MainScene 已加）＋`SpawnRainCloud`、`PlayModeStaticReset` 清表；呼叫端 `PlayerController.ShootRainCloud`，範圍傷害共用 `GroundEllipseHit`。
+- 圖：`Resources/VfxEffects/RainCloud/storm_cloud.png`（GPT 一次，白底反推 alpha，`tools/art/bloodline_Cloudborn/fx/bake_rain_cloud.py`）、`rain_noise.png`（同潭底龍影的雜訊）。⚠ 兩張都照一般圖（sRGB）匯入，雜訊在 shader 裡轉回來（理由同 §4h 的遮罩），**不要去勾掉 sRGB**。
+- 驗證：`rain_shader_check.py`（同資料夾）把這五支真正的 shader 畫在遊戲截圖上，跟作者核准的預覽四個時間點並排一致；玩家版與夢境版的大小都看過。**改 `RainCloudFx.Apply` 的算式要連這支的 `uni()` 一起改**。
+- 雨要大要小：調表的 `Density`／`Bright`／`DropWidth`／`Veil`（第一版大雨＝全部 1）。
+
+---
+
 ## 5. 做一個新的 shader 特效（以後的固定流程）
 
 1. **程式與 shader 放進 `DipanVfx/`**：純畫面、不引用主遊戲類別；取圖一律走 `VfxAssets.LoadSprite`，排序用 `VfxAssets.OrderForY`。
@@ -468,7 +496,7 @@ shader 用 glslang 的 HLSL 前端（`glslangValidator -V -D`，UnityCG 用替�
 
 工具列「特效預覽器」→ 上方分頁切到「自製特效（shader）」。
 
-- **左**：十張表的每一列（地刺／火焰／地上燃燒／爆炸／傳送點／光束／靈獸〔含龍捲風〕／血球／血蓮花／雷電巨掌）。「重讀表格與圖」＝從磁碟重讀表和 png，會放棄未存的修改。
+- **左**：十一張表的每一列（地刺／火焰／地上燃燒／爆炸／傳送點／光束／靈獸〔含龍捲風〕／血球／血蓮花／雷電巨掌／雨雲）。「重讀表格與圖」＝從磁碟重讀表和 png，會放棄未存的修改。
 - **中**：舞台，用遊戲同一份程式與 shader 即時播。
   - 拍的是遠離地圖的角落 `(5000, 5000)`，有 1 單位格線。
   - 「參考人形」高約 1.95＝遊戲角色可見高度。
@@ -489,6 +517,7 @@ shader 用 glslang 的 HLSL 前端（`glslangValidator -V -D`，UnityCG 用替�
     - 血球：參考人形改成趴姿，整段播完停 1 秒再播；換外型那一刻人形變色（要被血球蓋住才對）。殘紅會染在人形上。
     - 血蓮花：舞台中央開一朵（「大小」＝武器 BulletScale，預設 2＝夢境版，鏡頭切「遊戲」才看得到整朵），白圈閃一下＝花苞／三段的傷害範圍；播完停 0.6 秒再開。
     - 雷電巨掌：舞台中央拍「一掌」或「三連拍」（「大小」＝武器 BulletScale，1 玩家版、1.4 夢境版，鏡頭切「遊戲」），白圈閃一下＝拍到地上那一刻的傷害範圍；掌印淡完再停 0.4 秒重來。
+    - 雨雲：舞台中央下一場雨（「大小」＝武器 BulletScale，1 玩家版、2.8 夢境版，鏡頭切「遊戲」），白圈每閃一次＝扣一次；「追人形」看有追蹤時怎麼飄。
 - **右**：選到那一列的每一欄都能直接改，**改了立刻重播**。
   - 「存回 CSV」寫回 `DipanProj_Main/Assets/Data/<表>.csv`：只改被動過的列，表頭、註解、其他列一字不動，BOM 有無照原檔。
   - 「放棄修改」重讀檔案。

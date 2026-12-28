@@ -96,7 +96,7 @@
 `SocketBlock.WrongClassJewelry`＋`CheckSocket`；`ForgingPanel.OnSocketRejected`（4022）。
 
 **第一個珠寶類效果已經有了（同日）**：GemTable **40 應龍水珠**——被動武器效果（`PassiveWeaponID`＝72），等級＝每次射幾道；
-應龍護身符 503 靠 ItemTable 的 `InnateFx` 自帶 lv1（所以是良品）、應龍血統 62 靠 `Effects` 自帶 lv1，全身等級相加。見 [PASSIVE_WEAPON.md](PASSIVE_WEAPON.md) §2。
+應龍護身符 503 靠 ItemTable 的 `InnateFx` 自帶 lv1（所以是良品）；應龍血統 62 原本也靠 `Effects` 自帶 lv1，2026-12-28 移除。同一效果全身等級相加。見 [PASSIVE_WEAPON.md](PASSIVE_WEAPON.md) §2。
 被動武器效果**不進隨機骰池**，所以其他珠寶生成時仍然一律「一般」。
 
 **出第一顆珠寶「珠子道具」時要補的**：ItemTable 的能力珠列（`GemID`）＋GemTable 那列的 `Icon`；珠身顏色與素材（`GemData.DefaultColorFor` 目前會落到紅）。

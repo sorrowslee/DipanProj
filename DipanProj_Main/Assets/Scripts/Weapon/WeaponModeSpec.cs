@@ -42,6 +42,8 @@ public enum WeaponMode
     Overhead,
     /// <summary>靈獸（2026-11-19）：放出一隻在畫面裡亂游的長條靈獸（電龍、火虎、冰鳳…），不碰牆；整條身體碰到的怪都受傷，有追蹤就去追怪。</summary>
     Spirit,
+    /// <summary>雨雲（2026-12-28 應龍專武「應龍淚」）：在滑鼠處上方聚一片烏雲下雨 LifeTime 秒，雨區內的敵人每 DotInterval 秒受傷一次；平常停在原地，有追蹤才會飄去追怪。</summary>
+    RainCloud,
 }
 
 /// <summary>欄位值的型別（給載入檢查與未來「武器效果模擬」面板產輸入框用）。</summary>
@@ -308,6 +310,9 @@ public static class WeaponModeSpec
             // ── 雷電巨掌（2026-12-23 化神期專武「雷神驚蟄」）──
             F(R, "PalmStyleID",    FieldKind.Int,   "定點法陣", "雷電巨掌樣式", "0", 0, 99999,
               ">0＝不放地面特效，改在滑鼠處從天上拍下一隻雷電巨掌（ThunderPalmTable 的 ID）：拍到地上那一刻掌下的目標各受傷一次；大小 × 法陣大小（BulletScale）；連擊＝左右手交替連拍、落點自動左右擺開。有填時地面特效 ID 不用"),
+            // ── 雨雲（2026-12-28 應龍專武「應龍淚」）──
+            F(R, "RainStyleID",    FieldKind.Int,   "雨雲", "雨雲樣式", "0", 0, 99999,
+              "RainCloudTable 的 ID：雨區大小、雨勢、聚雲與散雲的時間都在那張表；大小 × 武器 BulletScale"),
 
             // ── 近戰 ──
             F(R, "MeleeAngle", FieldKind.Float, "近戰", "扇形總角度（度）", "100", 1f, 360f),
@@ -588,6 +593,16 @@ public static class WeaponModeSpec
             .Lbl("LifeTime", "游幾秒後消失（空＝10）").Lbl("HomingLv", "追蹤等級（0＝亂游；有等級就追畫面裡最近的怪）")
             .Lbl("DotInterval", "同一隻怪多久被咬一次（秒；空＝0.5）").Lbl("SplitLv", "一次放幾隻（1＋lv）")
             .Lbl("Damage", "每咬一次的傷害").Lbl("BulletScale", "靈獸大小（身長、粗細、判定一起放大）").Lbl("HitEffectID", "咬到時在怪身上播的特效 ID");
+
+        // 雨雲（2026-12-28 應龍專武「應龍淚」）：畫面在 DipanVfx RainCloudFx，傷害走 PlayerController.GroundEllipseHit。目前只有玩家能放。
+        // ⚠ 刻意不吃：集氣、連擊（同一點疊好幾片雲只會看不清楚）、分裂（要開再談）。
+        M(d, WeaponMode.RainCloud, "雨雲", "在滑鼠處上方聚一片烏雲下雨 LifeTime 秒，雨區內的敵人每 DotInterval 秒各吃一次 Damage；平常停在原地，有追蹤等級才會飄去追最近的怪")
+            .Eff("FireInterval", "LifeTime", "DotInterval", "HomingLv", "Range").Req("RainStyleID")
+            .Eff("Damage", "HitEffectID", "BulletScale", "FireEffectID")
+            .Lbl("FireInterval", "冷卻（秒，從施放算起；同時最多兩片雲，再放就收掉最舊的）").Lbl("LifeTime", "雨下幾秒（空＝3）")
+            .Lbl("DotInterval", "每隔幾秒受傷一次（空＝0.3）").Lbl("HomingLv", "追蹤等級（0＝停在原地；等級越高飄得越快）")
+            .Lbl("Range", "施放距離（空＝8）").Lbl("Damage", "每一下的傷害").Lbl("BulletScale", "雨雲大小（雨區與雲）")
+            .Lbl("HitEffectID", "打中時在怪身上播的特效 ID（濺水花是內建的，不用填）");
 
         // 頭頂投彈（饕餮印，2026-11-12）：範圍內每個目標頭上冒出投彈者、吐出炸彈追著目標落下爆炸。玩家怪物共用 OverheadDrop。
         // 分裂＝每個投彈者吐幾顆、連擊＝同一批投彈者連吐幾輪（由 OverheadDrop 自己排程，不走 PlayerController 的連擊）。

@@ -20,7 +20,7 @@ namespace DipanMapEditor.Preview
         public static readonly Vector3 Origin = new Vector3(5000f, 5000f, 0f);
         const string Layer = "Default";
 
-        public enum Kind { None, Spike, Flame, GroundFire, Explosion, Teleport, Beam, Spirit, BloodSphere, BloodLotus, ThunderPalm }
+        public enum Kind { None, Spike, Flame, GroundFire, Explosion, Teleport, Beam, Spirit, BloodSphere, BloodLotus, ThunderPalm, RainCloud }
         public enum FlameMotion { Still, Orbit, Fall }
         public enum BeamMotion { Sweep, Bounce, Chain, Refire }
         public enum SpiritMotion { Wander, Chase }
@@ -58,6 +58,8 @@ namespace DipanMapEditor.Preview
         public float SpiritSpeed = 4f;        // 配方 Speed（空＝4）
         public float PalmScale = 1f;          // 雷電巨掌：武器 BulletScale（1＝玩家版、1.4＝夢境版）
         public int PalmCount = 1;             // 雷電巨掌：1＝一掌、3＝三連拍（配方 BurstLv 2）
+        public float RainScale = 1f;          // 雨雲：武器 BulletScale（1＝玩家版、2.8＝夢境版）
+        public bool RainFollow;               // 雨雲：看追蹤時怎麼飄（追參考人形，追蹤 lv3 的速度）
         public float LotusScale = 2f;         // 血蓮花：武器 BulletScale（1＝玩家版、2＝夢境版）
         public float SpiritScale = 1f;        // 武器 BulletScale        // 武器表 BeamWidth（命中寬度）：5＝1、29＝0.38、9＝0.25、66＝0.3、78＝0.25
         public float ViewSize = 3f;           // 相機 orthographicSize（遊戲一般房間約 5）
@@ -187,6 +189,7 @@ namespace DipanMapEditor.Preview
             if (_lotus != null) { _lotus.Kill(); _lotus = null; }
             foreach (var p in _palms) if (p != null) p.Kill();
             _palms.Clear();
+            if (_rain != null) { _rain.Kill(); _rain = null; }
             if (_figBody != null) { _figBody.color = FigColor; _figHead.color = FigColor; }   // 血球換外型時變過色
         }
 
@@ -236,6 +239,7 @@ namespace DipanMapEditor.Preview
                 case Kind.BloodSphere: TickBloodSphere(); break;
                 case Kind.BloodLotus: TickBloodLotus(); break;
                 case Kind.ThunderPalm: TickThunderPalm(); break;
+                case Kind.RainCloud: TickRainCloud(); break;
             }
         }
 
@@ -526,6 +530,23 @@ namespace DipanMapEditor.Preview
                 _palms.Add(fx);
                 fx.Impact += (cc, r, sq) => ShowHitRing(cc, r, sq);
             }
+        }
+
+        // ── 雨雲（2026-12-28 應龍淚）：舞台中央聚雲下雨 3 秒、每 0.3 秒扣一下（＝配方 117），白圈閃一次＝扣一次。──
+        RainCloudFx _rain;
+        void TickRainCloud()
+        {
+            if (_t >= _ringOff) _ring.enabled = false;
+            var d = RainCloudDatabase.Get(CurrentId);
+            if (d == null || _t < _nextCycle) return;
+            if (_rain != null) _rain.Kill();
+            Vector2 c = (Vector2)Origin + new Vector2(1.2f, -1.2f);
+            _rain = RainCloudFx.Spawn(d, c, Mathf.Max(0.1f, RainScale), 3f, 0.3f, Layer, 300, 8);
+            if (_rain == null) return;
+            _rain.MoveSpeed = d.FollowSpeed * 2f;
+            _rain.Target = from => RainFollow ? (Vector2?)((Vector2)Origin + new Vector2(-2.6f, -0.4f)) : null;
+            _rain.HitTick += (cc, r, sq) => { ShowHitRing(cc, r, sq); _ringOff = _t + 0.12f; };
+            _nextCycle = _t + _rain.EndTime + 0.5f;
         }
 
         void ShowHitRing(Vector2 c, float r, float squash)

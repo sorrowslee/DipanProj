@@ -121,6 +121,12 @@ public class RecipeEntry
     /// 連擊（BurstLv）＝左右手交替連拍，落點鎖在第一發、第 2 掌往右第 3 掌往左擺開。有填時 GroundEffectID 不用。</summary>
     public int PalmStyleID = 0;
 
+    // ── 雨雲（Mode=RainCloud，2026-12-28 應龍專武「應龍淚」）──
+    /// <summary>DipanVfx RainCloudTable 的 ID（必填）：雨區大小、雨勢、聚雲散雲。雨下幾秒＝<c>Data.LifeTime</c>、傷害節拍＝<c>Data.DotInterval</c>。</summary>
+    public int RainStyleID = 0;
+    /// <summary>雨雲的 DotInterval 留空時的傷害節拍（秒）。</summary>
+    public const float RainDefaultDotInterval = 0.3f;
+
     // ── 骨牢（Mode=Cage）──
     /// <summary>困住幾秒；時間到牢籠崩裂並結算一次傷害。</summary>
     public float CageSeconds = 5f;
@@ -291,7 +297,7 @@ public class RecipeEntry
         d.WanderAngle = Math.Max(0f, Fl("WanderAngle", 0f));                          // 2026-11-09：左右蛇行幅度（度）
 
         // ── 射程 / 範圍 ──
-        d.BeamRange = Fl("Range", mode == WeaponMode.GroundCast ? 8f : mode == WeaponMode.Boomerang ? BoomerangDefaultRange
+        d.BeamRange = Fl("Range", mode == WeaponMode.GroundCast || mode == WeaponMode.RainCloud ? 8f : mode == WeaponMode.Boomerang ? BoomerangDefaultRange
                                  : mode == WeaponMode.Familiar ? FamiliarDefaultRange
                                  : mode == WeaponMode.Sweep ? SweepDefaultRange
                                  : mode == WeaponMode.Overhead ? OverheadDefaultRange
@@ -333,7 +339,7 @@ public class RecipeEntry
 
         // ── 雷射 ──
         d.IsLaser = mode == WeaponMode.Laser;
-        d.DotInterval = Fl("DotInterval", 0.5f);
+        d.DotInterval = Fl("DotInterval", mode == WeaponMode.RainCloud ? RainDefaultDotInterval : 0.5f);
 
         // ── 連鎖 ──
         e.ChainCount = In("ChainCount", 0);
@@ -357,6 +363,7 @@ public class RecipeEntry
         e.CastCount = In("CastCount", 1);
         e.LotusStyleID = In("LotusStyleID", 0);
         e.PalmStyleID = In("PalmStyleID", 0);
+        e.RainStyleID = In("RainStyleID", 0);
 
         // ── 骨牢 ──
         e.CageSeconds = Fl("CageSeconds", 5f);

@@ -276,6 +276,13 @@ namespace Dipan.Gacha
         /// 見 readme/BLOODLINE.md §5b〈`WolfStyle`：大氅化狼〉。
         /// </summary>
         public string WolfStyle;
+
+        /// <summary>
+        /// **潭底龍影**（第 49 欄 `DragonPoolStyle`，2026-12-28，<see cref="BloodlineDragonPool"/>）：站定幾秒後腳下擴開一汪深潭，龍在水底繞圈游；
+        /// 每隔一陣子巨大的龍頭正面浮上來睜開金眼、水面盪開大波，再沉回去。一走路／攻擊就收掉。目前只有雲龍第三階 應龍 62 填 <c>DragonPool</c>。留空 = 無。
+        /// 見 readme/BLOODLINE.md §5b〈`DragonPoolStyle`：潭底龍影〉。
+        /// </summary>
+        public string DragonPoolStyle;
     }
 
     /// <summary>
@@ -519,6 +526,7 @@ namespace Dipan.Gacha
                 // 化血停留秒數（46 欄，2026-12-20，該隱）。留空／負 = 0＝一直蟄伏到玩家動。
                 d.DormantHoldSeconds = Mathf.Max(0f, CsvUtil.FieldFloat(v, 46, 0f));
                 d.WolfStyle = CsvUtil.Field(v, 47);        // 大氅化狼（47 欄，2026-12-22，狂族三階芬里爾）。留空 = 無。
+                d.DragonPoolStyle = CsvUtil.Field(v, 48);  // 潭底龍影（48 欄，2026-12-28，雲龍三階應龍）。留空 = 無。
 
                 _byId[id] = d;
             }

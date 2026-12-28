@@ -4550,6 +4550,7 @@ MonoBehaviour:
   BloodSphereCSV: {fileID: 4900000, guid: 45d2abef7b754e81863ff57fa35ceb64, type: 3}
   BloodLotusCSV: {fileID: 4900000, guid: 4bc87138697740cfbe229755270009a0, type: 3}
   ThunderPalmCSV: {fileID: 4900000, guid: f5d749e19f624a1aa408b0f1abf26412, type: 3}
+  RainCloudCSV: {fileID: 4900000, guid: 3a316e8724204d6e819070d90d743ecb, type: 3}
   SortingLayerName: Default
   SortingOrder: 22000
   VfxMaterial: {fileID: 0}
