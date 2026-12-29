@@ -4,6 +4,12 @@
 > **本檔一律倒序（最新在最上）**，新條目直接加在這段註記下方。記錄格式與大小封存規則見 [DOCS_GUIDE.md](DOCS_GUIDE.md)。
 > 較舊條目（專案初期 ~ 2026-11-17，共 522 條；2026-08-21、2026-08-27、2026-10-01、2026-12-03 四次搬入）已**原文照錄**封存至 [archive/PROGRESS-archive.md](archive/PROGRESS-archive.md)，檔頭附逐條索引；查歷史脈絡去那裡，別當作已遺失。
 
+* [x] **Q 版血統角色補 7 張、重畫法夫納，收錄進 `ArtSource/Chibi/`（只動 ArtSource；程式、資料表沒動）**（2026-12-29 作者看圖通過）
+  ① 新增：狂族 `Lycaon`、`Fenrir`；靈根 `NascentSoul`、`DivineForm`；雲龍 `Jiao`、`Chiwen`、`Yinglong`（新資料夾 `Cloudborn/`）。重畫：熾龍 `Fafnir`（舊圖是重製前的帥龍，備份在 `TempImage/chibi_work/remake8/backup_old/`）。
+  ② 60 個血統角色現有 54 張，只缺還沒重製的機甲、女妖各三階。龍奴有小差異，先不動。
+  ③ `PERSONALITY.md` 補上這 7 個角色的個性（AI 初稿，等作者改），法夫納的定位與造型提醒改成新造型。
+  ④ GPT 共 9 次出圖（化神期重出一次修色），對話連結：[萊卡翁・元嬰期・螭吻](https://chatgpt.com/g/g-p-6a2fa318887c819192c646ad555298a8-ran-deng-jie/c/6b3386a9-5dac-83ec-a54b-7281a9db94a6)、[芬里爾・化神期・法夫納](https://chatgpt.com/g/g-p-6a2fa318887c819192c646ad555298a8-ran-deng-jie/c/6b3386d5-48f0-83ee-9779-fe0ab15e681f)、[蛟人・應龍](https://chatgpt.com/g/g-p-6a2fa318887c819192c646ad555298a8-ran-deng-jie/c/6b33870d-e40c-83e8-9327-5ea6a7cc304a)。
+
 * [x] **燃燈記憶熾龍頁重做（角色重製後）放進遊戲，中英文宣傳圖重出**（2026-12-29 作者看圖定稿；⏳ 未實機）
   <br>主題「同一把火」：法夫納放大當坐騎、龍奴趴在他背上緊抓、尼德霍格站在背上單掌推向世界樹的樹根狂笑，背後火龍同方向噴火。
   <br>**改了**：`Resources/UI/BurningLampMemory/Backgrounds/Blazeborn(.png／_Fill.png)`、`Bloodlines/Blazeborn/{Thrall,Fafnir,Nidhogg}(.png／_sil.png)` 換圖（meta 沿用原 guid，六張改 FullRect）；`MemoryLayoutTable.csv` 版型 `Blazeborn` 11 列、`MemoryBloodlineTable.csv` 第 7 系列（天空色、備註）；`tools/memory/promo_en.csv` 第 7 列（系列名改回左上、三個名牌位置）。**程式沒動**。
