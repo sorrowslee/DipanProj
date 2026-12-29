@@ -1,0 +1,247 @@
+{
+  "title": {
+    "zh": "築基期・萬物皆可為劍",
+    "en": "Foundation: Anything Can Be a Sword"
+  },
+  "panels": {
+    "1": {
+      "img": "gpt/p1.png",
+      "narration": {
+        "zh": "修仙者築基以後\n就能御劍飛行",
+        "en": "Once a cultivator reaches Foundation,\nhe can fly on a sword."
+      },
+      "bubbles": [
+        {
+          "text": {
+            "zh": "我也\n可以了！",
+            "en": "My turn!"
+          },
+          "box": [
+            0.665,
+            0.52,
+            0.31,
+            0.2
+          ],
+          "tail": [
+            0.61,
+            0.485
+          ],
+          "size": 56,
+          "inner": [
+            0.8,
+            0.68
+          ],
+          "size_en": 54,
+          "box_en": [
+            0.7,
+            0.46,
+            0.28,
+            0.16
+          ],
+          "tail_en": [
+            0.655,
+            0.425
+          ]
+        }
+      ],
+      "nameplate": {
+        "text": {
+          "zh": "靈根一階 築基期",
+          "en": "Spirit Root Tier I  Foundation"
+        },
+        "style": "dark",
+        "size": 52,
+        "pos": [
+          0.455,
+          0.22
+        ],
+        "size_en": 40,
+        "pos_en": [
+          0.355,
+          0.19
+        ]
+      },
+      "narration_box_en": [
+        0.03,
+        0.985,
+        0.87
+      ],
+      "img_en": "gpt/p1_en.png"
+    },
+    "2": {
+      "img": "gpt/p2.png",
+      "narration": {
+        "zh": "可是一把好劍\n真的非常貴",
+        "en": "But a good sword costs a fortune."
+      },
+      "labels": [
+        {
+          "text": {
+            "zh": "十萬靈石",
+            "en": "100,000\nSPIRIT STONES"
+          },
+          "pos": [
+            0.81,
+            0.245
+          ],
+          "size": 66,
+          "color": [
+            70,
+            40,
+            25
+          ],
+          "size_en": 37
+        }
+      ],
+      "sfx": [
+        {
+          "text": {
+            "zh": "叮……",
+            "en": "CLINK…"
+          },
+          "pos": [
+            0.775,
+            0.665
+          ],
+          "size": 70,
+          "rotate": -6,
+          "color": [
+            255,
+            226,
+            70
+          ],
+          "size_en": 60
+        }
+      ],
+      "narration_box_en": [
+        0.03,
+        0.985,
+        0.87
+      ]
+    },
+    "3": {
+      "img": "gpt/p3_zh.png",
+      "narration": {
+        "zh": "還好師父\n說過萬物\n皆可為劍",
+        "en": "Luckily, his master once said:\nanything can be a sword."
+      },
+      "bubbles": [
+        {
+          "text": {
+            "zh": "起！",
+            "en": "RISE!"
+          },
+          "style": "shout",
+          "box": [
+            0.45,
+            0.07,
+            0.36,
+            0.26
+          ],
+          "tail": [
+            0.465,
+            0.515
+          ],
+          "size": 110,
+          "inner": [
+            0.75,
+            0.62
+          ],
+          "size_en": 84,
+          "box_en": [
+            0.46,
+            0.02,
+            0.38,
+            0.26
+          ],
+          "tail_en": [
+            0.465,
+            0.375
+          ]
+        }
+      ],
+      "narration_box_en": [
+        0.03,
+        0.985,
+        0.87
+      ],
+      "img_en": "gpt/p3_en.png"
+    },
+    "4": {
+      "img": "gpt/p4_zh.png",
+      "narration": {
+        "zh": "只是看起來\n有點不一樣",
+        "en": "It just looks a little… different."
+      },
+      "bubbles": [
+        {
+          "text": {
+            "zh": "你也是\n女巫嗎？",
+            "en": "Are you a\nwitch too?"
+          },
+          "box": [
+            0.225,
+            0.225,
+            0.3,
+            0.2
+          ],
+          "tail": [
+            0.35,
+            0.535
+          ],
+          "size": 56,
+          "inner": [
+            0.8,
+            0.68
+          ],
+          "size_en": 44,
+          "box_en": [
+            0.025,
+            0.25,
+            0.295,
+            0.175
+          ],
+          "tail_en": [
+            0.31,
+            0.442
+          ]
+        },
+        {
+          "text": {
+            "zh": "我是\n修仙的……",
+            "en": "I'm a\ncultivator…"
+          },
+          "style": "think",
+          "box": [
+            0.665,
+            0.012,
+            0.32,
+            0.175
+          ],
+          "tail": [
+            0.6,
+            0.26
+          ],
+          "size": 48,
+          "size_en": 42,
+          "box_en": [
+            0.305,
+            0.085,
+            0.27,
+            0.16
+          ],
+          "tail_en": [
+            0.562,
+            0.3
+          ]
+        }
+      ],
+      "narration_box_en": [
+        0.03,
+        0.985,
+        0.87
+      ],
+      "img_en": "gpt/p4_en.png"
+    }
+  }
+}

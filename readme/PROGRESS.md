@@ -4,6 +4,124 @@
 > **本檔一律倒序（最新在最上）**，新條目直接加在這段註記下方。記錄格式與大小封存規則見 [DOCS_GUIDE.md](DOCS_GUIDE.md)。
 > 較舊條目（專案初期 ~ 2026-11-17，共 522 條；2026-08-21、2026-08-27、2026-10-01、2026-12-03 四次搬入）已**原文照錄**封存至 [archive/PROGRESS-archive.md](archive/PROGRESS-archive.md)，檔頭附逐條索引；查歷史脈絡去那裡，別當作已遺失。
 
+* [x] **燃燈記憶熾龍頁重做（角色重製後）放進遊戲，中英文宣傳圖重出**（2026-12-29 作者看圖定稿；⏳ 未實機）
+  <br>主題「同一把火」：法夫納放大當坐騎、龍奴趴在他背上緊抓、尼德霍格站在背上單掌推向世界樹的樹根狂笑，背後火龍同方向噴火。
+  <br>**改了**：`Resources/UI/BurningLampMemory/Backgrounds/Blazeborn(.png／_Fill.png)`、`Bloodlines/Blazeborn/{Thrall,Fafnir,Nidhogg}(.png／_sil.png)` 換圖（meta 沿用原 guid，六張改 FullRect）；`MemoryLayoutTable.csv` 版型 `Blazeborn` 11 列、`MemoryBloodlineTable.csv` 第 7 系列（天空色、備註）；`tools/memory/promo_en.csv` 第 7 列（系列名改回左上、三個名牌位置）。**程式沒動**。
+  <br>**驗證**：用遊戲資料表重畫整頁，跟定稿逐像素比最大差 2 階；兩張表欄數正確、guid 不重複；剪影 0／1／2 階取得狀態、21:9 外圈都看過。
+  <br>舊頁備份 `TempImage/burning_lamp_memory/ui_art/blazeborn/remake/backup_old_page/`。踩過的坑見 BURNING_LAMP_MEMORY〈7.11〉。
+
+* [x] **Q 版四格漫畫第 6 篇〈築基期・萬物皆可為劍〉中英文版＋築基期 Q 版圖完成（只動 ArtSource；程式、資料表沒動）**（2026-12-29 作者通過中文版，一次過）
+  ① 看仙人御劍 → 劍太貴買不起 → 莊嚴地讓掃把浮起來 → 騎著掃把被女巫當成同行。成品 `ArtSource/Comics/original/ep06_Foundation_zh.png`／`_en.png`，發布用在 `publish/`，工作檔 `ArtSource/Comics/work/ep06_Foundation/`。
+  ② 先補 Q 版圖 `ArtSource/Chibi/SpiritRoot/Foundation.png`，個性寫進 `PERSONALITY.md`。
+  ③ `compose_comic.py` 新增 `labels`（場景裡的字：價牌、招牌）；前五篇十張重合成逐位元不變。
+
+* [x] **Q 版四格漫畫：新增發布用壓縮流程（只動 ArtSource；程式、資料表沒動）**（2026-12-29 作者：成品約 5MB 太大，壓到一半，原圖留備份）
+  ① 新工具 `ArtSource/Comics/tools/export_comic.py`：原圖收在 `ArtSource/Comics/original/ep*.png`（同日依作者要求從最外層收進資料夾），壓好的 JPG 放 `ArtSource/Comics/publish/`，發文用這裡的。
+  ② 前五篇中英文 10 張已壓：39.6MB → 18.8MB，尺寸不變，放大比對看不出差別。
+  ③ 之後每篇定稿都要跑，寫進 `COMIC_GUIDE.md` 第 1、7、8 節。
+
+* [x] **Q 版四格漫畫第 5 篇〈石像鬼・姿勢很重要〉中英文版完成（只動 ArtSource；程式、資料表沒動）**（2026-12-29 作者通過中文版，一次過）
+  ① 晚上守護大家 → 天亮變成帥氣石像 → 半夜放空挖鼻孔 → 忘了恢復姿勢，挖著鼻孔變成石像被遊客拍照。成品 `ArtSource/Comics/original/ep05_Gargoyle_zh.png`／`_en.png`，工作檔 `ArtSource/Comics/work/ep05_Gargoyle/`。
+  ② 四格同場景同鏡位，照順序出圖就對得齊；合成程式沒改。
+  ③ 「白天變石頭」查過是現代作品的印象、不是古老傳說，註記在 `COMIC_GUIDE.md` 第 9 節與 `PERSONALITY.md`。
+
+* [x] **Q 版四格漫畫第 4 篇〈狼人・太圓了〉中英文版＋狼人 Q 版圖完成（只動 ArtSource；程式、資料表沒動）**（2026-12-29 作者通過，中英文版都定稿）
+  ① 看到滿月就長嚎 → 對荷包蛋也嚎 → 公園裡拚命忍 → 公車上對大叔的光頭嚎叫。成品 `ArtSource/Comics/original/ep04_Werewolf_zh.png`／`_en.png`，工作檔 `ArtSource/Comics/work/ep04_Werewolf/`。
+  ② 狂族原本沒有 Q 版圖，先補 `ArtSource/Chibi/Feralborn/Werewolf.png`，個性寫進 `PERSONALITY.md`。其餘缺圖清單（14 張＋法夫納要重畫）在 `COMIC_GUIDE.md` 第 3 節。
+  ③ 作者看不出第 3 格的飛盤是什麼 ⇒ 移除，只留路燈和氣球。第 4 格補車廂內牆；第 1、3、4 格另做英文版底圖，避免旁白蓋到腳。
+  ④ `compose_comic.py` 的 `crop` 可分語言（`crop_en`）；前三篇六張重合成逐位元不變。
+
+* [x] **熾龍重製⑨：移除尼德霍格攻擊時的熔岩爆、新手夢境暫鎖尼德霍格（⏳ 未實機）**（2026-12-29 作者：焚天龍影就是用來取代它的）
+  ① 表B 72 的 `AttackVfxId` 39、`AttackFxGap` 1.5 清空。第五層 `BloodlineAttackFx` 程式保留，目前沒有血統用。
+  ② VfxTable 39 與素材先留：天狼焚爪 64 發射時還在用。
+  ③ `DreamTutorialFlow.DebugForceBloodlineId` 0 → **72**，⚠ 測完要改回 0。
+  ④ 備份在 `TempImage/remake_Blazeborn_fx/backup_attackfx/`。
+
+* [x] **魔狼爪 71 打中的特效換成自製火團、移除地獄火柱 VfxTable 48、特效包盤點寫進 TODO（純資料；⏳ 未實機）**（2026-12-29 作者交辦）
+  ① 武器 71：`HitEffectID` 17 → 空、`HitBurstID` 空 → **6**（跟尼德霍格之怒、焚獄炎杖同一種火團）。子彈本身的五道焰刃、傷害、配方 72 沒動。
+  ② VfxTable **48** 整列刪除（武器、程式、場景、地圖都沒有引用），素材 `VfxEffects/HellfireTrail/` 移到專案根 `_to_delete/`，等作者自己刪。
+  ③ VfxTable **17** 紅色地上火焰從此沒人用，作者沒說要刪，先留著。
+  ④ **盤點**：拿遊戲裡的圖跟素材庫逐張比輪廓，列出哪些特效還是特效包、誰在用、哪些沒人用 ⇒ TODO〈逐步移除特效包〉；換的工作作者之後進行。
+  ⑤ 改前的表與文件備份在 `TempImage/nidhogg_weapon/backup_wolfclaw/`。
+
+* [x] **焚獄炎杖 69 改用自製火焰「火球串」，不再用特效包（只換外觀；C# Roslyn 全專案 0 錯誤；⏳ 未實機）**（2026-12-29 作者：想把特效包的特效慢慢移除，AB 兩案選剩的 A 給焚獄炎杖）
+  ① 武器 69：`TrailEffectID` 48 → 空、`TrailSpikeID` 空 → **6**（`HellfireBall`）；`HitEffectID` 17 → 空、`HitBurstID` 空 → **6**（跟尼德霍格之怒同一種火團）。傷害、配方 70、圖示、說明都沒動。
+  ② `HellfireFx` 的火球串早一點變暗紅（熄滅的碎屑原本像橘色紙片）；火焰噴射不受影響。
+  ③ 妲己仍借用 69，會跟著換；她的專武作者之後重製。備份在 `TempImage/nidhogg_weapon/backup_firestaff/`，新舊對照影片 `out/Firestaff_old_vs_new.mp4`。
+
+* [x] **熾龍重製⑧：尼德霍格之怒從「火柱」改成「火焰噴射」（只換外觀；C# Roslyn 全專案 0 錯誤、shader 在 Unity 外實際畫過；⏳ 未實機）**（2026-12-29 作者從兩案選 B）
+  ① **為什麼**：作者看到 ⑦ 的火柱覺得怪——中間那根細的是正在熄滅的火柱，而且原本的感覺是「一顆火球接一顆火球，像火焰噴射」。我只看舊圖單張，誤認成火柱。
+  ② **兩案**：A 火球串（從地面冒出來往上散）、B 火焰噴射（往前衝、火舌往後拖）。作者選 **B**，A 保留以後用 ⇒ 地刺表第 5 列改成 `HellfireJet`、新增第 6 列 `HellfireBall`（沒有武器用）。火柱的程式與圖拿掉。
+  ③ **細修**：老火球的球心退成帶紋路的橘紅、碎口燒紅、撞牆時截住不穿牆、照先後順序畫。做法見 GROUND_SPIKE §5c。
+  ④ **資料**：配方、傷害、速度、射程、武器表都沒動；改的是地刺表第 5、6 列、道具 113／919 說明文字、配方 118 的名稱註記。火柱版備份在 `TempImage/nidhogg_weapon/backup_v1_pillar/`，影片在 `out/`。
+
+* [x] **熾龍重製⑦：尼德霍格專武「尼德霍格之怒」——特效包換成 GPT 手繪火焰＋shader，夢境版＋玩家版＋icon（C# Roslyn 全專案 0 錯誤、shader 在 Unity 外實際畫過；⏳ 未實機）**（2026-12-28 作者交辦、AI 直接做完）
+  ① **評估**：可行，而且比三階特效單純——不用烤序列圖，GPT 畫靜態火焰、動作全由 shader 做。ChatGPT 共 3 次送出（四柱、四團、icon），全部一次過、擋圖 0。
+  ② **夢境版 114**：照抄焚獄炎杖 69（共用配方 70、傷害 50），沿路火柱與打中怪／牆的火團換成自製（地刺表第 5 列、爆炸表第 6 列，都是 `Style=Hellfire`）。表B 72 `DreamWeaponId` 69 → **114**。**舊武器 69 沒動**（妲己還借用），要退回只要把這一欄改回 69。
+  ③ **玩家版 113**：配方 118＝拿掉分裂、追蹤、連擊，其他同 70；傷害 30／耗魔 7／冷卻 0.7（起手值，比照旱魃印每秒 40 傷）。測試 919。
+  ④ **做法**見 GROUND_SPIKE §5c：上百根火合成一個網格一次畫完。跟舊版不同的三點：火根貼地（舊圖以中心對齊，會低於路徑）、大小吃須彌珠、顏色由玫紅變橘紅。
+  ⑤ **途中修過**：碎掉像碎紙 → 改成外緣先燒掉、縮成亮筋；上百根疊在一起糊成一片橘 → 加「燒越久越暗紅」。
+  ⑥ **icon** `icon_nidhoggwrath`：焦黑的世界樹根短杖，玄鐵龍首咬住杖頭、口中噴火，樹根裂縫透熔岩，銅環＋暗紅流蘇；風格錨點用應龍淚那次的六張參考圖。
+  ⑦ 改前的程式與表在 `TempImage/nidhogg_weapon/backup/`，GPT 原圖在 `work/`，新舊對照影片在 `out/`。
+
+* [x] **熾龍重製⑥：尼德霍格三階特效「焚天龍影」（新元件＋shader＋烤好的火焰序列圖＋表B 第 50 欄；C# Roslyn 全專案 0 錯誤、shader 在 Unity 外實際畫過；⏳ 未實機）**（2026-12-28 作者三版預覽後定案：「這張可以，幫我做進遊戲中吧」）
+  ① **演什麼**：站定 3 秒後火從腳底螺旋捲上身（前半圈在身前、後半圈在身後）→ 頭頂聚成火球 → 爆開成純火焰的龍首 → 仰頭、前撲噴火 → 燒散；每 8～12 秒再來。走路／攻擊就留在原地燒散。攻擊的熔岩爆 39 照舊。
+  ② **預覽過程**：展翅火龍（退：太醜）→ 寫實龍首（退：龍頭太具體）→ 純火焰龍首（過）。龍圖 GPT 產、火是流體模擬。
+  ③ **做法**見 BLOODLINE §5b〈`FireDragonStyle`〉：流體即時算不動，離線烤 207 格成 4 張單通道圖集，檔案 4.3 MB、記憶體約 7 MB，變身時背景載入、換血統釋放。第一次烤存紅通道，顏色變平 ⇒ 改存綠（PROBLEMS **E53**）。
+  ④ **跟預覽不同的地方**：鏡頭跟隨時角色在畫面正中央，原尺寸的龍會被上緣切掉 ⇒ 自動縮到約 0.68，空間夠才用原尺寸。
+  ⑤ **資料**：`BloodlineTable.csv` 表頭加 `FireDragonStyle`，只有 72 填 `FireDragon`（並補到 50 欄、`Note` 補一句），其他列沒動。改前的表與三支 .cs 在 `TempImage/remake_Blazeborn_fx/backup_code/`。遊戲構圖影片 `TempImage/remake_Blazeborn_fx/out/Nidhogg_fire_dragon_ingame.mp4`。
+
+* [x] **熾龍重製⑤：二階法夫納正式序列圖替換：切割、大小統一、攻擊挑幀、出手幀、影子、比例表（⏳ 未實機；程式沒改）**（2026-12-28，作者 AutoSprite 合圖 4 張在「下載」資料夾，複本 `TempImage/remake_Blazeborn_seq/src/`）
+  ① **切割**：512 格，跨線率 0%；idle 16、walk 25、attack 25、dead 25。檔名 `Fafnir2-iso_*`。idle、walk 尾接首的差異在相鄰兩張的範圍內；沒有雜點，沒有畫進去的特效。
+  ② **大小**：idle 比另外三個動作小約 1/6（256 圖高 117 對 140），直接用的話 dead 會放大 1.2 倍 ⇒ idle 從 512 原圖用較大的縮比（×1.197）重新縮圖，比事後放大清楚，四個動作第 1 張等高、腳底與腳中心對齊。自動正規化後 walk 1.016、attack 0.995 ⇒ `WalkScale`／`AttackScale` 留空。
+  ③ **attack**：原圖揮兩次，兩次的第一張轉場（第 5、17 張）金爪都糊成一團 ⇒ 砍。採第二次揮擊（第 18 張爪形、第 20 張臉與金爪都比第 6、8 張清楚），順序＝原圖 1、2、15、16、**18**、19、20、21、23、24、13，**重新編號 01～11**，出手幀 **5**。
+  ④ **已知限制**：出手幀手臂橫過臉前，按住攻擊會停在看不到臉的這張（兩次揮擊都這樣），而且這幾張前臂不是金色、只有手掌是金色；要改只能重出 attack。
+  ⑤ **資料**：表B 71 `AttackReleaseFrame` 11 → **5**，`BodyScale` 維持 1.5（跟螭吻、元嬰期、萊卡翁同級）；`ShadowAnchorTable` idle／walk／attack 手填（自動值把尾巴、伸直的手算進寬度）、dead 自動；`catalog.json` 四筆更新，檔案存在與 GA／SA 一致都驗過。比例表已重跑（`lineup_03.jpg`）。
+  ⑥ 舊幀（含 .meta，GA／SA 各一份）在 `TempImage/remake_Blazeborn_seq/backup_old_seq/`，改前的表與 catalog 在 `backup_tables/`；腳本 `tools/proc_fafnir.py`、`install_fafnir.py`；預覽 `Fafnir_preview.gif`。
+
+* [x] **螭吻血統轉換面板位置修正**（2026-12-28 作者實機截圖：只看得到一隻眼、嘴被切掉）：新增 `Talk/Cloudborn/Chiwen/intro.png`（normal 左移 70 px，GA／SA 各一份＋新 GUID meta、`catalog.json` 加一筆），六張對話立繪不動。照作者截圖對準倍率模擬過：左移 0 跟截圖一致，左移 70 露出兩側眉眼與嘴前半；⏳ 未實機。改前 catalog 在 `TempImage/remake_Cloudborn/intro_Chiwen/`。
+
+* [x] **熾龍重製④：一階龍奴窄版立繪六張重畫並安裝（只動 Talk 立繪；catalog、表、序列圖沒動；⏳ 未實機）**（2026-12-28 作者：重繪）
+  ① **為什麼**：舊立繪膚色偏粉、小腿纏繃帶、腳像人腳，跟新基礎圖對不上；髮尾與角旁有黑色殘塊，fear 還多一副手銬。
+  ② **產圖**：照狼人立繪的前例——新基礎圖決定造型與配色，舊立繪只決定構圖、姿勢、表情。ChatGPT 同一對話一次一張、純綠底，共 6 次送出、擋圖 0（hurt 由 GPT 自己重出一版，採修正版）。prompt 寫死「只有靠鏡頭那隻手有手銬」；hurt 寫成 exhausted, in pain、no liquid，沒被擋。
+  ③ **後製**（`TempImage/remake_Blazeborn/tfit.py 1`）：不縮放，六張共用水平位移、各自貼底；清邊緣綠；後五張膚色在 Lab 統一到 normal（原本略紅、略暗）。fear 的拇指被染黃，另外在本機修色（重跑 `tfit.py` 會蓋掉，要再修一次）。
+  ④ **檢查**：`check_bloodline_portraits` FAIL 0、WARN 3，看過總表可接受：hurt 彎腰所以頭低 37px、happy／angry 的手張得較開；作者螢幕頂只切到角尖；轉換面板只切到髮尖，臉完整。
+  ⑤ 舊圖備份 `TempImage/remake_Blazeborn/backup/Talk/Thrall`、`Talk_SA/Thrall`。龍奴序列圖沒換，走路時龍爪變鞋子的問題還在。
+
+* [x] **Q 版四格漫畫第 3 篇〈覓血者・當血族的真相〉中英文版完成（只動 ArtSource；程式、資料表沒動）**（2026-12-29 作者通過中文版，不用調整）
+  ① 想像中又強又帥 → 每天餓著找血 → 義大利麵加了大蒜 → 白天窗簾被婆婆拉開變成灰。成品 `ArtSource/Comics/original/ep03_Bloodseeker_zh.png`／`_en.png`，工作檔 `ArtSource/Comics/work/ep03_Bloodseeker/`。
+  ② GPT 四格都一次過，三格在本機小修（剪影提亮補蝙蝠、補地面、去掉叉子），程式 `prep.py`。
+  ③ `compose_comic.py` 新增：同一格多個旁白 `narrations`、旁白 `\n` 換欄、英文版專用圖 `img_en`、對話框文字範圍 `inner`；第 1、2 篇四張重合成逐位元不變。用法寫進 `COMIC_GUIDE.md` 第 4.2、6 節。
+
+* [x] **Q 版四格漫畫第 2 篇〈遊屍・交朋友〉中英文版完成；第 1 篇〈年〉中英文版重合成（只動 ArtSource 與 TempImage；程式、資料表沒動）**（2026-12-28 作者通過中文版）
+  ① **第 2 篇**：遊屍始終面無表情、沒朋友，把西方殭屍認成同伴。成品 `ArtSource/Comics/original/ep02_Jiangshi_zh.png`／`_en.png`，工作檔 `ArtSource/Comics/work/ep02_Jiangshi/`。
+  ② **地面太多就跳不起來**（作者挑出）：第一版地面佔近四成、影子貼腳。GPT 重出仍不聽地平線高度 ⇒ 改用 `relayout.py` 把人物去背、重擺到低地平線。**通則：人物畫對、只有構圖比例不對時，本機重擺比叫 GPT 重畫穩，臉也不會變**。
+  ③ **對話框殘線**（作者挑出）：舊程式先畫尾巴再畫框、最後用白色蓋接縫，會漏線 ⇒ `compose_comic.py` 改成框＋尾巴同一形狀描邊，第 1 篇一併重合成（舊成品只留在 `TempImage/comic_work/ep01_Nian/old_bubble/`）。另加內心話雲朵框 `think`、局部放大 `crop`。
+  ④ 規則都寫進 `ArtSource/Comics/COMIC_GUIDE.md`（新增 5.4 地面、4.3 對話框、配角規則）。
+  ⑤ **搬進 git**：合成程式、字型、兩篇工作檔從 `TempImage/comic_work/`（不進版控）搬到 `ArtSource/Comics/tools/`、`work/`；程式改成只讀專案內附字型（3 套 Noto CJK TC 子集，67MB → 47MB），搬完重合成四張成品逐像素比對零差異。AGENTS 路由表與 README 文件地圖都加了入口。
+  ⑥ 2026-12-29 第 2 篇第 4 格改成真的咬住手臂（原本咬袖子，作者重看覺得讀者看不懂）；人物用綠幕重出，中英文版都更新。
+
+* [x] **熾龍重製③：二階法夫納寬版立繪六張＋轉換面板 `intro.png` 重畫並安裝（只動 Talk 立繪與 catalog；⏳ 未實機）**（2026-12-28 作者：基礎圖定稿後接著做立繪）
+  ① **姿勢**：照螭吻的做法，立繪比基礎圖稍微挺身、頭在兩腳上方，仍然駝背。normal 冷眼、happy 捧著金爪欣賞、angry 張爪怒吼、cry 垂眼流淚摸項圈、fear 瞪眼把金爪護在胸前、hurt 閉眼按腹。
+  ② **產圖**：ChatGPT 同一對話一次一張、純綠底、附基礎圖＋螭吻寬版 normal，共 7 次額度（cry 重畫 1 次）、擋圖 0。cry 第一版又畫成猿猴臉、獠牙不見（雲龍重製⑤ 同一個坑）⇒ 重畫時寫死「跟 normal 同一顆頭、獠牙看得見，難過只用眼皮、眉鱗、眼淚表現」；fear／hurt 一開始就寫進去，一次過。
+  ③ **排版**：1536×1024，六張共用 normal 的倍率 0.958 與位移（`TempImage/remake_Blazeborn/pfit.py`），最高點 104、兩腳中點 x 735（比規格 700 往內 35，angry 張開的金爪才不會被作者螢幕邊切掉）。`intro.png`＝normal 左移 170。
+  ④ **安裝**：GameAssets／StreamingAssets 各七張、`intro.png.meta` 兩份新 GUID（查過不重複）、`catalog.json` 六筆 `pixelSize` 1024 → 1536 並加 `intro` 一筆。`check_bloodline_portraits` FAIL 0、WARN 2（angry／fear 手張開造成右緣差、面板右側露出翅膀爪尖，看過可接受）。舊圖備份 `TempImage/remake_Blazeborn/backup/Talk`、`Talk_SA`、`catalog.json`。
+  ⑤ 序列圖已在「熾龍重製⑤」換新。
+
+* [x] **熾龍重製②：二階法夫納整個重製＋1024 基礎圖定稿＋傳說筆記 `LORE.md`（只動 ArtSource 與文件；立繪、序列圖、資料表、程式都沒動）**（2026-12-28 作者通過；名稱不改）
+  ① **為什麼**：舊版抬頭挺胸、細腰腹肌，太帥；二階原則是強悍、甚至醜。新方向＝**被貪婪撐壞的龍**，記憶點是包著熔金、嵌金幣的巨爪，龍奴的鐵項圈勒在脖子上。
+  ② **過程**：概念圖（大肚、一長一斷的角、捲尾）作者喜歡，但剪影太像螭吻 ⇒ 出兩版：A 補齊斷角、B 縮肚子加壯＋金爪＋前彎角＋短尾 ⇒ 作者選「身體用 B、角用 A」。
+  ③ **接角**：請 GPT 換角時它改用 A 的取景，沒照 B 的構圖 ⇒ 改在本機用 SIFT 對位（縮放 0.844、轉 −1.8°），把 A 的雙角與頭頂鱗片接到 B，後頸缺口用 B 自己的背鱗補。腳本 `TempImage/remake_Blazeborn/join.py`。**通則：同一角色的兩張圖要互換部位，先試對位接合，比叫 GPT 重畫準。**
+  ④ `fit_sprite.py --top 114`：腳底 863、兩腳中點 512、左右 97～884。ChatGPT 共 4 次送出、擋圖 0。舊圖備份 `TempImage/remake_Blazeborn/backup/Fafnir.png`。
+  ⑤ **待做**：序列圖由作者用這張出，換上後重調 `BodyScale`、重跑角色高度對照表；燃燈記憶熾龍頁、宣傳圖與 Q 版的法夫納還是舊造型。
+
+* [x] **熾龍重製①：一階龍奴、三階尼德霍格 1024 基礎圖定稿（只動 ArtSource；立繪、序列圖、資料表、程式都沒動）**（2026-12-28 作者通過）
+  ① **規格檢查**：三階舊基礎圖都是 408×612、面向左。立繪：尼德霍格合格；龍奴大致合格（髮尾與角旁少量純黑殘塊、fear 多一副手銬）；法夫納六張不合格（翅膀頂到畫布左緣被裁掉並淡出、angry／fear／hurt 腋下與腰布被去背挖破、翅膀破洞殘留黑塊）。
+  ② **重畫**：ChatGPT 共 3 次送出，純綠底，附「舊基礎圖（鏡像成朝右）／立繪 normal／idle 第一幀」並排＋已核准的同階角色當畫風參考。外型不重新設計，配色以舊基礎圖為準：龍奴灰白膚色、腳踝皮帶、單手手銬。`fit_sprite.py`：龍奴 `--top 110`、尼德霍格 `--top 106`，腳底 863、兩腳中點 512。
+  ③ **頭身比**：龍奴一次就對（約 4.7）。尼德霍格第一版 6.6（舊圖 5.7，頭小約 14%），請 GPT 改又變成 4.3 ⇒ 改用第一版，在本機把頭和角以領口為錨點放大 1.18 倍、領子前片蓋回最上層，身體一個像素都不動。**通則：只有頭的大小不對時，本機放大頭比叫 GPT 重畫穩**；腳本 `TempImage/remake_Blazeborn/headscale.py`。
+  ④ **還沒做**：龍奴立繪（粉紅膚色、小腿纏繃帶）跟新基礎圖對不上（已在「熾龍重製④」重畫）；尼德霍格走路序列圖的肩甲尖刺會消失又出現、龍奴走路時龍爪變成鞋子；二階法夫納要不要重製待作者決定。
+  ⑤ 舊圖備份 `TempImage/remake_Blazeborn/backup/`。序列圖沒換，角色高度對照表不用重跑。
+
 * [x] **三個血統角色改名：遊屍、守夜人、戰天使（只動表、一行註解、英文名表、圖與文件；⏳ 未實機）**（2026-12-28 作者定名）
   ① **原因**：漫畫姓名牌寫「血統＋階數＋名稱」，血統名跟角色名一樣會變成「殭屍一階 殭屍」。
   ② **改名**：殭屍一階「殭屍」→ **遊屍**（出自袁枚《續子不語》，英文 Wandering Corpse）、獵魔人一階「獵魔人」→ **守夜人**（Nightwatcher）、天使二階「天使」→ **戰天使**（War Angel）。英文由 AI 取。

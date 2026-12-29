@@ -79,6 +79,7 @@ Built-in Render Pipeline、Unity 2022.3）。核心迴圈與底層架構已完�
 | 素材風格／場景調色／畫面觀感（「組起來不漂亮」） | [readme/ART_DIRECTION.md](readme/ART_DIRECTION.md)（畫面經營六紀律＋繪圖 AI 檢核表；產圖操作仍看 AI_IMAGE_GEN_GUIDE） |
 | 加／改「直接進關卡」測試選單、想換某關卡從哪張圖開始 | [readme/TITLE_AND_SAVE_UI.md](readme/TITLE_AND_SAVE_UI.md)〈測試快捷〉——**關卡入口一律用 module 型 `Set("<module>")`，進哪張由 MapsTable `IsLevelStart` 決定（改 CSV 即可、不用動程式）**；`map:<id>` 只給非模組首圖。踩過見 PROBLEMS **B15** |
 | **燃燈記憶**（血統／劇本圖鑑，熱鍵 J）：調某血統頁的擺法、換背景、寫說明文字 | [readme/BURNING_LAMP_MEMORY.md](readme/BURNING_LAMP_MEMORY.md)——**版型讀表、不改程式**（`MemoryLayoutTable.csv`，1920×1080 左上原點；立繪 X／Y／H＝看得見的身體中心／腳底／身高）；**改專屬系列要開新版型、別動 `Default`**；改完跑 `python3 tools/memory/preview_layout.py <系列Id>` 出圖給作者看；面板擺法改了預覽工具要同步改；**做新的血統頁先讀〈7. 接手指南〉**（故事性版面、三階可重繪、踩過的坑、做完出中英文宣傳圖 `--promo`／`--promo --lang en`、名牌擺放要點〈7.6〉；換／加背景要跑 `make_bg_fill.py` 產生外圈模糊版） |
+| **Q 版四格漫畫**（做新的一篇、改台詞或排版、出英文版） | [ArtSource/Comics/COMIC_GUIDE.md](ArtSource/Comics/COMIC_GUIDE.md)——先讀第 0、1 節；劇本談完、作者說「開始」才出圖；成品／合成程式／字型／工作檔都在 `ArtSource/Comics/`（舊位置 `TempImage/comic_work/` 已停用） |
 | 第一次接觸專案／遇到怪問題 | [readme/PROBLEMS.md](readme/PROBLEMS.md)（檔頭有分類索引；踩過的坑幾乎都在裡面） |
 
 ---

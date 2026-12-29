@@ -60,6 +60,11 @@ namespace Dipan.Vfx
         public float Dim = 1f;
         public string Note = "";
 
+        /// <summary>表格 Style=Hellfire（2026-12-28 尼德霍格專武）：不炸，改成在打中的點燒一團手繪火（<see cref="HellfireFx"/>）。
+        /// Sprites 填 1 列 × 4 款的火焰圖（貼圖、不是 sprite）；只看 Radius（半個火高）、MaxVisualRadius、FireballLife（從點著到散光的秒數）、Dim，其他欄不用。</summary>
+        public bool Hellfire;
+        public Texture2D FlameSheet;
+
         public bool HasSprites => Sprites != null && Sprites.Length > 0;
     }
 
@@ -95,8 +100,15 @@ namespace Dipan.Vfx
                 if (id <= 0) continue;
                 var d = new ExplosionData { ID = id, Name = row.Get("Name", $"#{id}") };
                 d.SpritesRaw = row.Get("Sprites", "");
+                string style = row.Get("Style", "").Trim();
+                d.Hellfire = style.Equals("Hellfire", System.StringComparison.OrdinalIgnoreCase) || style == "地獄火";
+                if (d.Hellfire)
+                {
+                    d.FlameSheet = VfxAssets.LoadTexture(d.SpritesRaw);
+                    if (d.FlameSheet == null) Debug.LogWarning($"[Explosion] {d.Name}：找不到火焰圖 Resources/{d.SpritesRaw}");
+                }
                 var list = new List<Sprite>();
-                foreach (var raw in d.SpritesRaw.Split('|'))
+                foreach (var raw in (d.Hellfire ? "" : d.SpritesRaw).Split('|'))
                 {
                     string p = raw.Trim();
                     if (p.Length == 0) continue;
@@ -143,7 +155,7 @@ namespace Dipan.Vfx
                 d.SparkSize = Mathf.Max(0.005f, row.GetFloat("SparkSize", d.SparkSize));
                 d.Dim = Mathf.Max(0f, row.GetFloat("Dim", d.Dim));
                 d.Note = row.Get("Note", "");
-                if (!d.HasSprites) Debug.LogWarning($"[Explosion] {d.Name}（ID {id}）沒有任何可用的火球雲圖，只會有白光、衝擊波與火星。");
+                if (!d.HasSprites && !d.Hellfire) Debug.LogWarning($"[Explosion] {d.Name}（ID {id}）沒有任何可用的火球雲圖，只會有白光、衝擊波與火星。");
                 _rows[id] = d;
             }
         }

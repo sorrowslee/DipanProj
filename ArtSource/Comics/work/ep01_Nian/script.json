@@ -1,0 +1,195 @@
+{
+  "title": {
+    "zh": "年・跨年",
+    "en": "Nian: New Year's Eve"
+  },
+  "panels": {
+    "1": {
+      "img": "gpt/p1.png",
+      "narration": {
+        "zh": "年是一隻食量驚人又可愛的怪獸",
+        "en": "Nian is an adorable monster with an astonishing appetite."
+      },
+      "bubbles": [
+        {
+          "text": {
+            "zh": "酒！再來！\n今晚喝到天亮！",
+            "en": "More booze! We're partying till dawn!"
+          },
+          "box": [
+            0.3,
+            0.785,
+            0.46,
+            0.18
+          ],
+          "tail": [
+            0.55,
+            0.62
+          ],
+          "box_en": [
+            0.03,
+            0.22,
+            0.36,
+            0.2
+          ],
+          "tail_en": [
+            0.56,
+            0.37
+          ]
+        }
+      ],
+      "nameplate": {
+        "text": {
+          "zh": "暴食二階 年",
+          "en": "Gluttonborn Tier II  Nian"
+        },
+        "style": "dark",
+        "size": 62,
+        "pos": [
+          0.6,
+          0.058
+        ],
+        "size_en": 40,
+        "pos_en": [
+          0.62,
+          0.06
+        ]
+      },
+      "narration_box_en": [
+        0.03,
+        0.965,
+        0.83
+      ]
+    },
+    "2": {
+      "img": "gpt/p2.png",
+      "narration": {
+        "zh": "他只有一個缺點",
+        "en": "He has just one weakness…"
+      },
+      "bubbles": [
+        {
+          "text": {
+            "zh": "3……2……1……",
+            "en": "3… 2… 1…"
+          },
+          "box": [
+            0.53,
+            0.03,
+            0.44,
+            0.14
+          ],
+          "tail": [
+            0.93,
+            -0.05
+          ]
+        }
+      ],
+      "narration_box_en": [
+        0.03,
+        0.965,
+        0.83
+      ]
+    },
+    "3": {
+      "img": "gpt/p3.png",
+      "sfx": [
+        {
+          "text": {
+            "zh": "砰！",
+            "en": "BOOM!"
+          },
+          "pos": [
+            0.17,
+            0.12
+          ],
+          "size": 150,
+          "rotate": 12,
+          "color": [
+            255,
+            226,
+            70
+          ],
+          "size_en": 118,
+          "pos_en": [
+            0.235,
+            0.115
+          ]
+        },
+        {
+          "text": {
+            "zh": "劈哩啪啦！",
+            "en": "CRACKLE-POP!"
+          },
+          "pos": [
+            0.76,
+            0.84
+          ],
+          "size": 92,
+          "rotate": -10,
+          "color": [
+            255,
+            90,
+            60
+          ],
+          "size_en": 74,
+          "pos_en": [
+            0.6,
+            0.865
+          ]
+        }
+      ],
+      "bubbles": [
+        {
+          "text": {
+            "zh": "！！！",
+            "en": "!!!"
+          },
+          "style": "shout",
+          "box": [
+            0.7,
+            0.17,
+            0.26,
+            0.15
+          ],
+          "tail": [
+            0.62,
+            0.33
+          ]
+        }
+      ]
+    },
+    "4": {
+      "img": "gpt/p4.png",
+      "narration": {
+        "zh": "就是很怕過年",
+        "en": "…he's terrified of Lunar New Year."
+      },
+      "bubbles": [
+        {
+          "text": {
+            "zh": "……新、新年\n快樂……",
+            "en": "H-happy… New Year…"
+          },
+          "style": "whisper",
+          "size": 54,
+          "box": [
+            0.025,
+            0.49,
+            0.37,
+            0.2
+          ],
+          "tail": [
+            0.6,
+            0.47
+          ]
+        }
+      ],
+      "narration_box_en": [
+        0.03,
+        0.965,
+        0.83
+      ]
+    }
+  }
+}

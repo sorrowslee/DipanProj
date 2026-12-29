@@ -3436,7 +3436,9 @@ public class PlayerController : MonoBehaviour, IDamageable
         // 擊中爆炸（HitBurstID，2026-11-18，DipanVfx）：拋物線落地由呼叫端給真正的傷害半徑；其他用表的 Radius × 集氣放大
         if (firedWeapon.HitBurstID > 0)
         {
-            float r = burstRadius > 0f ? burstRadius : -firedWeapon.CastVisualScale;   // 負值＝「表的 Radius × 這個倍率」
+            // 負值＝「表的 Radius × 這個倍率」。沿路冒地刺／火柱的武器（TrailSpikeID）：打中的火跟柱子一起吃 BulletScale（須彌珠；集氣已含在內）
+            float r = burstRadius > 0f ? burstRadius
+                    : -(firedWeapon.TrailSpikeID > 0 && firedWeapon.BulletScale > 0f ? firedWeapon.BulletScale : firedWeapon.CastVisualScale);
             _vfxManager.SpawnExplosion(firedWeapon.HitBurstID, pos, r);
         }
         if (firedWeapon.HitEffectID <= 0) return;

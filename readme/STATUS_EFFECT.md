@@ -157,7 +157,7 @@ buff、debuff、DoT、HoT、控制**是同一個東西**：有時限、會疊加
 | 來源 | 欄位 | 說明 |
 |---|---|---|
 | 武器配方 | RecipeTable `StatusLv`（效果清單）、`StatusDmgCalc`（Percent／Flat，空＝Percent） | 所有模式都吃（召喚除外）。玩家：跟全身相加；怪物武器：配方就是總等級 |
-| 血統 | BloodlineTable `Effects`（第 33 欄，效果清單） | 目前只有 **Nidhogg（72）＝`發射增傷:1`**；熔岩爆 `AttackVfxId=39` 不動 |
+| 血統 | BloodlineTable `Effects`（第 33 欄，效果清單） | 目前只有 **Nidhogg（72）＝`發射增傷:1`** |
 | 怪物攻擊 | MonsterData `ContactStatus`（索引 47，狀態清單） | 接觸、揮擊、咬擊、踐踏、自爆、武器——**這隻怪的所有攻擊**命中都給 |
 | 地面特效 | GroundEffectTable `StatusFx`（狀態清單） | 每次傷害順便給 |
 | 藥劑 | ItemTable `UseStatus`（第 21 欄，狀態清單） | 只有 `Category=Potion` 會喝；喝下給玩家 |

@@ -283,6 +283,13 @@ namespace Dipan.Gacha
         /// 見 readme/BLOODLINE.md §5b〈`DragonPoolStyle`：潭底龍影〉。
         /// </summary>
         public string DragonPoolStyle;
+
+        /// <summary>
+        /// **焚天龍影**（第 50 欄 `FireDragonStyle`，2026-12-28，<see cref="BloodlineFireDragon"/>）：站定幾秒後一道火從腳底螺旋捲上身，
+        /// 在頭頂聚成火球、爆開成一顆火焰構成的龍首，朝面向噴火後燒散；之後每隔幾秒再來一次。一走路／攻擊就燒散。目前只有熾龍第三階 尼德霍格 72 填 <c>FireDragon</c>。留空 = 無。
+        /// 見 readme/BLOODLINE.md §5b〈`FireDragonStyle`：焚天龍影〉。
+        /// </summary>
+        public string FireDragonStyle;
     }
 
     /// <summary>
@@ -527,6 +534,7 @@ namespace Dipan.Gacha
                 d.DormantHoldSeconds = Mathf.Max(0f, CsvUtil.FieldFloat(v, 46, 0f));
                 d.WolfStyle = CsvUtil.Field(v, 47);        // 大氅化狼（47 欄，2026-12-22，狂族三階芬里爾）。留空 = 無。
                 d.DragonPoolStyle = CsvUtil.Field(v, 48);  // 潭底龍影（48 欄，2026-12-28，雲龍三階應龍）。留空 = 無。
+                d.FireDragonStyle = CsvUtil.Field(v, 49);  // 焚天龍影（49 欄，2026-12-28，熾龍三階尼德霍格）。留空 = 無。
 
                 _byId[id] = d;
             }

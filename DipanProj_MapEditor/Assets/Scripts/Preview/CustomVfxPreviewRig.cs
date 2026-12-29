@@ -351,6 +351,8 @@ namespace DipanMapEditor.Preview
         void TickExplosion()
         {
             float r = Mathf.Max(0.1f, BlastRadius);
+            var boom = ExplosionDatabase.Get(CurrentId);
+            if (boom != null && boom.Hellfire) r = boom.Radius;   // 地獄火團不是範圍爆炸：用表上的大小
             _ring.enabled = true;
             for (int i = 0; i < _ring.positionCount; i++)
             {

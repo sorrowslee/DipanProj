@@ -1,4 +1,4 @@
-Id,Key,DisplayName,SpriteFolder,BodyScale,WalkSpeed,Strength,Agility,Magic,Vitality,SkillId,Note,AuraVfxId,HaloStyle,HaloColor,TrailStyle,TrailColor,TrailVfxId,OrbitVfxId,OrbitCount,OrbitSize,AttackVfxId,AttackFxGap,HitVfxId,HitFxGap,DreamWeaponId,PassiveWeaponIds,MistStyle,AttackAnimSpeed,AttackReleaseFrame,StepFrames,GhostStyle,Effects,FamiliarStyle,TentacleStyle,AttackScale,ArcStyle,RiftStyle,TailStyle,WingStyle,PetStyle,StandStyle,SunStyle,WalkScale(走路大小補正/walk 自動對齊 idle 體積之後再乘；剪影寬窄跟 idle 差很多〔肉鞭、翅膀收起來〕時用；空=1),DroughtStyle,BloodPoolStyle,DormantHoldSeconds(化血停留秒數/蟄伏循環播這麼久就自動湧出〔有 dormant_out 圖就倒播出來〕；空=一直蟄伏到玩家動),WolfStyle(大氅化狼/每 20～30 秒大氅尾端湧起一頭半透明黑狼、金眼、仰天大吼帶熱浪擾動、再散回大氅；目前只有芬里爾 CloakWolf；空=無),DragonPoolStyle(潭底龍影/站定幾秒後腳下擴開深潭、龍在水底繞圈、巨龍浮上來睜金眼；一走路或攻擊就收掉；目前只有應龍 DragonPool；空=無)
+Id,Key,DisplayName,SpriteFolder,BodyScale,WalkSpeed,Strength,Agility,Magic,Vitality,SkillId,Note,AuraVfxId,HaloStyle,HaloColor,TrailStyle,TrailColor,TrailVfxId,OrbitVfxId,OrbitCount,OrbitSize,AttackVfxId,AttackFxGap,HitVfxId,HitFxGap,DreamWeaponId,PassiveWeaponIds,MistStyle,AttackAnimSpeed,AttackReleaseFrame,StepFrames,GhostStyle,Effects,FamiliarStyle,TentacleStyle,AttackScale,ArcStyle,RiftStyle,TailStyle,WingStyle,PetStyle,StandStyle,SunStyle,WalkScale(走路大小補正/walk 自動對齊 idle 體積之後再乘；剪影寬窄跟 idle 差很多〔肉鞭、翅膀收起來〕時用；空=1),DroughtStyle,BloodPoolStyle,DormantHoldSeconds(化血停留秒數/蟄伏循環播這麼久就自動湧出〔有 dormant_out 圖就倒播出來〕；空=一直蟄伏到玩家動),WolfStyle(大氅化狼/每 20～30 秒大氅尾端湧起一頭半透明黑狼、金眼、仰天大吼帶熱浪擾動、再散回大氅；目前只有芬里爾 CloakWolf；空=無),DragonPoolStyle(潭底龍影/站定幾秒後腳下擴開深潭、龍在水底繞圈、巨龍浮上來睜金眼；一走路或攻擊就收掉；目前只有應龍 DragonPool；空=無),FireDragonStyle(焚天龍影/站定幾秒後火從腳底螺旋捲上身、在頭頂聚成火焰龍首噴火再燒散、每 8～12 秒再來一次；一走路或攻擊就燒散；目前只有尼德霍格 FireDragon；空=無)
 # ─────────────────────────────────────────────────────────────────────────────,,,,,,,,,,,,,,,,,,,,,,,,,
 # 血統表（表B）。一列 = 一種血統（= 某個系列的某一階，或「人類」）。,,,,,,,,,,,,,,,,,,,,,,,,,
 #,,,,,,,,,,,,,,,,,,,,,,,,,
@@ -87,8 +87,8 @@ Id,Key,DisplayName,SpriteFolder,BodyScale,WalkSpeed,Strength,Agility,Magic,Vital
 61,Chiwen,螭吻,Cloudborn/Chiwen,1.5,,35,35,50,35,,雲龍系列 第二階（同上）,,,,,,,,,,,,,,,,,,9
 62,Yinglong,應龍,Cloudborn/Yinglong,1,,55,50,75,55,,雲龍系列 第三階（三階特效＝潭底龍影 DragonPoolStyle；2026-12-28 起不再自帶應龍水珠）,,,,,,,,,,,,,,112,,,,8,,,,,,,,,,,,,,,,,,,DragonPool
 70,Thrall,龍奴,Blazeborn/Thrall,1,,28,12,12,25,,熾龍系列 第一階（數值為佔位；BodyScale 先填 1、WalkSpeed 留空＝不改速度，實機看過再定）,,,,,,,,,,,,,,,,,,10
-71,Fafnir,法夫納,Blazeborn/Fafnir,1.5,,50,22,25,50,,熾龍系列 第二階（同上）,,,,,,,,,,,,,,,,,,11
-72,Nidhogg,尼德霍格,Blazeborn/Nidhogg,1.3,,75,35,45,75,,熾龍系列 第三階（神格特效＝攻擊時罩身熔岩爆 AttackVfxId 39，見 §5b）,,,,,,,,,,39,1.5,,,69,,,,6,,,發射增傷:1
+71,Fafnir,法夫納,Blazeborn/Fafnir,1.5,,50,22,25,50,,熾龍系列 第二階（同上）,,,,,,,,,,,,,,,,,,5
+72,Nidhogg,尼德霍格,Blazeborn/Nidhogg,1.3,,75,35,45,75,,熾龍系列 第三階；三階特效＝焚天龍影 FireDragonStyle（2026-12-28，取代攻擊時的熔岩爆 AttackVfxId 39，見 §5b）,,,,,,,,,,,,,,114,,,,6,,,發射增傷:1,,,,,,,,,,,,,,,,,FireDragon
 80,Parasite,寄生體,Swarmborn/Parasite,1.1,,15,30,10,12,,蟲族系列 第一階（數值為佔位；BodyScale 先填 1、WalkSpeed 留空＝不改速度，實機看過再定）,,,,,,,,,,,,,,,,,,6
 81,Ravager,獵殺者,Swarmborn/Ravager,1.43,,45,50,20,35,,蟲族系列 第二階（同上）,,,,,,,,,,,,,,,,,,7
 82,SwarmEmperor,蟲皇,Swarmborn/Swarm Emperor,1.32,,70,60,55,70,,蟲族系列 第三階（同上；SpriteFolder 含空白＝照資料夾實際名稱，勿去掉；神格特效＝擊中怪物時在怪身上播咬擊 HitVfxId 40，見 §5c）,,,,,,,,,,,,40,,67,,,,5

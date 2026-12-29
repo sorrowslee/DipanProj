@@ -1,0 +1,188 @@
+{
+  "title": {
+    "zh": "覓血者・當血族的真相",
+    "en": "Bloodseeker: The Truth About Being a Vampire"
+  },
+  "panels": {
+    "1": {
+      "img": "gpt/p1_bats.png",
+      "narrations": [
+        {
+          "text": {
+            "zh": "大家都覺得\n當血族很棒",
+            "en": "Everyone thinks being a vampire rocks."
+          },
+          "pos": [
+            0.026,
+            0.026
+          ],
+          "box_en": [
+            0.03,
+            0.12,
+            0.94
+          ]
+        },
+        {
+          "text": {
+            "zh": "又強又帥\n還能變成蝙蝠",
+            "en": "You're strong, you're handsome,\nand you can even turn into a bat!"
+          },
+          "pos": [
+            -0.026,
+            0.37
+          ],
+          "box_en": [
+            0.03,
+            0.985,
+            0.83
+          ]
+        }
+      ],
+      "img_en": "gpt/p1_bats_en.png"
+    },
+    "2": {
+      "img": "gpt/p2_ext.png",
+      "narration": {
+        "zh": "但實際上……\n每天都要找血喝",
+        "en": "In reality… you hunt for blood daily."
+      },
+      "sfx": [
+        {
+          "text": {
+            "zh": "咕嚕嚕嚕……",
+            "en": "GRRROWL…"
+          },
+          "pos": [
+            0.228,
+            0.645
+          ],
+          "size": 70,
+          "rotate": 8,
+          "color": [
+            255,
+            226,
+            70
+          ],
+          "size_en": 66,
+          "pos_en": [
+            0.225,
+            0.6
+          ]
+        }
+      ],
+      "nameplate": {
+        "text": {
+          "zh": "血族一階 覓血者",
+          "en": "Bloodborn Tier I  Bloodseeker"
+        },
+        "style": "dark",
+        "size": 52,
+        "pos": [
+          0.55,
+          0.055
+        ],
+        "size_en": 40,
+        "pos_en": [
+          0.55,
+          0.055
+        ]
+      },
+      "narration_box_en": [
+        0.03,
+        0.985,
+        0.87
+      ]
+    },
+    "3": {
+      "img": "gpt/p3_nofork.png",
+      "narration": {
+        "zh": "吃義大利麵\n不能加大蒜",
+        "en": "You can't have garlic\nin your spaghetti."
+      },
+      "bubbles": [
+        {
+          "text": {
+            "zh": "是誰……\n加了大蒜……",
+            "en": "Who… put…\ngarlic in this…"
+          },
+          "box": [
+            0.012,
+            0.45,
+            0.385,
+            0.235
+          ],
+          "tail": [
+            0.475,
+            0.425
+          ],
+          "size": 54,
+          "inner": [
+            0.86,
+            0.62
+          ],
+          "size_en": 46
+        }
+      ],
+      "narration_box_en": [
+        0.03,
+        0.985,
+        0.83
+      ]
+    },
+    "4": {
+      "img": "gpt/p4.png",
+      "narration": {
+        "zh": "白天睡覺時\n如果窗簾\n被拉開……",
+        "en": "And if someone opens the curtains\nduring your daytime nap…"
+      },
+      "bubbles": [
+        {
+          "text": {
+            "zh": "該起床囉～～\n人呢？",
+            "en": "Rise and shine~\nWhere'd he go?"
+          },
+          "box": [
+            0.622,
+            0.02,
+            0.366,
+            0.235
+          ],
+          "tail": [
+            0.795,
+            0.31
+          ],
+          "size": 54,
+          "inner": [
+            0.86,
+            0.62
+          ],
+          "size_en": 46
+        }
+      ],
+      "sfx": [
+        {
+          "text": {
+            "zh": "？",
+            "en": "?"
+          },
+          "pos": [
+            0.655,
+            0.4
+          ],
+          "size": 96,
+          "rotate": 10,
+          "color": [
+            255,
+            226,
+            70
+          ]
+        }
+      ],
+      "narration_box_en": [
+        0.03,
+        0.985,
+        0.83
+      ]
+    }
+  }
+}

@@ -42,7 +42,7 @@
 | `DipanVfx/package.json`、`Runtime/DipanVfx.Runtime.asmdef` | 套件本體（rootNamespace `Dipan.Vfx`，autoReferenced） |
 | `Runtime/VfxAssets.cs` | 接口（上表）、共用材質、程序貼圖（可平鋪噪聲、柔邊圓點）、`ParseColor` |
 | `Runtime/Data/CsvTable.cs`、`CsvUtil.cs` | **從主遊戲搬來**（純 C#、namespace `Dipan.Data` 不變、.meta 一起搬 GUID 不變）——套件讀表要用；主遊戲照用不必改 |
-| `Runtime/GroundSpike/` | 地刺（2026-11-17 做、11-18 搬進來，namespace 改 `Dipan.Vfx`）＋**岩漿柱 `LavaPillarBurst`**（地刺表 `Style=Lava`，2026-12-18 旱魃專武），見 [GROUND_SPIKE.md](GROUND_SPIKE.md) §5b |
+| `Runtime/GroundSpike/` | 地刺（2026-11-17 做、11-18 搬進來，namespace 改 `Dipan.Vfx`）＋**岩漿柱 `LavaPillarBurst`**、**地獄火 `HellfireFx`**（地刺表／爆炸表 `Style=Hellfire`，尼德霍格之怒，GROUND_SPIKE §5c）（地刺表 `Style=Lava`，2026-12-18 旱魃專武），見 [GROUND_SPIKE.md](GROUND_SPIKE.md) §5b |
 | `Runtime/Flame/FlameData.cs`、`FlameVisual.cs`、`FlameHost.cs` | 火焰（§3） |
 | `Runtime/GroundFire/GroundFireData.cs`、`GroundFireBurst.cs` | 地上燃燒（§4） |
 | `Runtime/Explosion/ExplosionData.cs`、`ExplosionBurst.cs` | 爆炸（§4b） |
@@ -142,6 +142,8 @@
 ---
 
 ## 4b. 爆炸（ExplosionTable，2026-11-18）
+
+> 2026-12-28 起表多一欄 `Style`（第 41 欄）：空＝下面的爆炸；`Hellfire`＝在打中的點燒一團手繪火（第 6 列，尼德霍格之怒），見 [GROUND_SPIKE.md](GROUND_SPIKE.md) §5c。
 
 作者嫌火焰拋擲彈落地的爆炸（VfxTable 1，8 張卡通像素花朵爆炸、最後一幀還跳回第 3 幀）很糟。改成一次爆炸＝五層（`ExplosionBurst`）：
 

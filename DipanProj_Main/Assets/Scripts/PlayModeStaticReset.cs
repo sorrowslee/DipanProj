@@ -65,6 +65,7 @@ public static class PlayModeStaticReset
         Dipan.Inventory.ItemQuality.ResetForPlayMode();  // 品質系統：快取的 WeaponManager 參照（停 Play 後會變成已銷毀物件）與警告旗標
         GroundSpikeBurst.ResetForPlayMode();       // 地刺：物件池（停 Play 後池裡是已銷毀物件）、執行期材質
         LavaPillarBurst.ResetForPlayMode();        // 岩漿柱（地刺表 Style=Lava，2026-12-18）：物件池
+        HellfireFx.ResetForPlayMode();             // 地獄火（地刺表／爆炸表 Style=Hellfire，2026-12-28）：共用網格清單
         GroundSpikeDatabase.ResetForPlayMode();    // 地刺設定表：進 Play 由 VfxManager.Awake 重新載入
         // DipanVfx 套件（2026-11-18，readme/DIPAN_VFX.md）：火焰／地上燃燒／火星的物件池與設定表、共用材質
         FlameVisual.ResetForPlayMode();
@@ -132,6 +133,7 @@ public static class PlayModeStaticReset
         Dipan.Progress.ScriptRecords.ResetForPlayMode();         // 劇本紀錄：無存檔後備、這一趟新拿到的、OnProofClaimed 訂閱者
         Dipan.Gacha.BloodlineSystem.ResetForPlayMode();
         BloodlineBlackSun.ResetForPlayMode();   // 黑日的線稿幾何快取（2026-12-14）
+        BloodlineFireDragon.ResetForPlayMode(); // 焚天龍影的影格表與貼圖參考計數（2026-12-28）
         Dipan.Flow.DreamTutorialFlow.ResetForPlayMode();   // 新手夢境教學開場：單例參考＋IsPlaying 旗標
         Dipan.Gacha.BloodlineTransformFxRunner.ResetForPlayMode();   // 變身演出的 IsPlaying（殘留會鎖死背包熱鍵）
         Dipan.UI.BloodlineIntroPanel.ResetForPlayMode();             // 立繪揭示面板的 IsShowing（同上，殘留一樣鎖死熱鍵）

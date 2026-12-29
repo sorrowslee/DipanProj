@@ -45,6 +45,10 @@ public sealed class GroundSpikeData
     // 共用上面的欄位：Height＝柱高、HeightJitter、CountMin/CountMax、Spread、RiseTime＝衝高、HoldTime＝維持、
     // RetractTime＝崩塌、SortingOrder＝岩漿池（貼地）、Dim。下面是岩漿柱才有的欄。
     public bool Lava;                        // 表格 Style：空＝尖刺圖；Lava＝岩漿柱
+    /// <summary>地獄火（2026-12-29 尼德霍格專武，<see cref="HellfireFx"/>）：Style=HellfireJet＝火焰噴射、HellfireBall＝火球串。Sprites 填一張 1 列 × 4 款的火焰圖（貼圖、不是 sprite）；
+    /// 共用 Height＝火球連火舌的長度、HeightJitter、CountMin/Max＝一點幾顆、Spread＝同一點各顆沿來路的間距、StaggerTime、RiseTime＝長大、HoldTime＝停留、RetractTime＝碎掉、SortingOrder、Dim。</summary>
+    public HellfireStyle Hellfire;
+    public Texture2D FlameSheet;
     public float Width = 1.2f;               // 柱子半寬（世界單位，再乘武器 BulletScale：須彌珠／集氣）
     public float BulgeTime = 0.14f;          // 地面先鼓起破口的時間（秒）
     public float PoolSize = 1.45f;           // 岩漿池橫半徑＝柱子半寬 × 這個（崩塌後再外擴）
@@ -93,9 +97,19 @@ public static class GroundSpikeDatabase
             string style = row.Get("Style", "").Trim();
             d.Lava = style.Equals("Lava", System.StringComparison.OrdinalIgnoreCase) || style == "岩漿";
 
+            d.Hellfire = style.Equals("HellfireJet", System.StringComparison.OrdinalIgnoreCase) ? HellfireStyle.Jet
+                       : style.Equals("HellfireBall", System.StringComparison.OrdinalIgnoreCase) ? HellfireStyle.Ball : HellfireStyle.None;
+            bool hellfire = d.Hellfire != HellfireStyle.None;
+            if (hellfire)
+            {
+                string sheet = row.Get("Sprites", "").Trim();
+                d.FlameSheet = VfxAssets.LoadTexture(sheet);
+                if (d.FlameSheet == null) { Debug.LogWarning($"[GroundSpike] {d.Name}（ID {id}）找不到火焰圖 Resources/{sheet}，略過。"); continue; }
+            }
+
             // 尖刺圖：用 | 分隔的 Resources 路徑
             var list = new List<Sprite>();
-            foreach (var raw in row.Get("Sprites", "").Split('|'))
+            foreach (var raw in (hellfire ? "" : row.Get("Sprites", "")).Split('|'))
             {
                 string p = raw.Trim();
                 if (p.Length == 0) continue;
@@ -104,7 +118,7 @@ public static class GroundSpikeDatabase
                 list.Add(sp);
             }
             d.Spikes = list.ToArray();
-            if (d.Spikes.Length == 0 && !d.Lava) { Debug.LogWarning($"[GroundSpike] {d.Name}（ID {id}）沒有任何可用的尖刺圖，略過。"); continue; }
+            if (d.Spikes.Length == 0 && !d.Lava && !hellfire) { Debug.LogWarning($"[GroundSpike] {d.Name}（ID {id}）沒有任何可用的尖刺圖，略過。"); continue; }
             float tallest = 0f;
             foreach (var sp in d.Spikes) tallest = Mathf.Max(tallest, sp.bounds.size.y);
             d.TallestSpriteHeight = Mathf.Max(0.0001f, tallest);

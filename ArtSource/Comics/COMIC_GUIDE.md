@@ -1,6 +1,6 @@
 # 燃燈劫 Q 版四格漫畫製作規範
 
-> 宣傳用 Q 版四格漫畫（發在臉書／IG／Threads）。本文件是**做下一篇前必讀**：作者已定的規則、製作流程、工具用法，以及第 1 篇〈年・跨年〉（2026-12-28）踩過的坑。
+> 宣傳用 Q 版四格漫畫（發在臉書／IG／Threads）。本文件是**做下一篇前必讀**：作者已定的規則、製作流程、工具用法，以及前六篇〈年・跨年〉〈遊屍・交朋友〉〈覓血者・當血族的真相〉〈狼人・太圓了〉〈石像鬼・姿勢很重要〉〈築基期・萬物皆可為劍〉（2026-12-28～29）踩過的坑。
 > 角色個性見 `ArtSource/Chibi/PERSONALITY.md`，Q 版角色圖見 `ArtSource/Chibi/<系列>/<Key>.png`。
 
 ---
@@ -10,19 +10,35 @@
 1. **討論中不要動工**。劇本、文字、規格全部談完，作者明確說「開始」才出圖、才合成。作者補需求時不要先做。
 2. 一次只做一篇：先出劇本給作者審 → 作者說開始 → GPT 出 4 格 → 合成中文版給作者審 → 審過再出英文版。
 3. 出圖前先照第 5 節規劃好每格的「放字區」。第 1 篇就是因為沒先留位置，第 1 格得重出一次。
-4. 上一篇的完整範例在 `TempImage/comic_work/ep01_Nian/`：`script.json`（腳本表）和 `prompts.md`（每格 GPT prompt），照著改最快。
+4. 最新的完整範例在 `ArtSource/Comics/work/ep02_Jiangshi/`：`script.json`（腳本表，含雲朵框、中英文分開微調）和 `prompts.md`（出圖重點），照著改最快。同一格要放兩個旁白、或要在 GPT 圖上小修（提亮、去雜物、補地面），看 `work/ep03_Bloodseeker/` 的 `script.json` 和 `prep.py`。
+5. 作者說「開始」之後，GPT 出的圖如果造型像現成作品、或做法跟談好的不同，要主動講，不要默默換掉。
 
 ---
 
-## 1. 檔案位置
+## 1. 檔案位置（2026-12-28 搬家：全部進 git，都在 `ArtSource/Comics/` 底下）
 
-| 東西 | 位置 |
-|---|---|
-| 成品 | `ArtSource/Comics/ep<兩位數編號>_<角色Key>_zh.png`、`..._en.png`（例 `ep01_Nian_zh.png`） |
-| 每篇工作檔 | `TempImage/comic_work/ep<編號>_<角色Key>/`：`ref_<Key>.jpg`（上傳給 GPT 的參考圖）、`gpt/p1~p4.png`（GPT 原圖）、`script.json`（腳本表）、`prompts.md`（出圖 prompt 紀錄） |
-| 合成程式 | `TempImage/comic_work/compose_comic.py` |
-| 字型 | `TempImage/comic_work/fonts/`（專案內附 Noto Sans CJK Black，Mac 的 Linux VM 沒有這個字重，缺了會跑不起來） |
-| 本規範 | `ArtSource/Comics/COMIC_GUIDE.md` |
+```
+ArtSource/Comics/
+├─ COMIC_GUIDE.md                     本規範
+├─ original/                           **成品原圖** ep<兩位數編號>_<角色Key>_zh.png／_en.png（例 ep01_Nian_zh.png；約 4MB，當備份，不直接拿去發）
+├─ publish/                            **發布用壓縮版** ep…_zh.jpg／_en.jpg（約 2MB，發文一律用這裡的）
+├─ tools/
+│  ├─ compose_comic.py                合成程式（所有篇共用）
+│  ├─ export_comic.py                 壓縮程式：原圖 → publish/
+│  └─ fonts/                          合成用字型 3 個（繁中子集）
+└─ work/ep<編號>_<角色Key>/           每篇工作檔
+   ├─ ref_<Key>.jpg                   上傳給 GPT 的參考圖
+   ├─ gpt/                            採用的 GPT 圖（p1~p4；兩個角色以上另有 lineup.png）
+   ├─ script.json                     腳本表（文字、位置、字級）
+   └─ prompts.md                      出圖 prompt 紀錄
+```
+
+- **舊位置 `TempImage/comic_work/` 已停用**，那裡只剩作廢圖和暫存（不進 git，可整個刪）。看到舊文件或舊對話寫那個路徑，一律改看這裡。
+- **最外層只放本規範和四個資料夾**（`original/`、`publish/`、`tools/`、`work/`），圖不要散在外面（作者 2026-12-29 定）。
+- **進 git 的只有「重做這一篇需要的東西」**：採用的圖、它的來源圖、腳本表、prompt 紀錄。作廢的試畫、預覽縮圖、比對圖一律放 `TempImage/comic_work/ep<編號>_<Key>/`，不要放進 `work/`。
+- 做新的一篇：在 `work/` 開新資料夾，複製上一篇的 `script.json` 來改。**不要複製合成程式**，要加功能就改 `tools/compose_comic.py`，改完把已完成的每一篇重合成一次、確認沒被影響。
+- 字型：`tools/fonts/` 是 Noto Sans／Serif CJK TC（SIL OFL 授權，可自由使用散布）的子集，含所有常用與次常用漢字、標點、注音、英數；程式只讀這裡、不找系統字型，每台機器輸出都一樣。出現方框＝遇到子集沒有的極罕用字，再補字型。
+- AI 不主動 commit（AGENTS 鐵則），做完提醒作者有新檔案待提交。
 
 ---
 
@@ -37,9 +53,12 @@
 ## 3. 內容規則
 
 - **前 60 篇**＝20 個血統系列 × 3 階，**每個角色一篇專屬介紹篇**：整篇只有這個角色，其他角色不進場（第 1 篇本來想讓饕餮在最後一格出現，作者要拿掉）。60 篇介紹完才做角色串場。
+- 例外：作者自己安排的**路人配角**可以進場（第 2 篇的西方殭屍、躲起來的小孩）。有戲份的配角也放姓名牌，只寫名稱（「西方殭屍」／*Zombie*），群眾不放。AI 不要主動加其他血統角色。
+- 配角要**原創造型**。第 2 篇西方殭屍第一版（凸眼、襯衫領帶、缺牙、掉一隻鞋）太像《植物大戰殭屍》，換掉了；prompt 要明列「不要的特徵」再給新造型。
 - 血統角色在漫畫裡是**獨立角色**，跟主角無關。劇透無所謂。
 - 題材從 `PERSONALITY.md` 的「反差」「梗例」挑，反差要一格就看得懂。
-- 目前只有 15 個系列有 Q 版圖和個性設定（燃燈記憶已完成的那些）。狂族、靈根、雲龍、機甲、女妖 5 個系列輪到之前，要先補 Q 版圖和個性。
+- **開工前先查有沒有 Q 版圖**（2026-12-29 清點）：60 個血統角色有 47 個。還缺：狂族萊卡翁、芬里爾；靈根元嬰期、化神期；雲龍三階；機甲三階；女妖三階（機甲、女妖還沒重製）。**法夫納的 Q 版是重製前的舊造型，要重畫**；龍奴有小差異（新版只有一隻手銬、腳踝是皮帶）。缺的話先出 Q 版圖給作者看過，才畫四格；個性一併補進 `PERSONALITY.md`。
+- **出新 Q 版圖的做法**（第 4 篇狼人）：GPT 附兩張參考——正式基礎圖（決定造型）＋三張已核准 Q 版並排（決定畫風與頭身比）；純綠底，`TempImage/chibi_work/cut_key.py <in> <out> green` 去背（縫隙常殘留綠色；角色本身沒有綠色時，把「綠＞紅、藍較大者」的像素壓回去，再放到紫底上放大檢查），成品 1254×1254、角色高約 1200，存 `ArtSource/Chibi/<系列>/<Key>.png`。
 - `PERSONALITY.md` 檔頭還有 3 個「待作者決定」沒定（一階長主角臉的梗、同系列三階的關係、三階要不要搞笑）。碰到相關題材時先問作者。
 
 ---
@@ -55,20 +74,25 @@
 - 試過但被否決的：放在角色右下角（遮到東西）、放格子下方正中間（不好看）、無框描邊白字（作者選了黑底）。
 
 ### 4.2 旁白
-- **中文版**：直書，米白底黑框直條，放在格子**左上**（字由上往下、欄由右往左，每欄最多 8 字）。
-- **英文版**：**橫式長方形**，放在格子**下方**，避開右下角格號，**最多兩行**（程式會自動縮字到兩行內）。同一篇裡每格英文旁白都放同一個位置（`narration_box_en: [0.03, 0.965, 0.83]`）。
+- **中文版**：直書，米白底黑框直條，放在格子**左上**（字由上往下、欄由右往左，每欄最多 8 字）。兩句話時盡量寫成每句 8 字以內、不加標點，剛好一句一欄，不會斷在怪地方。
+- **英文版**：**橫式長方形**，放在格子**下方**，避開右下角格號，**最多兩行**（程式會自動縮字到兩行內）。**框寬依字數縮**，右邊不留空白（作者 2026-12-28 定，跟中文版一樣）。同一篇裡每格英文旁白都放同一個位置（`narration_box_en: [0.03, 0.985, 0.83]`，貼近下緣才不會蓋到腳和影子；第 1 篇是舊值 0.965）。
 - 英文旁白曾經放在左上、做成窄框，作者否決：英文橫書就該是橫的長方形。
 - 旁白框跟姓名牌要一眼分得出來：旁白米白底，姓名牌黑底。
+- **同一格可以放兩個旁白**（第 3 篇第 1 格，用 `narrations`）：中文左上一個、右側低一點再一個，左高右低才讀得對；英文上方一個、下方一個。英文兩個橫框佔掉上下，圖要另備一張往下移的（`img_en`）。
+- 英文單行放得下就寫單行（44 級字約 38 個字母，最大寬 0.87）：兩行框頂在 0.835，會蓋到站著的角色的腳，單行只到 0.89。字被程式縮小時，先改短句子或用 `\n` 指定斷行，不要讓同一篇的旁白有大有小。
 - 旁白不需要每格都有，第 1 篇只有第 1、2、4 格有，第 3 格（高潮）沒有。
 
 ### 4.3 對話框
 - 程式畫的白色橢圓，尾巴指向說話的嘴。尾巴座標可以超出 0~1，代表畫外音（例 倒數聲從格子上方傳來）。
-- 樣式：`talk`（一般）、`whisper`（小聲，內圈多一道灰線）、`shout`（爆炸框）。
+- 樣式：`talk`（一般）、`whisper`（小聲，外觀同 `talk`，原本的內圈灰線 2026-12-28 拿掉）、`shout`（爆炸框）、`think`（**內心話**：雲朵框＋一串小圓點，`tail` 是最小那顆圓點的位置，放在頭旁邊；離雲朵至少約 0.1，不然圓點會擠成一團）。
+- **框和尾巴裡面不能有任何線**（作者 2026-12-28 定，之後每篇都要）。程式把框和尾巴當同一個形狀描邊：先全部描黑、再全部填白。改 `draw_bubble` 時不要改回「各畫各的再用白色蓋」，一定會漏線。
+- 尾巴尖端停在臉旁邊、指向嘴就好，**不要穿過眼睛或被姓名牌切斷**。
 - **不要離旁白太近**。中英文版旁白位置不同，對話框常要分開擺（用 `box_en` / `tail_en`）。
 - 不需要的台詞就拿掉。第 1 篇第 2 格原本有「嗯？」，作者拿掉了，只留畫外倒數。
 
 ### 4.4 音效字
 - 粗黑體加黑描邊，可以斜放、可以自訂顏色（例「砰！」黃、「劈哩啪啦！」紅）。
+- 連續音效（例「蹦！蹦！蹦！」）由小到大排開，字不要疊在一起。
 - 英文音效字通常比中文長很多（`BOOM!`、`CRACKLE-POP!`），常常會被格子邊緣切掉，要用 `size_en` / `pos_en` 另外縮小、往內移。
 
 ### 4.5 英文翻譯
@@ -87,15 +111,18 @@
 
 | 這一格有… | 要留的素背景 | prompt 寫法 |
 |---|---|---|
-| 旁白 | **左邊三分之一**（中文直書）＋**下方約 22% 全寬**（英文橫式） | `1) LEFT third: plain wooden wall only. 2) BOTTOM strip (lowest 22% of the image, full width): plain empty floor only, no props.` |
+| 旁白 | **左邊三分之一**（中文直書）＋**下方約 20% 全寬**（英文橫式；這一條同時就是地面，見 5.4） | `1) LEFT third: plain wooden wall only. 2) LOW HORIZON: the ground is only a thin strip, the lowest 20% of the image, plain and empty, no props; everything above it is background.` |
 | 姓名牌（角色第一次出場） | 角色**頭頂上方** | `3) Top area above <角色>'s head: open background.` |
 | 對話框 | 依劇本指定一塊（例 右上角） | `Keep the upper-right corner open (night sky) with no objects.` |
 | 音效字 | 上方左右兩角 | `Leave open sky in the upper-left and upper-right for sound effects.` |
 
-- 角色和重要道具（例 飯菜、酒桶）要明確寫「畫在留白區外面」，例 `Nian stands in the right two-thirds, his feet above the bottom strip.`，`Move the table with the dishes to the middle ground ... so the food is still visible above the bottom strip.`
+- 角色和重要道具（例 飯菜、酒桶）要明確寫「畫在留白區外面」，例 `Nian stands in the right two-thirds, his feet standing on the ground strip.`（**不要寫 feet above the bottom strip**，GPT 會把地平線推高，見 5.4），`Move the table with the dishes to the middle ground ... so the food is still visible above the bottom strip.`
 - 代價：留白多，角色在畫面裡會變小一點。第 1 篇的新第 1 格，年比舊版小，作者接受了。
 
 ### 5.2 固定寫法與注意事項
+- **兩個以上角色**：先出一張「並排設定圖」（同一地面線、白底），鎖定造型和身高比例，再畫各格。
+- **少年角色**：每格都重申 `childlike chibi proportions, not older, not taller`，GPT 常把少年畫成大人；每張都要對照 Q 版基本圖。
+- 表情刻意不變的角色，每格都寫 `face is STILL completely blank, small flat straight mouth, NOT smiling`。
 - 一律加 `NO speech bubbles and absolutely no text, letters, numbers or symbols.`。**連空白對話框也不要**：第 1 篇試畫時請 GPT 留空白框，結果框的位置跟旁白搶。
 - 每格單張出圖、1:1。第一則訊息上傳角色 Q 版圖當參考（`ArtSource/Chibi/<系列>/<Key>.png` 貼白底、縮到 1024，存成 `ref_<Key>.jpg`），後面幾格在**同一個 GPT 對話**裡接著出，角色比較一致；每則 prompt 都重申 `Same <角色> character exactly as reference`。
 - **寫分鏡前先看 Q 版圖確認角色有哪些部位**。第 1 篇分鏡寫「衣櫃露出發抖的尾巴」，但年的設計看不出有尾巴，改成擠在衣櫃門縫裡含淚。
@@ -106,9 +133,17 @@
 ### 5.3 ChatGPT 操作（Claude in Chrome）
 - 在「燃燈劫」專案裡開新對話（專案頁 `https://chatgpt.com/g/g-p-6a2fa318887c819192c646ad555298a8-ran-deng-jie/project`）。參考圖用 file_upload 傳到「附加相片」的 file input；上傳的檔案要放在 `/home/claude` 底下才傳得上去。
 - 打完 prompt 按 Enter **有時候不會送出**，要截圖確認，沒送出就點右下角的送出鈕。
-- 一張圖大約 1～2 分鐘。GPT 有時會自己挑毛病再畫第二版，要選第二張縮圖下載。
-- 下載：點圖打開 → 右上角下載鈕 → Esc。檔名是 GPT 自己取的中文名，會進 Mac 的 `~/Downloads`。**其他 Claude 對話也會同時下載東西進來**，一定要 `ls -lt` 看檔名確認是自己這張，再複製成 `gpt/pN.png`。
+- 一張圖大約 1～2 分鐘。GPT 有時會自己挑毛病再畫第二版，要選修正版下載：**打開圖片檢視器逐張看左邊縮圖，不要照順序猜**（第 4 篇第一次就抓到沒修的那張）。自己改的版本不一定比較好用，兩張都看過再選。
+- 下載：點圖打開 → 右上角下載鈕 → Esc。檔名是 GPT 自己取的中文名，會進 Mac 的 `~/Downloads`。**其他 Claude 對話也會同時下載東西進來**，一定要 `ls -lt` 看檔名確認是自己這張，再複製成 `gpt/pN.png`。**不要用「最新的一個檔」自動抓**，第 5 篇就抓到別的視窗的角色圖；用檔名指定，並在合成後看圖確認。
 - 額度大約 30 張後用完，會顯示重置時間。
+
+### 5.4 地面只留下方約兩成（作者 2026-12-28 定）
+- 第 2 篇第一版的地面佔了將近四成：腳下空一大片，角色看起來釘在地上，跳不起來。原因是要求「下方 22% 留空」又要求「腳在留白區上面」，GPT 就把地平線整條推高。
+- **地平線放在由上往下約 79% 的位置**，地面本身就是英文旁白的放字區。站著的角色，腳可以踩在地面裡（約 85%）。
+- **跳起來的角色**：腳要離地一大段（約 70%），影子縮小留在地上、跟腳分開，旁邊加塵土和弧線。影子貼著腳就會變成站著。
+- 背景的配角（例 躲著的小孩）要大到縮圖也看得清表情。
+- **要重擺的人物，直接請 GPT 畫純綠幕、只畫人物**（`flat pure chroma green #00FF00, no ground, no shadow, no green on the characters`），背景用做好的，去背最乾淨、地面也不會跑掉。第 2 篇第 4 格第二版就是這樣做，程式在 `relayout.py` 的 `greenkey`。
+- GPT 不太聽地平線高度（寫了 20% 還是畫 33%）。人物畫得好、只有地面太高時，**不要一直重抽**：用 `ArtSource/Comics/work/ep02_Jiangshi/relayout.py` 的做法（需要 `cv2`），把人物去背、重擺到低地平線背景（人物像素不重畫，臉不會變）。適用條件是背景單純（素天空＋素地面）；座標是第 2 篇專用，下次要照圖改。
 
 ---
 
@@ -121,7 +156,7 @@
     "1": {
       "img": "gpt/p1.png",
       "narration": {"zh": "中文旁白", "en": "English caption"},
-      "narration_box_en": [0.03, 0.965, 0.83],
+      "narration_box_en": [0.03, 0.985, 0.83],
       "bubbles": [
         {"text": {"zh": "台詞", "en": "Line"}, "box": [x, y, w, h], "tail": [x, y],
          "box_en": [...], "tail_en": [...], "style": "talk", "size": 60}
@@ -137,20 +172,37 @@
 
 - 座標都是**格內比例**（0~1），跟圖的解析度無關。`box` 是 `[左, 上, 寬, 高]`；`pos` 是中心點。
 - **任何欄位加 `_zh`／`_en` 後綴就只套用在該語言**（例 `pos_en`、`size_en`、`box_en`、`tail_en`），中英文版可以各自微調，互不影響。
-- `narration_box_en = [左, 底, 寬]`：英文旁白的橫式長方形，由底往上長。
-- 台詞換行用 `\n`。中文標點不會落在行首（程式有避頭點）。
+- `narration_box_en = [左, 底, 最大寬]`：英文旁白的橫式長方形，由底往上長。
+- `crop = [左, 上, 邊長]`：整格局部放大，角色畫太小時用；`crop_en` 可另外指定。
+- 台詞換行用 `\n`；**旁白也可以用 `\n`**，中文是指定換欄、英文是指定斷行。
+- `narrations`：同一格多個旁白，取代 `narration`。每個是 `{"text": {...}, "pos": [左, 上], "box_en": [左, 底, 最大寬]}`；`pos` 給中文直書用，左邊寫負數＝從右邊界往內算。
+- `labels`：**場景裡的字**（價牌、招牌）。`[{"text": {"zh": "十萬靈石", "en": "100,000\nSPIRIT STONES"}, "pos": [x, y], "size": 66, "rotate": 0, "color": [70,40,25]}]`，沒有描邊和框。GPT 那邊要求牌子 `completely BLANK, facing the viewer straight, not tilted`，字一律由程式寫，中英文才能共用一張圖。
+- `img_en`：英文版改用另一張圖（例 整張下移讓出旁白位置）。
+- 對話框 `inner = [寬, 高]`：文字可用範圍佔框的比例，預設 0.70；只有兩行字時寫 `[0.86, 0.62]`，字可以大一點。爆炸框 `shout` 的字預設偏小，寫 `[0.82, 0.60]`。
+- 中文標點不會落在行首（程式有避頭點）。
 
 ---
 
 ## 7. 合成指令
 
 ```bash
-cd TempImage/comic_work
-python3 compose_comic.py ep01_Nian/script.json zh ../../ArtSource/Comics/ep01_Nian_zh.png
-python3 compose_comic.py ep01_Nian/script.json en ../../ArtSource/Comics/ep01_Nian_en.png
+cd ArtSource/Comics
+python3 tools/compose_comic.py work/ep02_Jiangshi/script.json zh original/ep02_Jiangshi_zh.png
+python3 tools/compose_comic.py work/ep02_Jiangshi/script.json en original/ep02_Jiangshi_en.png
 ```
 
 改字、改位置都只改 `script.json` 重跑，**不必重新出圖**。調位置時建議只輸出第 1 格局部來看，比較快：用臨時 json 只放那一格，再裁 `(30, 30, 1042, 1042)`。
+
+
+**定稿後壓一份發布用的圖**（作者 2026-12-29 定，每篇都要）：
+
+```bash
+python3 tools/export_comic.py          # 原圖沒變的會自動略過，直接跑就好
+```
+
+- 原圖 `original/ep*.png` 只讀不改，當備份；壓好的在 `publish/ep*.jpg`。**改過圖一定要重跑**，不然發出去的是舊版。
+- 自動挑「不超過原圖一半」的最高 JPG 品質（目前都落在 97～98），尺寸不變。測過 256 色 PNG 更小但顏色誤差大很多，不用。
+- 不要拿 JPG 回頭修圖，修圖一律改 `script.json`／工作檔重新合成。
 
 ---
 
@@ -160,7 +212,8 @@ python3 compose_comic.py ep01_Nian/script.json en ../../ArtSource/Comics/ep01_Ni
 2. GPT 出 4 格（照第 5 節留白），中途回報進度。
 3. 合成**中文版** → 作者審 → 修改。
 4. 中文版審過，合成**英文版** → 作者審。
-5. 存檔：成品進 `ArtSource/Comics/`，工作檔（ref、gpt 原圖、script.json、prompts.md）留在 `TempImage/comic_work/ep<編號>_<Key>/`。
+5. 中英文都定稿後跑 `tools/export_comic.py`，產生 `publish/` 的壓縮版（第 7 節）。
+6. 存檔：成品原圖進 `ArtSource/Comics/original/`，工作檔（ref、gpt 原圖、script.json、prompts.md）放 `ArtSource/Comics/work/ep<編號>_<Key>/`；作廢圖和預覽圖放 `TempImage/`（第 1 節）。
 
 交稿前自己先檢查：
 - [ ] 閱讀順序是 Z 字、格號正確
@@ -168,16 +221,59 @@ python3 compose_comic.py ep01_Nian/script.json en ../../ArtSource/Comics/ep01_Ni
 - [ ] 中文旁白在左上直書；英文旁白在下方橫式、兩行內
 - [ ] 文字沒蓋住角色的臉、手勢、劇情道具
 - [ ] 對話框沒跟旁白擠在一起
+- [ ] 對話框和尾巴裡沒有殘線（放大看接縫）
+- [ ] 地面只佔下方約兩成；跳起來的角色跟影子有明顯距離
 - [ ] 音效字（尤其英文）沒被格子邊緣切掉
 - [ ] 英文文化詞正確（例 Lunar New Year）
+- [ ] 遮住文字只看圖，關鍵動作也看得懂在做什麼
+- [ ] 定稿後 `publish/` 的壓縮版有重新產生
+- [ ] 縮成手機大小再看一次：表情、笑點、小字都看得懂
 
 ---
 
 ## 9. 已完成篇章
 
+> 「成品」欄的檔名都在 `original/`；同名 `.jpg` 在 `publish/`。
+
 | 篇 | 角色 | 題材 | 成品 | 備註 |
 |---|---|---|---|---|
-| ep01 | 暴食二階 年（`Gluttonborn/Nian`） | 跨年：狂喝酒 → 倒數 → 煙火石化 → 躲衣櫃 | `ep01_Nian_zh.png`、`ep01_Nian_en.png` | GPT 共用 6 張；第 1 格重出過一次（舊圖 `gpt/p1_v1_foodblocked.png`） |
+| ep01 | 暴食二階 年（`Gluttonborn/Nian`） | 跨年：狂喝酒 → 倒數 → 煙火石化 → 躲衣櫃 | `ep01_Nian_zh.png`、`ep01_Nian_en.png` | GPT 共用 6 張；第 1 格重出過一次（作廢圖沒進 git） |
+| ep02 | 殭屍一階 遊屍（`Jiangshi/Jiangshi`） | 交朋友：面無表情沒朋友 → 西方殭屍衝來 → 以為是同伴、夢幻奔向彼此 → 被咬手臂還臉紅 | `ep02_Jiangshi_zh.png`、`ep02_Jiangshi_en.png` | GPT 共用 8 張（設定圖 2、四格 4、第 1、4 格各重出 1）；第 1、2、4 格用 `relayout.py` 降低地面 |
+| ep03 | 血族一階 覓血者（`Bloodborn/Bloodseeker`） | 當血族的真相：想像中又強又帥 → 每天餓著找血 → 吃到大蒜中毒 → 白天窗簾被拉開變成灰 | `ep03_Bloodseeker_zh.png`、`ep03_Bloodseeker_en.png` | GPT 共用 4 張，四格都一次過；第 1～3 格用 `prep.py` 小修；中文版作者一次通過 |
+| ep04 | 狂族一階 狼人（`Feralborn/Werewolf`） | 太圓了：看到滿月就長嚎 → 對荷包蛋也嚎 → 公園裡拚命忍 → 公車上對大叔的光頭嚎叫 | `ep04_Werewolf_zh.png`、`ep04_Werewolf_en.png` | 先補 Q 版圖；GPT 四格共 5 張（第 2 格 GPT 自己多出一版）；第 1、3、4 格用 `prep.py` 小修並另做英文版底圖 |
+| ep05 | 土裔一階 石像鬼（`Gaiaborn/Gargoyle`） | 姿勢很重要：晚上守護 → 天亮變石像、遊客讚嘆 → 半夜放空挖鼻孔 → 忘了恢復姿勢，挖著鼻孔變石像 | `ep05_Gargoyle_zh.png`、`ep05_Gargoyle_en.png` | GPT 共 5 張（第 1 格 GPT 自己多出一版）；四格同場景同鏡位；中英文各有上下移的底圖（`prep.py`）；中文版作者一次通過 |
+| ep06 | 靈根一階 築基期（`SpiritRoot/Foundation`） | 萬物皆可為劍：看仙人御劍 → 劍太貴買不起 → 莊嚴地讓掃把浮起來 → 騎著掃把被女巫當成同行 | `ep06_Foundation_zh.png`、`ep06_Foundation_en.png` | 先補 Q 版圖；GPT 四格共 5 張（第 1 格 GPT 自己多出一版）；價牌用 `labels`；中文版作者一次通過 |
+
+ep06 最終文字（中／英）：
+- 1：旁白「修仙者築基以後就能御劍飛行」／*Once a cultivator reaches Foundation, he can fly on a sword.*；「我也可以了！」／*My turn!*；姓名牌「靈根一階 築基期」／*Spirit Root Tier I  Foundation*
+- 2：旁白「可是一把好劍真的非常貴」／*But a good sword costs a fortune.*；價牌「十萬靈石」／*100,000 SPIRIT STONES*；音效「叮……」／*CLINK…*
+- 3：旁白「還好師父說過萬物皆可為劍」／*Luckily, his master once said: anything can be a sword.*；「起！」／*RISE!*
+- 4：旁白「只是看起來有點不一樣」／*It just looks a little… different.*；女巫「你也是女巫嗎？」／*Are you a witch too?*；內心「我是修仙的……」／*I'm a cultivator…*（仙人、老闆、女巫都是原創路人，不放姓名牌）
+
+ep05 最終文字（中／英）：
+- 1：旁白「石像鬼每天晚上都在守護大家」／*Every night, he guards the town.*；「這裡由我來守護！」／*I'll protect this place!*；姓名牌「土裔一階 石像鬼」／*Gaiaborn Tier I  Gargoyle*
+- 2：旁白「只要太陽一出來他就會變成石頭」／*But at sunrise, he turns to stone.*；遊客「好帥的雕像！」／*What a cool statue!*
+- 3：旁白「正常來說太陽出來前他會記得恢復成帥氣的姿勢」／*Normally, he remembers to strike a cool pose before the sun comes up.*；音效「挖……挖……」／*DIG… DIG…*
+- 4：旁白「只是偶爾也會有忘記的時候」／*But once in a while… he forgets.*；音效「喀嚓！」×2／*CLICK!* ×2；內心「不要拍……」／*No photos…*（遊客是路人，不放姓名牌）
+- 設定來源：「白天變石頭」是現代作品帶起來的印象（最有名的是 1990 年代動畫），不是中世紀傳說；傳說裡的石像鬼是教堂排水口與守護者。對外文案不要寫成「古老傳說」。沒用到的備案：下雨時嘴巴一直噴水。
+
+ep04 最終文字（中／英）：
+- 1：旁白「狼人只要看到滿月就會仰天長嚎」／*Werewolves howl at the full moon.*；「嗷嗚——！」／*AWOOOO!*；姓名牌「狂族一階 狼人」／*Feralborn Tier I  Werewolf*
+- 2：旁白「麻煩的是只要是圓的他都會嚎叫」／*Trouble is, anything round will do.*；「嗷嗚——！」／*AWOOOO!*
+- 3：旁白「他知道這樣不禮貌所以很努力忍」／*He knows it's rude, so he tries hard to hold it in.*；內心「忍住……忍住……」／*Hold it… hold it…*
+- 4：旁白「但有時候真的忍不住」／*But sometimes, he just can't help it.*；「嗷嗚——！！」／*AWOOOOOO!!*（大叔、小孩是路人，不放姓名牌）
+
+ep03 最終文字（中／英）：
+- 1：旁白「大家都覺得當血族很棒」「又強又帥還能變成蝙蝠」／*Everyone thinks being a vampire rocks.* *You're strong, you're handsome, and you can even turn into a bat!*
+- 2：旁白「但實際上……每天都要找血喝」／*In reality… you hunt for blood daily.*；音效「咕嚕嚕嚕……」／*GRRROWL…*；姓名牌「血族一階 覓血者」／*Bloodborn Tier I  Bloodseeker*
+- 3：旁白「吃義大利麵不能加大蒜」／*You can't have garlic in your spaghetti.*；台詞「是誰……加了大蒜……」／*Who… put… garlic in this…*
+- 4：旁白「白天睡覺時如果窗簾被拉開……」／*And if someone opens the curtains during your daytime nap…*；婆婆「該起床囉～～人呢？」＋「？」／*Rise and shine~ Where'd he go?*（婆婆是路人，不放姓名牌）
+
+ep02 最終文字（中／英）：
+- 1：旁白「遊屍總是面無表情所以一直沒有朋友」（兩欄各 8 字，不加標點）／*This little Chinese hopping corpse never shows any emotion, so he has no friends.*（英文要點明是中式跳屍，不然讀者會覺得他跟 zombie 是同一種）；姓名牌「殭屍一階 遊屍」／*Jiangshi Tier I  Wandering Corpse*
+- 2：旁白「直到某一天」／*Until one day…*；西方殭屍「吼啊啊啊——！」／*GRAAAAH!*；內心「他的手……也舉著……」／*His arms… are up too…*；姓名牌「西方殭屍」／*Zombie*（不寫 Western Zombie，會像西部片）
+- 3：內心「是同伴！！」／*One of us!!*；音效「蹦！」×3／*HOP!* ×3
+- 4：旁白「終於交到朋友了」／*He finally made a friend.*；內心「他好熱情……」／*So friendly…*；音效「啃啃啃」／*CHOMP CHOMP*
 
 ep01 最終文字（中／英）：
 - 1：旁白「年是一隻食量驚人又可愛的怪獸」／*Nian is an adorable monster with an astonishing appetite.*；台詞「酒！再來！今晚喝到天亮！」／*More booze! We're partying till dawn!*；姓名牌「暴食二階 年」／*Gluttonborn Tier II  Nian*
@@ -187,7 +283,7 @@ ep01 最終文字（中／英）：
 
 ---
 
-## 10. 第 1 篇踩過的坑（總整理）
+## 10. 踩過的坑（總整理）
 
 | 問題 | 後來的做法 |
 |---|---|
@@ -199,10 +295,28 @@ ep01 最終文字（中／英）：
 | 姓名牌放角色右下角、格子下方中間都不好 | 位置依構圖，放頭頂空背景（第 4.1 節） |
 | 台詞框太靠近旁白 | 對話框離開旁白，中英文版可分開擺（第 4.3 節） |
 | 英文旁白做成左上窄框，不像英文 | 改成下方橫式長方形、兩行內（第 4.2 節） |
-| 英文旁白放下方遮到飯菜 | 出圖時預留左三分之一＋下方 22%，第 1 格重出（第 5.1 節） |
+| 英文旁白放下方遮到飯菜 | 出圖時預留左三分之一＋下方約兩成，第 1 格重出（第 5.1 節） |
 | 英文姓名牌、音效字太長，超出或蓋到旁白 | `_en` 後綴另外調大小和位置（第 6 節） |
 | 「過年」翻成 New Year 會被當成元旦 | 寫 Lunar New Year（第 4.5 節） |
-| Mac VM 沒有 Noto Sans CJK Black，合成程式跑不起來 | 字型放進 `TempImage/comic_work/fonts/` |
+| Mac VM 沒有 Noto Sans CJK Black，合成程式跑不起來 | 字型放進專案 `tools/fonts/`，程式只讀這裡（第 1 節） |
 | 中文標點掉到行首（「！」單獨一行） | 程式加避頭點 |
 | GPT 圖自帶細黑框，跟格框疊在一起 | 合成時自動內縮裁掉 |
 | Enter 沒送出、Downloads 混進別的對話的檔案 | 截圖確認、`ls -lt` 對檔名（第 5.3 節） |
+| 【第 2 篇】地面佔近四成，角色跳不起來 | 地面只留約兩成、影子跟腳分開（第 5.4 節） |
+| 【第 2 篇】GPT 重出仍把地平線畫太高 | 不重抽，本機把人物去背重擺（`relayout.py`，第 5.4 節） |
+| 【第 2 篇】配角撞臉《植物大戰殭屍》 | 列出不要的特徵、換原創造型（第 3 節） |
+| 【第 2 篇】背景小孩太小，看不出在害怕 | 放大到佔畫面約三成以上（第 5.4 節） |
+| 【第 2 篇】對話框和尾巴接縫有殘線 | 框＋尾巴同一形狀描邊（第 4.3 節） |
+| 【第 2 篇】嘶吼框尾巴穿過眼睛、被姓名牌切斷 | 尾巴停在臉旁邊，姓名牌讓開（第 4.3 節） |
+| 【第 2 篇】英文旁白框右邊一大塊空白 | 框寬依字數縮（第 4.2 節） |
+| 【第 2 篇】臉紅太淡，縮圖看不到 | 重要的小表情在縮圖大小檢查一次，太淡就用程式補色 |
+| 【第 2 篇】第 4 格原本咬袖子，隔天重看發現讀者看不懂為什麼咬袖子、笑點不見 | 改成真的咬住露出來的手臂（不見血）。**關鍵動作要畫最直接的版本，不要為了可愛或安全繞一圈**；給沒看過劇本的人也要一眼看懂 |
+| 【第 3 篇】黑底剪影在手機上幾乎看不到，蝙蝠也太少 | 本機提亮（只調亮度、不逐色調，不然深紅會變桃紅），再複製原圖的蝙蝠補上；純黑底疊圖沒有接縫 |
+| 【第 3 篇】人物腳貼到畫面底部、飛出去的叉子擋住對話框尾巴 | 不重抽，`prep.py` 上移畫面＋拉長地面、用旁邊的木板蓋掉叉子 |
+| 【第 3 篇】「吃到大蒜」容易被畫成被辣到 | prompt 寫明 `NOT a spicy reaction: no red face, no fire`，改用臉發青、冒綠紫煙、掐脖子 |
+| 【第 4 篇】第 3 格的飛盤斜著飛，作者看不出是什麼 | 移除。**道具單獨遮起來看也要認得出來**，認不出來就換掉或不放；素背景上的小東西用 `prep.py` 補色移除，不必重抽 |
+| 【第 4 篇】要求上方留白，GPT 把公車上半部畫成整片天空，像沒有車頂 | 本機補車廂內牆和天花板；室內場景 prompt 要寫明留白區是「牆和天花板」，不要提天空 |
+| 【第 4 篇】走路、站在屋頂的人物腳離底太近，英文旁白會蓋到 | 另做英文版底圖 `img_en`：純漸層背景可鏡射補左邊、補長地面（等於鏡頭後退），中文版不動 |
+| 【第 5 篇】四格要同一個場景、前後對比 | 照 1 → 4 順序出圖，第 1 格先定場景和鏡位，後面寫 `same camera, same pedestal as panel N`、`EXACTLY the pose of panel N`，幾乎完全對齊 |
+| 【第 5 篇】下載時抓「最新的檔」，抓到別的視窗的圖 | 用檔名指定（第 5.3 節） |
+| 【第 6 篇】人物的馬尾、髮帶離左上角太近，兩欄旁白會壓到 | 旁白改排成欄數多、每欄短的（三欄各四字），再用 `prep.py` 下移 4% |

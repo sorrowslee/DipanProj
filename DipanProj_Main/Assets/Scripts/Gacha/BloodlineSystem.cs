@@ -924,6 +924,15 @@ namespace Dipan.Gacha
                 dragonPool.SetStyle(def.DragonPoolStyle);
             }
             else if (dragonPool != null) dragonPool.SetStyle(null);
+
+            // ㉒ 焚天龍影（站定幾秒後火從腳底螺旋捲上身、頭頂聚成火焰龍首噴火再燒散；一走路／攻擊就散；尼德霍格，2026-12-28）
+            var fireDragon = go.GetComponent<BloodlineFireDragon>();
+            if (!string.IsNullOrEmpty(def.FireDragonStyle))
+            {
+                if (fireDragon == null) fireDragon = go.AddComponent<BloodlineFireDragon>();
+                fireDragon.SetStyle(def.FireDragonStyle);
+            }
+            else if (fireDragon != null) fireDragon.SetStyle(null);
         }
     }
 }

@@ -122,6 +122,8 @@ cd $T
 | 血統鬼影 shader（BloodlineGhost）numpy 預覽 | `bloodline_Gluttonborn/fx/preview.py` |
 | 血統血霧 shader（BloodlineMist）numpy 預覽 | `bloodline_Netherborn/fx/preview.py` |
 | 雷電巨掌（雷神驚蟄）：手圖算遮罩、網頁預覽、把 Unity shader 翻成 WebGL 真的畫出來驗 | `bloodline_SpiritRoot/fx/`：`prep_palm.py`、`palm_preview.html`＋`preview_*.py`、`port_*`（路徑是雲端容器的，要用時改掉；說明見 readme/DIPAN_VFX.md §4h） |
+| 焚天龍影（尼德霍格三階特效）：流體火焰模擬 → 烤成單通道序列圖集，加 shader 對照 | `bloodline_Blazeborn/fx/`：`prep2.py`、`prep3.py`、`sim3.c`（預覽影片）、`bake.c`、`pack_fire.py`、`fire_shader_check.py`（路徑是雲端容器的；步驟見 BLOODLINE.md〈`FireDragonStyle`〉） |
+| 尼德霍格之怒（地獄火）：GPT 黑底火焰切成 2×4 圖集、icon 去背、shader 對照、新舊施放並排影片 | `bloodline_Blazeborn/weapon/`：`prep_tex.py`、`cut_icon.py`、`hellfire_shader_check.py`、`hellfire_scene.py`、`hellfire_preview.py`、`hellfire_record.py`（路徑是雲端容器的） |
 
 ## 3. 常見整套流程（照做）
 

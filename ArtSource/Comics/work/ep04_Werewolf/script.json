@@ -1,0 +1,209 @@
+{
+  "title": {
+    "zh": "狼人・太圓了",
+    "en": "Werewolf: Too Round"
+  },
+  "panels": {
+    "1": {
+      "img": "gpt/p1.png",
+      "narration": {
+        "zh": "狼人只要看到滿月\n就會仰天長嚎",
+        "en": "Werewolves howl at the full moon."
+      },
+      "bubbles": [
+        {
+          "text": {
+            "zh": "嗷嗚——！",
+            "en": "AWOOOO!"
+          },
+          "box": [
+            0.675,
+            0.025,
+            0.31,
+            0.165
+          ],
+          "tail": [
+            0.785,
+            0.325
+          ],
+          "size": 54,
+          "inner": [
+            0.84,
+            0.6
+          ],
+          "size_en": 50,
+          "tail_en": [
+            0.785,
+            0.275
+          ]
+        }
+      ],
+      "nameplate": {
+        "text": {
+          "zh": "狂族一階 狼人",
+          "en": "Feralborn Tier I  Werewolf"
+        },
+        "style": "dark",
+        "size": 52,
+        "pos": [
+          0.45,
+          0.055
+        ],
+        "size_en": 40,
+        "pos_en": [
+          0.34,
+          0.055
+        ]
+      },
+      "img_en": "gpt/p1_en.png",
+      "narration_box_en": [
+        0.03,
+        0.985,
+        0.87
+      ]
+    },
+    "2": {
+      "img": "gpt/p2.png",
+      "crop": [
+        0.12,
+        0.13,
+        0.77
+      ],
+      "narration": {
+        "zh": "麻煩的是\n只要是圓的\n他都會嚎叫",
+        "en": "Trouble is, anything round will do."
+      },
+      "bubbles": [
+        {
+          "text": {
+            "zh": "嗷嗚——！",
+            "en": "AWOOOO!"
+          },
+          "box": [
+            0.02,
+            0.455,
+            0.36,
+            0.17
+          ],
+          "tail": [
+            0.465,
+            0.44
+          ],
+          "size": 58,
+          "inner": [
+            0.84,
+            0.6
+          ],
+          "size_en": 54,
+          "box_en": [
+            0.03,
+            0.2,
+            0.37,
+            0.18
+          ],
+          "tail_en": [
+            0.465,
+            0.42
+          ]
+        }
+      ],
+      "narration_box_en": [
+        0.03,
+        0.985,
+        0.87
+      ]
+    },
+    "3": {
+      "img": "gpt/p3_nodisc.png",
+      "narration": {
+        "zh": "他知道這樣不禮貌\n所以很努力忍",
+        "en": "He knows it's rude,\nso he tries hard to hold it in."
+      },
+      "bubbles": [
+        {
+          "text": {
+            "zh": "忍住……\n忍住……",
+            "en": "Hold it…\nhold it…"
+          },
+          "style": "think",
+          "box": [
+            0.015,
+            0.645,
+            0.29,
+            0.19
+          ],
+          "tail": [
+            0.32,
+            0.5
+          ],
+          "size": 52,
+          "size_en": 50,
+          "box_en": [
+            0.025,
+            0.06,
+            0.3,
+            0.2
+          ],
+          "tail_en": [
+            0.37,
+            0.3
+          ]
+        }
+      ],
+      "img_en": "gpt/p3_en.png",
+      "narration_box_en": [
+        0.03,
+        0.985,
+        0.87
+      ]
+    },
+    "4": {
+      "img": "gpt/p4_zh.png",
+      "narration": {
+        "zh": "但有時候\n真的\n忍不住",
+        "en": "But sometimes, he just can't help it."
+      },
+      "bubbles": [
+        {
+          "text": {
+            "zh": "嗷嗚——！！",
+            "en": "AWOOOOOO!!"
+          },
+          "style": "shout",
+          "box": [
+            0.345,
+            0.012,
+            0.645,
+            0.27
+          ],
+          "tail": [
+            0.515,
+            0.415
+          ],
+          "size": 84,
+          "inner": [
+            0.82,
+            0.6
+          ],
+          "size_en": 70,
+          "box_en": [
+            0.17,
+            0.012,
+            0.68,
+            0.205
+          ],
+          "tail_en": [
+            0.495,
+            0.33
+          ]
+        }
+      ],
+      "img_en": "gpt/p4_en.png",
+      "narration_box_en": [
+        0.03,
+        0.985,
+        0.87
+      ]
+    }
+  }
+}

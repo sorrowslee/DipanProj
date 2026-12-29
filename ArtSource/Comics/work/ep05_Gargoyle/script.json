@@ -1,0 +1,245 @@
+{
+  "title": {
+    "zh": "石像鬼・姿勢很重要",
+    "en": "Gargoyle: Strike a Pose"
+  },
+  "panels": {
+    "1": {
+      "img": "gpt/p1_zh.png",
+      "narration": {
+        "zh": "石像鬼每天晚上\n都在守護大家",
+        "en": "Every night, he guards the town."
+      },
+      "bubbles": [
+        {
+          "text": {
+            "zh": "這裡由我\n來守護！",
+            "en": "I'll protect\nthis place!"
+          },
+          "box": [
+            0.7,
+            0.02,
+            0.29,
+            0.185
+          ],
+          "tail": [
+            0.8,
+            0.405
+          ],
+          "size": 50,
+          "inner": [
+            0.8,
+            0.66
+          ],
+          "size_en": 42
+        }
+      ],
+      "nameplate": {
+        "text": {
+          "zh": "土裔一階 石像鬼",
+          "en": "Gaiaborn Tier I  Gargoyle"
+        },
+        "style": "dark",
+        "size": 52,
+        "pos": [
+          0.46,
+          0.055
+        ],
+        "size_en": 40,
+        "pos_en": [
+          0.34,
+          0.055
+        ]
+      },
+      "narration_box_en": [
+        0.03,
+        0.985,
+        0.87
+      ]
+    },
+    "2": {
+      "img": "gpt/p2_zh.png",
+      "narration": {
+        "zh": "只要太陽一出來\n他就會變成石頭",
+        "en": "But at sunrise, he turns to stone."
+      },
+      "bubbles": [
+        {
+          "text": {
+            "zh": "好帥的\n雕像！",
+            "en": "What a cool\nstatue!"
+          },
+          "box": [
+            0.234,
+            0.29,
+            0.235,
+            0.18
+          ],
+          "tail": [
+            0.268,
+            0.6
+          ],
+          "size": 54,
+          "inner": [
+            0.8,
+            0.68
+          ],
+          "size_en": 48,
+          "box_en": [
+            0.05,
+            0.17,
+            0.35,
+            0.2
+          ],
+          "tail_en": [
+            0.262,
+            0.5
+          ]
+        }
+      ],
+      "img_en": "gpt/p2_en.png",
+      "narration_box_en": [
+        0.03,
+        0.985,
+        0.87
+      ]
+    },
+    "3": {
+      "img": "gpt/p3.png",
+      "crop": [
+        0.058,
+        0.06,
+        0.9
+      ],
+      "narration": {
+        "zh": "正常來說\n太陽出來前\n他會記得\n恢復成帥氣的姿勢",
+        "en": "Normally, he remembers to strike\na cool pose before the sun comes up."
+      },
+      "sfx": [
+        {
+          "text": {
+            "zh": "挖……挖……",
+            "en": "DIG… DIG…"
+          },
+          "pos": [
+            0.71,
+            0.066
+          ],
+          "size": 62,
+          "rotate": 3,
+          "color": [
+            255,
+            226,
+            70
+          ],
+          "size_en": 66,
+          "pos_en": [
+            0.225,
+            0.3
+          ],
+          "rotate_en": 8
+        }
+      ],
+      "crop_en": [
+        0.058,
+        0.1,
+        0.9
+      ],
+      "narration_box_en": [
+        0.03,
+        0.985,
+        0.87
+      ]
+    },
+    "4": {
+      "img": "gpt/p4.png",
+      "narration": {
+        "zh": "只是偶爾\n也會有\n忘記的時候",
+        "en": "But once in a while… he forgets."
+      },
+      "bubbles": [
+        {
+          "text": {
+            "zh": "不要\n拍……",
+            "en": "No\nphotos…"
+          },
+          "style": "think",
+          "box": [
+            0.735,
+            0.03,
+            0.25,
+            0.18
+          ],
+          "tail": [
+            0.838,
+            0.325
+          ],
+          "size": 54,
+          "size_en": 50,
+          "tail_en": [
+            0.475,
+            0.215
+          ],
+          "box_en": [
+            0.13,
+            0.055,
+            0.28,
+            0.19
+          ]
+        }
+      ],
+      "sfx": [
+        {
+          "text": {
+            "zh": "喀嚓！",
+            "en": "CLICK!"
+          },
+          "pos": [
+            0.125,
+            0.46
+          ],
+          "size": 62,
+          "rotate": 10,
+          "color": [
+            255,
+            226,
+            70
+          ],
+          "size_en": 56,
+          "pos_en": [
+            0.14,
+            0.37
+          ]
+        },
+        {
+          "text": {
+            "zh": "喀嚓！",
+            "en": "CLICK!"
+          },
+          "pos": [
+            0.345,
+            0.48
+          ],
+          "size": 74,
+          "rotate": -6,
+          "color": [
+            255,
+            226,
+            70
+          ],
+          "size_en": 68,
+          "pos_en": [
+            0.34,
+            0.42
+          ]
+        }
+      ],
+      "img_en": "gpt/p4_en.png",
+      "narration_box_en": [
+        0.03,
+        0.985,
+        0.87
+      ]
+    }
+  }
+}

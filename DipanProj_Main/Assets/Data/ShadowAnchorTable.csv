@@ -90,10 +90,10 @@ characters/gaiaborn/titan/attack,-0.2,37.5,183,auto,23,256,256,
 characters/gaiaborn/titan/dead,-28.5,51.2,155,auto,9,256,256,幀數 9→25 已重算
 characters/gaiaborn/titan/idle,7.8,39.5,147,auto,24,256,256,
 characters/gaiaborn/titan/walk,8,37,129,manual,24,256,256,2026-09-09 手改：原本 -23.8 是把左後方一段 4~5px 寬的窄剪影（拖在後面的布條／髮絲）當成第二隻腳，錨點被拉到身體後方約 33px；濾掉寬度 <10px 的段後，24 幀的真實兩腳中點中位數是 +9，對齊 idle 的 7.8 取 8，換動作時不會跳。⚠ WidthPx 129 也是被那段窄剪影撐出來的（idle 是 147），先沒動
-characters/blazeborn/fafnir/attack,-13,52,132,auto,25,256,256,
-characters/blazeborn/fafnir/dead,-12,55.7,178,auto,9,256,256,幀數 9→25 已重算
-characters/blazeborn/fafnir/idle,8,46.5,118,manual,21,256,256,2026-09-13 三修：+8。這隻龍的剪影量不出可靠答案——最底層抓到的是拖地的尾尖、上半身重心被左後張開的翅膀拉偏、粗段法對同批人形校驗又給不出一致的校正量（+15.7/+9.5/+14.0/-2.5），所以四種量法各給一個數（-32.5/-5/-15/-3.5）。改成照作者實機回饋直接調：-15 偏左 → 往右。⚠ 要再動就以 4~8px 為一步（256px=一格），別再用演算法推
-characters/blazeborn/fafnir/walk,8,46.5,119,manual,15,256,256,2026-09-13 三修：+8。這隻龍的剪影量不出可靠答案——最底層抓到的是拖地的尾尖、上半身重心被左後張開的翅膀拉偏、粗段法對同批人形校驗又給不出一致的校正量（+15.7/+9.5/+14.0/-2.5），所以四種量法各給一個數（-32.5/-5/-15/-3.5）。改成照作者實機回饋直接調：-15 偏左 → 往右。⚠ 要再動就以 4~8px 為一步（256px=一格），別再用演算法推
+characters/blazeborn/fafnir/attack,1,62,135,manual,11,256,256,2026-12-28 新法夫納；auto(-0.5/61/174) 寬度含伸直的手與尾巴→對齊 idle 稍寬
+characters/blazeborn/fafnir/dead,4,83.2,168,auto,25,256,256,2026-12-28 新法夫納序列圖重算（shadow_anchor.py）
+characters/blazeborn/fafnir/idle,1,62,125,manual,16,256,256,2026-12-28 新法夫納；auto(0.5/60.5/149) 寬度含尾巴→手量兩腳中點與腳底、寬＝不含尾巴的身寬
+characters/blazeborn/fafnir/walk,1,62,125,manual,25,256,256,2026-12-28 新法夫納；auto(-3.8/66.5/142) 同 idle→對齊 idle
 characters/blazeborn/nidhogg/attack,-2,53.5,95,manual,15,256,256,2026-12-07 出手幀制砍圖後重算：auto 算出 -34.5＝尾巴被當成第二隻腳（同 idle／walk 的離群值），X 對齊 idle／walk 的 -2、改 manual
 characters/blazeborn/nidhogg/dead,-2,68.8,132,auto,9,256,256,幀數 9→25 已重算
 characters/blazeborn/nidhogg/idle,-2,50.5,91,manual,15,256,256,2026-09-13 手改：auto 算出 -36（同批素材的 base/thrall/jiao idle 都在 ±1.2 內，這是離群值）——披風/尾巴那類窄剪影被當成第二隻腳，錨點被拉到身體後方；離線量最底 8px、濾掉寬<10px 的段後，真實接地中點與 thrall/jiao 同一水準，換算回表的尺規是 -2。walk 對齊 idle，換動作時不會跳

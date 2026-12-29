@@ -1,0 +1,248 @@
+{
+  "title": {
+    "zh": "遊屍・交朋友",
+    "en": "Wandering Corpse: A New Friend"
+  },
+  "panels": {
+    "1": {
+      "img": "gpt/p1_low.png",
+      "narration": {
+        "zh": "遊屍總是面無表情所以一直沒有朋友",
+        "en": "This little Chinese hopping corpse never shows any emotion, so he has no friends."
+      },
+      "narration_box_en": [
+        0.03,
+        0.985,
+        0.83
+      ],
+      "nameplate": {
+        "text": {
+          "zh": "殭屍一階 遊屍",
+          "en": "Jiangshi Tier I  Wandering Corpse"
+        },
+        "style": "dark",
+        "size": 52,
+        "pos": [
+          0.45,
+          0.058
+        ],
+        "size_en": 40,
+        "pos_en": [
+          0.45,
+          0.058
+        ]
+      }
+    },
+    "2": {
+      "img": "gpt/p2_low.png",
+      "narration": {
+        "zh": "直到某一天",
+        "en": "Until one day…"
+      },
+      "narration_box_en": [
+        0.03,
+        0.985,
+        0.83
+      ],
+      "bubbles": [
+        {
+          "text": {
+            "zh": "吼啊啊\n啊——！",
+            "en": "GRAAAAH!"
+          },
+          "style": "shout",
+          "size": 62,
+          "box": [
+            0.2,
+            0.06,
+            0.42,
+            0.25
+          ],
+          "tail": [
+            0.655,
+            0.49
+          ],
+          "size_en": 58
+        },
+        {
+          "text": {
+            "zh": "他的手……\n也舉著……",
+            "en": "His arms…\nare up too…"
+          },
+          "style": "think",
+          "size": 48,
+          "box": [
+            0.015,
+            0.55,
+            0.31,
+            0.2
+          ],
+          "tail": [
+            0.325,
+            0.5
+          ],
+          "size_en": 36
+        }
+      ],
+      "nameplate": {
+        "text": {
+          "zh": "西方殭屍",
+          "en": "Zombie"
+        },
+        "style": "dark",
+        "size": 54,
+        "pos": [
+          0.79,
+          0.29
+        ]
+      }
+    },
+    "3": {
+      "img": "gpt/p3.png",
+      "bubbles": [
+        {
+          "text": {
+            "zh": "是同伴！！",
+            "en": "One of us!!"
+          },
+          "style": "think",
+          "size": 54,
+          "box": [
+            0.02,
+            0.025,
+            0.34,
+            0.14
+          ],
+          "tail": [
+            0.385,
+            0.205
+          ]
+        }
+      ],
+      "sfx": [
+        {
+          "text": {
+            "zh": "蹦！",
+            "en": "HOP!"
+          },
+          "pos": [
+            0.13,
+            0.9
+          ],
+          "size": 84,
+          "rotate": 10,
+          "color": [
+            255,
+            226,
+            70
+          ],
+          "size_en": 66,
+          "pos_en": [
+            0.13,
+            0.915
+          ]
+        },
+        {
+          "text": {
+            "zh": "蹦！",
+            "en": "HOP!"
+          },
+          "pos": [
+            0.33,
+            0.87
+          ],
+          "size": 100,
+          "rotate": -6,
+          "color": [
+            255,
+            226,
+            70
+          ],
+          "size_en": 80,
+          "pos_en": [
+            0.355,
+            0.885
+          ]
+        },
+        {
+          "text": {
+            "zh": "蹦！",
+            "en": "HOP!"
+          },
+          "pos": [
+            0.56,
+            0.9
+          ],
+          "size": 116,
+          "rotate": 8,
+          "color": [
+            255,
+            226,
+            70
+          ],
+          "size_en": 96,
+          "pos_en": [
+            0.62,
+            0.905
+          ]
+        }
+      ]
+    },
+    "4": {
+      "img": "gpt/p4_low.png",
+      "narration": {
+        "zh": "終於交到朋友了",
+        "en": "He finally made a friend."
+      },
+      "narration_box_en": [
+        0.03,
+        0.985,
+        0.83
+      ],
+      "bubbles": [
+        {
+          "text": {
+            "zh": "他好\n熱情……",
+            "en": "So friendly…"
+          },
+          "style": "think",
+          "size": 52,
+          "box": [
+            0.02,
+            0.56,
+            0.32,
+            0.2
+          ],
+          "tail": [
+            0.355,
+            0.41
+          ]
+        }
+      ],
+      "sfx": [
+        {
+          "text": {
+            "zh": "啃啃啃",
+            "en": "CHOMP CHOMP"
+          },
+          "pos": [
+            0.8,
+            0.1
+          ],
+          "size": 88,
+          "rotate": -8,
+          "color": [
+            255,
+            170,
+            190
+          ],
+          "size_en": 54,
+          "pos_en": [
+            0.7,
+            0.1
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -44,7 +44,7 @@ public class GroundSpikeBurst : MonoBehaviour
     /// 在 <paramref name="groundPos"/> 長一組 GroundSpikeTable 第 <paramref name="spikeId"/> 列的尖刺。
     /// <paramref name="travelDir"/>＝子彈前進方向（決定往哪邊傾斜、圖要不要左右翻）；
     /// <paramref name="extraScale"/>＝武器的 CastVisualScale；排序層與預設排序值由 VfxManager 傳入。
-    /// <paramref name="groundDrop"/>＝這個點離地多高（子彈在出手點的高度飛）：**只有岩漿柱用**——柱底與岩漿池要貼在地上，
+    /// <paramref name="groundDrop"/>＝這個點離地多高（子彈在出手點的高度飛）：**只有岩漿柱與地獄火用**——要貼在地上，
     /// 尖刺維持原本的位置（不改既有武器的手感）。
     /// </summary>
     public static void Spawn(int spikeId, Vector2 groundPos, Vector2 travelDir, float extraScale,
@@ -56,6 +56,12 @@ public class GroundSpikeBurst : MonoBehaviour
         {
             LavaPillarBurst.Spawn(data, groundPos - new Vector2(0f, Mathf.Max(0f, groundDrop)), travelDir, extraScale,
                                   sortingLayerName, data.HasSortingOrder ? data.SortingOrder : defaultSortingOrder, defaultSortingOrder);
+            return;
+        }
+        if (data.Hellfire != HellfireStyle.None)   // Style=HellfireJet／HellfireBall：手繪火焰（2026-12-29 尼德霍格專武）
+        {
+            HellfireFx.SpawnTrail(data, groundPos, travelDir, extraScale > 0f ? extraScale : 1f, Mathf.Max(0f, groundDrop),
+                                  sortingLayerName, data.HasSortingOrder ? data.SortingOrder : defaultSortingOrder);
             return;
         }
         var burst = Take();

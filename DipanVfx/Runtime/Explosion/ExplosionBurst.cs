@@ -59,6 +59,11 @@ namespace Dipan.Vfx
         public static void Spawn(ExplosionData d, Vector2 pos, float radius, string sortingLayer, int order, int groundOrder)
         {
             if (d == null) return;
+            if (d.Hellfire)   // Style=Hellfire：燒一團手繪火（2026-12-28 尼德霍格專武），沒有白光、衝擊波
+            {
+                HellfireFx.SpawnImpact(d.FlameSheet, pos, Mathf.Min(radius > 0f ? radius : d.Radius, d.MaxVisualRadius), d.FireballLife, d.Dim, sortingLayer, order);
+                return;
+            }
             var b = Take();
             b.Play(d, pos, radius > 0f ? radius : d.Radius, string.IsNullOrEmpty(sortingLayer) ? "Default" : sortingLayer, order, groundOrder);
         }
