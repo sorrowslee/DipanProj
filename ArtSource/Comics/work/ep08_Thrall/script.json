@@ -1,0 +1,307 @@
+{
+  "title": {
+    "zh": "龍奴・我偏要！",
+    "en": "Dragon Thrall: Watch Me!"
+  },
+  "panels": {
+    "1": {
+      "img": "gpt/p1.png",
+      "narration": {
+        "zh": "龍奴最討厭\n被人命令",
+        "en": "He hates taking orders."
+      },
+      "bubbles": [
+        {
+          "text": {
+            "zh": "小朋友，\n進來吃飯",
+            "en": "Little one,\ncome in and eat!"
+          },
+          "box": [
+            0.25,
+            0.1,
+            0.32,
+            0.19
+          ],
+          "tail": [
+            0.36,
+            0.5
+          ],
+          "size": 54,
+          "inner": [
+            0.82,
+            0.66
+          ],
+          "size_en": 50,
+          "box_en": [
+            0.03,
+            0.115,
+            0.44,
+            0.19
+          ],
+          "tail_en": [
+            0.3,
+            0.41
+          ]
+        },
+        {
+          "text": {
+            "zh": "別命令我！",
+            "en": "Don't boss\nme around!"
+          },
+          "style": "shout",
+          "box": [
+            0.595,
+            0.15,
+            0.395,
+            0.22
+          ],
+          "tail": [
+            0.69,
+            0.45
+          ],
+          "size": 62,
+          "inner": [
+            0.82,
+            0.6
+          ],
+          "size_en": 48,
+          "box_en": [
+            0.53,
+            0.105,
+            0.45,
+            0.21
+          ],
+          "tail_en": [
+            0.665,
+            0.37
+          ]
+        }
+      ],
+      "nameplate": {
+        "text": {
+          "zh": "熾龍一階 龍奴",
+          "en": "Blazeborn Tier I  Dragon Thrall"
+        },
+        "style": "dark",
+        "size": 50,
+        "pos": [
+          0.785,
+          0.08
+        ],
+        "size_en": 36,
+        "pos_en": [
+          0.665,
+          0.055
+        ]
+      },
+      "img_en": "gpt/p1_en.png",
+      "narration_box_en": [
+        0.03,
+        0.985,
+        0.87
+      ]
+    },
+    "2": {
+      "img": "gpt/p2.png",
+      "crop": [
+        0.155,
+        0.13,
+        0.845
+      ],
+      "narration": {
+        "zh": "婆婆很快\n就抓到訣竅",
+        "en": "Granny soon figured him out."
+      },
+      "bubbles": [
+        {
+          "text": {
+            "zh": "這些飯，\n不准吃光喔",
+            "en": "Don't you dare\nfinish all that rice."
+          },
+          "box": [
+            0.24,
+            0.08,
+            0.36,
+            0.2
+          ],
+          "tail": [
+            0.27,
+            0.42
+          ],
+          "size": 54,
+          "inner": [
+            0.82,
+            0.66
+          ],
+          "size_en": 48,
+          "box_en": [
+            0.03,
+            0.07,
+            0.5,
+            0.21
+          ],
+          "tail_en": [
+            0.24,
+            0.43
+          ]
+        },
+        {
+          "text": {
+            "zh": "我偏要！",
+            "en": "WATCH ME!"
+          },
+          "style": "shout",
+          "box": [
+            0.62,
+            0.03,
+            0.365,
+            0.24
+          ],
+          "tail": [
+            0.6,
+            0.4
+          ],
+          "size": 72,
+          "inner": [
+            0.82,
+            0.6
+          ],
+          "size_en": 66
+        }
+      ],
+      "narration_box_en": [
+        0.03,
+        0.985,
+        0.87
+      ]
+    },
+    "3": {
+      "img": "gpt/p3_fix.png",
+      "bubbles": [
+        {
+          "text": {
+            "zh": "你的傷，\n不准擦藥喔",
+            "en": "Don't you dare\npatch yourself up."
+          },
+          "box": [
+            0.03,
+            0.05,
+            0.4,
+            0.21
+          ],
+          "tail": [
+            0.2,
+            0.385
+          ],
+          "size": 58,
+          "inner": [
+            0.82,
+            0.66
+          ],
+          "size_en": 48,
+          "box_en": [
+            0.025,
+            0.05,
+            0.48,
+            0.22
+          ]
+        },
+        {
+          "text": {
+            "zh": "我偏要！！",
+            "en": "WATCH ME!!"
+          },
+          "style": "shout",
+          "box": [
+            0.52,
+            0.04,
+            0.45,
+            0.25
+          ],
+          "tail": [
+            0.63,
+            0.385
+          ],
+          "size": 76,
+          "inner": [
+            0.82,
+            0.6
+          ],
+          "size_en": 70
+        }
+      ]
+    },
+    "4": {
+      "img": "gpt/p4_fix.png",
+      "narration": {
+        "zh": "他今天也沒有\n聽任何人的話",
+        "en": "He obeyed no one today, either."
+      },
+      "bubbles": [
+        {
+          "text": {
+            "zh": "不准蓋好\n被子喔",
+            "en": "Don't you dare\ntuck yourself in."
+          },
+          "box": [
+            0.24,
+            0.05,
+            0.34,
+            0.2
+          ],
+          "tail": [
+            0.36,
+            0.4
+          ],
+          "size": 54,
+          "inner": [
+            0.82,
+            0.66
+          ],
+          "size_en": 48,
+          "box_en": [
+            0.06,
+            0.06,
+            0.45,
+            0.2
+          ],
+          "tail_en": [
+            0.34,
+            0.4
+          ]
+        },
+        {
+          "text": {
+            "zh": "我偏要！",
+            "en": "Watch me!"
+          },
+          "box": [
+            0.545,
+            0.165,
+            0.44,
+            0.225
+          ],
+          "tail": [
+            0.64,
+            0.5
+          ],
+          "size": 60,
+          "inner": [
+            0.88,
+            0.74
+          ],
+          "size_en": 50,
+          "icon": {
+            "img": "gpt/icon_face.png",
+            "scale": 2.15
+          }
+        }
+      ],
+      "narration_box_en": [
+        0.03,
+        0.985,
+        0.87
+      ]
+    }
+  }
+}

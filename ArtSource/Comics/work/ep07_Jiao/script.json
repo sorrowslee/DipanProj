@@ -1,0 +1,224 @@
+{
+  "title": {
+    "zh": "蛟人・長角了！",
+    "en": "Jiao: My Horn Is Growing!"
+  },
+  "panels": {
+    "1": {
+      "img": "gpt/p1_zh.png",
+      "narration": {
+        "zh": "蛟人要\n修煉一千年\n才能變成\n真正的龍",
+        "en": "A jiao must train for a thousand years\nto become a true dragon."
+      },
+      "bubbles": [
+        {
+          "text": {
+            "zh": "什麼時候才能\n長出角呢",
+            "en": "When will I finally\ngrow horns?"
+          },
+          "box": [
+            0.56,
+            0.06,
+            0.41,
+            0.215
+          ],
+          "tail": [
+            0.77,
+            0.4
+          ],
+          "size": 56,
+          "inner": [
+            0.82,
+            0.66
+          ],
+          "size_en": 52,
+          "box_en": [
+            0.535,
+            0.025,
+            0.45,
+            0.2
+          ],
+          "tail_en": [
+            0.7,
+            0.285
+          ]
+        }
+      ],
+      "nameplate": {
+        "text": {
+          "zh": "雲龍一階 蛟人",
+          "en": "Cloudborn Tier I  Jiao"
+        },
+        "style": "dark",
+        "size": 52,
+        "pos": [
+          0.25,
+          0.9
+        ],
+        "size_en": 40,
+        "pos_en": [
+          0.275,
+          0.24
+        ]
+      },
+      "img_en": "gpt/p1_en.png",
+      "narration_box_en": [
+        0.03,
+        0.985,
+        0.87
+      ]
+    },
+    "2": {
+      "img": "gpt/p2_red.png",
+      "narration": {
+        "zh": "這天早上他摸到了\n一個凸凸的東西",
+        "en": "The next morning, he felt a bump."
+      },
+      "bubbles": [
+        {
+          "text": {
+            "zh": "難道，我的角\n要長出來了嗎？",
+            "en": "Could it be…\nmy horn's coming in?"
+          },
+          "box": [
+            0.275,
+            0.025,
+            0.5,
+            0.225
+          ],
+          "tail": [
+            0.47,
+            0.4
+          ],
+          "size": 56,
+          "inner": [
+            0.8,
+            0.66
+          ],
+          "size_en": 54,
+          "box_en": [
+            0.06,
+            0.05,
+            0.56,
+            0.23
+          ],
+          "tail_en": [
+            0.455,
+            0.4
+          ]
+        }
+      ],
+      "narration_box_en": [
+        0.03,
+        0.985,
+        0.87
+      ]
+    },
+    "3": {
+      "img": "gpt/p3_red.png",
+      "narration": {
+        "zh": "他開心得\n不得了\n到處跑去\n給人看",
+        "en": "Overjoyed, he showed everyone."
+      },
+      "bubbles": [
+        {
+          "text": {
+            "zh": "你看，我的角\n要長出來了！",
+            "en": "Look! My horn's\ncoming in!"
+          },
+          "box": [
+            0.5,
+            0.045,
+            0.47,
+            0.235
+          ],
+          "tail": [
+            0.475,
+            0.385
+          ],
+          "size": 58,
+          "inner": [
+            0.8,
+            0.66
+          ],
+          "size_en": 58,
+          "box_en": [
+            0.5,
+            0.03,
+            0.47,
+            0.22
+          ],
+          "tail_en": [
+            0.475,
+            0.325
+          ]
+        }
+      ],
+      "img_en": "gpt/p3_en.png",
+      "narration_box_en": [
+        0.03,
+        0.985,
+        0.87
+      ]
+    },
+    "4": {
+      "img": "gpt/p4_red.png",
+      "bubbles": [
+        {
+          "text": {
+            "zh": "昨晚撞到頭，\n腫了這麼大一包",
+            "en": "He bumped his head\nlast night. Look at\nthe size of that lump."
+          },
+          "box": [
+            0.025,
+            0.035,
+            0.55,
+            0.245
+          ],
+          "tail": [
+            0.36,
+            0.425
+          ],
+          "size": 58,
+          "inner": [
+            0.8,
+            0.66
+          ],
+          "size_en": 48,
+          "box_en": [
+            0.025,
+            0.03,
+            0.56,
+            0.265
+          ],
+          "tail_en": [
+            0.36,
+            0.425
+          ]
+        },
+        {
+          "text": {
+            "zh": "可憐的孩子……",
+            "en": "My poor baby…"
+          },
+          "box": [
+            0.565,
+            0.2,
+            0.42,
+            0.165
+          ],
+          "tail": [
+            0.68,
+            0.46
+          ],
+          "size": 56,
+          "inner": [
+            0.84,
+            0.62
+          ],
+          "size_en": 50
+        }
+      ]
+    }
+  }
+}

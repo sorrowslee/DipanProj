@@ -1,6 +1,6 @@
 # 燃燈劫 Q 版四格漫畫製作規範
 
-> 宣傳用 Q 版四格漫畫（發在臉書／IG／Threads）。本文件是**做下一篇前必讀**：作者已定的規則、製作流程、工具用法，以及前六篇〈年・跨年〉〈遊屍・交朋友〉〈覓血者・當血族的真相〉〈狼人・太圓了〉〈石像鬼・姿勢很重要〉〈築基期・萬物皆可為劍〉（2026-12-28～29）踩過的坑。
+> 宣傳用 Q 版四格漫畫（發在臉書／IG／Threads）。本文件是**做下一篇前必讀**：作者已定的規則、製作流程、工具用法，以及前八篇〈年・跨年〉〈遊屍・交朋友〉〈覓血者・當血族的真相〉〈狼人・太圓了〉〈石像鬼・姿勢很重要〉〈築基期・萬物皆可為劍〉〈蛟人・長角了！〉〈龍奴・我偏要！〉（2026-12-28～30）踩過的坑。
 > 角色個性見 `ArtSource/Chibi/PERSONALITY.md`，Q 版角色圖見 `ArtSource/Chibi/<系列>/<Key>.png`。
 
 ---
@@ -21,10 +21,12 @@
 ArtSource/Comics/
 ├─ COMIC_GUIDE.md                     本規範
 ├─ original/                           **成品原圖** ep<兩位數編號>_<角色Key>_zh.png／_en.png（例 ep01_Nian_zh.png；約 4MB，當備份，不直接拿去發）
-├─ publish/                            **發布用壓縮版** ep…_zh.jpg／_en.jpg（約 2MB，發文一律用這裡的）
+├─ publish/                            **發布用壓縮版**（約 2MB，發文一律用這裡的）；依語言分開，作者 2026-12-30 定
+│  ├─ tw/                             中文版 ep…_zh.jpg
+│  └─ en/                             英文版 ep…_en.jpg
 ├─ tools/
 │  ├─ compose_comic.py                合成程式（所有篇共用）
-│  ├─ export_comic.py                 壓縮程式：原圖 → publish/
+│  ├─ export_comic.py                 壓縮程式：原圖 → publish/tw/、publish/en/（看檔名結尾 _zh／_en 自動分）
 │  └─ fonts/                          合成用字型 3 個（繁中子集）
 └─ work/ep<編號>_<角色Key>/           每篇工作檔
    ├─ ref_<Key>.jpg                   上傳給 GPT 的參考圖
@@ -57,7 +59,7 @@ ArtSource/Comics/
 - 配角要**原創造型**。第 2 篇西方殭屍第一版（凸眼、襯衫領帶、缺牙、掉一隻鞋）太像《植物大戰殭屍》，換掉了；prompt 要明列「不要的特徵」再給新造型。
 - 血統角色在漫畫裡是**獨立角色**，跟主角無關。劇透無所謂。
 - 題材從 `PERSONALITY.md` 的「反差」「梗例」挑，反差要一格就看得懂。
-- **開工前先查有沒有 Q 版圖**（2026-12-29 清點）：60 個血統角色有 54 個，只缺機甲三階、女妖三階（這兩個血統還沒重製，等重製完再畫）。龍奴有小差異（新版只有一隻手銬、腳踝是皮帶），輪到他的四格時再決定要不要重畫。缺的話先出 Q 版圖給作者看過，才畫四格；個性一併補進 `PERSONALITY.md`。
+- **開工前先查有沒有 Q 版圖**（2026-12-29 清點）：60 個血統角色有 54 個，只缺機甲三階、女妖三階（這兩個血統還沒重製，等重製完再畫）。龍奴 2026-12-30 已照新造型重畫。缺的話先出 Q 版圖給作者看過，才畫四格；個性一併補進 `PERSONALITY.md`。
 - **出新 Q 版圖的做法**（第 4 篇狼人）：GPT 附兩張參考——正式基礎圖（決定造型）＋三張已核准 Q 版並排（決定畫風與頭身比）；純綠底，`TempImage/chibi_work/cut_key.py <in> <out> green` 去背（縫隙常殘留綠色；角色本身沒有綠色時，把「綠＞紅、藍較大者」的像素壓回去，再放到紫底上放大檢查；`TempImage/chibi_work/remake8/finish.py <Key>` 把去背、挖暗綠縫隙、置中、出紫底檢查圖一次做完），成品 1254×1254、角色高約 1200，存 `ArtSource/Chibi/<系列>/<Key>.png`。畫風參考要挑同類的：怪物型用毛殭／年／血獸，三階用該隱／饕餮／尼德霍格，一階用築基期／狼人／覓血者。GPT 容易把顏色畫暖（黑髮變棕、白袍變米黃），prompt 直接寫冷色和「not brown」。
 - `PERSONALITY.md` 檔頭還有 3 個「待作者決定」沒定（一階長主角臉的梗、同系列三階的關係、三階要不要搞笑）。碰到相關題材時先問作者。
 
@@ -179,6 +181,7 @@ ArtSource/Comics/
 - `labels`：**場景裡的字**（價牌、招牌）。`[{"text": {"zh": "十萬靈石", "en": "100,000\nSPIRIT STONES"}, "pos": [x, y], "size": 66, "rotate": 0, "color": [70,40,25]}]`，沒有描邊和框。GPT 那邊要求牌子 `completely BLANK, facing the viewer straight, not tilted`，字一律由程式寫，中英文才能共用一張圖。
 - `img_en`：英文版改用另一張圖（例 整張下移讓出旁白位置）。
 - 對話框 `inner = [寬, 高]`：文字可用範圍佔框的比例，預設 0.70；只有兩行字時寫 `[0.86, 0.62]`，字可以大一點。爆炸框 `shout` 的字預設偏小，寫 `[0.82, 0.60]`。
+- 對話框 `icon = {"img": "gpt/icon_face.png", "scale": 2.15}`：在台詞右邊放一個小圖示（鬼臉、表情），`scale` 是圖示高度佔字級的倍數；文字和圖示會一起置中、一起縮。圖示要大到手機看得清楚（約字高兩倍），做法看 `work/ep08_Thrall/icon.py`。
 - 中文標點不會落在行首（程式有避頭點）。
 
 ---
@@ -200,7 +203,7 @@ python3 tools/compose_comic.py work/ep02_Jiangshi/script.json en original/ep02_J
 python3 tools/export_comic.py          # 原圖沒變的會自動略過，直接跑就好
 ```
 
-- 原圖 `original/ep*.png` 只讀不改，當備份；壓好的在 `publish/ep*.jpg`。**改過圖一定要重跑**，不然發出去的是舊版。
+- 原圖 `original/ep*.png` 只讀不改，當備份；壓好的中文版在 `publish/tw/`、英文版在 `publish/en/`，程式自動分。**改過圖一定要重跑**，不然發出去的是舊版。
 - 自動挑「不超過原圖一半」的最高 JPG 品質（目前都落在 97～98），尺寸不變。測過 256 色 PNG 更小但顏色誤差大很多，不用。
 - 不要拿 JPG 回頭修圖，修圖一律改 `script.json`／工作檔重新合成。
 
@@ -212,7 +215,7 @@ python3 tools/export_comic.py          # 原圖沒變的會自動略過，直接
 2. GPT 出 4 格（照第 5 節留白），中途回報進度。
 3. 合成**中文版** → 作者審 → 修改。
 4. 中文版審過，合成**英文版** → 作者審。
-5. 中英文都定稿後跑 `tools/export_comic.py`，產生 `publish/` 的壓縮版（第 7 節）。
+5. 中英文都定稿後跑 `tools/export_comic.py`，產生 `publish/tw/`、`publish/en/` 的壓縮版（第 7 節）。
 6. 存檔：成品原圖進 `ArtSource/Comics/original/`，工作檔（ref、gpt 原圖、script.json、prompts.md）放 `ArtSource/Comics/work/ep<編號>_<Key>/`；作廢圖和預覽圖放 `TempImage/`（第 1 節）。
 
 交稿前自己先檢查：
@@ -225,15 +228,18 @@ python3 tools/export_comic.py          # 原圖沒變的會自動略過，直接
 - [ ] 地面只佔下方約兩成；跳起來的角色跟影子有明顯距離
 - [ ] 音效字（尤其英文）沒被格子邊緣切掉
 - [ ] 英文文化詞正確（例 Lunar New Year）
+- [ ] **逐格放大數手腳**：每個人（含路人、倒影）都是兩手兩腳，尤其是趴著、撐著、摸頭這類姿勢
+- [ ] **相鄰兩格的主角姿勢、表情、身體角度明顯不同**
+- [ ] 場景有背景交代（城鎮、房間），不要只有素天空＋素地面；背景畫淡，不搶人物
 - [ ] 遮住文字只看圖，關鍵動作也看得懂在做什麼
-- [ ] 定稿後 `publish/` 的壓縮版有重新產生
+- [ ] 定稿後 `publish/tw/`、`publish/en/` 的壓縮版都有重新產生
 - [ ] 縮成手機大小再看一次：表情、笑點、小字都看得懂
 
 ---
 
 ## 9. 已完成篇章
 
-> 「成品」欄的檔名都在 `original/`；同名 `.jpg` 在 `publish/`。
+> 「成品」欄的檔名都在 `original/`；同名 `.jpg` 中文版在 `publish/tw/`、英文版在 `publish/en/`。
 
 | 篇 | 角色 | 題材 | 成品 | 備註 |
 |---|---|---|---|---|
@@ -243,6 +249,21 @@ python3 tools/export_comic.py          # 原圖沒變的會自動略過，直接
 | ep04 | 狂族一階 狼人（`Feralborn/Werewolf`） | 太圓了：看到滿月就長嚎 → 對荷包蛋也嚎 → 公園裡拚命忍 → 公車上對大叔的光頭嚎叫 | `ep04_Werewolf_zh.png`、`ep04_Werewolf_en.png` | 先補 Q 版圖；GPT 四格共 5 張（第 2 格 GPT 自己多出一版）；第 1、3、4 格用 `prep.py` 小修並另做英文版底圖 |
 | ep05 | 土裔一階 石像鬼（`Gaiaborn/Gargoyle`） | 姿勢很重要：晚上守護 → 天亮變石像、遊客讚嘆 → 半夜放空挖鼻孔 → 忘了恢復姿勢，挖著鼻孔變石像 | `ep05_Gargoyle_zh.png`、`ep05_Gargoyle_en.png` | GPT 共 5 張（第 1 格 GPT 自己多出一版）；四格同場景同鏡位；中英文各有上下移的底圖（`prep.py`）；中文版作者一次通過 |
 | ep06 | 靈根一階 築基期（`SpiritRoot/Foundation`） | 萬物皆可為劍：看仙人御劍 → 劍太貴買不起 → 莊嚴地讓掃把浮起來 → 騎著掃把被女巫當成同行 | `ep06_Foundation_zh.png`、`ep06_Foundation_en.png` | 先補 Q 版圖；GPT 四格共 5 張（第 1 格 GPT 自己多出一版）；價牌用 `labels`；中文版作者一次通過 |
+| ep07 | 雲龍一階 蛟人（`Cloudborn/Jiao`） | 長角了！：趴在湖邊盼著長角 → 早上摸到頭頂凸起 → 跳起來到處炫耀 → 爸媽在後面說是昨晚撞到頭 | `ep07_Jiao_zh.png`、`ep07_Jiao_en.png` | GPT 共 10 張；第一版被退：第 1 格三隻手、第 3 格跟第 2 格太像、第 3、4 格背景太空；爸媽是原創路人，造型在 `lineup.png` |
+| ep08 | 熾龍一階 龍奴（`Blazeborn/Thrall`） | 我偏要！：最討厭被命令 → 婆婆說「不准吃光」他猛扒飯 → 「不准擦藥」他把自己纏成粽子 → 「不准蓋好被子」他裹著棉被快睡著 | `ep08_Thrall_zh.png`、`ep08_Thrall_en.png` | 先重畫 Q 版圖；GPT 共 5 張，四格都一次過；鬼臉用對話框 `icon`；客棧婆婆是原創路人，造型在 `lineup.png` |
+
+ep08 最終文字（中／英）：
+- 1：旁白「龍奴最討厭被人命令」／*He hates taking orders.*；婆婆「小朋友，進來吃飯」／*Little one, come in and eat!*；龍奴「別命令我！」／*Don't boss me around!*；姓名牌「熾龍一階 龍奴」／*Blazeborn Tier I  Dragon Thrall*
+- 2：旁白「婆婆很快就抓到訣竅」／*Granny soon figured him out.*；「這些飯，不准吃光喔」／*Don't you dare finish all that rice.*；「我偏要！」／*WATCH ME!*
+- 3：無旁白；「你的傷，不准擦藥喔」／*Don't you dare patch yourself up.*；「我偏要！！」／*WATCH ME!!*
+- 4：旁白「他今天也沒有聽任何人的話」／*He obeyed no one today, either.*；「不准蓋好被子喔」／*Don't you dare tuck yourself in.*；「我偏要！」＋鬼臉／*Watch me!* ＋鬼臉（作者把原本的「我偏要……」改掉）
+- 婆婆是路人，不放姓名牌
+
+ep07 最終文字（中／英）：
+- 1：旁白「蛟人要修煉一千年才能變成真正的龍」／*A jiao must train for a thousand years to become a true dragon.*；「什麼時候才能長出角呢」／*When will I finally grow horns?*；姓名牌「雲龍一階 蛟人」／*Cloudborn Tier I  Jiao*
+- 2：旁白「這天早上他摸到了一個凸凸的東西」／*The next morning, he felt a bump.*；「難道，我的角要長出來了嗎？」／*Could it be… my horn's coming in?*
+- 3：旁白「他開心得不得了到處跑去給人看」／*Overjoyed, he showed everyone.*；「你看，我的角要長出來了！」／*Look! My horn's coming in!*
+- 4：無旁白；爸爸「昨晚撞到頭，腫了這麼大一包」／*He bumped his head last night. Look at the size of that lump.*；媽媽「可憐的孩子……」／*My poor baby…*（爸媽、村民不放姓名牌）
 
 ep06 最終文字（中／英）：
 - 1：旁白「修仙者築基以後就能御劍飛行」／*Once a cultivator reaches Foundation, he can fly on a sword.*；「我也可以了！」／*My turn!*；姓名牌「靈根一階 築基期」／*Spirit Root Tier I  Foundation*
@@ -320,3 +341,14 @@ ep01 最終文字（中／英）：
 | 【第 5 篇】四格要同一個場景、前後對比 | 照 1 → 4 順序出圖，第 1 格先定場景和鏡位，後面寫 `same camera, same pedestal as panel N`、`EXACTLY the pose of panel N`，幾乎完全對齊 |
 | 【第 5 篇】下載時抓「最新的檔」，抓到別的視窗的圖 | 用檔名指定（第 5.3 節） |
 | 【第 6 篇】人物的馬尾、髮帶離左上角太近，兩欄旁白會壓到 | 旁白改排成欄數多、每欄短的（三欄各四字），再用 `prep.py` 下移 4% |
+| 【第 7 篇】趴著的人畫出三隻手（趴、撐下巴、摸頭），AI 自檢沒看出來，作者審稿才抓到 | prompt 每格加 `ANATOMY CHECK: exactly two arms, two hands, two legs`；交稿前逐格放大數手腳（第 8 節） |
+| 【第 7 篇】第 3 格姿勢跟第 2 格幾乎一樣（都是手摸頭、張嘴笑） | 重畫時寫明 `COMPLETELY DIFFERENT pose, body angle and expression`，並指定不能出現的動作（`NO hand touches his head`）；寫分鏡時就先錯開 |
+| 【第 7 篇】為了留白，背景只剩素天空，作者要求加城鎮 | 留白區可以有淡色的背景：`softer, paler, lower-contrast colors with thin lines`，上方三分之一只放天空和屋頂 |
+| 【第 7 篇】定稿的圖只想換背景 | 同一個對話寫 `keep ALL CHARACTERS EXACTLY THE SAME ... Only two changes`，人物不會跑掉 |
+| 【第 7 篇】腫包偏膚色，縮圖看不到 | `prep.py` 只對腫包的連通區加紅，各格調到同一個平均色 |
+| 【第 7 篇】英文版補地面用鏡射，石板線變成箭頭形接痕 | 有透視線的地面改用「最下面一小段拉長」補底 |
+| 【第 8 篇】新的一篇畫風跟前幾篇對不上（線條偏粗、上色偏平） | 第一則訊息多附一張前一篇的成品格，寫明 `decides ONLY the drawing style`、不要抄裡面的人 |
+| 【第 8 篇】兩人對話時，讀者不知道誰先說 | 先說話的人畫在左邊、回話的人在右邊，四格一致；prompt 寫明左右位置 |
+| 【第 8 篇】地上的繃帶捲中間有圓筒，看起來像衛生紙 | `prep.py` 把頂面改成螺旋線；prompt 可寫 `solid rolled gauze, no hollow core` |
+| 【第 8 篇】姓名牌放在角色和對話框之間，切斷尾巴 | 姓名牌放到最上面，對話框放在它下面 |
+| 【第 8 篇】英文版人物上移後，補的石板地有方塊接縫 | 取乾淨的石板左右鏡射鋪滿，上緣羽化接合（`prep.py`） |

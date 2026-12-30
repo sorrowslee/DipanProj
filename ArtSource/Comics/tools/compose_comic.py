@@ -22,6 +22,7 @@ FONT_SPEC = {
     "plate": "NotoSansCJKtc-Black.otf",    # 姓名牌
 }
 _font_cache = {}
+BASE_DIR = "."
 def font(kind, size):
     key = (kind, size)
     if key not in _font_cache:
@@ -147,6 +148,22 @@ def draw_bubble(img, b, lang):
     d = ImageDraw.Draw(img)
     start = opt(b, "size", lang, 60 if lang == "zh" else 46)
     iw, ih = b.get("inner", (inner, inner))   # 文字可用範圍（佔框的比例）；字少、行數少時可加寬，例 [0.84, 0.6]
+    icon = b.get("icon")                      # 文字右邊的小圖示（表情）：{"img": 圖檔, "scale": 高度佔字級的倍數}
+    if icon:
+        pic = Image.open(os.path.join(BASE_DIR, icon["img"])).convert("RGBA")
+        k = icon.get("scale", 1.5)
+        s_ = start
+        while s_ >= 18:                       # 文字＋圖示一起縮到放得下
+            f = font("talk", s_); lines = text.split("\n"); lh = int(s_ * 1.18)
+            tw = max(f.getlength(l) for l in lines)
+            ph = int(s_ * k); pw = int(ph * pic.width / pic.height); gap = int(s_ * 0.18)
+            if tw + gap + pw <= w * iw and max(lh * len(lines), ph) <= h * ih:
+                break
+            s_ -= 2
+        x0 = cx - (tw + gap + pw) / 2
+        draw_lines_center(d, x0 + tw / 2, cy, f, lines, lh)
+        img.alpha_composite(pic.resize((pw, ph), Image.LANCZOS), (int(x0 + tw + gap), int(cy - ph / 2)))
+        return
     f, lines, lh = fit_text(text, "talk", w * iw, h * ih, lang, start)
     draw_lines_center(d, cx, cy, f, lines, lh)
 
@@ -368,7 +385,8 @@ def main():
     script, lang, out = sys.argv[1], sys.argv[2], sys.argv[3]
     with open(script, encoding="utf-8") as fp:
         ep = json.load(fp)
-    base = os.path.dirname(os.path.abspath(script))
+    global BASE_DIR
+    base = BASE_DIR = os.path.dirname(os.path.abspath(script))   # 圖示等素材的相對路徑起點
     page = Image.new("RGBA", (SIZE, SIZE), PAPER + (255,))
     d = ImageDraw.Draw(page)
     for k, spec in ep["panels"].items():
