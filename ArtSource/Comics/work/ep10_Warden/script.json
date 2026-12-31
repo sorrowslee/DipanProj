@@ -1,0 +1,258 @@
+{
+  "title": {
+    "zh": "鬼差・到底誰帶誰",
+    "en": "Warden: Who's Leading Whom?"
+  },
+  "panels": {
+    "1": {
+      "img": "gpt/p1.png",
+      "narration": {
+        "zh": "鬼差的工作是\n把鬼帶回陰曹地府",
+        "en": "He escorts ghosts to the underworld."
+      },
+      "bubbles": [
+        {
+          "text": {
+            "zh": "時辰到了，\n跟我走",
+            "en": "Time's up.\nCome with me."
+          },
+          "box": [
+            0.27,
+            0.13,
+            0.34,
+            0.19
+          ],
+          "tail": [
+            0.485,
+            0.405
+          ],
+          "size": 56,
+          "inner": [
+            0.82,
+            0.66
+          ],
+          "box_en": [
+            0.09,
+            0.125,
+            0.4,
+            0.2
+          ],
+          "tail_en": [
+            0.455,
+            0.385
+          ],
+          "size_en": 54
+        }
+      ],
+      "nameplate": {
+        "text": {
+          "zh": "萬魂一階 鬼差",
+          "en": "Soulborn Tier I  Warden"
+        },
+        "style": "dark",
+        "size": 50,
+        "pos": [
+          0.785,
+          0.075
+        ],
+        "size_en": 38,
+        "pos_en": [
+          0.72,
+          0.065
+        ]
+      },
+      "narration_box_en": [
+        0.03,
+        0.985,
+        0.87
+      ],
+      "img_en": "gpt/p1_en.png"
+    },
+    "2": {
+      "img": "gpt/p2.png",
+      "narration": {
+        "zh": "但他有\n一個祕密",
+        "en": "But he has a secret..."
+      },
+      "bubbles": [
+        {
+          "text": {
+            "zh": "請問……",
+            "en": "Excuse me..."
+          },
+          "box": [
+            0.24,
+            0.3,
+            0.25,
+            0.135
+          ],
+          "tail": [
+            0.36,
+            0.6
+          ],
+          "size": 50,
+          "inner": [
+            0.84,
+            0.66
+          ],
+          "box_en": [
+            0.08,
+            0.24,
+            0.35,
+            0.15
+          ],
+          "tail_en": [
+            0.36,
+            0.6
+          ],
+          "size_en": 50
+        },
+        {
+          "text": {
+            "zh": "有鬼啊啊啊！！",
+            "en": "GHOOOST!!"
+          },
+          "style": "shout",
+          "box": [
+            0.415,
+            0.02,
+            0.57,
+            0.255
+          ],
+          "tail": [
+            0.655,
+            0.348
+          ],
+          "size": 72,
+          "inner": [
+            0.82,
+            0.6
+          ],
+          "size_en": 80
+        }
+      ],
+      "narration_box_en": [
+        0.03,
+        0.985,
+        0.87
+      ]
+    },
+    "3": {
+      "img": "gpt/p3.png",
+      "bubbles": [
+        {
+          "text": {
+            "zh": "你、你\n不要過來！",
+            "en": "S-stay\naway from me!"
+          },
+          "box": [
+            0.235,
+            0.1,
+            0.355,
+            0.205
+          ],
+          "tail": [
+            0.255,
+            0.465
+          ],
+          "size": 52,
+          "inner": [
+            0.82,
+            0.66
+          ],
+          "box_en": [
+            0.1,
+            0.08,
+            0.43,
+            0.22
+          ],
+          "size_en": 52
+        },
+        {
+          "text": {
+            "zh": "可是我們\n綁在一起耶……",
+            "en": "But we're\nchained together..."
+          },
+          "box": [
+            0.55,
+            0.285,
+            0.43,
+            0.19
+          ],
+          "tail": [
+            0.845,
+            0.55
+          ],
+          "size": 50,
+          "inner": [
+            0.84,
+            0.66
+          ],
+          "box_en": [
+            0.52,
+            0.27,
+            0.46,
+            0.21
+          ],
+          "size_en": 48
+        }
+      ],
+      "narration": {
+        "zh": "就是他……\n超級怕鬼",
+        "en": "He's... terrified of ghosts."
+      },
+      "narration_box_en": [
+        0.235,
+        0.985,
+        0.66
+      ]
+    },
+    "4": {
+      "img": "gpt/p4.png",
+      "narration": {
+        "zh": "怕鬼的鬼差，\n今天也順利地\n完成工作",
+        "en": "Scared or not, another job well done."
+      },
+      "bubbles": [
+        {
+          "text": {
+            "zh": "不怕不怕，\n快到了喔",
+            "en": "There, there.\nWe're almost home."
+          },
+          "box": [
+            0.57,
+            0.17,
+            0.39,
+            0.205
+          ],
+          "tail": [
+            0.715,
+            0.565
+          ],
+          "size": 58,
+          "inner": [
+            0.82,
+            0.66
+          ],
+          "box_en": [
+            0.49,
+            0.185,
+            0.48,
+            0.21
+          ],
+          "size_en": 50
+        }
+      ],
+      "narration_box_en": [
+        0.03,
+        0.985,
+        0.87
+      ],
+      "crop": [
+        0.04,
+        0.06,
+        0.92
+      ]
+    }
+  }
+}

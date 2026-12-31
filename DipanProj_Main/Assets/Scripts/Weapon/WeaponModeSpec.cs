@@ -313,6 +313,9 @@ public static class WeaponModeSpec
             // ── 雨雲（2026-12-28 應龍專武「應龍淚」）──
             F(R, "RainStyleID",    FieldKind.Int,   "雨雲", "雨雲樣式", "0", 0, 99999,
               "RainCloudTable 的 ID：雨區大小、雨勢、聚雲與散雲的時間都在那張表；大小 × 武器 BulletScale"),
+            // ── 噬界蟲潮（2026-12-31 蟲皇專武；武器表 BulletStyle=SwarmTide）──
+            F(R, "BiteSeconds",    FieldKind.Float, "噬界蟲潮", "蟲群咬住幾秒", "2", 0.1f, 30f,
+              "只有 Normal 且武器 BulletStyle=SwarmTide：蟲爬上怪之後最多咬這麼久，每 DotInterval 秒受傷一次；咬死就傳染下一隻，咬滿沒死就掉下來鑽回土裡"),
 
             // ── 近戰 ──
             F(R, "MeleeAngle", FieldKind.Float, "近戰", "扇形總角度（度）", "100", 1f, 360f),
@@ -408,7 +411,7 @@ public static class WeaponModeSpec
             F(W, "SummonEffectID", FieldKind.Int, "特效", "召喚特效 ID", "0", 0, 99999, "VfxTable；每個生怪點播一次"),
             F(W, "BlastEffectID",  FieldKind.Int, "特效", "結束爆炸特效 ID", "0", 0, 99999, "只有 Normal：VfxTable；配方 AreaRadius>0 的子彈結束爆炸時播。大小＝那一列 Scale × 爆炸半徑（表的 Scale 調成「半徑 1 時剛好蓋滿」）（2026-12-16 太歲彈）"),
             F(W, "BulletStyle",    FieldKind.Text, "特效", "子彈外觀樣式", "",
-              help: "只有 Normal：空＝一般子彈；FleshBall＝貼地滾動的肉球（依速度滾、殘影、撞擊壓扁＋命中定格、越撞越快的視覺、影子、依腳底 Y 排序、從腳邊出發）（2026-12-16 太歲彈）；ClawWave＝墜神爪：從腳前貼地衝出的黑色半透明衝擊波＋地上三道爪痕、出手爆衝，多道平行時排成箭形爪陣一起追蹤，衝擊波與判定吃 BulletScale（2026-12-22 芬里爾專武）"),
+              help: "只有 Normal：空＝一般子彈；FleshBall＝貼地滾動的肉球（依速度滾、殘影、撞擊壓扁＋命中定格、越撞越快的視覺、影子、依腳底 Y 排序、從腳邊出發）（2026-12-16 太歲彈）；ClawWave＝墜神爪：從腳前貼地衝出的黑色半透明衝擊波＋地上三道爪痕、出手爆衝，多道平行時排成箭形爪陣一起追蹤，衝擊波與判定吃 BulletScale（2026-12-22 芬里爾專武）；SwarmTide＝噬界蟲潮：腳前湧出一股貼地蟲群，碰到怪就爬滿全身啃咬（怪照常行動），咬死後撲向附近下一隻（次數＝穿透等級，有分裂時一次撲兩隻），咬滿 BiteSeconds 沒死就鑽回土裡；寬度與判定吃 BulletScale（2026-12-31 蟲皇專武）"),
 
             // ── 浮游本體（只有 Mode=Familiar）──
             F(W, "FamiliarVfxId", FieldKind.Int,   "浮游本體", "本體外觀（VfxTable ID）", "0", 0, 99999,
@@ -463,7 +466,8 @@ public static class WeaponModeSpec
             .Eff(Charge).Eff(Burst).Eff(Parallel)
             .Eff("Damage", "HitEffectID", "HitEffectEnemyOnly", "TrailEffectID", "TrailSpikeID").Eff(BulletVisual)
             .Eff("AreaRadius", "BlastDamageMul", "BounceAccel", "RehitInterval", "BlastEffectID", "BulletStyle", "TrailBurstID")   // 2026-12-16 太歲彈
-            .Lbl("AreaRadius", "結束爆炸半徑（撞停或時間到在原地炸；0＝不炸）");
+            .Lbl("AreaRadius", "結束爆炸半徑（撞停或時間到在原地炸；0＝不炸）")
+            .Eff("DotInterval", "BiteSeconds").Lbl("DotInterval", "蟲群每隔幾秒咬一口（只有 BulletStyle=SwarmTide 用）");   // 2026-12-31 噬界蟲潮
 
         // 環繞：一般子彈 + 軌道
         M(d, WeaponMode.Orbital, "環繞", "一組子彈繞著玩家轉；碰到怪可穿透／反彈脫軌／分裂", bullets: true)

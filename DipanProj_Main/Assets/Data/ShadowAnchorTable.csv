@@ -130,14 +130,14 @@ characters/swarmborn/parasite/attack,-5.8,49.5,125,auto,13,256,256,2026-12-07 �
 characters/swarmborn/parasite/dead,11.5,42.1,141,auto,25,256,256,dead 縮放／平移對齊 idle 後重算（2026-11-13）
 characters/swarmborn/parasite/idle,-3.8,34,95,auto,24,256,256,
 characters/swarmborn/parasite/walk,-2,46.5,101,auto,19,256,256,
-characters/swarmborn/ravager/attack,-10.5,42.0,142,auto,23,256,256,2026-12-07 出手幀制砍圖後重算（shadow_anchor.py）
-characters/swarmborn/ravager/dead,8.5,47.8,179,auto,9,256,256,幀數 9→25 已重算
-characters/swarmborn/ravager/idle,1.5,35.5,95,auto,21,256,256,
-characters/swarmborn/ravager/walk,-4,51.8,122,auto,13,256,256,
-characters/swarmborn/swarm emperor/attack,-4,114.4,285,manual,13,512,512,2026-11-13 換 512 圖重算；auto X -15.5 被翼披風拉偏，對齊 idle/walk；2026-12-08 去特效／調整張數：25→13 張，manual 值沒動（重算參考：X -12.5 Y 115.3 W 298）
-characters/swarmborn/swarm emperor/dead,-3.5,118,420,auto,25,512,512,dead 縮放／平移對齊 idle 後重算（2026-11-13）
-characters/swarmborn/swarm emperor/idle,-2.2,81.5,234,manual,22,512,512,2026-11-13 換 512 正式圖後重算（舊 manual 是 256 畫布）
-characters/swarmborn/swarm emperor/walk,-3.9,128.5,196,manual,22,512,512,2026-11-13 換 512 正式圖後重算
+characters/swarmborn/ravager/attack,3,64,135,manual,11,256,256,2026-12-30 新序列圖；auto(5.8/59/159) 寬度含伸直的巨螯→對齊 idle 稍寬
+characters/swarmborn/ravager/dead,28,78,145,manual,25,256,256,2026-12-30 新序列圖；auto(38/82.4/156) 被往前伸的大角帶偏→取身體與螯的中心
+characters/swarmborn/ravager/idle,3,64,125,manual,25,256,256,2026-12-30 新序列圖；auto(11/63.7/135) 被垂地的巨螯帶偏→手量兩腳中點
+characters/swarmborn/ravager/walk,2,64,125,manual,25,256,256,2026-12-30 新序列圖；auto(13/64/142) 同 idle→對齊 idle
+characters/swarmborn/swarm emperor/attack,3,63,90,manual,15,256,256,2026-12-30 攻擊第二版（站直號令）；只看得到一隻腳→對齊 idle 稍寬
+characters/swarmborn/swarm emperor/dead,6,77.8,132,manual,25,256,256,2026-12-30 新序列圖；auto(-5/77.8/132) 被往後飄的頭髮披風帶偏→取手腳著地範圍中心
+characters/swarmborn/swarm emperor/idle,1.5,62,84,auto,15,256,256,2026-12-30 新序列圖；512→256 重算（shadow_anchor.py）
+characters/swarmborn/swarm emperor/walk,0,63.5,99,auto,22,256,256,2026-12-30 新序列圖；512→256 重算（shadow_anchor.py）
 monsters/housekeeper/idle,-11.2,34,82,auto,21,256,256,幀數 16→21 已重算
 monsters/redbridalgown/pant,-3.5,63.7,74,auto,25,256,256,畫布換成新尺寸已重算
 monsters/vampiresoldier/attack,-3,58.6,123,auto,25,256,256,

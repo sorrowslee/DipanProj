@@ -1,0 +1,229 @@
+{
+  "title": {
+    "zh": "靈狐・絕對找不到",
+    "en": "Spirit Fox: You'll Never Find Me"
+  },
+  "panels": {
+    "1": {
+      "img": "gpt/p1.png",
+      "narration": {
+        "zh": "靈狐剛學會\n變身術",
+        "en": "He just learned to shapeshift."
+      },
+      "bubbles": [
+        {
+          "text": {
+            "zh": "這次你們絕對\n找不到我！",
+            "en": "You'll never\nfind me this time!"
+          },
+          "box": [
+            0.255,
+            0.14,
+            0.42,
+            0.2
+          ],
+          "tail": [
+            0.42,
+            0.39
+          ],
+          "size": 56,
+          "inner": [
+            0.84,
+            0.66
+          ],
+          "box_en": [
+            0.1,
+            0.145,
+            0.47,
+            0.205
+          ],
+          "tail_en": [
+            0.4,
+            0.39
+          ],
+          "size_en": 52
+        }
+      ],
+      "nameplate": {
+        "text": {
+          "zh": "青丘一階 靈狐",
+          "en": "Qingqiuborn Tier I  Spirit Fox"
+        },
+        "style": "dark",
+        "size": 50,
+        "pos": [
+          0.785,
+          0.075
+        ],
+        "size_en": 38,
+        "pos_en": [
+          0.67,
+          0.065
+        ]
+      },
+      "narration_box_en": [
+        0.03,
+        0.985,
+        0.87
+      ]
+    },
+    "2": {
+      "img": "gpt/p2.png",
+      "narration": {
+        "zh": "他變成了\n石頭",
+        "en": "He turned into a rock."
+      },
+      "bubbles": [
+        {
+          "text": {
+            "zh": "找到了",
+            "en": "Found you."
+          },
+          "box": [
+            0.51,
+            0.175,
+            0.29,
+            0.155
+          ],
+          "tail": [
+            0.645,
+            0.43
+          ],
+          "size": 60,
+          "inner": [
+            0.84,
+            0.66
+          ],
+          "box_en": [
+            0.47,
+            0.175,
+            0.36,
+            0.155
+          ],
+          "size_en": 58
+        }
+      ],
+      "narration_box_en": [
+        0.03,
+        0.985,
+        0.87
+      ]
+    },
+    "3": {
+      "img": "gpt/p3.png",
+      "narration": {
+        "zh": "又變成了\n茶壺",
+        "en": "Then into a teapot."
+      },
+      "bubbles": [
+        {
+          "text": {
+            "zh": "……又找到了",
+            "en": "Found you...\nagain."
+          },
+          "box": [
+            0.6,
+            0.215,
+            0.375,
+            0.16
+          ],
+          "tail": [
+            0.8,
+            0.565
+          ],
+          "size": 56,
+          "inner": [
+            0.84,
+            0.66
+          ],
+          "box_en": [
+            0.56,
+            0.185,
+            0.41,
+            0.185
+          ],
+          "size_en": 50
+        }
+      ],
+      "narration_box_en": [
+        0.03,
+        0.985,
+        0.87
+      ]
+    },
+    "4": {
+      "img": "gpt/p4.png",
+      "narration": {
+        "zh": "他到現在\n還想不通\n為什麼\n會被發現",
+        "en": "He still has no idea how they knew."
+      },
+      "bubbles": [
+        {
+          "text": {
+            "zh": "到底是哪裡\n露餡了？",
+            "en": "What gave\nme away?!"
+          },
+          "box": [
+            0.395,
+            0.055,
+            0.37,
+            0.205
+          ],
+          "tail": [
+            0.4,
+            0.42
+          ],
+          "size": 58,
+          "inner": [
+            0.84,
+            0.66
+          ],
+          "box_en": [
+            0.07,
+            0.115,
+            0.4,
+            0.205
+          ],
+          "tail_en": [
+            0.27,
+            0.4
+          ],
+          "size_en": 56
+        },
+        {
+          "text": {
+            "zh": "軟綿綿～",
+            "en": "So fluffy~"
+          },
+          "box": [
+            0.555,
+            0.35,
+            0.29,
+            0.135
+          ],
+          "tail": [
+            0.56,
+            0.6
+          ],
+          "size": 52,
+          "inner": [
+            0.84,
+            0.66
+          ],
+          "box_en": [
+            0.53,
+            0.345,
+            0.33,
+            0.14
+          ],
+          "size_en": 52
+        }
+      ],
+      "narration_box_en": [
+        0.03,
+        0.985,
+        0.87
+      ]
+    }
+  }
+}

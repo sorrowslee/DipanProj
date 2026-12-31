@@ -160,7 +160,9 @@ public static class WeaponCastService
         // 其他一般子彈維持只看配方 Radius（BulletScale 只縮放子彈物件，判定不變）。
         // 墜神爪（BulletStyle=ClawWave，2026-12-22）同理：衝擊波吃 BulletScale（須彌珠），判定一起放大（夢境版＝玩家版＋須彌）。
         bool clawWave = ClawWaveShot.IsKnownStyle(weapon.BulletStyle);
-        float radiusScale = (weapon.TrailSpikeID > 0 || clawWave) && weapon.BulletScale > 0f ? weapon.BulletScale : 1f;
+        // 噬界蟲潮（BulletStyle=SwarmTide，2026-12-31）同理：蟲潮的寬度與判定都吃 BulletScale。
+        bool swarmTide = SwarmTideShot.IsKnownStyle(weapon.BulletStyle);
+        float radiusScale = (weapon.TrailSpikeID > 0 || clawWave || swarmTide) && weapon.BulletScale > 0f ? weapon.BulletScale : 1f;
 
         // 平行彈：每一道都從同一個出生點出生（不會生在牆裡），掛 LaneBehavior 讓它飛出去
         // ParallelFanOutSeconds 秒內散開到自己的車道再拉直。
@@ -198,6 +200,10 @@ public static class WeaponCastService
             if (lanes.Length > 1) laneSpacing = Mathf.Abs(lanes[1] - lanes[0]);
             if (lanes.Length > 1 && perLane == 1 && boomerang == null) formation = new ClawFormation { LeaderOffset = lanes[leaderLane] };
         }
+
+        // 噬界蟲潮：一發一個玩法管理（誰被咬、傳染給誰），每顆隱形子彈＝一股蟲潮的頭
+        SwarmTideShot swarmShot = swarmTide ? SwarmTideShot.Begin(weapon, recipe, in ctx, origin, radiusScale, lanes.Length * perLane) : null;
+        if (swarmTide && swarmShot == null) return false;
 
         int spawned = 0;
         for (int ii = 0; ii < lanes.Length; ii++)
@@ -239,7 +245,10 @@ public static class WeaponCastService
             // 墜神爪：這次 Spawn 生出來的（含發射時分裂出來的子彈）每顆一道外觀
             if (clawShot != null)
                 for (int k = activeBefore; k < BulletInstance.Active.Count; k++) clawShot.AddLane(BulletInstance.Active[k], laneScale, clawLift);
+            if (swarmShot != null)
+                for (int k = activeBefore; k < BulletInstance.Active.Count; k++) swarmShot.AddHead(BulletInstance.Active[k]);
         }
+        if (swarmShot != null) swarmShot.EndOpening();
         return spawned > 0;
     }
 

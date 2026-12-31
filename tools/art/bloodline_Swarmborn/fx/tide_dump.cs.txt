@@ -1,0 +1,43 @@
+// 直接執行遊戲的 SwarmTideSim；玩法照 SwarmTideShot 的規則用假怪走一遍。dotnet Dump.dll frames.txt pts.txt out.bin player|dream
+using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Diagnostics; using System.Runtime.InteropServices; using UnityEngine;
+static class Dump {
+  class Mon{ public string k; public Vector2 p; public float h,hp,max,sp,an; public bool dead,boss; public int id; public Vector2[] pts; public float deadT=-1; }
+  class Head{ public Vector2 p,v; public int st,hops; public Mon aim; public float life; public bool done; }
+  class Inf{ public Mon m; public int host,hops; public float start,next; public bool over; }
+  static void Main(string[] a){
+    var inv=System.Globalization.CultureInfo.InvariantCulture; bool dream=a[3]=="dream"; float U=SwarmTideSim.U;
+    var P=new Dictionary<string,Vector2[]>(); foreach(var l in File.ReadAllLines(a[1])){ var c=l.Split(' '); P[c[0]]=c.Skip(1).Select(s=>s.Split(',')).Select(s=>new Vector2(float.Parse(s[0],inv),float.Parse(s[1],inv))).ToArray(); }
+    var sim=new SwarmTideSim(dream?77u:41u){Frames=BloodlineSwarm.ParseFrames(File.ReadAllText(a[0]))};
+    var M=new List<Mon>(); void Add(string k,float x,float y,float h,float hp,float sp,bool boss=false){ M.Add(new Mon{k=k,p=new Vector2(x,y)*U,h=h*U,hp=hp,max=hp,sp=sp,id=M.Count,boss=boss,pts=P[k],an=M.Count*3.3f}); }
+    Vector2 emp=new Vector2(dream?-2.45f:-2.0f,0)*U;
+    if(!dream){ Add("vamp",.35f,-.05f,.76f,60,1.5f); Add("sword",1.5f,.42f,.84f,60,1.4f); Add("gun",2.1f,-.45f,.9f,60,1.3f); Add("wolf",2.9f,.1f,1.45f,3000,1.0f,true); }
+    else { Add("vamp",.1f,.75f,.76f,90,1.4f); Add("sword",-.05f,-.05f,.84f,120,1.4f); Add("gun",.3f,-.85f,.9f,90,1.3f); Add("sword",1.6f,1f,.84f,120,1.3f); Add("vamp",1.7f,.3f,.76f,90,1.4f); Add("gun",1.75f,-.45f,.9f,90,1.3f); Add("vamp",2.9f,.7f,.76f,90,1.3f); Add("wolf",3.05f,-.1f,1.45f,6000,1.0f,true); Add("sword",2.7f,-1f,.84f,120,1.3f); }
+    float speed=7.1f,rad=.5f,scale=dream?1.3f:1f,bite=dream?35:12,itv=.25f,secs=2f; int hops0=dream?10:1,br=dream?2:1; rad*=scale; float dt=1/60f,end=dream?7f:8.2f; var casts=dream?new[]{.55f,3.9f}:new[]{.45f,3.6f,5.0f}; int ci=0;
+    var shots=new List<(List<Head> H,List<Inf> I,HashSet<int> B)>(); var rng=new System.Random(3);
+    using var w=new BinaryWriter(File.Create(a[2])); double tot=0,mx=0; int n=0,mxb=0,mxg=0,mxq=0; var sw=new Stopwatch(); float t=0;
+    for(;t<end;t+=dt){
+      while(ci<casts.Length&&t>=casts[ci]){ ci++; var s=(new List<Head>(),new List<Inf>(),new HashSet<int>()); shots.Add(s); Vector2 o=emp+new Vector2(.35f*U,0); sim.Erupt(o,scale); int k=dream?3:1; var near=M.Where(m=>!m.dead).OrderBy(m=>(m.p-o).sqrMagnitude).FirstOrDefault(); Vector2 aim=near!=null?(near.p-o).normalized:Vector2.right; if(dream) aim=Vector2.right;
+        for(int i=0;i<k;i++){ float g=(i-(k-1)*.5f)*40f*Mathf.Deg2Rad; Vector2 d=new Vector2(aim.x*Mathf.Cos(g)-aim.y*Mathf.Sin(g),aim.x*Mathf.Sin(g)+aim.y*Mathf.Cos(g)); s.Item1.Add(new Head{p=o,v=d*speed,hops=hops0,life=1.6f,st=sim.AddStream(o,d,speed,scale,k>1?118:170,0)}); } }
+      foreach(var m in M) if(!m.dead){ Vector2 d=emp-m.p; if(d.magnitude>1.0f*U) m.p+=d.normalized*m.sp*dt; m.an+=dt*13; }   // 被咬照走
+      foreach(var s in shots){
+        foreach(var h in s.H.Where(q=>!q.done).ToList()){ h.life-=dt;
+          Mon goal=h.aim; if(goal==null&&dream) goal=M.Where(m=>!m.dead&&!s.B.Contains(m.id)).OrderBy(m=>(m.p-h.p).sqrMagnitude).FirstOrDefault();
+          if(goal!=null&&!goal.dead){ float ca=Mathf.Atan2(h.v.y,h.v.x)*57.29578f; Vector2 d=goal.p-h.p; float na=Mathf.MoveTowardsAngle(ca,Mathf.Atan2(d.y,d.x)*57.29578f,(h.aim!=null?540:120)*dt)*Mathf.Deg2Rad; h.v=new Vector2(Mathf.Cos(na),Mathf.Sin(na))*speed; }
+          h.p+=h.v*dt; sim.MoveHead(h.st,h.p);
+          var hit=M.FirstOrDefault(m=>!m.dead&&(!s.B.Contains(m.id)||h.aim==m)&&Mathf.Abs(m.p.x-h.p.x)<m.h*.25f+rad&&h.p.y>m.p.y-rad&&h.p.y<m.p.y+m.h*.9f+rad);
+          if(hit!=null){ int ho=sim.AddHost(hit.p,hit.h,secs); foreach(var q in hit.pts) sim.GetHost(ho).pts.Add(q); sim.EndStream(h.st,ho); h.done=true; s.B.Add(hit.id); s.I.Add(new Inf{m=hit,host=ho,hops=h.hops,start=t,next=t+.15f}); }
+          else if(h.life<=0){ h.done=true; if(h.aim!=null) s.B.Remove(h.aim.id); sim.EndStream(h.st,-1);} }
+        foreach(var f in s.I.ToList()){ if(f.over) continue;
+          if(!f.m.dead&&t-f.start>=secs){ f.over=true; sim.Release(f.host); continue; }
+          if(!f.m.dead&&t>=f.next){ f.next+=itv; f.m.hp-=bite; if(f.m.hp<=0){ f.m.dead=true; f.m.deadT=t; } }
+          if(f.m.dead){ f.over=true; var L=new List<int>(); if(f.hops>0) foreach(var q in M.Where(m=>!m.dead&&!s.B.Contains(m.id)&&(m.p-f.m.p).magnitude<7f).OrderBy(m=>(m.p-f.m.p).sqrMagnitude).Take(br).ToList()){ s.B.Add(q.id); Vector2 d=(q.p-f.m.p).normalized; int st=sim.AddStream(f.m.p,d,speed,scale,0,.1f); L.Add(st); s.H.Add(new Head{p=f.m.p,v=d*speed,hops=f.hops-1,aim=q,life=2,st=st}); } sim.Burst(f.host,L.ToArray(),dream?104:160); } } }
+      foreach(var s in shots) foreach(var f in s.I){ var h=sim.GetHost(f.host); if(h.used&&!(f.over&&f.m.dead)) h.feet=f.m.p; }
+      sw.Restart(); sim.Step(dt); sim.Build(); double ms=sw.Elapsed.TotalMilliseconds; tot+=ms; if(n>30) mx=Math.Max(mx,ms); n++; mxb=Math.Max(mxb,sim.Count); mxg=Math.Max(mxg,sim.GroupCount); 
+      w.Write(t); w.Write(ci>0?t-casts[ci-1]:-9f); w.Write(emp.x); w.Write(emp.y);
+      w.Write(M.Count); foreach(var m in M){ w.Write(m.k=="vamp"?0:m.k=="wolf"?1:m.k=="gun"?2:3); w.Write(m.p.x); w.Write(m.p.y); w.Write(m.h); w.Write(m.an); w.Write(m.dead?t-m.deadT:-1f); var inf=shots.SelectMany(s=>s.I).Where(f=>f.m==m).ToList(); float bt=inf.Any(f=>!f.over)?t-inf.Where(f=>!f.over).Min(f=>f.start):-1f; w.Write(bt); w.Write(inf.Count>0?sim.GetHost(inf[^1].host).seed:0f); w.Write(m.hp/m.max); }
+      void Q(BloodlineSwarmSim.Quads q){ w.Write(q.count); w.Write(MemoryMarshal.AsBytes(q.v.AsSpan(0,q.count*4))); mxq=Math.Max(mxq,q.count); }
+      Q(sim.Ground); w.Write(sim.GroupCount); for(int g=0;g<sim.GroupCount;g++){ var G=sim.Groups[g]; var own=G.host<0?null:shots.SelectMany(s=>s.I).LastOrDefault(f=>f.host==G.host); w.Write(own==null?-1:own.m.id); w.Write(G.back?1:0); w.Write(G.y); Q(G.quads); }
+      foreach(var s in shots) foreach(var f in s.I) if(sim.GetHost(f.host).used&&f.over&&!sim.HostBusy(f.host)&&t-sim.GetHost(f.host).goneT>1f) sim.FreeHost(f.host);
+    }
+    Console.WriteLine($"{a[3]}：{n} 幀，每幀平均 {tot/n:F2} 最大 {mx:F2} ms；最多 {mxb} 隻、{mxg} 批、單批 {mxq}；收尾剩 {sim.Count} 隻 Empty={sim.Empty}；死亡 {string.Join(" ",M.Select(m=>m.k+(m.dead?":"+m.deadT.ToString("F2"):":活 "+m.hp)))}");
+  } }

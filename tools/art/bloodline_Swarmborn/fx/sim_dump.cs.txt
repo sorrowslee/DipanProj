@@ -1,0 +1,13 @@
+// 直接執行遊戲的 BloodlineSwarmSim，把每幀要畫的頂點倒成檔案：dotnet Dump.dll frames.txt out.bin fps 秒數 種子 打斷時刻(-1=不打斷)
+using System; using System.IO; using System.Diagnostics; using System.Runtime.InteropServices; using UnityEngine;
+static class Dump {
+  static void Main(string[] a) {
+    var inv=System.Globalization.CultureInfo.InvariantCulture; float fps=float.Parse(a[2],inv), dur=float.Parse(a[3],inv), cut=float.Parse(a[5],inv);
+    var sim=new BloodlineSwarmSim{Frames=BloodlineSwarm.ParseFrames(File.ReadAllText(a[0]))}; if(sim.Frames==null) throw new Exception("frames");
+    var sw=Stopwatch.StartNew(); for(uint k=1;k<=5;k++){ sim.Prepare(k); sim.PrepareStep(9999);} double prep=sw.Elapsed.TotalMilliseconds/5; sw.Restart(); sim.Prepare(uint.Parse(a[4])); double p0=sw.Elapsed.TotalMilliseconds;
+    sim.Begin(); int n=0; double tot=0,mx=0; int mq=0; bool sc=false;
+    using var w=new BinaryWriter(File.Create(a[1]));
+    while(!sim.Done && n<dur*fps){ if(cut>=0&&sim.T>=cut&&!sc){sc=true;sim.Scatter();} sw.Restart(); sim.Step(1f/fps); sim.Build(); double ms=sw.Elapsed.TotalMilliseconds; tot+=ms; if(n>5) mx=Math.Max(mx,ms); n++;
+      foreach(var f in new[]{sim.T,sim.Spin,sim.HazeTop,sim.Pulse,sim.Live,sc?1f:0f}) w.Write(f);
+      foreach(var q in new[]{sim.Ground,sim.Back,sim.Front}){ w.Write(q.count); w.Write(MemoryMarshal.AsBytes(q.v.AsSpan(0,q.count*4))); mq=Math.Max(mq,q.count); if(q.count>=q.Max) Console.WriteLine("滿了"); } }
+    Console.WriteLine($"幀 {n} 結束於 {sim.T:F2} 秒 done={sim.Done}；準備全部 {prep:F1} ms（其中開場 {p0:F1}）；每幀平均 {tot/n:F2} 最大 {mx:F2} ms；最多方片 {mq}"); } }

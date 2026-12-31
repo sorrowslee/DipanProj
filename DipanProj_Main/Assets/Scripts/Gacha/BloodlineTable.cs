@@ -290,6 +290,13 @@ namespace Dipan.Gacha
         /// 見 readme/BLOODLINE.md §5b〈`FireDragonStyle`：焚天龍影〉。
         /// </summary>
         public string FireDragonStyle;
+
+        /// <summary>
+        /// **蟲龍捲**（第 51 欄 `SwarmStyle`，2026-12-30，<see cref="BloodlineSwarm"/>）：站定幾秒後四種異形蟲從土裡鑽出、四面八方爬過來，
+        /// 起飛盤旋成龍捲風把人整個包住，再同種一股一股飛走；之後每隔幾秒再來一次。一走路／攻擊就立刻四散。目前只有蟲族第三階 蟲皇 82 填 <c>SwarmTornado</c>。留空 = 無。
+        /// 見 readme/BLOODLINE.md §5b〈`SwarmStyle`：蟲龍捲〉。
+        /// </summary>
+        public string SwarmStyle;
     }
 
     /// <summary>
@@ -535,6 +542,7 @@ namespace Dipan.Gacha
                 d.WolfStyle = CsvUtil.Field(v, 47);        // 大氅化狼（47 欄，2026-12-22，狂族三階芬里爾）。留空 = 無。
                 d.DragonPoolStyle = CsvUtil.Field(v, 48);  // 潭底龍影（48 欄，2026-12-28，雲龍三階應龍）。留空 = 無。
                 d.FireDragonStyle = CsvUtil.Field(v, 49);  // 焚天龍影（49 欄，2026-12-28，熾龍三階尼德霍格）。留空 = 無。
+                d.SwarmStyle = CsvUtil.Field(v, 50);       // 蟲龍捲（50 欄，2026-12-30，蟲族三階蟲皇）。留空 = 無。
 
                 _byId[id] = d;
             }

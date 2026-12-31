@@ -186,6 +186,7 @@ ID,Name,Category,EquipSlot,IconPath,MaxStack,Description,TipStats,TipLore,Weapon
 109,雷神驚蟄,Weapon,Weapon,UI/Icons/Equipment/icon_thunderpalm,1,法術,引天雷織成一隻巨掌，從天而降拍在指定處，掌下的敵人全數受傷；電弧貼地四竄，地上留下焦黑的掌印,驚蟄一聲雷，地底睡著的都會醒來；這一掌落下，醒著的都得睡去。,109
 111,應龍淚,Weapon,Weapon,UI/Icons/Equipment/icon_yinglongtear,1,法術,在指定處上方聚起一小片烏雲，降下一陣大雨；雨中的敵人不斷受傷，腳步也被雨水拖慢,應龍助黃帝斬了蚩尤，卻再也飛不回天上。他落在南方，那裡的雨就沒有停過。,111
 113,尼德霍格之怒,Weapon,Weapon,UI/Icons/Equipment/icon_nidhoggwrath,1,法術,朝出手方向噴出一道地獄烈焰，火球一顆接一顆往前奔騰；撞上敵人或牆壁時燒成一團烈焰,尼德霍格啃了千年的世界樹根，一直沒有啃斷。後來他不啃了，改用燒的。,113
+115,噬界蟲潮,Weapon,Weapon,UI/Icons/Equipment/icon_swarmtide,1,法術,從腳前的地裡放出一股貼地奔湧的蟲潮，碰到敵人就爬滿全身不斷啃咬；咬死後蟲群破體而出，撲向附近的下一個敵人。咬不死的敵人，蟲群會自己鑽回土裡,蟲皇從不清點自己有多少子民。牠只看地上還剩多少會動的東西。,115
 912,測試・夜鴉風暴,Weapon,Weapon,UI/Icons/Equipment/icon_crowstorm,1,夜鴉風暴測試武器,夢境版：一次放出 3 道烏鴉盤旋的黑色龍捲風（扇形散開）在畫面裡亂竄 6 秒，捲到的敵人每 0.3 秒受傷；裝追蹤珠會追怪,（測試武器，不會出現在抽選；GM 區間傷害＝每下目標最大血量 10%）,912
 913,測試・太歲彈,Weapon,Weapon,UI/Icons/Equipment/icon_taisuibomb,1,太歲彈測試武器,夢境版：每秒滾出一顆太歲肉球追著敵人跑，撞到牆或敵人會彈開、越撞越快，5 秒後炸開,（測試武器，不會出現在抽選；GM 區間傷害＝每下目標最大血量 10%）,913
 914,測試・旱魃印,Weapon,Weapon,UI/Icons/Equipment/icon_hanbaseal,1,岩漿柱測試武器,夢境版：把旱魃印按進地裡，三道扇形的岩漿柱一根根從地底衝出，柱頂炸開岩漿，崩塌後留下慢慢冷卻的岩漿池,（測試武器，不會出現在抽選；GM 區間傷害＝每下目標最大血量 10%）,914
@@ -194,3 +195,4 @@ ID,Name,Category,EquipSlot,IconPath,MaxStack,Description,TipStats,TipLore,Weapon
 917,測試・雷神驚蟄,Weapon,Weapon,UI/Icons/Equipment/icon_thunderpalm,1,雷神驚蟄測試武器,夢境版：雷電巨掌左右手交替、從天上連拍三掌，每一掌都傷害掌下所有敵人，地上留下三個焦黑的掌印,（測試武器，不會出現在抽選；GM 區間傷害＝每下目標最大血量 10%）,917
 918,測試・應龍淚,Weapon,Weapon,UI/Icons/Equipment/icon_yinglongtear,1,應龍淚測試武器,夢境版：在指定處上方聚起一大片烏雲，大雨斜斜砸下，雨中的敵人不斷受傷並變慢,（測試武器，不會出現在抽選；GM 區間傷害＝每下目標最大血量 10%）,918
 919,測試・尼德霍格之怒,Weapon,Weapon,UI/Icons/Equipment/icon_nidhoggwrath,1,尼德霍格之怒測試武器,夢境版：五道扇形的地獄烈焰追著敵人跑、連噴兩波，撞上敵人或牆壁時燒成一團烈焰,（測試武器，不會出現在抽選；GM 區間傷害＝每下目標最大血量 10%）,919
+920,測試・噬界蟲潮,Weapon,Weapon,UI/Icons/Equipment/icon_swarmtide,1,噬界蟲潮測試武器,夢境版：三股蟲潮追著敵人跑，咬死一隻就一分為二撲向下兩隻，一直傳到沒有敵人為止,（測試武器，不會出現在抽選；GM 區間傷害＝每口目標最大血量 25%）,920

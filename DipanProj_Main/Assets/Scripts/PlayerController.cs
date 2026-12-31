@@ -2091,12 +2091,14 @@ public class PlayerController : MonoBehaviour, IDamageable
         Vector2 aimDir = AimDirectionToMouse();   // 連擊中鎖方向
         // 墜神爪（BulletStyle=ClawWave，2026-12-22 芬里爾專武）：貼地衝出去的衝擊波——從腳前 0.3 個身高出發（腳底往上一個碰撞半徑，同太歲彈），
         // 方向從腳下看向滑鼠（不是從胸口：地上的東西從胸口瞄會偏）。
-        if (ClawWaveShot.IsKnownStyle(weapon.BulletStyle))
+        // 噬界蟲潮（BulletStyle=SwarmTide，2026-12-31 蟲皇專武）同一套：蟲從腳前的地裡湧出來。
+        bool swarmTide = SwarmTideShot.IsKnownStyle(weapon.BulletStyle);
+        if (swarmTide || ClawWaveShot.IsKnownStyle(weapon.BulletStyle))
         {
             Vector2 feet = FeetWorldPos;
             Vector2 d = _burstAimLocked ? _burstAimDir : AimWorldPoint() - feet;
             aimDir = d.sqrMagnitude > 0.0001f ? d.normalized : Vector2.right;
-            origin = feet + aimDir * (ClawWaveShot.StartAhead * VisibleBodyHeight) + Vector2.up * ClawWaveShot.GroundLift(recipe);
+            origin = feet + aimDir * ((swarmTide ? SwarmTideShot.StartAhead : ClawWaveShot.StartAhead) * VisibleBodyHeight) + Vector2.up * ClawWaveShot.GroundLift(recipe);
         }
         var ctx = new WeaponCastService.CastContext
         {
@@ -3205,6 +3207,9 @@ public class PlayerController : MonoBehaviour, IDamageable
         int hitLayerBit = 1 << target.layer;
         bool hitEnemy = (hitLayerBit & EnemyLayer.value) != 0;
         bool hitEnv = (hitLayerBit & EnvLayer.value) != 0;
+
+        // 噬界蟲潮（2026-12-31 蟲皇專武）：碰到怪＝蟲爬上去開始咬，傷害、傳染由 SwarmTideShot 一口一口算，這一下不扣血
+        if (hitEnemy && SwarmTideShot.HandleHit(bullet, target)) return;
 
         // 統一傷害：怪物與可破壞地上物都實作 IDamageable;牆等無此元件者自動略過
         Vector2 hitDir = ((Vector2)target.transform.position - (Vector2)transform.position).normalized;

@@ -50,6 +50,7 @@ cd $T
 | 純綠 #00FF00 底（角色同時有紫色＋灰毛，洋紅與灰底都會吃到身體；2026-12-21 萊卡翁） | `cutout_green.py <in> <out>`（綠度算 alpha、去綠溢色、偏綠邊緣壓回灰暗、清碎塊；需 opencv。角色本身有綠色不能用） |
 | 洋紅底去背後還有洋紅／紫溢色（2026-12-08 鬼母） | `clean_magenta.py <cut> [--strong-only]`（就地；角色本身帶紫時加 `--strong-only`，只清純洋紅） |
 | 洋紅底去背後黑髮、黑皮膚裡留暗紅細條（2026-12-08 鬼母） | `clean_redspill.py <cut>`（就地；洋紅系紅轉同明度暗灰，鏽色不受影響） |
+| GPT 重畫後整體偏色（骨甲、紫肌偏暖），要拉回原設計的顏色（2026-12-30 蟲皇） | `cmatch.py <參考圖> <新圖…> [--fit N] [--out 夾]`（SIFT 對位＋全域 Lab 多項式，需 opencv；只用姿勢最接近參考的前 N 張擬合，其餘共用係數） |
 | 角色換動作時左右跳一下（攻擊放開往前挪，2026-12-08 伊邪那美） | `hcenter.py <SpriteFolder>`（唯讀；各動作頭／腳水平位置換算成 idle 像素，偏的那組整數平移，PROBLEMS G31） |
 | 洋紅 #FF00FF，角色有紫色（寶石、紫火） | `cutout_magenta_keep.py` → 再 `defringe.py` 去紫邊 |
 | 洋紅，角色有**發光紫眼／紫光**（色距去背會整個挖掉） | `cutout_magenta_border.py`（只去跟畫布邊相連的背景） |
@@ -123,6 +124,8 @@ cd $T
 | 血統血霧 shader（BloodlineMist）numpy 預覽 | `bloodline_Netherborn/fx/preview.py` |
 | 雷電巨掌（雷神驚蟄）：手圖算遮罩、網頁預覽、把 Unity shader 翻成 WebGL 真的畫出來驗 | `bloodline_SpiritRoot/fx/`：`prep_palm.py`、`palm_preview.html`＋`preview_*.py`、`port_*`（路徑是雲端容器的，要用時改掉；說明見 readme/DIPAN_VFX.md §4h） |
 | 焚天龍影（尼德霍格三階特效）：流體火焰模擬 → 烤成單通道序列圖集，加 shader 對照 | `bloodline_Blazeborn/fx/`：`prep2.py`、`prep3.py`、`sim3.c`（預覽影片）、`bake.c`、`pack_fire.py`、`fire_shader_check.py`（路徑是雲端容器的；步驟見 BLOODLINE.md〈`FireDragonStyle`〉） |
+| 蟲龍捲（蟲皇三階特效）：四種異形蟲拆件圖 → 步態與圖集、預覽影片、直接執行遊戲計算程式＋shader 對照 | `bloodline_Swarmborn/fx/`：`prep8.py`、`pack_swarm.py`、`sim4.py`、`sim_dump.cs.txt`＋`sim_dump_build.sh`、`swarm_shader_check.py`（路徑是雲端容器的；步驟見 BLOODLINE.md〈`SwarmStyle`〉） |
+| 噬界蟲潮（蟲皇專武）：直接執行遊戲計算程式＋shader 對照、icon 去背 | `bloodline_Swarmborn/fx/`：`tide_dump.cs.txt`＋`tide_dump_build.sh`、`tide_scene.py`、`tide_gdraw.py`、`cut_icon_swarm.py`（路徑是雲端容器的；見 BLOODLINE.md §5d〈噬界蟲潮〉） |
 | 尼德霍格之怒（地獄火）：GPT 黑底火焰切成 2×4 圖集、icon 去背、shader 對照、新舊施放並排影片 | `bloodline_Blazeborn/weapon/`：`prep_tex.py`、`cut_icon.py`、`hellfire_shader_check.py`、`hellfire_scene.py`、`hellfire_preview.py`、`hellfire_record.py`（路徑是雲端容器的） |
 
 ## 3. 常見整套流程（照做）

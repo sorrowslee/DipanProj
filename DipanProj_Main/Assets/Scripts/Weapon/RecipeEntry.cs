@@ -124,6 +124,10 @@ public class RecipeEntry
     // ── 雨雲（Mode=RainCloud，2026-12-28 應龍專武「應龍淚」）──
     /// <summary>DipanVfx RainCloudTable 的 ID（必填）：雨區大小、雨勢、聚雲散雲。雨下幾秒＝<c>Data.LifeTime</c>、傷害節拍＝<c>Data.DotInterval</c>。</summary>
     public int RainStyleID = 0;
+
+    // ── 噬界蟲潮（Mode=Normal ＋ 武器 BulletStyle=SwarmTide，2026-12-31 蟲皇專武）──
+    /// <summary>蟲爬上怪之後最多咬幾秒；每 <c>Data.DotInterval</c> 秒一口。咬滿還沒死就鑽回土裡（見 <c>SwarmTideShot</c>）。</summary>
+    public float BiteSeconds = 2f;
     /// <summary>雨雲的 DotInterval 留空時的傷害節拍（秒）。</summary>
     public const float RainDefaultDotInterval = 0.3f;
 
@@ -364,6 +368,7 @@ public class RecipeEntry
         e.LotusStyleID = In("LotusStyleID", 0);
         e.PalmStyleID = In("PalmStyleID", 0);
         e.RainStyleID = In("RainStyleID", 0);
+        e.BiteSeconds = Math.Max(0.1f, Fl("BiteSeconds", 2f));
 
         // ── 骨牢 ──
         e.CageSeconds = Fl("CageSeconds", 5f);

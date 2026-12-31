@@ -1,0 +1,217 @@
+{
+  "title": {
+    "zh": "寄生體・兩隻手才做得到的事",
+    "en": "Parasite: A Two-Handed Job"
+  },
+  "panels": {
+    "1": {
+      "img": "gpt/p1.png",
+      "narration": {
+        "zh": "寄生體的左手\n變成了一隻大爪子",
+        "en": "His left hand turned into a giant claw."
+      },
+      "sfx": [
+        {
+          "text": {
+            "zh": "嘶——",
+            "en": "RIIIP!"
+          },
+          "pos": [
+            0.775,
+            0.53
+          ],
+          "size": 88,
+          "rotate": 12,
+          "size_en": 74,
+          "pos_en": [
+            0.8,
+            0.53
+          ]
+        }
+      ],
+      "bubbles": [
+        {
+          "text": {
+            "zh": "我的新外套……",
+            "en": "My new jacket..."
+          },
+          "box": [
+            0.3,
+            0.165,
+            0.42,
+            0.17
+          ],
+          "tail": [
+            0.475,
+            0.378
+          ],
+          "size": 54,
+          "inner": [
+            0.86,
+            0.66
+          ],
+          "box_en": [
+            0.04,
+            0.185,
+            0.38,
+            0.17
+          ],
+          "tail_en": [
+            0.4,
+            0.4
+          ],
+          "size_en": 50
+        }
+      ],
+      "nameplate": {
+        "text": {
+          "zh": "蟲族一階 寄生體",
+          "en": "Swarmborn Tier I  Parasite"
+        },
+        "style": "dark",
+        "size": 50,
+        "pos": [
+          0.76,
+          0.075
+        ],
+        "size_en": 36,
+        "pos_en": [
+          0.705,
+          0.195
+        ]
+      },
+      "narration_box_en": [
+        0.03,
+        0.125,
+        0.94
+      ]
+    },
+    "2": {
+      "img": "gpt/p2.png",
+      "narration": {
+        "zh": "只要用到兩隻手\n就一定會出事",
+        "en": "Two-handed jobs always go wrong."
+      },
+      "bubbles": [
+        {
+          "text": {
+            "zh": "我的午餐……",
+            "en": "My lunch..."
+          },
+          "box": [
+            0.27,
+            0.13,
+            0.38,
+            0.17
+          ],
+          "tail": [
+            0.445,
+            0.377
+          ],
+          "size": 54,
+          "inner": [
+            0.86,
+            0.66
+          ],
+          "box_en": [
+            0.17,
+            0.09,
+            0.38,
+            0.17
+          ],
+          "tail_en": [
+            0.43,
+            0.325
+          ],
+          "size_en": 58
+        }
+      ],
+      "narration_box_en": [
+        0.03,
+        0.985,
+        0.87
+      ],
+      "img_en": "gpt/p2_en.png"
+    },
+    "3": {
+      "img": "gpt/p3.png",
+      "bubbles": [
+        {
+          "text": {
+            "zh": "來，比愛心～",
+            "en": "Come on,\nmake a heart!"
+          },
+          "box": [
+            0.4,
+            0.07,
+            0.46,
+            0.19
+          ],
+          "tail": [
+            0.42,
+            0.36
+          ],
+          "size": 60,
+          "inner": [
+            0.86,
+            0.66
+          ],
+          "box_en": [
+            0.4,
+            0.06,
+            0.48,
+            0.22
+          ],
+          "size_en": 52
+        }
+      ]
+    },
+    "4": {
+      "img": "gpt/p4.png",
+      "narration": {
+        "zh": "不過有一件事\n他做得特別好",
+        "en": "But there's one thing he's great at."
+      },
+      "bubbles": [
+        {
+          "text": {
+            "zh": "好、好，\n下一位……",
+            "en": "Okay, okay...\nNext, please."
+          },
+          "box": [
+            0.32,
+            0.09,
+            0.38,
+            0.21
+          ],
+          "tail": [
+            0.375,
+            0.385
+          ],
+          "size": 56,
+          "inner": [
+            0.82,
+            0.66
+          ],
+          "box_en": [
+            0.25,
+            0.09,
+            0.44,
+            0.22
+          ],
+          "size_en": 54
+        }
+      ],
+      "narration_box_en": [
+        0.03,
+        0.985,
+        0.87
+      ],
+      "crop": [
+        0.1,
+        0.07,
+        0.9
+      ]
+    }
+  }
+}

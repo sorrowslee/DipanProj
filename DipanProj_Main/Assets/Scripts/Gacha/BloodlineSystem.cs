@@ -933,6 +933,15 @@ namespace Dipan.Gacha
                 fireDragon.SetStyle(def.FireDragonStyle);
             }
             else if (fireDragon != null) fireDragon.SetStyle(null);
+
+            // ㉓ 蟲龍捲（站定幾秒後異形蟲從土裡鑽出、爬過來盤旋包住人、再一股股飛走；一走路／攻擊就四散；蟲皇，2026-12-30）
+            var swarm = go.GetComponent<BloodlineSwarm>();
+            if (!string.IsNullOrEmpty(def.SwarmStyle))
+            {
+                if (swarm == null) swarm = go.AddComponent<BloodlineSwarm>();
+                swarm.SetStyle(def.SwarmStyle);
+            }
+            else if (swarm != null) swarm.SetStyle(null);
         }
     }
 }

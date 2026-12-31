@@ -4,6 +4,77 @@
 > **本檔一律倒序（最新在最上）**，新條目直接加在這段註記下方。記錄格式與大小封存規則見 [DOCS_GUIDE.md](DOCS_GUIDE.md)。
 > 較舊條目（專案初期 ~ 2026-11-17，共 522 條；2026-08-21、2026-08-27、2026-10-01、2026-12-03 四次搬入）已**原文照錄**封存至 [archive/PROGRESS-archive.md](archive/PROGRESS-archive.md)，檔頭附逐條索引；查歷史脈絡去那裡，別當作已遺失。
 
+* [x] **燃燈記憶・蟲族頁換成重製後的角色，一、二階對調（⏳ 未實機）**（2026-12-31，作者選「甲：舉鉗」）
+  ① 只換人物，背景與爪籠沒動：獵殺者移到右前方、面向左舉鉗仰天嘶吼、放到最大；寄生體縮小站到左邊遠處樓頂、面向右；蟲皇照新設計重畫（無長爪、蟲翼披風），坐姿與王座不變。設計與踩坑見 [BURNING_LAMP_MEMORY.md](BURNING_LAMP_MEMORY.md) 版型表 `Swarmborn`、§7.12。
+  ② 圖檔名與 meta 沿用；改 `MemoryLayoutTable`（位置、名牌）、`MemoryBloodlineTable`（備註）、`promo_en.csv`；`ArtSource/BurningLampMemory/08_Swarmborn/` 與中英文宣傳圖已重出。
+  ③ 工作檔與舊版備份在 `TempImage/remake_Swarmborn_memory/`（`readme.txt` 有步驟）。GPT 對話：[獵殺者](https://chatgpt.com/g/g-p-6a2fa318887c819192c646ad555298a8-ran-deng-jie/c/6b35bc97-57dc-83ec-87be-52dfd3d2b6c5)、[蟲皇](https://chatgpt.com/g/g-p-6a2fa318887c819192c646ad555298a8-ran-deng-jie/c/6b35b060-817c-83ec-95b1-da1b0cea4ddc)。
+
+* [x] **Q 版四格漫畫第 11 篇〈靈狐・絕對找不到〉中英文版完成（只動 ArtSource；程式、資料表沒動）**（2026-12-31 作者通過，中英文版都定稿）
+  ① 劇情：剛學會變身術的靈狐跟小朋友玩躲貓貓，變成石頭、茶壺都露出耳朵和尾巴，他到最後還想不通為什麼會被發現。
+  ② 成品 `ArtSource/Comics/original/ep11_SpiritFox_*.png`，發布用 `publish/tw/`、`publish/en/`，工作檔 `work/ep11_SpiritFox/`；製作規範 `COMIC_GUIDE.md` 已補最終文字與踩坑。
+
+* [x] **Q 版四格漫畫第 10 篇〈鬼差・到底誰帶誰〉中英文版完成（只動 ArtSource；程式、資料表沒動）**（2026-12-31 作者通過，中英文版都定稿）
+  ① 劇情：負責抓鬼的鬼差其實超級怕鬼，被問路的小女鬼嚇到抱住燈籠柱，最後反過來由小女鬼牽著他回陰曹地府。「怕鬼」的方向是作者給的，第 3、4 格旁白是作者審稿時補上、改寫的。
+  ② 成品 `ArtSource/Comics/original/ep10_Warden_*.png`，發布用 `publish/tw/`、`publish/en/`，工作檔 `work/ep10_Warden/`；製作規範 `COMIC_GUIDE.md` 已補最終文字與踩坑。
+
+* [x] **蟲族重製⑤：蟲皇專武「噬界蟲潮」做進遊戲，取代萬蟲巢（⏳ 未實機）**（2026-12-31，作者選「會傳染的蟲海」，看過預覽並定兩條規則）
+  ① **玩法**：腳前湧出貼地蟲群，碰到怪就爬滿全身啃咬、怪照常行動；咬死後破體而出撲向附近下一隻；咬滿 2 秒沒死就鑽回土裡、不再往下傳。說明見 [BLOODLINE.md](BLOODLINE.md) §5d〈噬界蟲潮〉。
+  ② **三把**：玩家版 115（配方 119）、夢境版 116（配方 120）、測試 920；表B 82 `DreamWeaponId` 67 → 116。icon `icon_swarmtide`（GPT 產，[對話](https://chatgpt.com/g/g-p-6a2fa318887c819192c646ad555298a8-ran-deng-jie/c/6b35ad83-6870-83ec-9a9e-2e5e345cc227)）。數值都是起手值。
+  ③ **新增**：`SwarmTideShot.cs`、`SwarmTideSim.cs`、`SwarmTideField.cs`、`SwarmGnaw.shader`；配方表新欄 `BiteSeconds`（既有列沒補值）。
+  ④ **接線**：`WeaponCastService.FireNormal`、`PlayerController`（出手點、`HandleBulletHit`）、`MonsterController.MarkDevoured`（被吃光的死法）、`WeaponModeSpec`／`RecipeEntry`／`WeaponManager`、`PlayModeStaticReset`；蟲龍捲的網格與圖集改成可共用。
+  ⑤ **驗證**：真編譯（編輯器版、打包版）0 錯誤；遊戲的蟲群計算＋真正的 shader 在 Unity 外畫過整段。傷害與傳染的程式用到 Unity 物理，只編譯過、沒跑過。備份在 `TempImage/remake_Swarmborn_weapon/backup/`。
+
+* [x] **蟲族重製④：蟲皇三階特效「蟲龍捲」做進遊戲，取代綠色咬擊（⏳ 未實機）**（2026-12-30，作者選四種異形蟲混用那版）
+  ① **演出**：站定 3 秒後，四種異形蟲（鐮顎蟲、百節蟲、裂口蟲、魟形蟲，共 880 隻）從土裡鑽出、爬向蟲皇，盤旋成龍捲風包住他，再同種一股一股飛走；每 8～12 秒一次；走路／攻擊就立刻四散。說明與數值見 [BLOODLINE.md](BLOODLINE.md) §5b〈`SwarmStyle`〉。
+  ② **新增**：`BloodlineSwarm.cs`、`BloodlineSwarmSim.cs`、`BloodlineSwarm.shader`、`Resources/VfxEffects/BloodlineSwarm/`、表B 第 51 欄 `SwarmStyle`（82 填 `SwarmTornado`）、`BloodlineSystem` 第 ㉓ 段、`PlayModeStaticReset` 一行；工具在 `tools/art/bloodline_Swarmborn/fx/`。
+  ③ **移除**：82 的 `HitVfxId` 40（綠色咬擊，特效包）清空；第六層 `BloodlineHitFx` 的程式與 VfxTable 40 留著、目前沒人用。⚠ 萬蟲巢 67／68 本身沒設打中特效，所以現在打中怪沒有特效，等專武重做一起補。
+  ④ **預覽過程**：v1 甲蟲（爬行像平移、散場像被打散）→ v2 步態＋自己飛散 → 換蟲：地球上的蟲四款（作者否決：「太沒fu」）→ 異形蟲四款 → 四種全用。影片與素材在 `TempImage/remake_Swarmborn_fx/`。
+  ⑤ **驗證**：真編譯（編輯器版、打包版）0 錯誤；在 Unity 外直接執行遊戲的計算程式＋真正的 shader 畫出整段，跟預覽並排一致。修掉兩個只在遊戲會出現的顏色問題（PROBLEMS **E54**）。改之前的檔案備份在 `TempImage/remake_Swarmborn_fx/backup_game/`。
+
+* [x] **Q 版四格漫畫第 9 篇〈寄生體・兩隻手才做得到的事〉中英文版完成（只動 ArtSource；程式、資料表沒動）**（2026-12-30 作者通過，中英文版都定稿）
+  ① 劇情：左手變成大爪子的寄生體，拉拉鍊、吃漢堡、比愛心都出糗，最後發現爪尖幫貓抓癢特別厲害，貓咪排了一長排。笑點方向是作者定的。
+  ② 成品 `ArtSource/Comics/original/ep09_Parasite_*.png`，發布用 `publish/tw/`、`publish/en/`，工作檔 `work/ep09_Parasite/`；製作規範 `COMIC_GUIDE.md` 已補最終文字與踩坑。
+
+* [x] **蟲族重製③：二階獵殺者、三階蟲皇正式序列圖替換：切割、位置對齊、攻擊挑幀、出手幀、體型、影子、比例表（⏳ 未實機；程式沒改）**（2026-12-30，作者 AutoSprite 合圖 8 張在「下載」資料夾，複本 `TempImage/remake_Swarmborn_seq/src/`）
+  ① **切割**：512 格、跨線率 0%。獵殺者四個動作各 25 張；蟲皇 idle 15、walk 22、attack 25、dead 25。檔名 `Ravager2-iso_*`、`Swarm Emperor2-iso_*`。沒有畫進去的特效；雜點只有蟲皇 dead 13 px，已清。⚠ 蟲皇舊圖是 **512 畫布**，這次跟其他重製血統一樣改成 **256**（catalog `pixelSize` 與影子表一起改）。
+  ② **對齊**：四個動作的身體原圖就一樣大，不縮放、只平移（256 px）：獵殺者 walk (+2,+6)、attack (+2,+2)、dead (+27,+11)；蟲皇 walk (0,+1)、attack (0,−2)。
+  ③ **attack 挑幀**：獵殺者取原圖 1、2、3、4、7、**8**、9、10、12、14、16（第 5、6 張螯揮過背後糊成一團，砍；第 16 張之後幾乎不動，砍）；蟲皇取 1、5、6、7、**8**、18、19、20、22、25（中間停住與第二次小出拳砍掉）。都**重新編號**，粗體是出手那張（螯／拳伸到最遠）。
+  ④ **資料**：表B 81 `BodyScale` 1.43 → **1.55**（大角佔掉一截可見高，補回來背部才跟法夫納同級）、`AttackReleaseFrame` 7 → **6**；82 `AttackReleaseFrame` 維持 5、`AttackScale` 留空 → **0.89**（攻擊整段蹲低，自動正規化會放大 1.13 倍）。影子表 8 列：獵殺者四列、蟲皇 attack／dead 手填（自動值被巨螯、大角、頭髮披風、單腳帶偏），蟲皇 idle／walk 自動。`catalog.json` 八筆更新；GA／SA 158 張逐位元一致、無缺檔。比例表已重跑（`lineup_03.jpg`）。
+  ⑤ **已知限制**：兩階攻擊原圖沒有畫「收回站姿」，收手後直接接 idle；蟲皇出拳那張是背側面，按住攻擊時看不到臉。要改只能重出 attack。
+  <br>**同日蟲皇 attack 換成第二版**（作者：第一版有傾斜的感覺，自己重出）：站直、側身抬手號令。挑幀＝原圖 1、4、6、8、10、12、14、**20**（掌心向上、手伸最遠＝出手，按住停在這張、看得到臉）＋收手倒放 23、16、12、10、8、6、3，共 15 張，檔名 `Swarm Emperor3-iso_*`；平移 (−2,−6)。表B 82 `AttackReleaseFrame` 5 → **8**、`AttackScale` 0.89 → **0.95**（原圖站得比 idle 高約 4%）；影子 attack 手填 (3,63,90)；catalog 15 張。上面⑤的兩個限制對蟲皇不再成立。原圖只看得到一隻腳（另一隻被擋住）。腳本 `tools/install_emp_attack2.py`，第一版的幀在 `backup_old_seq/Swarm Emperor/{GA,SA}/attack_v2_tilt/`，改前的表在 `backup_tables_atk2/`。
+  ⑥ 舊幀（含 .meta，GA／SA 各一份）在 `TempImage/remake_Swarmborn_seq/backup_old_seq/`，改前的表與 catalog 在 `backup_tables/`；腳本 `tools/proc_swarm.py`、`install_swarm.py`；預覽 `Ravager_preview.gif`、`Swarm_Emperor_preview.gif`。
+
+* [x] **Q 版四格漫畫第 8 篇〈龍奴・我偏要！〉中英文版＋龍奴 Q 版圖重畫完成（只動 ArtSource；程式、資料表沒動）**（2026-12-30 作者通過，中英文版都定稿）
+  ① 劇情：最討厭被命令的龍奴，被客棧婆婆用「不准」哄著吃飯、擦藥、蓋被子。成品 `ArtSource/Comics/original/ep08_Thrall_*.png`，發布用 `publish/tw/`、`publish/en/`，工作檔 `work/ep08_Thrall/`。
+  ② 龍奴 Q 版圖照重製後的造型重畫（單手手銬、腳踝皮帶、純黑髮、冷灰膚色），取代 `ArtSource/Chibi/Blazeborn/Thrall.png`；舊圖備份 `TempImage/chibi_work/backup_old/Thrall_before_1230.png`。
+  ③ `compose_comic.py` 新增對話框 `icon`（台詞旁的小表情圖示）；前七篇十四張重合成逐位元不變。
+  ④ 發布圖資料夾依作者要求分成 `publish/tw/`、`publish/en/`，`export_comic.py` 看檔名結尾自動分。
+
+* [x] **Q 版四格漫畫第 7 篇〈蛟人・長角了！〉中英文版完成（只動 ArtSource；程式、資料表沒動）**（2026-12-30 作者通過，中英文版都定稿）
+  ① 劇情：盼著長角 → 早上摸到頭頂凸起 → 跳起來到處炫耀 → 爸媽說是昨晚撞到頭。第 4 格由爸媽說破是作者的構想。
+  ② **第一版被退**：第 1 格多畫一隻手（AI 自檢漏看）、第 3 格跟第 2 格姿勢太像、第 3、4 格背景太空。三條都寫進 `COMIC_GUIDE.md` 第 8、10 節的檢查清單。
+  ③ 成品 `ArtSource/Comics/original/ep07_Jiao_*.png`，發布用 `publish/tw/ep07_Jiao_zh.jpg`、`publish/en/ep07_Jiao_en.jpg`，工作檔 `work/ep07_Jiao/`。
+
+* [x] **蟲族重製②：蟲皇拿掉雙手長爪、二階獵殺者重新設計（獨角仙大角的混種巨蟲），兩階的基礎圖與六張立繪都已安裝**（2026-12-30；只動 ArtSource 與 Talk 立繪，資料表、程式沒動；⏳ 未實機；序列圖同日換好，見③）
+  ① **蟲皇**（作者：左右手的長爪移除，單純的手臂就好；看圖核准）：以重製①的基礎圖為底只改手臂，腕上留一圈素的骨白護腕。基礎圖腳底 863、兩腳中點 512。立繪維持寬版：normal 用核准的 1254 原圖縮放對位；happy 抬手、cry 撫胸、fear 舉掌、hurt 按肋側。angry 第一版咬牙露齒，作者退回（「太醜了，不要做這種很醜的表情」）⇒ 改成**閉嘴的冷怒**：眉壓低、紅眼發亮、握拳。
+  ② **獵殺者**（作者：各種蟲類的混合體，看不出東方或西方；再加獨角仙大角）：甲蟲頭＋Y 字大角、六顆橘眼、鍬形蟲大顎、蠍螯、**四指甲殼怪物手**、裂殼透橘光、蜈蚣節腹甲，掛著一階外套的碎片。試過「全身轉 3/4 側面、螯鐮離地」版，作者退回（「根本就是 Q 版的」），選回概念圖的姿勢（身體低、手很長、巨螯垂地）。
+  <br>左手原本是螳螂鐮，六張立繪裝好後作者發現每張造型都不一樣（鐮、爪、刺混在一起，結構不清楚，GPT 每次畫法不同）⇒ 改成**大號怪物手**：三粗指＋一拇指，甲環加骨爪。基礎圖與六張立繪全部重出。
+  ③ **獵殺者基礎圖**：腳底 864、兩腳中點 512、角頂 159、左右 191～928。⚠ 角與螯佔位，身體比一般角色小，進遊戲要用 BodyScale 補；螯尖落在腳底帶，影子錨點要手動校正（左手最低 y=789，不影響）。
+  ④ **獵殺者立繪改寬版**（舊的是窄版 1024×1536；程式看圖片比例自動切換，不用設定）。照基礎圖姿勢直接放，臉會被對話框擋住 ⇒ 上身稍微抬起、頭抬到肩高，駝背與長手不變。倍率 0.93、往右移 140，讓角尖不出畫面、臉落在轉換面板窗內。蟲沒有表情肌，情緒靠大顎開合、眼睛亮度與姿勢。
+  ⑤ **踩過**：GPT 畫怪物「開心／憤怒」會自己長出滿口牙的獸嘴、把六顆眼合成兩條縫，畫「害怕」會變卡通大圓眼 ⇒ prompt 要寫明口器、眼睛跟 normal 完全一樣。`cmatch.py` 整張校色會把火焰染成黃綠、紅翅變暗 ⇒ 校色時保護高彩度的橘黃與紅色區（`emp_talk2.py`、`rav_talk4.py`）。怪物手版另外重出三張：happy 巨螯捲成蠍尾、cry 手變小又沒骨爪、fear 最下面那指斷掉 ⇒ **每張都要放大數手指**；手遮在胸前最容易壞，fear 改成左手垂下、巨螯橫在肚子前當盾牌。
+  ⑥ **檢查**：`check_bloodline_portraits` 兩階都是 FAIL 0，WARN 看過總表可接受（獵殺者只有角尖略高過螢幕頂線；轉換面板臉完整；蟲皇 happy 往前伸手所以右緣較寬）。
+  ⑦ 產圖 33 次（純綠底；其中怪物手版 10 次）。怪物手版對話：[左手改版](https://chatgpt.com/g/g-p-6a2fa318887c819192c646ad555298a8-ran-deng-jie/c/6b34ba62-0118-83ec-b482-f68ab2776d50)、[normal](https://chatgpt.com/g/g-p-6a2fa318887c819192c646ad555298a8-ran-deng-jie/c/6b34e48c-6ce8-83ee-9e06-03bc27ca39f5)、[happy・angry・fear](https://chatgpt.com/g/g-p-6a2fa318887c819192c646ad555298a8-ran-deng-jie/c/6b34e551-1750-83ec-b5a3-29fc0a391bd1)、[cry・hurt](https://chatgpt.com/g/g-p-6a2fa318887c819192c646ad555298a8-ran-deng-jie/c/6b34e587-a5ac-83ec-a296-84c2f8107f45)。先前（鐮刀版與蟲皇）：[獵殺者大角](https://chatgpt.com/g/g-p-6a2fa318887c819192c646ad555298a8-ran-deng-jie/c/6b34a4bc-e318-83ec-b2a9-2c27572e6393)、[獵殺者 normal](https://chatgpt.com/g/g-p-6a2fa318887c819192c646ad555298a8-ran-deng-jie/c/6b34a9ac-c594-83ec-a0d7-fac43228b80d)、[獵殺者 happy・angry](https://chatgpt.com/g/g-p-6a2fa318887c819192c646ad555298a8-ran-deng-jie/c/6b34aad3-4e5c-83ee-bf0a-90426e903aa4)、[獵殺者 cry・hurt・fear](https://chatgpt.com/g/g-p-6a2fa318887c819192c646ad555298a8-ran-deng-jie/c/6b34aaea-4ab0-83ee-b4d3-185e1df613ae)、[蟲皇基礎圖](https://chatgpt.com/g/g-p-6a2fa318887c819192c646ad555298a8-ran-deng-jie/c/6b34a35a-379c-83ec-ba88-0e0b8b7766b2)、[蟲皇 happy・fear](https://chatgpt.com/g/g-p-6a2fa318887c819192c646ad555298a8-ran-deng-jie/c/6b34a503-02c4-83ec-a458-30b07382a43d)、[蟲皇 cry・hurt](https://chatgpt.com/g/g-p-6a2fa318887c819192c646ad555298a8-ran-deng-jie/c/6b34a5bc-0718-83ec-84c1-95ec7a0ad194)、[蟲皇 angry](https://chatgpt.com/g/g-p-6a2fa318887c819192c646ad555298a8-ran-deng-jie/c/6b34a9c6-f148-83ee-a527-8a1d5b854094)。
+  ⑧ 備份在 `TempImage/remake_Swarmborn/backup/`：`base/Ravager.png`（最舊）、`base/Ravager_nohorn.png`、`base/Ravager_scythe.png` 與 `talk3_scythe/`（鐮刀版）、`base/Swarm Emperor_blade.png`、`Talk/Ravager/`、`Talk_blade/`（有長爪的蟲皇）。
+
+* [x] **蟲族重製①：一階寄生體、三階蟲皇的 1024 基礎圖重畫＋立繪（寄生體六張、蟲皇五張）重畫並安裝（只動 ArtSource 與 Talk 立繪；序列圖、catalog、資料表、程式都沒動；⏳ 未實機、待作者看圖）**（2026-12-30 作者：一、三階基礎圖都重畫，立繪由 AI 判斷修或重畫；做完再處理二階獵殺者）
+  ① **規格檢查**：寄生體、獵殺者舊基礎圖 500×500、面向左、沒對齊；蟲皇 1024 對齊正確但面向左。寄生體立繪是紫眼、咖啡褲，巨爪長在靠鏡頭的手（序列圖是橘眼、炭黑褲、巨爪在遠的那隻手），happy／cry／fear 的骨刃不見。蟲皇除 normal 外五張有純黑殘塊與鋸齒。獵殺者五張也有黑塊，等重製不修。
+  ② **寄生體**：以序列圖為準（眼色、哪隻手是巨爪），所以序列圖不用重出。基礎圖 `fit_sprite.py --top 140`：腳底 862、兩腳中點 512。立繪六張動作重新設計，每張都看得到完整骨刃；共用倍率 0.9129、`--top 215`。
+  ③ **蟲皇**：設計不動、約 7 頭身維持。基礎圖 `--top 146`：腳底 863、兩腳中點 512。立繪 normal 合格、沿用；其餘五張先試本機清黑塊，邊緣仍毛、還誤挖身體 ⇒ 改成重畫，附 normal 當母版＋舊表情當姿勢參考，一次過。
+  ④ **校色**：GPT 重畫偏暖 ⇒ 新工具 `cmatch.py`。踩過：局部色差校正會留色暈；動作差太多的表情自己擬合會校過頭，要共用係數。寄生體立繪的紫比基礎圖偏紅約 18 度，也在本機轉回。
+  ⑤ **產圖**：ChatGPT 送出 13 次（純綠底）、重產 0、擋圖 0；蟲皇基礎圖 GPT 自己多出一版，用第一版。
+  ⑥ **檢查**：`check_bloodline_portraits` FAIL 0、WARN 3，看過總表可接受：寄生體 hurt 巨爪垂下所以右緣差 101px、低頭頂差 22；蟲皇角尖高度差 12px；蟲皇轉換面板只切到肩甲與角，臉完整（跟舊版相同）。
+  ⑦ 舊圖備份 `TempImage/remake_Swarmborn/backup/`（`base/`、`Talk/`、`Talk_SA/`），後製腳本 `par_talk.py`、`emp_talk.py`、`emp_base2.py` 在同一個工作夾。序列圖沒換，角色高度對照表不用重跑。
+
 * [x] **Q 版血統角色補 7 張、重畫法夫納，收錄進 `ArtSource/Chibi/`（只動 ArtSource；程式、資料表沒動）**（2026-12-29 作者看圖通過）
   ① 新增：狂族 `Lycaon`、`Fenrir`；靈根 `NascentSoul`、`DivineForm`；雲龍 `Jiao`、`Chiwen`、`Yinglong`（新資料夾 `Cloudborn/`）。重畫：熾龍 `Fafnir`（舊圖是重製前的帥龍，備份在 `TempImage/chibi_work/remake8/backup_old/`）。
   ② 60 個血統角色現有 54 張，只缺還沒重製的機甲、女妖各三階。龍奴有小差異，先不動。
@@ -17,12 +88,12 @@
   <br>舊頁備份 `TempImage/burning_lamp_memory/ui_art/blazeborn/remake/backup_old_page/`。踩過的坑見 BURNING_LAMP_MEMORY〈7.11〉。
 
 * [x] **Q 版四格漫畫第 6 篇〈築基期・萬物皆可為劍〉中英文版＋築基期 Q 版圖完成（只動 ArtSource；程式、資料表沒動）**（2026-12-29 作者通過中文版，一次過）
-  ① 看仙人御劍 → 劍太貴買不起 → 莊嚴地讓掃把浮起來 → 騎著掃把被女巫當成同行。成品 `ArtSource/Comics/original/ep06_Foundation_zh.png`／`_en.png`，發布用在 `publish/`，工作檔 `ArtSource/Comics/work/ep06_Foundation/`。
+  ① 看仙人御劍 → 劍太貴買不起 → 莊嚴地讓掃把浮起來 → 騎著掃把被女巫當成同行。成品 `ArtSource/Comics/original/ep06_Foundation_zh.png`／`_en.png`，發布用在 `publish/tw/`、`publish/en/`，工作檔 `ArtSource/Comics/work/ep06_Foundation/`。
   ② 先補 Q 版圖 `ArtSource/Chibi/SpiritRoot/Foundation.png`，個性寫進 `PERSONALITY.md`。
   ③ `compose_comic.py` 新增 `labels`（場景裡的字：價牌、招牌）；前五篇十張重合成逐位元不變。
 
 * [x] **Q 版四格漫畫：新增發布用壓縮流程（只動 ArtSource；程式、資料表沒動）**（2026-12-29 作者：成品約 5MB 太大，壓到一半，原圖留備份）
-  ① 新工具 `ArtSource/Comics/tools/export_comic.py`：原圖收在 `ArtSource/Comics/original/ep*.png`（同日依作者要求從最外層收進資料夾），壓好的 JPG 放 `ArtSource/Comics/publish/`，發文用這裡的。
+  ① 新工具 `ArtSource/Comics/tools/export_comic.py`：原圖收在 `ArtSource/Comics/original/ep*.png`（同日依作者要求從最外層收進資料夾），壓好的 JPG 放 `ArtSource/Comics/publish/`，發文用這裡的（2026-12-30 起依作者要求分成 `tw/` 中文版、`en/` 英文版，程式看檔名結尾自動分）。
   ② 前五篇中英文 10 張已壓：39.6MB → 18.8MB，尺寸不變，放大比對看不出差別。
   ③ 之後每篇定稿都要跑，寫進 `COMIC_GUIDE.md` 第 1、7、8 節。
 

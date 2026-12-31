@@ -1072,6 +1072,18 @@ public class MonsterController : MonoBehaviour, IDamageable, ICombatModifiers, I
         _suckInCenter = center;
     }
 
+    /// <summary>
+    /// 這一下已經把牠打死（<see cref="IsDead"/>）時，把死法改成「被蟲群吃光」（噬界蟲潮，2026-12-31）：不播一般死亡特效，
+    /// 屍體溶掉與蟲群炸出來由 <c>SwarmTideField</c> 畫；掉寶／旗標／『已清』照常。頭目（Controllable=0）忽略、照正常死亡。
+    /// 傷害結算之後立刻叫（同 <see cref="MarkSuckInDeath"/>）。
+    /// </summary>
+    public void MarkDevoured()
+    {
+        if (_isDead && _dying && Controllable) Devoured = true;
+    }
+    /// <summary>這一次的死法是被蟲群吃光（見 <see cref="MarkDevoured"/>）。</summary>
+    public bool Devoured { get; private set; }
+
     // 致死：只標記，不立刻銷毀。真正的銷毀延到本幀 LateUpdate（所有 Update 跑完之後），
     // 這樣「殺死這隻怪的那一幀」，這隻怪自己的 EnemyContactDamage 仍會執行一次 → **死掉也能還手**。
     // ⇒ 兩隻怪一接觸，不管誰的 Update 先跑、不管攻速差多少，第一下一定雙方互換傷害（玻璃大炮撞上去也會一起受傷）。
@@ -1142,7 +1154,7 @@ public class MonsterController : MonoBehaviour, IDamageable, ICombatModifiers, I
         }
 
         // 死亡特效（VfxTable 的 DeathVfxId）：獨立 GameObject，不受怪物銷毀影響。捲入死亡不播（換成 SuckInDeathFx）。
-        if (DeathVfxId > 0 && !_suckIn)
+        if (DeathVfxId > 0 && !_suckIn && !Devoured)
         {
             if (_vfx == null) _vfx = FindObjectOfType<VfxManager>();
             if (_vfx != null)

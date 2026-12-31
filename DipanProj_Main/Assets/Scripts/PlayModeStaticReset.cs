@@ -134,6 +134,9 @@ public static class PlayModeStaticReset
         Dipan.Gacha.BloodlineSystem.ResetForPlayMode();
         BloodlineBlackSun.ResetForPlayMode();   // 黑日的線稿幾何快取（2026-12-14）
         BloodlineFireDragon.ResetForPlayMode(); // 焚天龍影的影格表與貼圖參考計數（2026-12-28）
+        BloodlineSwarm.ResetForPlayMode();      // 蟲龍捲的圖格表與貼圖參考計數（2026-12-30）
+        SwarmTideField.ResetForPlayMode();      // 噬界蟲潮的共用畫面（2026-12-31）
+        SwarmTideShot.ResetForPlayMode();       // 噬界蟲潮：子彈 → 哪一發的對照
         Dipan.Flow.DreamTutorialFlow.ResetForPlayMode();   // 新手夢境教學開場：單例參考＋IsPlaying 旗標
         Dipan.Gacha.BloodlineTransformFxRunner.ResetForPlayMode();   // 變身演出的 IsPlaying（殘留會鎖死背包熱鍵）
         Dipan.UI.BloodlineIntroPanel.ResetForPlayMode();             // 立繪揭示面板的 IsShowing（同上，殘留一樣鎖死熱鍵）

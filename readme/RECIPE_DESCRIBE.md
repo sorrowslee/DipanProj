@@ -176,12 +176,14 @@
 - 命中迸發：`SubWeaponOnHit=12`（武器表 ID）＋ `SubWeaponHitTarget=All`——打到東西時在命中點射出那把武器（蜂巢→蜜蜂）。與 `SubRecipeID` 的差別見 §3.12。
 - **結束爆炸**（2026-12-16 太歲彈）：`AreaRadius` > 0 ⇒ 子彈**結束**（撞到東西停下來、或 `LifeTime` 到）時在原地炸一次範圍傷害（`Damage × BlastDamageMul`，打到範圍內的怪與可破壞地上物各一次），武器表 `BlastEffectID` 播爆炸。會反彈的子彈要彈完或時間到才算結束。只接玩家射的子彈（怪物的一般子彈不炸）；出生就貼著目標的子彈也會炸（結束通知是在 `BallisticsEngine.Spawn` 裡就掛好的）。
 - **墜神爪衝擊波**：武器表 `BulletStyle=ClawWave`（`ClawWaveShot`＋`ClawWaveMotion`，2026-12-22 芬里爾專武）——從腳前貼地衝出的黑色半透明衝擊波（21 片鯊魚鰭疊成，任何角度都對）、出手爆衝＋拉長壓矮、腳前衝擊環、起點地裂、沿實際路徑留黑色爪痕（這一發全部結束後 1.5 秒一起淡掉）、衝擊波經過後 0.08 秒沿爪痕爆餘震；衝擊波與判定半徑吃 `BulletScale`；配方有平行（且沒有發射時分裂）時排成**箭形爪陣**（中間那道領頭、大 1.15 倍，兩側 0.85 倍、每往外一道落後 0.88 單位，整組一起追蹤轉彎）。純外觀＋飛行方式，傷害照一般子彈。見 [BLOODLINE.md](BLOODLINE.md) §5d〈墜神爪〉。
+- **噬界蟲潮**：武器表 `BulletStyle=SwarmTide`（`SwarmTideShot`，2026-12-31 蟲皇專武）——腳前湧出一股貼地蟲群，碰到怪就爬上去咬：每 `DotInterval` 秒一口、最多 `BiteSeconds` 秒（這兩欄在 Normal 只有它用），怪照常行動；咬死後撲向附近下一隻，**次數＝`PierceLv`**，有分裂時一次撲兩隻；咬不死就結束。寬度與判定吃 `BulletScale`。`SplitTiming` 請填 `OnSpawn`。見 [BLOODLINE.md](BLOODLINE.md) §5d〈噬界蟲潮〉。
 - **貼地滾動的肉球**：武器表 `BulletStyle=FleshBall`（`FleshBallVisual`）——從腳邊出發、依速度滾動、殘影、撞擊壓扁＋撞怪命中定格、影子、依球底 Y 排序；有填 `TrailEffectID`＋`TrailStep` 時血漬落在球底、隨機轉角度；武器表 `TrailBurstID`（ExplosionTable）＋`TrailStep`＝沿路噴 shader 爆炸，只開煙層的列＝揚起的塵土（FleshBall 時從球的後下方冒、大小跟球、依 Y 排序）。純外觀，拿掉照樣一樣打。
 
 ```
 ID=8 Name=3分裂追蹤彈 FireInterval=0.2 Speed=20 Radius=0.1 LifeTime=3 PierceLv=3 SplitLv=2 SpreadSpacing=30 SpreadMaxAngle=60 HomingLv=5 ChargeMode=1 ChargeTimeReduction=90%
 ID=19 Name=地刺 FireInterval=1 Speed=20 Radius=0.3 LifeTime=10 PierceLv=50 SplitLv=2 SpreadSpacing=25 SpreadMaxAngle=50 BounceTarget=Environment BounceLv=3 TrailStep=1.5
 ID=24 Name=蜂巢彈      FireInterval=0.6 Speed=12 Radius=0.2 LifeTime=3 RotationSpeed=50 SubWeaponOnHit=12 SubWeaponHitTarget=All
+ID=119 Name=噬界蟲潮    FireInterval=1.2 Speed=7.1 Radius=0.5 LifeTime=1.6 PierceLv=1 DotInterval=0.25 BiteSeconds=2   （武器表 BulletStyle=SwarmTide）
 ID=109 Name=夢境-太歲彈 FireInterval=0.5 Speed=6 Radius=1.2 LifeTime=5 BounceTarget=All BounceLv=50 BounceAccel=1.08 RehitInterval=0.3 HomingLv=2 AreaRadius=0.218 BlastDamageMul=3 TrailStep=0.7
 ```
 
